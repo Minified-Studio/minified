@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140">
+  <rect width="140" height="140" rx="30" fill="#c8f135"/>
+  <g transform="translate(13.5 20)" fill="none" stroke="#0c0f14" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 3.75H32C24 3.75 21.5 8 21.5 16V36C21.5 45 15 50 3.75 50C15 50 21.5 55 21.5 64V84C21.5 92 24 96.25 32 96.25H34"/>
+    <path transform="matrix(-1 0 0 1 113 0)" d="M34 3.75H32C24 3.75 21.5 8 21.5 16V36C21.5 45 15 50 3.75 50C15 50 21.5 55 21.5 64V84C21.5 92 24 96.25 32 96.25H34"/>
+  </g>
+</svg>

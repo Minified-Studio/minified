@@ -1,0 +1,22 @@
+import type { MDXComponents } from "mdx/types";
+
+/* Styles for every .mdx file. */
+const components: MDXComponents = {
+  h2: (props) => <h2 className="mt-10 text-2xl" {...props} />,
+  h3: (props) => <h3 className="mt-8 text-xl" {...props} />,
+  p: (props) => <p className="mt-4 leading-7" {...props} />,
+  a: (props) => <a className="text-ice underline underline-offset-4" {...props} />,
+  ul: (props) => <ul className="mt-4 list-disc space-y-2 pl-6" {...props} />,
+  ol: (props) => <ol className="mt-4 list-decimal space-y-2 pl-6" {...props} />,
+  blockquote: (props) => (
+    <blockquote className="mt-6 border-l-2 border-ice pl-4 text-slate" {...props} />
+  ),
+  code: (props) => <code className="font-mono text-[0.9em] text-ice" {...props} />,
+  pre: (props) => (
+    <pre className="mt-6 overflow-x-auto border border-graphite bg-carbon p-4 text-sm" {...props} />
+  ),
+};
+
+export function useMDXComponents(): MDXComponents {
+  return components;
+}

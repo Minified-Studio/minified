@@ -10,6 +10,9 @@ export const site = {
 
 export const navigation = [
   { href: "/series", label: "Series" },
+  { href: "/blog", label: "Blog" },
+  { href: "/research", label: "Research" },
+  { href: "/projects", label: "Projects" },
   { href: "/community", label: "Community" },
   { href: "/about", label: "About" },
 ] as const;

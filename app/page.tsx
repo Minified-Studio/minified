@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { BraceBuddy } from "@/components/brand/brace-buddy";
 import { EpisodeList } from "@/components/ui/episode-list";
+import { PostList } from "@/components/posts/post-list";
 import { Label } from "@/components/ui/label";
 import { SeriesCard } from "@/components/ui/series-card";
 import { Squeeze } from "@/components/ui/squeeze";
 import { episodes } from "@/lib/episodes";
+import { posts } from "@/lib/posts";
 import { series } from "@/lib/series";
 import { site } from "@/lib/site";
 
@@ -33,6 +35,14 @@ export default function Home() {
           <Label>latest</Label>
           <h2 className="mt-3 mb-8 text-3xl">Recently minified.</h2>
           <EpisodeList episodes={episodes.slice(0, 3)} />
+        </section>
+      )}
+
+      {posts.length > 0 && (
+        <section className="py-12">
+          <Label>writing</Label>
+          <h2 className="mt-3 mb-8 text-3xl">From the text editor.</h2>
+          <PostList posts={posts.slice(0, 3)} />
         </section>
       )}
 

@@ -7,7 +7,7 @@ import { navigation } from "@/lib/site";
 export function NavList({ pathname }: { pathname?: string }) {
   return (
     <nav aria-label="Main">
-      <ul className="flex gap-6 font-mono text-sm">
+      <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm">
         {navigation.map(({ href, label }) => {
           const active = pathname === href || pathname?.startsWith(`${href}/`);
           return (

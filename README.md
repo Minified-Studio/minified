@@ -37,6 +37,6 @@ duplicate slug, a title over 60 characters or an episode without sources.
 
 ## Brand
 
-The source of truth is `Minified_Brand_Identity_and_Content_Playbook.pdf`. Color and font
+The brand playbook is kept private (not in this repo). Color and font
 tokens live in `app/globals.css`. Keep lime for highlights, and use no gradients, glows or
 warm colors.

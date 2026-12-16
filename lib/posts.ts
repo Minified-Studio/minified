@@ -1,4 +1,7 @@
 import type { MDXContent } from "mdx/types";
+import HowAnEpisodeIsMade from "@/content/how-an-episode-is-made.mdx";
+import SourceLabels from "@/content/source-labels.mdx";
+import WhyMinified from "@/content/why-minified.mdx";
 
 export const sections = {
   blog: {
@@ -51,7 +54,32 @@ export type Post = {
  *   Body: HelloWorld,
  * }
  */
-const published: Post[] = [];
+const published: Post[] = [
+  {
+    section: "blog",
+    slug: "why-minified",
+    title: "Why we're called Minified",
+    date: "2026-12-16",
+    summary: "Same code, fewer characters. The name is the strategy.",
+    Body: WhyMinified,
+  },
+  {
+    section: "blog",
+    slug: "how-an-episode-is-made",
+    title: "How an episode gets made",
+    date: "2026-12-15",
+    summary: "From primary source to published video, with the checking left in.",
+    Body: HowAnEpisodeIsMade,
+  },
+  {
+    section: "research",
+    slug: "source-labels",
+    title: "Confirmed, reported, rumor",
+    date: "2026-12-16",
+    summary: "How we describe what we know about a claim, and why every episode carries a label.",
+    Body: SourceLabels,
+  },
+];
 
 const paths = new Set<string>();
 for (const { section, slug } of published) {

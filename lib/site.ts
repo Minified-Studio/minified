@@ -22,9 +22,9 @@ export const navigation = [
  * platform; entries without one are not rendered.
  */
 export const socials: { label: string; href: string | null }[] = [
-  { label: "YouTube", href: null },
-  { label: "X", href: null },
-  { label: "LinkedIn", href: null },
-  { label: "Facebook", href: null },
+  { label: "YouTube", href: "https://www.youtube.com/@MinifiedTech" },
+  { label: "X", href: "https://x.com/MinifiedT4ch" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/minified-io" },
+  { label: "Facebook", href: "https://www.facebook.com/people/Minified/61596164853705/" },
   { label: "Reddit", href: null },
 ];

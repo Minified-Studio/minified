@@ -13,7 +13,12 @@ export function SiteFooter() {
           <ul className="flex flex-wrap gap-4">
             {links.map(({ label, href }) => (
               <li key={label}>
-                <a href={href!} className="text-ice hover:underline">
+                <a
+                  href={href!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-ice hover:underline"
+                >
                   {label}
                 </a>
               </li>

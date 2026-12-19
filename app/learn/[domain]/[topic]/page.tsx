@@ -1,0 +1,115 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { BraceBuddy } from "@/components/brand/brace-buddy";
+import { StatusChip } from "@/components/learn/status-chip";
+import { Label } from "@/components/ui/label";
+import { PageHeader } from "@/components/ui/page-header";
+import { domainTopics, domains, getTopic, topicRef } from "@/lib/curriculum";
+
+export function generateStaticParams() {
+  return domains.flatMap((d) =>
+    domainTopics(d).map(({ topic }) => ({ domain: d.slug, topic: topic.slug })),
+  );
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/learn/[domain]/[topic]">): Promise<Metadata> {
+  const { domain, topic } = await params;
+  const found = getTopic(domain, topic);
+  return found ? { title: found.topic.title, description: found.topic.summary } : {};
+}
+
+export default async function TopicPage({ params }: PageProps<"/learn/[domain]/[topic]">) {
+  const { domain: domainSlug, topic: topicSlug } = await params;
+  const found = getTopic(domainSlug, topicSlug);
+  if (!found) notFound();
+
+  const { domain, topic, module, number, previous, next } = found;
+  const needs = topic.needs.map(topicRef).filter((n) => n !== undefined);
+
+  return (
+    <>
+      <p className="pt-10 font-mono text-sm">
+        <Link href="/learn" className="text-slate hover:text-paper">
+          Learn
+        </Link>
+        <span className="text-graphite"> / </span>
+        <Link href={`/learn/${domain.slug}`} className="text-slate hover:text-paper">
+          {domain.name}
+        </Link>
+      </p>
+      <PageHeader label={`${module.name} · topic ${number}`} title={topic.title}>
+        {topic.summary}
+      </PageHeader>
+      <div className="-mt-8 mb-10">
+        <StatusChip status={topic.status} />
+      </div>
+
+      {(previous || needs.length > 0) && (
+        <section className="mb-8 border border-graphite bg-carbon p-5">
+          <Label>know this first</Label>
+          <ul className="mt-3 space-y-1">
+            {previous && (
+              <li>
+                <Link
+                  href={`/learn/${domain.slug}/${previous.slug}`}
+                  className="text-ice underline underline-offset-4"
+                >
+                  {previous.title}
+                </Link>
+                <span className="text-slate"> (the topic before this one)</span>
+              </li>
+            )}
+            {needs.map(({ domain: d, topic: t }) => (
+              <li key={`${d.slug}/${t.slug}`}>
+                <Link
+                  href={`/learn/${d.slug}/${t.slug}`}
+                  className="text-ice underline underline-offset-4"
+                >
+                  {t.title}
+                </Link>
+                <span className="text-slate"> ({d.name})</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="border border-graphite bg-carbon p-10 text-center">
+        <BraceBuddy expression="deadpan" className="mx-auto h-20 w-auto" />
+        <h2 className="mt-6 text-2xl">
+          {topic.status === "drafting" ? "This lesson is being written." : "This lesson is not written yet."}
+        </h2>
+        <p className="mx-auto mt-2 max-w-md text-slate">
+          Each lesson will have a short text explanation, a video, and questions to check you
+          understood. Until then, use the order above to see what comes next.
+        </p>
+      </section>
+
+      <nav aria-label="Lesson order" className="my-10 grid gap-4 sm:grid-cols-2">
+        {previous ? (
+          <Link
+            href={`/learn/${domain.slug}/${previous.slug}`}
+            className="border border-graphite p-4 hover:border-slate"
+          >
+            <span className="block font-mono text-xs text-slate">Previous</span>
+            <span className="font-display font-bold">{previous.title}</span>
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <Link
+            href={`/learn/${domain.slug}/${next.slug}`}
+            className="border border-graphite p-4 text-right hover:border-slate"
+          >
+            <span className="block font-mono text-xs text-slate">Next</span>
+            <span className="font-display font-bold">{next.title}</span>
+          </Link>
+        )}
+      </nav>
+    </>
+  );
+}

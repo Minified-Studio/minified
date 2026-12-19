@@ -9,6 +9,7 @@ export const site = {
 };
 
 export const navigation = [
+  { href: "/learn", label: "Learn" },
   { href: "/series", label: "Series" },
   { href: "/blog", label: "Blog" },
   { href: "/research", label: "Research" },

@@ -1,0 +1,72 @@
+## In one minute
+Big O notation describes how an algorithm's running time, or memory, grows as its input grows. It keeps only the fastest-growing part and ignores constant factors, because that shape decides the winner once the data is large. It is why a much slower computer running a smarter algorithm eventually beats a faster computer running a clumsy one.
+
+## Why you should care
+- **Interviews.** Almost every algorithm question ends with "what is the complexity?".
+- **Real systems.** Code that is fine on a hundred rows can take hours on a million. Big O tells you which code will do that before you ship it.
+- **Choosing tools.** Every data structure has costs for searching, inserting and sorting. You choose by comparing them.
+
+## How it works
+**What it measures.** Big O classifies algorithms by how their run time or space requirements grow with the input. You count elementary operations, assuming each takes a fixed amount of time, and write the count as a function of the input size, called n. Big O gives an upper bound on the growth, and it describes what happens when n gets large.
+
+**What it throws away.** Keep the term that grows fastest and drop constant factors. An algorithm that takes 3n squared plus 5n plus 20 steps is O(n squared): once n is large, the n squared term swamps the rest, and the 3 is only a constant. Any two reasonable implementations of the same algorithm differ by a constant factor, the hidden constant, so the notation ignores it on purpose.
+
+**Worst case.** Running time can vary between inputs of the same size, so Big O is normally quoted for the worst case unless the average case is stated. For linear search, the worst case is that the item you want is last.
+
+**Common classes.** Constant time does not grow with n, like reading one element of an array. Logarithmic time, O(log n), halves the problem each step, like binary search. Linear time, O(n), looks at every item once, like finding the minimum of an unsorted array. Linearithmic, O(n log n), is the speed of the fastest possible comparison sorts. Quadratic, O(n squared), is bubble sort and insertion sort. Brute-force searches can be factorial, like brute-forcing the traveling salesman problem, and those become unusable quickly.
+
+**Why a slower machine can win.** The source races a linear search on a fast computer against a binary search on a much slower one. With small lists the fast machine looks far better. At a million elements they tie. At the very large end, one takes about a year and the other about 1.4 milliseconds. The growth rate beats the raw speed.
+
+## Common misconceptions
+**"Big O tells you how many seconds code takes."** It tells you how the work grows with input size. Constants and hardware are deliberately ignored, so you still need to measure real code.
+
+**"O(n) means equal to n."** Despite the equals sign, it states an inequality: the growth is bounded above by a constant times n for large enough n. Big O is an upper bound, not an exact count.
+
+## Try it yourself
+About 30 minutes with Python.
+
+1. Predict first: how many steps will binary search need for a list of one million items?
+2. Run this:
+
+```python
+def linear_search(items, target):
+    steps = 0
+    for x in items:
+        steps += 1
+        if x == target:
+            break
+    return steps
+
+def binary_search(items, target):
+    lo, hi, steps = 0, len(items) - 1, 0
+    while lo <= hi:
+        steps += 1
+        mid = (lo + hi) // 2
+        if items[mid] == target:
+            break
+        if items[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return steps
+
+for n in (16, 1_000, 1_000_000, 4_000_000):
+    items = list(range(n))
+    target = n - 1
+    print(n, linear_search(items, target), binary_search(items, target))
+```
+
+3. You should see `16 16 5`, `1000 1000 10`, `1000000 1000000 20` and `4000000 4000000 22`. Linear search takes as many steps as there are items. Binary search takes about log base 2 of n, and quadrupling the list from one million to four million adds only 2 steps.
+4. Now write a function that finds duplicates with two nested loops, time it for n of 1,000, 2,000 and 4,000, and watch the time roughly quadruple each time you double n.
+
+## Going further
+(General background, not from our sources.) Hash tables are often described as constant time on average for lookups, with worse worst cases, so check the guarantees for the one in your language. Sorting with Python's built-in `sorted` is O(n log n). Nested loops over the same data are a classic cause of accidental quadratic code. In security, attackers sometimes feed services inputs that trigger worst-case behaviour to slow them down, known as algorithmic complexity attacks.
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does Big O notation describe?", options: ["The exact running time in seconds", "How run time or space grows as the input grows, as an upper bound", "The number of lines of code"], answer: 1, why: "Big O classifies growth with input size and gives an upper bound." },
+  { q: "What happens to constant factors and lower-order terms in Big O?", options: ["They are kept", "They are dropped, because the fastest-growing term dominates for large n", "They are squared"], answer: 1, why: "Only the fastest-growing term matters for large inputs." },
+  { q: "What is the time complexity of binary search?", options: ["O(n)", "O(log n)", "O(n squared)"], answer: 1, why: "Each step halves the part of the sorted list that is left." },
+  { q: "Finding the minimum value in an unsorted array is:", options: ["Constant time", "Linear time", "Logarithmic time"], answer: 1, why: "Every element has to be examined, so the work grows in step with n." },
+  { q: "Why can a slower computer beat a faster one?", options: ["It cannot", "An algorithm with a slower growth rate eventually wins once the input is large enough", "Slow computers use less electricity"], answer: 1, why: "In the source's example, binary search on a slow machine overtakes linear search on a fast one." },
+]} />

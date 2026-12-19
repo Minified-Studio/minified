@@ -5,6 +5,7 @@ import { BraceBuddy } from "@/components/brand/brace-buddy";
 import { StatusChip } from "@/components/learn/status-chip";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
+import type { ComponentType } from "react";
 import { domainTopics, domains, getTopic, topicRef } from "@/lib/curriculum";
 
 export function generateStaticParams() {
@@ -18,15 +19,35 @@ export async function generateMetadata({
 }: PageProps<"/learn/[domain]/[topic]">): Promise<Metadata> {
   const { domain, topic } = await params;
   const found = getTopic(domain, topic);
-  return found ? { title: found.topic.title, description: found.topic.summary } : {};
+  return found
+    ? { title: found.topic.title, description: found.topic.summary }
+    : {};
 }
 
-export default async function TopicPage({ params }: PageProps<"/learn/[domain]/[topic]">) {
+/** A lesson file exists for the topic. Drafts only show in dev mode; the live site shows published lessons. */
+async function loadLesson(domain: string, topic: string, published: boolean) {
+  if (!published && process.env.NODE_ENV === "production") return null;
+  try {
+    const mod = await import(`@/content/lessons/${domain}/${topic}.mdx`);
+    return mod.default as ComponentType;
+  } catch {
+    return null;
+  }
+}
+
+export default async function TopicPage({
+  params,
+}: PageProps<"/learn/[domain]/[topic]">) {
   const { domain: domainSlug, topic: topicSlug } = await params;
   const found = getTopic(domainSlug, topicSlug);
   if (!found) notFound();
 
   const { domain, topic, module, number, previous, next } = found;
+  const Lesson = await loadLesson(
+    domain.slug,
+    topic.slug,
+    topic.status === "published",
+  );
   const needs = topic.needs.map(topicRef).filter((n) => n !== undefined);
 
   return (
@@ -36,11 +57,17 @@ export default async function TopicPage({ params }: PageProps<"/learn/[domain]/[
           Learn
         </Link>
         <span className="text-graphite"> / </span>
-        <Link href={`/learn/${domain.slug}`} className="text-slate hover:text-paper">
+        <Link
+          href={`/learn/${domain.slug}`}
+          className="text-slate hover:text-paper"
+        >
           {domain.name}
         </Link>
       </p>
-      <PageHeader label={`${module.name} · topic ${number}`} title={topic.title}>
+      <PageHeader
+        label={`${module.name} · topic ${number}`}
+        title={topic.title}
+      >
         {topic.summary}
       </PageHeader>
       <div className="-mt-8 mb-10">
@@ -77,18 +104,36 @@ export default async function TopicPage({ params }: PageProps<"/learn/[domain]/[
         </section>
       )}
 
-      <section className="border border-graphite bg-carbon p-10 text-center">
-        <BraceBuddy expression="deadpan" className="mx-auto h-20 w-auto" />
-        <h2 className="mt-6 text-2xl">
-          {topic.status === "drafting" ? "This lesson is being written." : "This lesson is not written yet."}
-        </h2>
-        <p className="mx-auto mt-2 max-w-md text-slate">
-          Each lesson will have a short text explanation, a video, and questions to check you
-          understood. Until then, use the order above to see what comes next.
-        </p>
-      </section>
+      {Lesson ? (
+        <article className="max-w-2xl">
+          {topic.status !== "published" && (
+            <p className="mb-6 border border-ice p-3 font-mono text-sm text-ice">
+              Draft preview. This lesson is not reviewed and is not on the live
+              site.
+            </p>
+          )}
+          <Lesson />
+        </article>
+      ) : (
+        <section className="border border-graphite bg-carbon p-10 text-center">
+          <BraceBuddy expression="deadpan" className="mx-auto h-20 w-auto" />
+          <h2 className="mt-6 text-2xl">
+            {topic.status === "drafting" || topic.status === "reviewed"
+              ? "This lesson is being written."
+              : "This lesson is not written yet."}
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-slate">
+            Each lesson will have a short text explanation, a video, and
+            questions to check you understood. Until then, use the order above
+            to see what comes next.
+          </p>
+        </section>
+      )}
 
-      <nav aria-label="Lesson order" className="my-10 grid gap-4 sm:grid-cols-2">
+      <nav
+        aria-label="Lesson order"
+        className="my-10 grid gap-4 sm:grid-cols-2"
+      >
         {previous ? (
           <Link
             href={`/learn/${domain.slug}/${previous.slug}`}

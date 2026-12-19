@@ -1,0 +1,57 @@
+## In one minute
+A computer keeps everything as rows of bits, each a 0 or a 1. A row of bits means nothing on its own. It means something only because people agreed on how to read it: a counting system for numbers, a scheme for negative numbers, and an encoding for text. This lesson covers the three you meet most: binary numbers, two's complement, and UTF-8.
+
+## Why you should care
+- **Bugs that look like magic.** Numbers that wrap around, text that turns into garbled symbols, and files that open wrongly are almost always a mismatch between how data was written and how it was read.
+- **Security.** Careless handling of text encoding has caused real vulnerabilities in widely used web servers.
+- **Everything built on top.** File formats, networking, and memory all assume you can think in bits and bytes.
+
+## How it works
+**Binary numbers.** Binary is a positional system with base 2. It uses two symbols, 0 and 1, and each digit is called a bit. Each place is worth twice the place to its right, so `1011` is 8 + 2 + 1, which is 11. Counting goes 0, 1, 10, 11, 100, 101, and decimal 15 is `1111`. Computers use binary because two states are straightforward to build with logic gates and hold up well against noise in the physical circuits. Eight bits make a byte.
+
+**Negative numbers.** Inside RAM and CPU registers there are only bits, so there is no minus sign. Instead, a scheme decides which bit patterns mean negative values. The four best-known are sign-magnitude, ones' complement, two's complement, and offset binary.
+
+- In sign-magnitude, the top bit is the sign and the rest is the size. In eight bits, 43 is `00101011` and -43 is `10101011`.
+- In ones' complement, a negative number is the positive one with every bit flipped.
+- Both of those have two zeros, +0 and -0, so checking whether something equals zero takes two comparisons.
+- Two's complement is the easiest to implement in hardware, and it is the representation used in most current processors. An 8-bit sign-magnitude number spans -127 to +127. The sources give -128 as the minimum for two's complement.
+
+**Text.** A character encoding gives each character a number, then defines how that number is stored as bytes. UTF-8 is the dominant one: as of 2026 almost every web page is sent as UTF-8. It stores each Unicode character in one to four bytes. The first 128 characters match ASCII and take one byte with the same value, so a plain English file is identical in ASCII and in UTF-8. Most Latin-script, Greek, Cyrillic, Hebrew and Arabic characters take two bytes. Most Chinese, Japanese and Korean characters take three. Emoji take four. UTF-8 is also self-synchronizing: from any position you can find where a character starts by backing up at most three bytes.
+
+**Where it breaks.** An overlong encoding writes a character in more bytes than it needs. For example, the character `?` (code point U+003F) normally uses one byte, but it could be written as two. A decoder that accepts this can be tricked: a security check that blocks the text `../` may not recognise the overlong form, which then gets decoded after the check. Vulnerabilities like this were found in products including Microsoft's IIS and Apache's Tomcat. The rule is that an overlong encoding is an error and must never be decoded.
+
+## Common misconceptions
+**"A computer stores the letter A."** It stores a number, and a convention that says that number means A. In ASCII and in UTF-8 the convention happens to be the same for the first 128 characters, which is why they work together.
+
+**"Negative numbers just have a minus bit."** That is sign-magnitude, which is one of four schemes and not the one most processors use. It has two zeros and a smaller range, which is part of why two's complement won.
+
+## Try it yourself
+About 25 minutes. You need Python and nothing else.
+
+1. Run this and predict each line first:
+
+```python
+print(bin(11))
+print(int("1011", 2))
+print(format(-43 & 0xFF, "08b"))
+
+for ch in ["A", "é", "桁", "😀"]:
+    data = ch.encode("utf-8")
+    print(ch, len(data), [format(b, "08b") for b in data])
+```
+
+2. You should see `0b1011`, then `11`, then `11010101`, which is -43 written in 8 bits. Then `A` takes 1 byte, `é` takes 2, `桁` takes 3 and the emoji takes 4.
+3. Check the three bytes for `桁` against the example in the source: `11100110 10100001 10000001`.
+4. Now run `bytes([0xC0, 0xBF]).decode("utf-8")`. Python raises an error. That is the safe behaviour for an overlong encoding.
+
+## Going further
+(General background, not from our sources.) To negate a number in two's complement you flip all the bits and add one. Hexadecimal is used as a shorthand for binary, because one hex digit is exactly four bits. Decimals such as 0.1 use yet another layout called floating point. Search for "floating point representation" and "endianness" to continue.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Why do computers use binary?", options: ["Decimal numbers cannot be stored", "Two states are straightforward to build with logic gates and resist noise", "Binary numbers are always shorter"], answer: 1, why: "Two electrical states are simple to implement reliably in circuits." },
+  { q: "What is 1011 in decimal?", options: ["9", "11", "13"], answer: 1, why: "8 + 0 + 2 + 1 is 11." },
+  { q: "Which representation of negative integers do most current processors use?", options: ["Sign-magnitude", "Ones' complement", "Two's complement"], answer: 2, why: "Two's complement is easiest to implement in hardware and has a single zero." },
+  { q: "How many bytes does UTF-8 use for a plain English letter?", options: ["One", "Two", "Four"], answer: 0, why: "The first 128 characters match ASCII and use a single byte." },
+  { q: "What should a UTF-8 decoder do with an overlong encoding?", options: ["Decode it normally", "Treat it as an error and reject it", "Convert it to ASCII"], answer: 1, why: "Accepting it can let text slip past security checks." },
+]} />

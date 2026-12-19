@@ -1,0 +1,57 @@
+## In one minute
+A processor only understands machine code: a very simple language of numbered instructions. Anything written in a friendlier language has to be translated. A compiler translates the whole program ahead of time, usually into machine code. An interpreter runs the program without converting it to machine code first. Many real systems blend the two, translating to a compact form called bytecode and then interpreting it or compiling it just in time.
+
+## Why you should care
+- **Every language you use is one of these.** Knowing which approach it takes explains its speed, its error messages and how you ship it.
+- **Interviews.** "Compiled versus interpreted" is a standard question, and the honest answer is more interesting than the textbook one.
+- **Tooling.** Build steps, bundlers and transpilers all make sense once you know a compiler is just a translator.
+
+## How it works
+**Machine code.** Machine code is data that controls a CPU directly. A program is mostly a long sequence of instructions: load a value from memory into a register, do arithmetic, jump to another instruction. Each CPU family has its own instruction set, such as x86 or ARM, and machine code for one family generally does not run on another. Assembly language is a readable form that maps almost one-to-one onto machine code. For example, the mnemonic NOP is the opcode 0x90 on x86. Writing machine code by hand is tedious and error-prone, so people write in assembly or, much more often, in a high-level language.
+
+**Compilers.** A compiler translates code from a source language into a target language. Usually that means a high-level language down to assembly, object code or machine code, which produces an executable. Along the way it may run several phases: preprocessing, lexical analysis, parsing, semantic analysis, conversion to an intermediate representation, optimization and code generation. There are variants too: cross-compilers produce code for a different CPU or operating system, decompilers go from low-level back to high-level, and source-to-source compilers, often called transpilers, translate between high-level languages. The word compiler was coined by Grace Hopper's team in 1952.
+
+**Interpreters.** An interpreter executes code without first compiling it to machine code. Some run the source directly. Others first translate it into bytecode and run that. The big advantage is portability: the same code runs on any platform that has a compatible interpreter, instead of needing a separate executable for each one. The cost is interpretive overhead. The interpreter executes several machine instructions for each operation, and it has to look up variables again and again at run time. In return, the edit-build-run cycle is shorter, which can matter more than speed when you are prototyping.
+
+**Hybrids.** Java and .NET translate to bytecode and may then compile it to machine code just in time, called JIT compilation. That can reach native speed after a one-time startup cost. In theory any language can be used with either approach, though in practice most are used with one.
+
+## Common misconceptions
+**"A language is either compiled or interpreted."** It is the implementation that compiles or interprets, not the language itself, and many sit in between. Interpreters may run bytecode, and hybrids compile bytecode just in time.
+
+**"Compiled always beats interpreted."** Native code tends to run faster, but faster development can outweigh faster execution, especially while prototyping. The sources give no speed figures, so be wary of anyone quoting one.
+
+## Try it yourself
+About 25 minutes with Python.
+
+1. Run this and predict whether it prints 14:
+
+```python
+import dis
+
+src = "total = 2 + 3 * 4\nprint(total)"
+
+code = compile(src, "<demo>", "exec")
+dis.dis(code)
+exec(code)
+
+def add(a, b):
+    return a + b
+
+print(add.__code__.co_code.hex())
+```
+
+2. You should see a short list of bytecode instructions, then 14, then a string of hex digits.
+3. Notice that 2 + 3 * 4 was already worked out into 14 during the compile step. The interpreter had no arithmetic left to do. A small compiler phase, inside a language people call interpreted.
+4. Run `dis.dis(add)` and read the instructions for a + b. The exact listing depends on your Python version.
+
+## Going further
+(General background, not from our sources.) Python translates your source to bytecode and then interprets that, so the plain answer to "is Python compiled or interpreted?" is both, in a sense. TypeScript to JavaScript is a source-to-source translation. Reading and decompiling machine code is a standard skill in reverse engineering and security work.
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a compiler do?", options: ["Runs source code line by line", "Translates a program from a source language to a target language, usually machine code", "Deletes unused files"], answer: 1, why: "A compiler translates code, typically producing an executable." },
+  { q: "How does an interpreter differ from a compiler?", options: ["It executes code without first converting it to machine code", "It only works on assembly", "It always runs faster"], answer: 0, why: "An interpreter executes the program directly, sometimes via bytecode." },
+  { q: "What is bytecode?", options: ["A compact intermediate form run by an interpreter or virtual machine", "Another name for machine code", "A kind of encryption"], answer: 0, why: "Bytecode sits between source and machine code and is run by a virtual machine or interpreter." },
+  { q: "What does just-in-time compilation do?", options: ["Compiles everything before shipping", "Translates to machine code while the program runs", "Removes the need for a CPU"], answer: 1, why: "JIT compiles at run time, which can reach native speed after a startup cost." },
+  { q: "Why does machine code differ between CPU families?", options: ["Each family has its own instruction set, such as x86 or ARM", "Because of different monitors", "It does not differ"], answer: 0, why: "The instruction set defines the CPU's interface, so code for one family generally does not run on another." },
+]} />

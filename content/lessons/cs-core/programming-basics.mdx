@@ -1,0 +1,71 @@
+## In one minute
+Almost every program is built from three ideas. A variable is a name attached to a value. A data type says what kind of value it is and what you can do with it. Control flow decides which statement runs next, using choices, repeats and jumps. Languages look different on the surface, but these three ideas show up in all of them.
+
+## Why you should care
+- **Reading any code.** When you meet a new language, the first questions are always how it names things, what types it has, and how it branches and loops.
+- **Debugging.** Many bugs are a variable that was never set, a name that points where you did not expect, or a number that overflowed.
+- **Everything later.** Functions, memory and algorithms are all expressed with these three ideas.
+
+## How it works
+**Variables.** A variable is a name paired with a value. In many languages you can picture it as a named container for some bits. In languages such as Python and Ruby it is more accurate to say a name is associated with a value, and the runtime handles the memory. The name lets you use a value without knowing exactly what it is, and the value can change as the program runs. Several names can refer to the same storage, which is called aliasing: if the names `total_count` and `r` point at the same place and you set `r` to 2009, reading `total_count` also gives 2009.
+
+**Scope and lifetime.** Scope is where in the code a name can be used. Lifetime, which the sources call extent, is when the variable actually holds a meaningful value. A local variable exists only inside its function: it comes into being when the function is called and disappears when the function returns. A global variable can be used anywhere. Reading a variable that was never given a value is a classic bug.
+
+**Types.** A data type is a set of possible values, the operations allowed on them, and often how they are stored. Most languages provide integers, floating-point numbers (which approximate real numbers), characters and Booleans. The same word can mean different things in different languages. Python's `int` is arbitrary-precision, Java's `int` is a 32-bit integer that wraps around on overflow, and Rust's `i32` panics on overflow in debug mode. A type system uses types to check that a program is correct.
+
+**Control flow.** Code normally runs one statement after another. A control flow command moves execution somewhere else. The main kinds are:
+
+- **Conditionals:** if-then-else chooses a path from a Boolean expression. A switch chooses by matching a value.
+- **Loops:** the loop body runs again after a jump back to an earlier point.
+- **Function calls:** execution jumps to the function, and returns to the caller when it ends.
+- **Jumps:** goto moves unconditionally to another point. Many computer scientists, including Dijkstra, have considered it harmful.
+
+Underneath, these are all instructions that change the program counter, the same register you met in the instruction cycle.
+
+## Common misconceptions
+**"A variable is the same as a variable in maths."** The sources say they do not directly correspond. A mathematical variable is abstract and has no storage location. A programming variable is tied to storage and its value can change as the program runs.
+
+**"An int is an int in every language."** Not so. The same name has different ranges and different overflow behaviour in Python, Java and Rust, so check your language's rules.
+
+## Try it yourself
+About 25 minutes with Python.
+
+1. Run this, and predict each output first:
+
+```python
+a = [1, 2, 3]
+b = a
+b.append(4)
+print(a)
+
+print(type(5), type(5.0), type("5"), type(True))
+print(2 ** 100)
+
+x = "global"
+def f():
+    x = "local"
+    return x
+print(f(), x)
+
+for i in range(1, 6):
+    if i % 2 == 0:
+        print(i, "even")
+    else:
+        print(i, "odd")
+```
+
+2. You should see `[1, 2, 3, 4]`, four type names, a very large number, `local global`, and five lines alternating odd and even.
+3. Change `b = a` to `b = list(a)` and rerun the first part. The aliasing disappears.
+4. Rewrite the loop with `while` and a counter, and notice that you now manage the counter yourself.
+
+## Going further
+(General background, not from our sources.) Languages differ on whether you declare types in advance (static typing) or the type is worked out at run time (dynamic typing). Boolean tests can be combined with `and`, `or` and `not`. Recursion, a function that calls itself, is another way to repeat work. Search for those terms next.
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a variable?", options: ["A fixed number", "A name attached to a value that can change as the program runs", "A type of loop"], answer: 1, why: "It pairs a symbolic name with a stored value." },
+  { q: "What happens to a local variable when its function returns?", options: ["It becomes global", "It ceases to exist", "It keeps its value forever"], answer: 1, why: "Local variables exist only while their function is running." },
+  { q: "What is aliasing?", options: ["Two or more names for the same storage", "Converting a type", "Repeating a loop"], answer: 0, why: "Changing the value through one name changes what the others read." },
+  { q: "Why does int behave differently in Python and Java?", options: ["Types are defined by each language", "Java is slower", "Python has no integers"], answer: 0, why: "Python's int is arbitrary-precision, while Java's int is 32 bits and wraps on overflow." },
+  { q: "What does a loop do at the CPU level?", options: ["Copies memory", "Jumps the program counter back to an earlier instruction", "Stops the program"], answer: 1, why: "A conditional branch or jump re-runs the loop body." },
+]} />

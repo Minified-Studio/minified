@@ -1,0 +1,76 @@
+## In one minute
+A computer runs your program by repeating one small loop: fetch the next instruction from memory, decode it to see what it means, and execute it. The part of the machine that does this is the central processing unit, or CPU. Your program is nothing more than a long list of those tiny instructions, copied from slow permanent storage into fast temporary memory so the CPU can reach them quickly.
+
+## Why you should care
+- **Performance.** Programs run fast or slow largely depending on how often they wait on memory or storage. You cannot reason about that without knowing the difference between them.
+- **Debugging and security.** Crashes, infinite loops and many attacks come down to what the CPU was told to fetch and execute next.
+- **Everything later.** Compilers, operating systems, concurrency and caching all build on this loop. Almost every later topic assumes you have a picture of it.
+
+## How it works
+**The parts.** The CPU contains an arithmetic-logic unit (the ALU, which does maths and logic), registers (tiny, very fast storage slots inside the CPU) and a control unit that directs the other parts. Main memory, called RAM, holds the instructions and data currently in use. The CPU reaches it over a memory bus: it sends an address on one set of wires, then reads or writes data on another.
+
+**The loop.** The CPU repeats three stages from the moment it is powered on until it shuts down.
+
+1. **Fetch.** A register called the program counter holds the address of the next instruction. That address is sent to memory, the instruction comes back, the program counter moves on, and the instruction is held in an instruction register.
+2. **Decode.** The control unit reads the instruction and works out what operation it is and what data it needs.
+3. **Execute.** The right part does the work. The ALU might add two numbers, memory might be read or written, or a jump might change the program counter so that the next fetch comes from somewhere else.
+
+An `if` statement or a loop in your code ends up as an instruction that changes the program counter. That is how a program does anything other than run straight down a list.
+
+**Memory versus storage.** Memory (RAM) is fast and volatile, meaning it loses its contents when the power goes. Storage, such as an SSD or hard drive, is slower but keeps its contents. Access time per byte is measured in nanoseconds for memory and in milliseconds for storage, so a program is copied from storage into memory before it runs. When memory fills up, the operating system can move the least-used chunks to a file on storage and bring them back later. This is called virtual memory.
+
+**A worked trace.** Take a program of three instructions: load 5, add 3, print the result. The CPU fetches the first, decodes it as a load, and executes it by putting 5 in a register. It then fetches, decodes and executes the add, and the register now holds 8. Finally the print instruction shows 8. Three trips round the loop, and nothing else is happening.
+
+**Where the program comes from.** The first instruction cycle begins as soon as power is applied, from a start address fixed by the machine's design. That address points to startup code in read-only memory, which loads the operating system from storage into RAM so it can run.
+
+## Common misconceptions
+**"The computer runs my code directly."** The sources describe something plainer. The CPU executes the instructions of a program, simple operations such as arithmetic, reading and writing memory, and jumps, fetched one at a time. How the code you write ends up as those instructions is covered in a later topic on compilers and interpreters, so we leave it there for now.
+
+**"Memory and storage are the same thing."** In everyday speech people mix them up, but they are different. Memory (RAM) is fast and loses its contents without power, and the CPU reads instructions straight from it. Storage is slower, keeps its contents, and is not directly reachable by the CPU, which is why programs are copied into memory first.
+
+## Try it yourself
+Build a toy CPU in about 25 minutes. You need Python and nothing else. It is entirely safe.
+
+1. Create a file called `toycpu.py` with a program stored as a list of pairs, playing the part of memory:
+
+```python
+memory = [
+    ("LOAD", 5),
+    ("ADD", 3),
+    ("PRINT", None),
+    ("HALT", None),
+]
+```
+
+2. Below it, write the loop:
+
+```python
+pc, acc = 0, 0
+while True:
+    op, arg = memory[pc]
+    pc += 1
+    if op == "LOAD":
+        acc = arg
+    elif op == "ADD":
+        acc += arg
+    elif op == "PRINT":
+        print(acc)
+    elif op == "HALT":
+        break
+```
+
+3. Run it with `python toycpu.py`. You should see `8`.
+4. Add an instruction `("JUMP", 1)` that sets `pc = arg`, and a program that jumps back to an earlier instruction. Run it and stop it with Ctrl+C. You have just made a loop.
+5. Label each line of the loop as fetch, decode or execute.
+
+## Going further
+(General background, not from our sources.) Real CPUs overlap the stages of several instructions in a pipeline, so the loop you wrote runs many times at once. Real instructions are binary patterns, and the three stages take several clock cycles. To go deeper, search for the instruction set manual of a small architecture such as RISC-V, and for the classic RISC pipeline.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Which are the three stages of the instruction cycle, in order?", options: ["Load, store, print", "Fetch, decode, execute", "Read, write, compile"], answer: 1, why: "The CPU fetches an instruction, decodes it, then executes it, and repeats." },
+  { q: "What does the program counter hold?", options: ["The result of the last calculation", "The address of the next instruction", "The size of the program"], answer: 1, why: "It is a register holding the memory address of the next instruction to run." },
+  { q: "Why is a program copied from storage into memory before it runs?", options: ["Storage cannot hold programs", "The CPU cannot fetch directly from storage, and memory is far faster", "Memory is permanent"], answer: 1, why: "The CPU fetches from memory, which is reached in nanoseconds, while storage takes milliseconds." },
+  { q: "Which of these is volatile?", options: ["An SSD", "RAM", "A hard drive"], answer: 1, why: "RAM loses its contents when power is lost. Storage devices keep theirs." },
+  { q: "How does a loop in your code show up at the CPU level?", options: ["As an instruction that changes the program counter", "As extra memory", "As a second CPU"], answer: 0, why: "A jump or branch sets the program counter to an earlier address, so the next fetch repeats work." },
+]} />

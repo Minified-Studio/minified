@@ -1,0 +1,1162 @@
+{
+  "domains": [
+    {
+      "slug": "cs-core",
+      "name": "Computer science core",
+      "summary": "How computers work, and the data structures and algorithms behind every program.",
+      "startWith": "Start here if you are new, or preparing for coding interviews.",
+      "modules": [
+        {
+          "name": "How a computer thinks",
+          "summary": "What actually happens when code runs.",
+          "topics": [
+            {
+              "slug": "how-computers-work",
+              "title": "How a computer runs your code",
+              "summary": "CPU, memory and storage, and what happens between pressing run and seeing a result.",
+              "needs": [],
+              "status": "drafting"
+            },
+            {
+              "slug": "binary-and-data",
+              "title": "Binary and data representation",
+              "summary": "How numbers, text and images become bits.",
+              "needs": [],
+              "status": "drafting"
+            },
+            {
+              "slug": "programming-basics",
+              "title": "Variables, types and control flow",
+              "summary": "The building blocks every language shares.",
+              "needs": [],
+              "status": "drafting"
+            },
+            {
+              "slug": "functions-and-the-stack",
+              "title": "Functions and the call stack",
+              "summary": "How a program remembers where it was.",
+              "needs": [],
+              "status": "drafting"
+            },
+            {
+              "slug": "compilers-and-interpreters",
+              "title": "Compilers and interpreters",
+              "summary": "How source code turns into something a machine can run.",
+              "needs": [],
+              "status": "drafting"
+            }
+          ]
+        },
+        {
+          "name": "Measuring code",
+          "summary": "How to tell if a solution is any good.",
+          "topics": [
+            {
+              "slug": "big-o",
+              "title": "Big O notation",
+              "summary": "Describing how an algorithm slows down as its input grows.",
+              "needs": [],
+              "status": "drafting"
+            },
+            {
+              "slug": "time-space-tradeoffs",
+              "title": "Time and space trade-offs",
+              "summary": "Spending memory to save time, and the other way round.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Data structures",
+          "summary": "The shapes we keep data in.",
+          "topics": [
+            {
+              "slug": "arrays",
+              "title": "Arrays and dynamic arrays",
+              "summary": "The simplest structure, and why it is usually the right one.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "linked-lists",
+              "title": "Linked lists",
+              "summary": "Data stitched together by pointers, and when that helps.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "stacks-and-queues",
+              "title": "Stacks and queues",
+              "summary": "Last in first out, first in first out.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "hash-tables",
+              "title": "Hash tables",
+              "summary": "Near-instant lookup by key, and what happens on a collision.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "trees",
+              "title": "Trees and binary trees",
+              "summary": "Hierarchies, and how to walk them.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "binary-search-trees",
+              "title": "Binary search trees",
+              "summary": "Keeping data ordered so search stays fast.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "heaps",
+              "title": "Heaps and priority queues",
+              "summary": "Always having the biggest (or smallest) item at hand.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "graphs",
+              "title": "Graphs",
+              "summary": "Things and the connections between them.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "tries",
+              "title": "Tries",
+              "summary": "Trees for words, prefixes and autocomplete.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Algorithms",
+          "summary": "The standard moves for solving problems.",
+          "topics": [
+            {
+              "slug": "searching",
+              "title": "Searching and binary search",
+              "summary": "Finding things fast in sorted data.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "recursion",
+              "title": "Recursion",
+              "summary": "Solving a problem by solving a smaller copy of it.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "sorting",
+              "title": "Sorting",
+              "summary": "Merge sort, quicksort and why sorting is everywhere.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "graph-traversal",
+              "title": "Graph traversal: BFS and DFS",
+              "summary": "Two ways to explore everything reachable.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "shortest-paths",
+              "title": "Shortest paths",
+              "summary": "Dijkstra and the idea behind route finding.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "greedy-and-backtracking",
+              "title": "Greedy algorithms and backtracking",
+              "summary": "Making the best local choice, or trying and undoing.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "dynamic-programming",
+              "title": "Dynamic programming",
+              "summary": "Remembering sub-answers instead of recomputing them.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "bit-manipulation",
+              "title": "Bit manipulation",
+              "summary": "Working directly on the bits of a number.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "How machines run it",
+          "summary": "What the operating system does for your program.",
+          "topics": [
+            {
+              "slug": "processes-and-threads",
+              "title": "Processes and threads",
+              "summary": "How one machine does many things at once.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "concurrency",
+              "title": "Concurrency and race conditions",
+              "summary": "What goes wrong when two things touch the same data.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "memory-management",
+              "title": "Memory: stack, heap and virtual memory",
+              "summary": "Where your data lives while the program runs.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "garbage-collection",
+              "title": "Garbage collection and memory safety",
+              "summary": "Who frees memory, and what happens when nobody does.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "file-systems",
+              "title": "File systems",
+              "summary": "How a disk becomes folders and files.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Interview craft",
+          "summary": "Turning knowledge into a solved problem on the spot.",
+          "topics": [
+            {
+              "slug": "problem-solving",
+              "title": "How to approach a coding problem",
+              "summary": "Clarify, example, brute force, improve, test.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "communicating",
+              "title": "Thinking out loud",
+              "summary": "Showing your reasoning is half of the interview.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "software-engineering",
+      "name": "Software engineering",
+      "summary": "The tools and habits that turn code into software other people can rely on.",
+      "startWith": "Start here once you can write basic programs.",
+      "modules": [
+        {
+          "name": "Daily tools",
+          "summary": "What you use every working day.",
+          "topics": [
+            {
+              "slug": "command-line",
+              "title": "The command line",
+              "summary": "Doing things with text instead of clicks.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "git",
+              "title": "Git",
+              "summary": "Saving history, working in branches and undoing mistakes.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "pull-requests",
+              "title": "Branches, pull requests and code review",
+              "summary": "How teams change the same code safely.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "debugging",
+              "title": "Debugging",
+              "summary": "Finding out why it does not do what you meant.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "testing",
+              "title": "Testing",
+              "summary": "Unit, integration and why tests exist at all.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Building services",
+          "summary": "How programs talk to each other and keep data.",
+          "topics": [
+            {
+              "slug": "api",
+              "title": "APIs",
+              "summary": "How one program asks another to do something.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "json-and-serialization",
+              "title": "JSON and serialization",
+              "summary": "Turning data into text that can travel.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "sql-databases",
+              "title": "SQL and relational databases",
+              "summary": "Tables, queries and joins.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "indexes-and-transactions",
+              "title": "Indexes and transactions",
+              "summary": "Why some queries are fast, and how data stays correct.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "nosql",
+              "title": "NoSQL and when to use it",
+              "summary": "Documents, key-value stores and the trade-offs.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "caching",
+              "title": "Caching",
+              "summary": "Keeping answers close so you do not recompute them.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "queues-and-async",
+              "title": "Queues and async work",
+              "summary": "Doing slow things later, without making the user wait.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "idempotence",
+              "title": "Idempotence and retries",
+              "summary": "Making it safe to try the same thing twice.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "rate-limiting",
+              "title": "Rate limiting",
+              "summary": "Protecting a service from too many requests.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Shipping it",
+          "summary": "Getting code from your laptop to users.",
+          "topics": [
+            {
+              "slug": "docker",
+              "title": "Docker and containers",
+              "summary": "Packaging an app with everything it needs.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "ci-cd",
+              "title": "CI/CD",
+              "summary": "Testing and releasing automatically.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "cloud-basics",
+              "title": "Cloud basics",
+              "summary": "Renting servers, storage and services by the hour.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "kubernetes",
+              "title": "Kubernetes",
+              "summary": "Running many containers across many machines.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "observability",
+              "title": "Logs, metrics and traces",
+              "summary": "Seeing what a running system is doing.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Designing systems",
+          "summary": "Thinking about software at scale.",
+          "topics": [
+            {
+              "slug": "monolith-vs-microservices",
+              "title": "Monoliths and microservices",
+              "summary": "One big program or many small ones.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "scalability",
+              "title": "Scalability",
+              "summary": "What changes when ten users become ten million.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "consistency-and-cap",
+              "title": "Consistency, availability and the CAP theorem",
+              "summary": "What you give up when data lives on many machines.",
+              "needs": [
+                "networking/how-the-internet-works"
+              ],
+              "status": "planned"
+            },
+            {
+              "slug": "system-design",
+              "title": "How to approach a system design problem",
+              "summary": "A repeatable way to design something big on a whiteboard.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "design-patterns",
+              "title": "Design patterns and clean code",
+              "summary": "Reusable shapes for organizing code.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "webassembly",
+              "title": "WebAssembly",
+              "summary": "Running fast, portable code in the browser and beyond.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "networking",
+      "name": "Networking",
+      "summary": "How data gets from one machine to another, and what the web is built on.",
+      "startWith": "Start here to understand what happens when you open a website.",
+      "modules": [
+        {
+          "name": "How the internet works",
+          "summary": "The big picture before the details.",
+          "topics": [
+            {
+              "slug": "how-the-internet-works",
+              "title": "How the internet works",
+              "summary": "Devices, networks and the path a request takes.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "ip-addresses",
+              "title": "IP addresses",
+              "summary": "How every device on a network gets found.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "packets-and-routing",
+              "title": "Packets and routing",
+              "summary": "Why data is cut into pieces and how it finds its way.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "network-models",
+              "title": "The OSI and TCP/IP models",
+              "summary": "A layered way to think about networks.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Moving data reliably",
+          "summary": "The transport layer.",
+          "topics": [
+            {
+              "slug": "tcp",
+              "title": "TCP",
+              "summary": "Making an unreliable network behave reliably.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "udp",
+              "title": "UDP",
+              "summary": "Fast and careless, and why that is sometimes right.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "ports-and-sockets",
+              "title": "Ports and sockets",
+              "summary": "How one machine tells programs apart.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "The web",
+          "summary": "What happens when you open a website.",
+          "topics": [
+            {
+              "slug": "dns",
+              "title": "DNS",
+              "summary": "Turning a name into an address.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "http",
+              "title": "HTTP",
+              "summary": "The language browsers and servers speak.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "tls",
+              "title": "TLS and HTTPS",
+              "summary": "How a connection becomes private and trusted.",
+              "needs": [],
+              "status": "drafting"
+            },
+            {
+              "slug": "cookies-and-sessions",
+              "title": "Cookies and sessions",
+              "summary": "How a website remembers you.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "http2-and-http3",
+              "title": "HTTP/2, HTTP/3 and QUIC",
+              "summary": "Why the web protocol keeps changing.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "websockets",
+              "title": "WebSockets",
+              "summary": "Two-way, live connections.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "cdn",
+              "title": "CDNs",
+              "summary": "Serving content from somewhere near you.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "load-balancers",
+              "title": "Load balancers and reverse proxies",
+              "summary": "Spreading traffic across many servers.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Local networks",
+          "summary": "What happens inside your home or office.",
+          "topics": [
+            {
+              "slug": "ethernet-and-wifi",
+              "title": "Ethernet and Wi-Fi",
+              "summary": "How devices join a local network.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "dhcp-and-nat",
+              "title": "DHCP and NAT",
+              "summary": "How devices get addresses and share one public one.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "subnetting",
+              "title": "Subnets",
+              "summary": "Dividing a network into smaller ones.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "firewalls",
+              "title": "Firewalls",
+              "summary": "Deciding which traffic gets through.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "vpn",
+              "title": "VPNs",
+              "summary": "A private tunnel across a public network.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Looking inside",
+          "summary": "Seeing the network for yourself.",
+          "topics": [
+            {
+              "slug": "network-troubleshooting",
+              "title": "ping, traceroute and curl",
+              "summary": "The three commands that answer most questions.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "packet-capture",
+              "title": "Packet capture with Wireshark",
+              "summary": "Reading real traffic.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ai-ml",
+      "name": "AI and machine learning",
+      "summary": "From how a model learns to how language models and agents work.",
+      "startWith": "Start here to go from \"what is machine learning\" to building with models.",
+      "modules": [
+        {
+          "name": "Machine learning basics",
+          "summary": "The ideas everything else rests on.",
+          "topics": [
+            {
+              "slug": "what-is-ml",
+              "title": "What machine learning is",
+              "summary": "Programs that learn rules from examples.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "data-and-features",
+              "title": "Data, features and labels",
+              "summary": "What a model actually looks at.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "supervised-and-unsupervised",
+              "title": "Supervised and unsupervised learning",
+              "summary": "Learning with answers, and without them.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "training-and-inference",
+              "title": "Training and inference",
+              "summary": "Learning once, answering many times.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "overfitting",
+              "title": "Overfitting and evaluation",
+              "summary": "How to tell learning from memorizing.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "linear-regression",
+              "title": "Linear regression",
+              "summary": "The simplest model, and the template for the rest.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "gradient-descent",
+              "title": "Gradient descent",
+              "summary": "How a model improves itself, one step at a time.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Neural networks",
+          "summary": "Models built from layers of simple units.",
+          "topics": [
+            {
+              "slug": "neural-networks",
+              "title": "Neural networks",
+              "summary": "Neurons, layers and weights.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "backpropagation",
+              "title": "Backpropagation",
+              "summary": "How the error flows back to fix the weights.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "cnn-and-vision",
+              "title": "Convolutional networks and vision",
+              "summary": "How models learn to see.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "sequence-models",
+              "title": "Sequence models",
+              "summary": "Handling text and time, before transformers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "gpus",
+              "title": "GPUs and why AI needs them",
+              "summary": "Why graphics hardware trains models.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Language models",
+          "summary": "How a model reads and writes text.",
+          "topics": [
+            {
+              "slug": "tokenization",
+              "title": "Tokenization",
+              "summary": "Cutting text into pieces a model can use.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "embeddings",
+              "title": "Embeddings",
+              "summary": "Turning meaning into numbers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "attention",
+              "title": "Attention",
+              "summary": "How a model decides what to look at.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "transformers",
+              "title": "Transformers",
+              "summary": "The architecture behind modern language models.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "pretraining-and-scaling",
+              "title": "Pretraining and scaling",
+              "summary": "Where a language model's knowledge comes from.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "sampling-temperature",
+              "title": "Sampling and temperature",
+              "summary": "Why the same prompt can give different answers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "hallucination",
+              "title": "Hallucination",
+              "summary": "Why models state false things confidently.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Building with models",
+          "summary": "Putting a model to work.",
+          "topics": [
+            {
+              "slug": "prompting",
+              "title": "Prompting",
+              "summary": "Getting reliable behavior from instructions and examples.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "rag",
+              "title": "Retrieval-augmented generation (RAG)",
+              "summary": "Giving a model your own documents to answer from.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "vector-databases",
+              "title": "Vector databases",
+              "summary": "Searching by meaning instead of keywords.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "fine-tuning",
+              "title": "Fine-tuning",
+              "summary": "Adjusting a model for your task.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "quantization",
+              "title": "Quantization",
+              "summary": "Shrinking a model so it fits on smaller hardware.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "kv-cache",
+              "title": "The KV cache",
+              "summary": "Why generation gets faster by remembering.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "distillation",
+              "title": "Distillation",
+              "summary": "Teaching a small model from a big one.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "tool-calling",
+              "title": "Tool calling",
+              "summary": "Letting a model use software.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "ai-agents",
+              "title": "AI agents",
+              "summary": "Models that plan, act and check their own work.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "llm-evaluation",
+              "title": "Evaluating language models",
+              "summary": "Measuring a model beyond \"it seems fine\".",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Beyond the basics",
+          "summary": "Ideas that show up in the news.",
+          "topics": [
+            {
+              "slug": "mixture-of-experts",
+              "title": "Mixture of experts",
+              "summary": "Using only part of a model for each request.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "speculative-decoding",
+              "title": "Speculative decoding",
+              "summary": "Guessing ahead to generate faster.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "reinforcement-learning",
+              "title": "Reinforcement learning",
+              "summary": "Learning from reward instead of examples.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "diffusion-models",
+              "title": "Diffusion models",
+              "summary": "How image and video generators work.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "local-models",
+              "title": "Running models locally",
+              "summary": "What it takes to run a model on your own machine.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "cybersecurity",
+      "name": "Cybersecurity",
+      "summary": "How systems get attacked, and how to build and run them so they hold up.",
+      "startWith": "Start here to understand the news about breaches and what to do about them.",
+      "modules": [
+        {
+          "name": "Foundations",
+          "summary": "The way security people think.",
+          "topics": [
+            {
+              "slug": "cia-triad",
+              "title": "Confidentiality, integrity and availability",
+              "summary": "The three things security protects.",
+              "needs": [
+                "networking/how-the-internet-works"
+              ],
+              "status": "planned"
+            },
+            {
+              "slug": "threat-modeling",
+              "title": "Threat modeling",
+              "summary": "Asking who would attack, how, and what they would get.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "attack-surface",
+              "title": "Attack surface and least privilege",
+              "summary": "Fewer doors, and fewer keys.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Identity and access",
+          "summary": "Proving who you are.",
+          "topics": [
+            {
+              "slug": "passwords-and-hashing",
+              "title": "Passwords and hashing",
+              "summary": "How passwords should be stored, and how they get cracked.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "mfa",
+              "title": "Multi-factor authentication",
+              "summary": "Why a second proof matters.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "oauth",
+              "title": "OAuth and single sign-on",
+              "summary": "Logging in with another service, safely.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "jwt",
+              "title": "JSON Web Tokens",
+              "summary": "A signed note that says who you are.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "phishing",
+              "title": "Phishing and social engineering",
+              "summary": "Attacks on people, not machines.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Cryptography basics",
+          "summary": "The tools underneath.",
+          "topics": [
+            {
+              "slug": "symmetric-and-asymmetric",
+              "title": "Symmetric and asymmetric encryption",
+              "summary": "One shared key, or a public and private pair.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "hashing-and-signatures",
+              "title": "Hashing and digital signatures",
+              "summary": "Proving data was not changed, and who sent it.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "certificates-and-pki",
+              "title": "Certificates and PKI",
+              "summary": "How we know a key belongs to who it claims.",
+              "needs": [
+                "networking/tls"
+              ],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Application security",
+          "summary": "How web apps get broken.",
+          "topics": [
+            {
+              "slug": "owasp-top-10",
+              "title": "The OWASP Top 10",
+              "summary": "The most common ways web apps fail.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "sql-injection",
+              "title": "SQL injection",
+              "summary": "Tricking a database into running an attacker's query.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "xss-and-csrf",
+              "title": "XSS and CSRF",
+              "summary": "Making a browser act for the attacker.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "secrets-management",
+              "title": "Secrets management",
+              "summary": "Keeping keys and passwords out of code.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "supply-chain-attacks",
+              "title": "Supply chain attacks",
+              "summary": "Attacking the software you depend on.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "prompt-injection",
+              "title": "Prompt injection",
+              "summary": "Tricking an AI model with text.",
+              "needs": [
+                "ai-ml/tool-calling"
+              ],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Attacks and defense",
+          "summary": "What happens on real systems.",
+          "topics": [
+            {
+              "slug": "malware-and-ransomware",
+              "title": "Malware and ransomware",
+              "summary": "What they do and how they spread.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "vulnerabilities-and-cves",
+              "title": "Vulnerabilities, CVEs and zero-days",
+              "summary": "How flaws are found, named and patched.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "privilege-escalation",
+              "title": "Privilege escalation and lateral movement",
+              "summary": "What an attacker does after getting in.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "network-security",
+              "title": "Network security",
+              "summary": "Segmentation, monitoring and intrusion detection.",
+              "needs": [
+                "networking/firewalls"
+              ],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Response",
+          "summary": "When something has gone wrong.",
+          "topics": [
+            {
+              "slug": "incident-response",
+              "title": "Incident response",
+              "summary": "Contain, investigate, recover.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "logging-and-detection",
+              "title": "Logging and detection",
+              "summary": "Seeing an attack while it is happening.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "reading-a-postmortem",
+              "title": "Reading a postmortem",
+              "summary": "Learning from other people's incidents.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

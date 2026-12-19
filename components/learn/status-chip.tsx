@@ -3,6 +3,7 @@ import { statusLabel, type TopicStatus } from "@/lib/curriculum";
 const style: Record<TopicStatus, string> = {
   planned: "border-graphite text-slate",
   drafting: "border-ice text-ice",
+  reviewed: "border-ice text-ice",
   published: "border-lime text-lime",
 };
 

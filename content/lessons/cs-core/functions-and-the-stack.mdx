@@ -1,0 +1,66 @@
+## In one minute
+A function is a named, reusable chunk of code. When one function calls another, the computer has to remember where to come back to. It does this with a structure called the call stack: each call pushes a note, the return address, onto the top, and finishing a call removes it. That one mechanism explains why functions work, why a function can call itself, and why a function that never stops calling itself crashes the program.
+
+## Why you should care
+- **Reading error messages.** A stack trace is a printout of the call stack at the moment something went wrong. Understanding it makes debugging faster.
+- **Recursion.** Many algorithms call themselves. Knowing what that costs tells you when it is safe.
+- **Crashes.** A stack overflow is one of the most common ways programs fail, and one of the easiest to cause by accident.
+
+## How it works
+**Why functions exist.** A function, also called a procedure, subroutine or method, is a callable unit with a clear interface that can be used many times. The main purpose is to break a large problem into smaller pieces that are easier to think about, give those pieces names, and reuse them. Early computers had no call instruction, so programmers copied the call sequence into every place it was needed. Subroutines saved memory, which was scarce, and let the same code serve many programs.
+
+**The call stack.** Imagine a pile of notes. When code calls a function, the address of the instruction after the call, called the return address, is pushed on top of the pile. When the function finishes, its note is popped and execution continues from that address. If the function calls another function, another note goes on top. The pile grows and shrinks as the program runs. Because each call has its own note, the same function can be called from many places, and it can even call itself: recursion works automatically.
+
+**Locals and parameters.** The stack usually holds more than return addresses. Each call also gets space for its local variables and, when there are many, its parameters. Making room is as quick as moving the top of the stack. Each call has its own separate space, and its local variables disappear when it returns. This is what the scope rules from the last topic look like inside the machine.
+
+**When the stack runs out.** The call stack has a limited size, often fixed when the program starts. If a program uses more than is available, a stack overflow occurs, and the program usually crashes. The most common cause is excessively deep or infinite recursion, where a function keeps calling itself without stopping. The other main cause is a very large local variable, such as a huge array declared inside a function. Programs with several threads usually have less stack space per thread, which makes overflows more likely.
+
+**Ways around it.** A recursive function can be rewritten as a loop that keeps its own stack of values. Some compilers and languages also offer tail-call optimization, which lets one form of recursion, tail recursion, run without using extra stack space.
+
+## Common misconceptions
+**"Calling a function just runs its code."** Behind the scenes, the call also records where to return to, usually along with locals and parameters. That bookkeeping is the call stack, and it is what lets a function be called from many places.
+
+**"Recursion costs nothing."** Each active call takes stack space. Deep or infinite recursion can use all of it, and the program then crashes with a stack overflow.
+
+## Try it yourself
+About 25 minutes with Python.
+
+1. Run this and predict the output first:
+
+```python
+import traceback
+
+def countdown(n):
+    if n == 0:
+        print("liftoff")
+        traceback.print_stack()
+        return
+    print(n)
+    countdown(n - 1)
+
+countdown(3)
+
+def forever(n):
+    return forever(n + 1)
+
+try:
+    forever(0)
+except RecursionError as e:
+    print("stack ran out:", e)
+```
+
+2. You should see 3, 2, 1 and liftoff. The printout below liftoff lists `countdown` four times, once for each active call. That is the call stack, on screen.
+3. After that, Python reports that the runaway `forever` function exceeded its maximum recursion depth. That is its safe version of a stack overflow.
+4. Rewrite `countdown` as a `while` loop. There is no stack growth at all.
+
+## Going further
+(General background, not from our sources.) The stack trace in an error message is a printout of the call stack. Debuggers let you click through each frame and inspect its local variables. Attacks that overwrite return addresses on the stack are a well-known class of security bug, so search for "stack buffer overflow" if you are curious. Python raises `RecursionError` before the real stack runs out, while other languages crash.
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is the main purpose of the call stack?", options: ["To store files", "To keep track of where each active function should return to", "To make code run faster"], answer: 1, why: "Each call pushes a return address so control can come back when the function finishes." },
+  { q: "What happens to the stack when a function returns?", options: ["Its entry is popped and control resumes at the return address", "The whole stack is cleared", "Nothing changes"], answer: 0, why: "Finishing a call pops its entry and execution continues after the call." },
+  { q: "Why does recursion work with a call stack?", options: ["Each call gets its own entry on the stack", "Recursion needs no memory", "The CPU has a special recursion instruction"], answer: 0, why: "A function calling itself simply stacks up one entry per activation." },
+  { q: "Which is a common cause of stack overflow?", options: ["Using too many variables in the heap", "Infinite or very deep recursion", "Using a loop"], answer: 1, why: "Each active call uses stack space, and endless calls use all of it." },
+  { q: "What happens to a function's local variables when it returns?", options: ["They are saved forever", "Their space is released and the values are lost", "They become global"], answer: 1, why: "Local data lives in the call's stack space, which disappears on return." },
+]} />

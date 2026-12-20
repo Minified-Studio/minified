@@ -1,0 +1,82 @@
+## In one minute
+A logic gate is a small circuit that takes one or more binary inputs, each a 1 or a 0, and produces one binary output by a fixed rule. The rules come from Boolean algebra, a branch of maths where the only values are true and false and the only basic operations are AND, OR and NOT. Gates can be chained, with the output of one feeding the input of the next, and that chaining is how multiplexers, registers, arithmetic units and memory are built, all the way up to a microprocessor.
+
+<Flow title="From switches to a processor" nodes={[{ label: "Bit", sub: "1 or 0" }, { label: "Gate", sub: "one rule" }, { label: "Circuit", sub: "adder, mux, register" }, { label: "Processor", sub: "100 million+ gates" }]} hot={1} caption="Each step is built only from the step before it." />
+
+## Why you should care
+- **Every condition you write.** The `&&`, `||` and `!` in an `if` statement are the same AND, OR and NOT that gates implement.
+- **Understanding hardware.** An arithmetic logic unit (ALU), the part of a processor that does arithmetic, and a multiplexer, which picks one of two inputs, are both made of gates.
+- **Theory and tools.** Boolean formulas lead to the satisfiability problem (SAT), the first problem shown to be NP-complete, and chip design tools rely on compact representations of Boolean functions.
+
+## How it works
+**Values and operations.** Boolean algebra differs from ordinary algebra in two ways. Its variables hold truth values, written 1 and 0, and its operators are conjunction (AND), disjunction (OR) and negation (NOT). These three are the basic operations. Negation plus either AND or OR is enough, because De Morgan's laws let you express one in terms of the other.
+
+**The seven basic gates.** The basic gates are NOT, AND, OR, NAND (AND followed by NOT), NOR (OR followed by NOT), XOR (exclusive OR, true when exactly one input is true) and XNOR (the negation of XOR). Each can be described by a truth table, which lists the output for every combination of inputs. Look at NAND: it outputs 0 only when both inputs are 1.
+
+<Table title="The three basic operations" columns={["A", "B", "AND", "OR", "NAND", "XOR"]} rows={[[0, 0, 0, 0, 1, 0], [0, 1, 0, 1, 1, 1], [1, 0, 0, 1, 1, 1], [1, 1, 1, 1, 0, 0]]} hot={[3]} caption="Each column is one gate. NAND is the one that outputs 0 only when both inputs are 1." />
+
+**What gates are made of.** Most gates today are built from MOSFETs, a kind of transistor used as an electronic switch. The same logic can be built from diodes, vacuum tubes or relays, and even from fluids, light or mechanical parts. The logic is the same whatever it is built from.
+
+**One gate is enough.** NAND is functionally complete: any Boolean expression can be rewritten using only NAND operations. The proof was published by Henry M. Sheffer in 1913. NOR has the same property. Step through how NAND builds the other gates:
+
+<Stepper title="Building gates from NAND" frames={[
+  { say: "A NAND gate outputs 0 only when both inputs are 1. Output for inputs 00, 01, 10, 11:", cells: { values: [1, 1, 1, 0], hot: [3], marks: { 0: "00", 1: "01", 2: "10", 3: "11" } } },
+  { say: "NOT: join the two inputs together, so NAND(x, x) is the opposite of x.", cells: { values: [1, 0], hot: [0, 1], marks: { 0: "x=0", 1: "x=1" } } },
+  { say: "AND: put a NOT after a NAND. Output for inputs 00, 01, 10, 11:", cells: { values: [0, 0, 0, 1], hot: [3], marks: { 0: "00", 1: "01", 2: "10", 3: "11" } } },
+  { say: "OR: NOT each input, then NAND the results. Output for inputs 00, 01, 10, 11:", cells: { values: [0, 1, 1, 1], hot: [1, 2, 3], marks: { 0: "00", 1: "01", 2: "10", 3: "11" } } },
+]} />
+
+**The history.** George Boole introduced his algebra in 1847 and set it out more fully in 1854. In the 1930s, Claude Shannon applied it to switching circuits, and Akira Nakashima and Victor Shestakov reached the same idea independently. That link, using electrical switches to implement logic, underlies every electronic digital computer.
+
+<Timeline title="How it got here" events={[{ when: "1847", what: "Boole introduces his algebra" }, { when: "1930s", what: "Shannon applies it to switching circuits" }, { when: "1963", what: "CMOS logic is developed at Fairchild" }]} />
+
+<Callout kind="warn" title="1 + 1">In Boolean algebra the values do not behave like ordinary integers. They behave like integers modulo 2, where addition acts as XOR, so 1 + 1 gives 0. The operation closer to "either" is OR.</Callout>
+
+## Common misconceptions
+**"Gates only exist as chips."** A gate is an idea first: a rule from inputs to one output. Chips are one way to build it. The sources list relays, vacuum tubes and mechanical gear-based gates too, such as in Babbage's analytical engine.
+
+**"You need all seven gates."** You do not. NAND on its own, or NOR on its own, can build every other gate. Real chips still use richer gates, such as AND-OR-invert, because they are simpler to build in MOSFETs than a chain of single gates.
+
+## Try it yourself
+About 20 minutes with Python.
+
+1. Save this as `gates.py`:
+
+```python
+def nand(a, b):
+    return 0 if a == 1 and b == 1 else 1
+
+def NOT(a):
+    return nand(a, a)
+
+def AND(a, b):
+    return NOT(nand(a, b))
+
+def OR(a, b):
+    return nand(NOT(a), NOT(b))
+
+def XOR(a, b):
+    m = nand(a, b)
+    return nand(nand(a, m), nand(b, m))
+
+print("a b  NOT AND OR XOR")
+for a in (0, 1):
+    for b in (0, 1):
+        print(a, b, "", NOT(a), "  ", AND(a, b), "  ", OR(a, b), "  ", XOR(a, b))
+```
+
+2. Run `python gates.py`. You should see four rows. For `1 1` the AND is 1 and the XOR is 0. For `0 1` the OR and the XOR are both 1.
+3. Predict first, then check: write `XNOR` using only `nand` and your own gates, then add a column for it. It should be the opposite of XOR in every row.
+4. Count the `nand` calls inside `XOR`. There are four, which matches the source: an XOR built from NAND uses four gates, with a delay three times that of a single NAND.
+
+## Going further
+(General background, not from our sources.) A gate has no memory: its output depends only on its current inputs. Memory is built by feeding outputs back into inputs, which is why you will meet the terms latch and flip-flop next. To go further, search for "half adder" and "full adder" to see arithmetic made from XOR and AND, "De Morgan's laws" for rewriting expressions, and "Karnaugh map" for simplifying circuits by hand. The NandGame, mentioned in the NAND logic article, lets you build a computer from NAND gates one level at a time.
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a logic gate do?", options: ["Stores a value permanently", "Maps binary inputs to a single binary output by a fixed rule", "Converts decimal numbers to binary", "Sends data over a network"], answer: 1, why: "A gate performs a Boolean function: binary inputs in, one binary output out." },
+  { q: "What does a NAND gate output when both inputs are 1?", options: ["1", "0", "It depends on the voltage", "Nothing, the inputs are invalid"], answer: 1, why: "NAND is AND followed by NOT, so it outputs 0 only when both inputs are 1." },
+  { q: "Why is NAND called a universal gate?", options: ["It is the fastest gate", "It is the only gate transistors can build", "Any Boolean expression can be built from NAND alone", "It has the most inputs"], answer: 2, why: "NAND is functionally complete: NOT, AND, OR and the rest can all be built from it." },
+  { q: "How do you build a NOT gate from a NAND gate?", options: ["Add a second NAND after it", "Join its two inputs together", "Leave one input at 0", "Swap its output wires"], answer: 1, why: "NAND(x, x) outputs the opposite of x." },
+  { q: "In Boolean algebra, what is 1 + 1 if addition is XOR?", options: ["2", "1", "0", "It is undefined"], answer: 2, why: "The values behave like integers modulo 2, so 1 + 1 gives 0." },
+]} />

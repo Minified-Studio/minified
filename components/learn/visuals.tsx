@@ -7,7 +7,7 @@
 const box = "border border-graphite bg-carbon";
 const label = "font-mono text-xs text-slate";
 
-function Figure({
+export function Figure({
   title,
   caption,
   children,
@@ -238,6 +238,116 @@ export function Timeline({
           </li>
         ))}
       </ol>
+    </Figure>
+  );
+}
+
+/** A table with optional highlighted rows. Use for truth tables, comparisons, small data. */
+export function Table({
+  columns,
+  rows,
+  hot = [],
+  title,
+  caption,
+}: {
+  columns: string[];
+  rows: (string | number)[][];
+  hot?: number[];
+  title?: string;
+  caption?: string;
+}) {
+  return (
+    <Figure title={title} caption={caption}>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left font-mono text-sm">
+          <thead>
+            <tr>
+              {columns.map((c) => (
+                <th key={c} className="border-b border-graphite px-3 py-2 text-xs font-normal text-slate">
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i} className={hot.includes(i) ? "text-lime" : ""}>
+                {r.map((cell, j) => (
+                  <td key={j} className="border-b border-graphite px-3 py-2">
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Figure>
+  );
+}
+
+/** Numbered step cards side by side. Four steps at most; keep each body to one short line. */
+export function Steps({
+  items,
+  title,
+  caption,
+}: {
+  items: { title: string; body?: string }[];
+  title?: string;
+  caption?: string;
+}) {
+  return (
+    <Figure title={title} caption={caption}>
+      <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((s, i) => (
+          <li key={s.title} className="border border-graphite p-4">
+            <span className="font-mono text-2xl text-lime">{String(i + 1).padStart(2, "0")}</span>
+            <p className="mt-2 font-display font-bold">{s.title}</p>
+            {s.body && <p className="mt-1 text-sm text-slate">{s.body}</p>}
+          </li>
+        ))}
+      </ol>
+    </Figure>
+  );
+}
+
+/** Horizontal bars to compare sizes or counts. hot lights one bar. value is on any scale; bars scale to the largest. */
+export function Bars({
+  bars,
+  hot,
+  unit,
+  title,
+  caption,
+}: {
+  bars: { label: string; value: number; note?: string }[];
+  hot?: number;
+  unit?: string;
+  title?: string;
+  caption?: string;
+}) {
+  const max = Math.max(...bars.map((b) => b.value), 1);
+  return (
+    <Figure title={title} caption={caption}>
+      <ul className="space-y-3">
+        {bars.map((b, i) => (
+          <li key={b.label}>
+            <div className="flex justify-between font-mono text-xs text-slate">
+              <span>{b.label}</span>
+              <span className={i === hot ? "text-lime" : ""}>
+                {b.value}
+                {unit ? ` ${unit}` : ""}
+                {b.note ? ` · ${b.note}` : ""}
+              </span>
+            </div>
+            <div className="mt-1 h-3 w-full bg-ink">
+              <div
+                className={`h-3 ${i === hot ? "bg-lime" : "bg-ice"}`}
+                style={{ width: `${Math.max((b.value / max) * 100, 1.5)}%` }}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
     </Figure>
   );
 }

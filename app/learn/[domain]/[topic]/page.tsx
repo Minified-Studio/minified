@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BraceBuddy } from "@/components/brand/brace-buddy";
+import { VideoSlot } from "@/components/learn/video-slot";
 import { StatusChip } from "@/components/learn/status-chip";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
@@ -105,7 +106,8 @@ export default async function TopicPage({
       )}
 
       {Lesson ? (
-        <article className="max-w-2xl">
+        <article className="max-w-3xl">
+          <VideoSlot video={topic.video} title={topic.title} />
           {topic.status !== "published" && (
             <p className="mb-6 border border-ice p-3 font-mono text-sm text-ice">
               Draft preview. This lesson is not reviewed and is not on the live

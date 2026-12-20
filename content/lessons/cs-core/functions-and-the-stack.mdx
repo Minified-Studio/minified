@@ -1,13 +1,17 @@
 ## In one minute
 A function is a named, reusable chunk of code. When one function calls another, the computer has to remember where to come back to. It does this with a structure called the call stack: each call pushes a note, the return address, onto the top, and finishing a call removes it. That one mechanism explains why functions work, why a function can call itself, and why a function that never stops calling itself crashes the program.
 
+<Stack title="Calling main, then draw, then drawLine" frames={[{ name: "drawLine()", detail: "running" }, { name: "draw()", detail: "waiting" }, { name: "main()", detail: "waiting" }]} hot={0} caption="Each call pushes a note. Finishing a call removes it." />
+
 ## Why you should care
 - **Reading error messages.** A stack trace is a printout of the call stack at the moment something went wrong. Understanding it makes debugging faster.
 - **Recursion.** Many algorithms call themselves. Knowing what that costs tells you when it is safe.
 - **Crashes.** A stack overflow is one of the most common ways programs fail, and one of the easiest to cause by accident.
 
 ## How it works
-**Why functions exist.** A function, also called a procedure, subroutine or method, is a callable unit with a clear interface that can be used many times. The main purpose is to break a large problem into smaller pieces that are easier to think about, give those pieces names, and reuse them. Early computers had no call instruction, so programmers copied the call sequence into every place it was needed. Subroutines saved memory, which was scarce, and let the same code serve many programs.
+**Why functions exist.** A function, also called a procedure, subroutine or method, is a callable unit with a clear interface. It breaks a big problem into named pieces that can be reused. Early computers had no call instruction, so programmers copied the call sequence everywhere it was needed; subroutines saved scarce memory.
+
+<Steps title="What a function gives you" items={[{ title: "Split", body: "a large problem becomes smaller pieces" }, { title: "Name", body: "each piece gets a name you can think with" }, { title: "Reuse", body: "the same code serves many callers" }]} />
 
 **The call stack.** Imagine a pile of notes. When code calls a function, the address of the instruction after the call, called the return address, is pushed on top of the pile. When the function finishes, its note is popped and execution continues from that address. If the function calls another function, another note goes on top. The pile grows and shrinks as the program runs. Because each call has its own note, the same function can be called from many places, and it can even call itself: recursion works automatically.
 
@@ -20,13 +24,17 @@ Watch a call stack grow and shrink as `main` calls `draw`, and `draw` calls `dra
   { say: "drawLine finishes. Its note is removed and draw carries on.", stack: [{ name: "draw()", detail: "running" }, { name: "main()", detail: "waiting" }] },
 ]} />
 
-**Locals and parameters.** The stack usually holds more than return addresses. Each call also gets space for its local variables and, when there are many, its parameters. Making room is as quick as moving the top of the stack. Each call has its own separate space, and its local variables disappear when it returns. This is what the scope rules from the last topic look like inside the machine.
+**Locals and parameters.** The stack also holds each call's local variables and, when there are many, its parameters. Making room is as quick as moving the top of the stack, and the locals vanish when the call returns.
 
-**When the stack runs out.** The call stack has a limited size, often fixed when the program starts. If a program uses more than is available, a stack overflow occurs, and the program usually crashes. The most common cause is excessively deep or infinite recursion, where a function keeps calling itself without stopping. The other main cause is a very large local variable, such as a huge array declared inside a function. Programs with several threads usually have less stack space per thread, which makes overflows more likely.
+<Stack title="One call, expanded" frames={[{ name: "return address", detail: "where to continue" }, { name: "parameters", detail: "when there are many" }, { name: "local variables", detail: "gone when it returns" }]} hot={0} />
+
+**When the stack runs out.** The call stack has a limited size. Use more than is available and you get a stack overflow, usually a crash.
+
+<Compare left={{ title: "Common cause: recursion", points: ["Excessively deep or infinite recursion", "A function keeps calling itself without stopping"] }} right={{ title: "Other cause: big locals", points: ["A huge array declared inside a function", "Threads usually get less stack each, so overflow is likelier"] }} />
 
 <Callout kind="warn" title="Stack overflow">A function that keeps calling itself with no stopping point keeps adding notes. The stack is limited, so the program crashes.</Callout>
 
-**Ways around it.** A recursive function can be rewritten as a loop that keeps its own stack of values. Some compilers and languages also offer tail-call optimization, which lets one form of recursion, tail recursion, run without using extra stack space.
+**Ways around it.** Rewrite the recursion as a loop that keeps its own stack of values, or use tail-call optimization where the compiler offers it.
 
 ## Common misconceptions
 **"Calling a function just runs its code."** Behind the scenes, the call also records where to return to, usually along with locals and parameters. That bookkeeping is the call stack, and it is what lets a function be called from many places.

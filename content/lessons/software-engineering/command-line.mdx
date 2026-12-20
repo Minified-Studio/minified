@@ -1,0 +1,84 @@
+## In one minute
+A command-line interface, or CLI, lets you control software by typing commands, each one a line of text. A program called a shell reads the line and runs what it names. Because commands are just text, you can save them in a file and run them again, and you can connect programs so that the output of one becomes the input of the next. It is older than the graphical desktop, and it is still how most servers and developer tools are driven.
+
+<Flow title="What happens when you press Enter" nodes={[{ label: "Terminal", sub: "the window you type in" }, { label: "Shell", sub: "reads the line" }, { label: "Program", sub: "does the work" }, { label: "Text output", sub: "printed back" }]} hot={1} caption="The shell sits between your typing and the program." />
+
+## Why you should care
+- **Servers.** Remote machines are commonly reached through a shell, often over Secure Shell, where there is no desktop at all.
+- **Automation.** A task you type once can be saved as a script and run on demand, which a series of mouse clicks cannot easily do.
+- **Developer tools.** Many tools have a CLI, and some features are only available there. In one example from the sources, MATLAB's graphical interface exposes only a subset of what its command line offers.
+
+## How it works
+**Three words that get mixed up.** The terminal emulator is the window that connects you to a shell. The shell is the command interpreter that reads and runs your commands. The command-line interface is the text style of interaction itself. People use the words loosely, but they are different things.
+
+<Table title="Three words that get mixed up" columns={["Word", "What it is"]} rows={[["Terminal emulator", "the window you type in"], ["Shell", "the interpreter that reads and runs the line"], ["CLI", "the text way of working"]]} />
+
+<Terminal title="A pipeline, line by line" lines={[{ text: "sort fruit.txt | uniq -c | sort -rn" }, { text: "2 apple", kind: "out" }, { text: "1 banana", kind: "out" }, { text: "1 cherry", kind: "out" }, { text: "done", kind: "ok" }]} caption="Each command passes its output to the next." />
+
+**Standard streams.** A program usually reads from a stream called standard input (stdin) and writes to one called standard output (stdout). Both carry plain text. This is what makes programs easy to combine.
+
+**Pipes.** A pipeline connects processes by their standard streams, so the output text of each is passed directly as input to the next. The second process starts while the first is still running, so they work at the same time. Douglas McIlroy championed the idea at Bell Labs, where it shaped Unix's philosophy of small tools that do one job.
+
+<Stepper title="A pipeline, step by step" frames={[
+  { say: "A file holds four lines of text.", cells: { values: ["banana", "apple", "cherry", "apple"] } },
+  { say: "sort puts the lines in order and passes them on.", cells: { values: ["apple", "apple", "banana", "cherry"], hot: [0, 1] } },
+  { say: "uniq -c collapses repeated neighbours and counts them.", cells: { values: ["2 apple", "1 banana", "1 cherry"], hot: [0] } },
+  { say: "Each program only read text and wrote text. The pipe did the joining.", flow: { nodes: [{ label: "sort", arrow: "text" }, { label: "uniq -c", arrow: "text" }, { label: "sort -rn" }], hot: 2 } },
+]} />
+
+**Scripts.** Many CLIs enable automation, since commands can be stored in a script file and used repeatedly. The script runs its commands as a group, as a single program.
+
+**A short history.** Before the command line, computers were programmed with switches and punched cards. The Compatible Time-Sharing System (CTSS) at MIT in 1961 introduced the first true command-line interpreter. In 1964 Louis Pouzin built the RUNCOM tool for Multics and coined the term shell. Ken Thompson wrote the first Unix shell at Bell Labs in 1971, and the Bourne shell followed in the late 1970s. Today bash is the default on most Linux systems, and zsh is the default on macOS since 10.15.
+
+<Timeline title="A short history" events={[{ when: "1961", what: "CTSS: the first true command-line interpreter" }, { when: "1964", what: "Pouzin builds RUNCOM and coins the term shell" }, { when: "1971", what: "Ken Thompson writes the first Unix shell" }, { when: "Late 1970s", what: "The Bourne shell" }]} />
+
+<Callout kind="note" title="Why .bashrc ends in rc">The rc in files such as .bashrc is a remnant of RUNCOM, the 1964 tool. The shell reads these files when it starts.</Callout>
+
+## Common misconceptions
+**"Terminal, shell and command line are the same thing."** The terminal emulator is the window, the shell is the interpreter that runs inside it, and the CLI is the text way of working. Strictly speaking, a shell is a command interpreter, and even the default Windows desktop counts as a shell, though it is not a command-line one.
+
+**"The command line is always faster."** The sources say a CLI needs fewer system resources and that experienced users often find options easier to reach. They also say it can be hard for new users to learn without manuals. They give no speed comparison.
+
+## Try it yourself
+About 20 minutes, on macOS, Linux or Windows with WSL or Git Bash.
+
+1. Open a terminal and run `echo $SHELL`. It prints the path of your shell. On a recent Mac it is `/bin/zsh`.
+2. Make a practice folder and a file:
+
+```sh
+mkdir demo && cd demo
+printf 'banana\napple\ncherry\napple\n' > fruit.txt
+```
+
+3. Run the pipeline from the stepper above:
+
+```sh
+sort fruit.txt | uniq -c | sort -rn
+```
+
+You should see `2 apple` on the first line, then `1 banana` and `1 cherry` in either order.
+
+4. Count the distinct fruits: `sort fruit.txt | uniq | wc -l`. The answer should be 3.
+5. Save a script. Put these lines in a file called `run.sh`:
+
+```sh
+#!/bin/sh
+echo "Files here:"
+ls | wc -l
+```
+
+Run it with `sh run.sh`. It should print `Files here:` and then 2, the two files in the folder.
+
+6. Change one command in the script and run it again. Notice that you did not retype anything else.
+
+## Going further
+(General background, not from our sources.) Most of these commands have a manual: type `man sort` to read it. The main commands to learn first are `pwd`, `ls`, `cd`, `cat`, `grep` and `man`. PowerShell, the main Windows shell, works on objects rather than plain text, so pipes there behave differently. Search for "Unix philosophy", "standard streams" and "shell scripting" next.
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is the shell?", options: ["The window you type in", "The program that reads and runs your commands", "A kind of file", "The keyboard driver"], answer: 1, why: "The shell is the command interpreter. The window is the terminal emulator." },
+  { q: "What does a pipe do?", options: ["Saves output to the cloud", "Passes the output text of one program as input to the next", "Runs a program faster", "Deletes temporary files"], answer: 1, why: "A pipeline chains processes by their standard streams: stdout of one becomes stdin of the next." },
+  { q: "Why can a CLI be automated more easily than a GUI?", options: ["Commands are text and can be stored in a script and rerun", "It uses less memory", "It has no errors", "It only runs on servers"], answer: 0, why: "Because commands are lines of text, they can be saved in a script file and run again as a group." },
+  { q: "Who coined the term shell, and for which system?", options: ["Ken Thompson, for Unix", "Louis Pouzin, for Multics", "Stephen Bourne, for Linux", "Bill Joy, for macOS"], answer: 1, why: "Pouzin coined the term shell in 1964 while working on Multics." },
+  { q: "Which statement do the sources support?", options: ["A CLI is always faster than a GUI", "A CLI needs fewer system resources but can be hard for new users", "A CLI cannot run scripts", "A CLI is only used on Linux"], answer: 1, why: "The sources give lower resource use and the learning difficulty, but no speed comparison." },
+]} />

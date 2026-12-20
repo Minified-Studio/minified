@@ -1,0 +1,77 @@
+## In one minute
+Linear algebra is the branch of mathematics about linear equations and linear maps, and how they are written down using vectors and matrices. A vector is an ordered list of numbers. A matrix is a rectangular grid of numbers. A few simple operations, adding vectors, scaling them, and the dot product, are enough to describe a surprising amount of geometry and computation. It is central to almost all areas of mathematics, and it is useful in many areas of computing.
+
+<Cells title="A vector is a list of numbers" values={[3, 1, 4]} marks={{ 0: "x", 1: "y", 2: "z" }} caption="A vector with three entries. Add two of them entry by entry, or multiply every entry by one scalar." />
+
+## Why you should care
+- **Geometry and graphics.** Lines, planes and rotations are defined with linear algebra, and matrices describe geometric transformations such as rotations.
+- **Big computations.** Many numerical problems are reduced to matrix computations, often on matrices with huge dimensions.
+- **Machine learning.** The sources do not mention it, but the notation you meet in introductions to machine learning is vectors, matrices and dot products. That is why this topic comes first on this path.
+
+## How it works
+**Vectors and scalars.** A vector space is a set of vectors with two operations. Vector addition takes two vectors and gives a third. Scalar multiplication takes a single number, the scalar, and a vector and gives a new vector. The elements can be tuples, sequences, functions, polynomials or matrices; linear algebra studies what they have in common.
+
+**Matrices.** A matrix is a rectangular array of numbers in rows and columns. A matrix with two rows and three columns is called a 2 x 3 matrix. One row makes a row vector, one column makes a column vector, and equal numbers of rows and columns make a square matrix.
+
+**The dot product.** The dot product takes two equal-length vectors and returns one number: multiply the matching entries, then add the results. Step through one:
+
+<Stepper title="Dot product of (1, 2, 3) and (4, 5, 6)" frames={[
+  { say: "Start with two vectors of the same length.", cells: { values: [1, 2, 3] } },
+  { say: "The second vector.", cells: { values: [4, 5, 6] } },
+  { say: "Multiply matching entries: 1 x 4, 2 x 5, 3 x 6.", cells: { values: [4, 10, 18], hot: [0, 1, 2] } },
+  { say: "Add the products: 4 + 10 + 18 = 32. One number comes out.", cells: { values: [32], hot: [0] } },
+]} />
+
+Geometrically, the dot product is the product of the two vectors' lengths and the cosine of the angle between them. Two orthogonal vectors have a dot product of zero. The length of a vector is the square root of its dot product with itself.
+
+**Matrices as machines.** In linear algebra, a matrix is used as a linear map: it takes a vector in and gives a vector out. Each entry of the output is the dot product of one row of the matrix with the input vector.
+
+<Flow title="A matrix acting on a vector" nodes={[{ label: "Vector in", sub: "(1, 0, 2)" }, { label: "Matrix", sub: "2 rows, 3 columns" }, { label: "Vector out", sub: "(7, 16)" }]} hot={1} caption="Each output entry is one row dotted with the input." />
+
+<Timeline title="A short history" events={[{ when: "1637", what: "Descartes introduces coordinates, and lines become equations" }, { when: "1848", what: "Sylvester introduces the word matrix" }, { when: "1856", what: "Cayley introduces matrix multiplication and the inverse" }, { when: "1888", what: "Peano gives the first modern definition of a vector space" }]} />
+
+<Callout kind="note" title="Zero or one?">Mathematics usually numbers matrix entries from 1. Many programming languages number array indexes from 0. When you move between a formula and code, shift every index by one.</Callout>
+
+## Common misconceptions
+**"A matrix is just a table."** It can be stored as one, but in linear algebra it is a linear map, something that transforms vectors, for instance by rotating them.
+
+**"All of this is only about vectors as arrows."** The elements of a vector space can be tuples, sequences, functions, polynomials or even matrices. Linear algebra studies what they share.
+
+## Try it yourself
+About 20 minutes with Python, no libraries needed.
+
+1. Save this as `la.py`:
+
+```python
+a = [1, 2, 3]
+b = [4, 5, 6]
+
+dot = sum(x * y for x, y in zip(a, b))
+print("dot:", dot)
+
+length = sum(x * x for x in a) ** 0.5
+print("length of a:", length)
+
+A = [[1, 2, 3],
+     [4, 5, 6]]      # a 2 x 3 matrix
+v = [1, 0, 2]
+out = [sum(r * c for r, c in zip(row, v)) for row in A]
+print("A times v:", out)
+```
+
+2. Run `python la.py`. You should see `dot: 32`, then `length of a: 3.7416573867739413`, then `A times v: [7, 16]`.
+3. Check the first result by hand: 1 x 4 + 2 x 5 + 3 x 6 = 32. Check the length: the square root of 14.
+4. Change `v` to `[0, 1, 0]` and predict the output before running (it picks out the middle column: `[2, 5]`).
+5. Find two vectors with a dot product of zero, for example `[1, 0]` and `[0, 5]`, and check they are orthogonal.
+
+## Going further
+(General background, not from our sources.) Machine learning models store data and parameters as vectors and matrices, and both training and prediction are mostly dot products and matrix multiplications, which is why libraries such as NumPy work on whole arrays at once. To go further, search for "matrix multiplication shape rules", "linear map", "eigenvalues and eigenvectors" and "NumPy dot".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is the dot product of (1, 2) and (3, 4)?", options: ["10", "11", "14", "(3, 8)"], answer: 1, why: "1 x 3 + 2 x 4 = 3 + 8 = 11, a single number." },
+  { q: "What does a dot product of zero tell you?", options: ["One vector is empty", "The vectors are orthogonal", "The vectors are equal", "The vectors are parallel"], answer: 1, why: "Orthogonal vectors have a dot product of zero." },
+  { q: "How many entries does a 2 x 3 matrix have?", options: ["5", "6", "8", "2"], answer: 1, why: "Two rows of three entries gives six." },
+  { q: "In linear algebra, what is a matrix used as?", options: ["A linear map that transforms vectors", "A list of file names", "A single number", "A kind of loop"], answer: 0, why: "Matrices are used as linear maps, for example describing rotations." },
+  { q: "What do the two operations of a vector space do?", options: ["Add two vectors, and multiply a vector by a scalar", "Sort a vector, and reverse it", "Divide vectors, and square them", "Copy a vector, and delete it"], answer: 0, why: "A vector space has vector addition and scalar multiplication." },
+]} />

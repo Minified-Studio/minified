@@ -17,8 +17,8 @@ export type Topic = {
   status: TopicStatus;
   /** Prerequisites outside the normal order, as "<domain>/<topic>". */
   needs: string[];
-  /** The video that teaches this, from one of the series (Dry Run, Postmortem, ...). */
-  video?: { series: Series["slug"]; youtubeId: string };
+  /** The videos for this topic. Set with: python tools/learn.py video TOPIC --long ID --short ID ... Shown at the top of the lesson. */
+  video?: { series?: Series["slug"]; youtubeId?: string; shorts?: string[] };
 };
 
 export type Module = { name: string; summary: string; topics: Topic[] };

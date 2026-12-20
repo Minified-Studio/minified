@@ -29,7 +29,7 @@
               "title": "Boolean logic and logic gates",
               "summary": "AND, OR, NOT and how gates turn them into hardware.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "building-an-adder",
@@ -743,7 +743,7 @@
               "title": "The command line",
               "summary": "Doing things with text instead of clicks.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "shell-scripting",
@@ -1382,7 +1382,7 @@
               "title": "How the internet works",
               "summary": "Devices, networks and the path a request takes.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "history-of-the-internet",
@@ -1776,7 +1776,7 @@
               "title": "Linear algebra for ML",
               "summary": "Vectors, matrices and what multiplication means.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "calculus-for-ml",
@@ -2304,7 +2304,7 @@
               "needs": [
                 "networking/how-the-internet-works"
               ],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "threat-modeling",

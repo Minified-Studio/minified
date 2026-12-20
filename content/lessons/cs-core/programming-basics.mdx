@@ -1,26 +1,36 @@
 ## In one minute
 Almost every program is built from three ideas. A variable is a name attached to a value. A data type says what kind of value it is and what you can do with it. Control flow decides which statement runs next, using choices, repeats and jumps. Languages look different on the surface, but these three ideas show up in all of them.
 
+<Steps title="Three ideas under every language" items={[{ title: "Variable", body: "a name attached to a value" }, { title: "Data type", body: "what kind of value, and what you can do with it" }, { title: "Control flow", body: "which statement runs next" }]} />
+
 ## Why you should care
 - **Reading any code.** When you meet a new language, the first questions are always how it names things, what types it has, and how it branches and loops.
 - **Debugging.** Many bugs are a variable that was never set, a name that points where you did not expect, or a number that overflowed.
 - **Everything later.** Functions, memory and algorithms are all expressed with these three ideas.
 
 ## How it works
-**Variables.** A variable is a name paired with a value. In many languages you can picture it as a named container for some bits. In languages such as Python and Ruby it is more accurate to say a name is associated with a value, and the runtime handles the memory. The name lets you use a value without knowing exactly what it is, and the value can change as the program runs. Several names can refer to the same storage, which is called aliasing: if the names `total_count` and `r` point at the same place and you set `r` to 2009, reading `total_count` also gives 2009.
+**Variables.** A variable is a name paired with a value. The value can change as the program runs. Several names can refer to the same storage, which is called aliasing.
 
-**Scope and lifetime.** Scope is where in the code a name can be used. Lifetime, which the sources call extent, is when the variable actually holds a meaningful value. A local variable exists only inside its function: it comes into being when the function is called and disappears when the function returns. A global variable can be used anywhere. Reading a variable that was never given a value is a classic bug.
+<Stepper title="Aliasing" frames={[
+  { say: "One name, one value.", cells: { values: [1], hot: [0], marks: { 0: "total_count" } } },
+  { say: "A second name, r, points at the same place.", cells: { values: [1], hot: [0], marks: { 0: "total_count, r" } } },
+  { say: "Set r to 2009.", cells: { values: [2009], hot: [0], marks: { 0: "total_count, r" } } },
+  { say: "Reading total_count now also gives 2009.", cells: { values: [2009], hot: [0], marks: { 0: "total_count" } } },
+]} />
 
-**Types.** A data type is a set of possible values, the operations allowed on them, and often how they are stored. Most languages provide integers, floating-point numbers (which approximate real numbers), characters and Booleans. The same word can mean different things in different languages. Python's `int` is arbitrary-precision, Java's `int` is a 32-bit integer that wraps around on overflow, and Rust's `i32` panics on overflow in debug mode. A type system uses types to check that a program is correct.
+**Scope and lifetime.** Scope is where in the code a name can be used. Lifetime, which the sources call extent, is when the variable holds a meaningful value.
 
-**Control flow.** Code normally runs one statement after another. A control flow command moves execution somewhere else. The main kinds are:
+<Compare left={{ title: "Local variable", points: ["Used only inside its function", "Appears when the function is called", "Disappears when it returns"] }} right={{ title: "Global variable", points: ["Can be used anywhere", "Reading one that was never given a value is a classic bug"] }} />
 
-- **Conditionals:** if-then-else chooses a path from a Boolean expression. A switch chooses by matching a value.
-- **Loops:** the loop body runs again after a jump back to an earlier point.
-- **Function calls:** execution jumps to the function, and returns to the caller when it ends.
-- **Jumps:** goto moves unconditionally to another point. Many computer scientists, including Dijkstra, have considered it harmful.
+**Types.** A data type is a set of possible values, the operations allowed on them, and often how they are stored. The same word can mean different things in different languages.
 
-Underneath, these are all instructions that change the program counter, the same register you met in the instruction cycle.
+<Table title="The word int" columns={["Language", "Name", "What happens at the limit"]} rows={[["Python", "int", "arbitrary precision, no limit"], ["Java", "int", "32 bits, wraps around on overflow"], ["Rust", "i32", "panics on overflow in debug mode"]]} />
+
+**Control flow.** Code normally runs one statement after another. A control flow command moves execution somewhere else.
+
+<Steps title="Four ways to move" items={[{ title: "Conditionals", body: "if-then-else chooses a path from a Boolean; switch matches a value" }, { title: "Loops", body: "jump back and run the body again" }, { title: "Function calls", body: "jump to the function, return when it ends" }, { title: "Jumps", body: "goto moves unconditionally; Dijkstra considered it harmful" }]} />
+
+<Callout kind="tip" title="It is all the program counter">Underneath, each of these is an instruction that changes the program counter, the same register you met in the instruction cycle.</Callout>
 
 ## Common misconceptions
 **"A variable is the same as a variable in maths."** The sources say they do not directly correspond. A mathematical variable is abstract and has no storage location. A programming variable is tied to storage and its value can change as the program runs.

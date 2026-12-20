@@ -1,19 +1,34 @@
 ## In one minute
 A processor only understands machine code: a very simple language of numbered instructions. Anything written in a friendlier language has to be translated. A compiler translates the whole program ahead of time, usually into machine code. An interpreter runs the program without converting it to machine code first. Many real systems blend the two, translating to a compact form called bytecode and then interpreting it or compiling it just in time.
 
+<Compare left={{ title: "Compiler", points: ["Translates the whole program ahead of time", "Usually into machine code: an executable", "Pays the cost once, before running"] }} right={{ title: "Interpreter", points: ["Runs the program without converting it to machine code first", "Same code runs on any platform that has the interpreter", "Pays interpretive overhead as it runs"] }} caption="Many real systems blend the two." />
+
 ## Why you should care
 - **Every language you use is one of these.** Knowing which approach it takes explains its speed, its error messages and how you ship it.
 - **Interviews.** "Compiled versus interpreted" is a standard question, and the honest answer is more interesting than the textbook one.
 - **Tooling.** Build steps, bundlers and transpilers all make sense once you know a compiler is just a translator.
 
 ## How it works
-**Machine code.** Machine code is data that controls a CPU directly. A program is mostly a long sequence of instructions: load a value from memory into a register, do arithmetic, jump to another instruction. Each CPU family has its own instruction set, such as x86 or ARM, and machine code for one family generally does not run on another. Assembly language is a readable form that maps almost one-to-one onto machine code. For example, the mnemonic NOP is the opcode 0x90 on x86. Writing machine code by hand is tedious and error-prone, so people write in assembly or, much more often, in a high-level language.
+**Machine code.** A CPU only understands machine code, and each CPU family has its own instruction set, such as x86 or ARM. Assembly language is a readable form that maps almost one-to-one onto it: the mnemonic NOP is the opcode 0x90 on x86. Hand-writing either is tedious, so people use high-level languages.
 
-**Compilers.** A compiler translates code from a source language into a target language. Usually that means a high-level language down to assembly, object code or machine code, which produces an executable. Along the way it may run several phases: preprocessing, lexical analysis, parsing, semantic analysis, conversion to an intermediate representation, optimization and code generation. There are variants too: cross-compilers produce code for a different CPU or operating system, decompilers go from low-level back to high-level, and source-to-source compilers, often called transpilers, translate between high-level languages. The word compiler was coined by Grace Hopper's team in 1952.
+<Layers title="From the language you write to the chip" layers={[{ label: "High-level language", sub: "what you write" }, { label: "Assembly", sub: "readable, almost one-to-one with machine code" }, { label: "Machine code", sub: "the CPU family's own instruction set" }]} hot={0} />
 
-**Interpreters.** An interpreter executes code without first compiling it to machine code. Some run the source directly. Others first translate it into bytecode and run that. The big advantage is portability: the same code runs on any platform that has a compatible interpreter, instead of needing a separate executable for each one. The cost is interpretive overhead. The interpreter executes several machine instructions for each operation, and it has to look up variables again and again at run time. In return, the edit-build-run cycle is shorter, which can matter more than speed when you are prototyping.
+**Compilers.** A compiler translates code from a source language into a target language, usually down to machine code, and may run several phases on the way.
 
-**Hybrids.** Java and .NET translate to bytecode and may then compile it to machine code just in time, called JIT compilation. That can reach native speed after a one-time startup cost. In theory any language can be used with either approach, though in practice most are used with one.
+<Stepper title="Inside a compiler" frames={[
+  { say: "Preprocessing: prepare the source text.", flow: { nodes: [{ label: "Preprocess" }, { label: "Lexing" }, { label: "Parsing" }, { label: "Semantics" }, { label: "IR and optimize" }, { label: "Code generation" }], hot: 0 } },
+  { say: "Lexical analysis: split the text into tokens.", flow: { nodes: [{ label: "Preprocess" }, { label: "Lexing" }, { label: "Parsing" }, { label: "Semantics" }, { label: "IR and optimize" }, { label: "Code generation" }], hot: 1 } },
+  { say: "Parsing: check the structure.", flow: { nodes: [{ label: "Preprocess" }, { label: "Lexing" }, { label: "Parsing" }, { label: "Semantics" }, { label: "IR and optimize" }, { label: "Code generation" }], hot: 2 } },
+  { say: "Semantic analysis: check the meaning.", flow: { nodes: [{ label: "Preprocess" }, { label: "Lexing" }, { label: "Parsing" }, { label: "Semantics" }, { label: "IR and optimize" }, { label: "Code generation" }], hot: 3 } },
+  { say: "Convert to an intermediate representation and optimize it.", flow: { nodes: [{ label: "Preprocess" }, { label: "Lexing" }, { label: "Parsing" }, { label: "Semantics" }, { label: "IR and optimize" }, { label: "Code generation" }], hot: 4 } },
+  { say: "Code generation: produce the target code.", flow: { nodes: [{ label: "Preprocess" }, { label: "Lexing" }, { label: "Parsing" }, { label: "Semantics" }, { label: "IR and optimize" }, { label: "Code generation" }], hot: 5 } },
+]} />
+
+**Interpreters and hybrids.** Some interpreters run source directly. Others first translate to bytecode and run that. Java and .NET may then compile the bytecode to machine code just in time, called JIT compilation.
+
+<Table title="The trade-offs" columns={["Approach", "Cost", "Benefit"]} rows={[["Compile ahead of time", "a build step", "an executable; no translation per run"], ["Interpret", "interpretive overhead", "portable; short edit-build-run cycle"], ["Bytecode plus JIT", "a one-time startup cost", "can reach native speed"]]} />
+
+<Callout kind="note" title="Where the word comes from">The word compiler was coined by Grace Hopper's team in 1952. Variants include cross-compilers (another CPU or OS), decompilers (low level back to high level) and transpilers (high-level language to high-level language).</Callout>
 
 ## Common misconceptions
 **"A language is either compiled or interpreted."** It is the implementation that compiles or interprets, not the language itself, and many sit in between. Interpreters may run bytecode, and hybrids compile bytecode just in time.

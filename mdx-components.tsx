@@ -1,5 +1,6 @@
 import type { MDXComponents } from "mdx/types";
 import { Quiz } from "@/components/learn/quiz";
+import { Cpu, Gpu, Machine, NetworkPath, Ram, Ssd, Terminal } from "@/components/learn/hardware";
 import { Stepper } from "@/components/learn/stepper";
 import {
   Callout,
@@ -8,7 +9,10 @@ import {
   Flow,
   Layers,
   Stack,
+  Steps,
+  Table,
   Timeline,
+  Bars,
 } from "@/components/learn/visuals";
 
 /* Styles for every .mdx file. */
@@ -21,7 +25,17 @@ const components: MDXComponents = {
   Flow,
   Layers,
   Stack,
+  Steps,
+  Table,
+  Bars,
   Timeline,
+  Cpu,
+  Ram,
+  Gpu,
+  Ssd,
+  Machine,
+  NetworkPath,
+  Terminal,
   h2: (props) => <h2 className="mt-10 text-2xl" {...props} />,
   h3: (props) => <h3 className="mt-8 text-xl" {...props} />,
   p: (props) => <p className="mt-4 leading-7" {...props} />,

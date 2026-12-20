@@ -1,0 +1,83 @@
+## In one minute
+The internet is the global system of interconnected computer networks that use a shared set of rules, the internet protocol suite, usually called TCP/IP. It is a network of networks: private, public, academic, business and government networks, each run by its own people, joined by wired, wireless and optical links. Data moves across it as packets, small chunks each carrying a label saying where it is going. Nobody owns the whole thing, and nobody can switch it off.
+
+## Why you should care
+- **Everything online uses it.** Email, video calls, file sharing and the web all ride on the same packet system.
+- **Debugging.** When something is slow or broken, knowing the layers tells you where to look.
+- **Judging claims.** Statements like "the internet is down" or "the internet is owned by" a company usually confuse the internet with one service or one network.
+
+## How it works
+**Packets.** Packet switching groups data into short messages in a fixed format. Each packet has a header, which directs it to its destination, and a payload, the data itself. A channel is occupied only while a packet is being sent, and is then free for other traffic. That is different from circuit switching, which reserves bandwidth for a whole session.
+
+Follow a message through the process:
+
+<Stepper title="A message becomes packets" frames={[
+  { say: "A message is split into small pieces.", cells: { values: ["Hello fr", "om the i", "nternet,", " in piec", "es."], hot: [0, 1, 2, 3, 4] } },
+  { say: "Each piece gets a header. Here, the header is just a sequence number.", cells: { values: [0, 1, 2, 3, 4], marks: { 0: "seq", 1: "seq", 2: "seq", 3: "seq", 4: "seq" } } },
+  { say: "Routers queue and forward packets, so they can arrive out of order.", cells: { values: [0, 1, 2, 4, 3], hot: [3, 4] } },
+  { say: "The receiver uses the sequence numbers to put the pieces back.", cells: { values: [0, 1, 2, 3, 4], hot: [0, 1, 2, 3, 4] } },
+]} />
+
+**The four layers.** The internet protocol suite organises the rules into four layers, from lowest to highest. Each layer has one job and trusts the one below it.
+
+<Layers title="The internet protocol suite" layers={[{ label: "Application", sub: "what programs speak, such as the web" }, { label: "Transport", sub: "host-to-host communication: TCP, UDP" }, { label: "Internet", sub: "internetworking between networks: IP" }, { label: "Link", sub: "within a single network segment" }]} hot={2} caption="The internet layer is the one that joins separate networks into one." />
+
+**Routers.** A router has an interface to each network it joins and forwards packets back and forth between them. Routers were originally called gateways.
+
+**Dumb network, smart edges.** The design deliberately keeps the network's job to transmitting and routing packets. Other intelligence, such as making sure data arrives, lives at the edge in the end devices. This is the end-to-end principle, pioneered by Louis Pouzin and Hubert Zimmermann in the CYCLADES network. Kahn and Cerf's design in 1973 moved reliability from the network to the hosts in just this way.
+
+**A short history.** Packet switching started with Paul Baran at RAND in the early 1960s and, independently, Donald Davies in the UK in 1965. The first ARPANET link, between UCLA and the Stanford Research Institute, was made on 29 October 1969. In 1974 Vint Cerf and Bob Kahn published a proposal for a protocol to connect packet networks. TCP/IP was standardized in 1982.
+
+<Timeline title="From ARPANET to TCP/IP" events={[{ when: "Early 1960s", what: "Baran develops packet switching at RAND" }, { when: "1969", what: "First ARPANET link: UCLA to Stanford Research Institute" }, { when: "1974", what: "Cerf and Kahn publish the protocol proposal" }, { when: "1982", what: "TCP/IP standardized" }]} />
+
+<NetworkPath title="Your request and its reply" devices={[{ kind: "laptop", label: "You" }, { kind: "router", label: "Router" }, { kind: "cloud", label: "Internet" }, { kind: "server", label: "Website" }]} both caption="Packets travel hop by hop. The reply comes back the same way." />
+
+**Who runs it.** Nobody does, as a whole. Each network sets its own policies. ICANN directs the IP address space and the Domain Name System, and the non-profit IETF standardizes the core protocols.
+
+## Common misconceptions
+**"The internet is the web."**
+
+<Compare left={{ title: "The internet", points: ["A network of networks", "Runs on TCP/IP", "Carries email, streaming, file sharing and more"] }} right={{ title: "The World Wide Web", points: ["Pages and resources linked by hyperlinks and URLs", "One service on the internet", "What a browser shows you"] }} />
+
+**"Somebody owns or controls the internet."** There is no single centralized governance. Each constituent network sets its own policies, while shared naming and standards are handled by ICANN and the IETF.
+
+<Callout kind="warn" title="Careful with the nuclear story">Baran's packet switching work was motivated by building a network that could survive attack. The sources describe the ARPANET itself as an experimental resource-sharing network. Do not say the whole internet was built to survive a nuclear war.</Callout>
+
+## Try it yourself
+About 20 minutes with Python, plus an optional command line step.
+
+1. Save this as `packets.py`:
+
+```python
+import random
+
+msg = "Hello from the internet, in pieces."
+size = 8
+packets = [
+    {"to": "you", "seq": i, "payload": msg[i * size:(i + 1) * size]}
+    for i in range((len(msg) + size - 1) // size)
+]
+print(len(packets), "packets")
+
+random.shuffle(packets)   # the network may reorder them
+print("arrived in order:", [p["seq"] for p in packets])
+
+rebuilt = "".join(p["payload"] for p in sorted(packets, key=lambda p: p["seq"]))
+print(repr(rebuilt))
+```
+
+2. Run `python packets.py`. You should see `5 packets`, then the sequence numbers in a shuffled order that changes between runs, and finally the original message rebuilt exactly.
+3. Change `size` to 4. Predict how many packets you will get (9), then check.
+4. Optional: run `traceroute example.com` on macOS or Linux, or `tracert example.com` on Windows. You will see a numbered list of routers, called hops, between you and the server. Some lines may show asterisks, which means that router did not reply. Count the hops.
+
+## Going further
+(General background, not from our sources.) Real packets carry more in the header than a sequence number: source and destination addresses, and more, which is what the next topics on IP addresses and routing explain. Search for "traceroute", "TCP three-way handshake", "BGP" and "end-to-end principle" next.
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does it mean that the internet is a network of networks?", options: ["It is one giant computer", "Many separately run networks are joined by shared protocols", "It is owned by one company", "It only connects data centres"], answer: 1, why: "Private, public, academic, business and government networks are linked using the internet protocol suite." },
+  { q: "What is a packet's header for?", options: ["Carrying the data", "Directing the packet to its destination", "Encrypting the message", "Counting users"], answer: 1, why: "The header directs the packet; the payload carries the data." },
+  { q: "Which layer provides internetworking between independent networks?", options: ["Link", "Internet", "Transport", "Application"], answer: 1, why: "The internet layer joins independent networks; the link layer works within one segment." },
+  { q: "Which statement is correct?", options: ["The internet and the web are the same", "The web is one of many services on the internet", "The web runs the internet", "Email runs on the web"], answer: 1, why: "The World Wide Web is one service among many, such as email and file sharing." },
+  { q: "Who governs the internet?", options: ["ICANN alone", "No single body; each network sets its own policy", "The US government", "The IETF alone"], answer: 1, why: "There is no centralized governance; ICANN directs names and numbers and the IETF standardizes protocols." },
+]} />

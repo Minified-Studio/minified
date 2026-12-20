@@ -1,0 +1,72 @@
+## In one minute
+Information security is the practice of protecting information by reducing information risks. Its primary focus is the balanced protection of three things: confidentiality, integrity and availability. Together they are called the CIA triad, and the name has nothing to do with the US government organization. Confidentiality is about who can read the information. Integrity is about whether it is still accurate and unchanged. Availability is the third goal, and our sources name it without defining it.
+
+<Layers title="The three goals" layers={[{ label: "Confidentiality", sub: "limits who can access or share the information" }, { label: "Integrity", sub: "keeps data accurate and consistent over its life" }, { label: "Availability", sub: "named by the sources, not defined there" }]} caption="Security work is largely balancing these three against each other and against cost." />
+
+## Why you should care
+- **A checklist for any system.** For any app you build or use, you can ask what a confidentiality failure, an integrity failure and an availability failure would each look like.
+- **Not only attackers.** Hardware failure and human error can break integrity just as malice can.
+- **Trade-offs.** The sources say security must be balanced against cost and must not hamper productivity, so more protection is not automatically better.
+
+## How it works
+**Confidentiality.** Confidentiality is a set of rules or a promise, sometimes made through agreements or laws, that limits access to certain information or restricts its distribution. The rule between doctor and patient is an old example, and it goes back at least to the Hippocratic Oath. In computing, passwords and encryption serve the same goal.
+
+**Integrity.** Data integrity is the maintenance and assurance of data accuracy and consistency over its entire life-cycle. It is the opposite of data corruption. Any unintended change to data, from malicious intent, an unexpected hardware failure or a human error, is a failure of data integrity. If it came from unauthorized access, it may also be a failure of data security.
+
+<Compare left={{ title: "Needs an attacker", points: ["Someone edits a record without permission"] }} right={{ title: "No attacker needed", points: ["A disk error flips a bit", "A person mistypes a number", "A program has a bug"] }} caption="All of these are integrity failures." />
+
+**How integrity is checked.** Error-correcting codes protect against physical faults. Simple algorithms such as the Luhn algorithm catch human typing mistakes in numbers such as credit card numbers. Hash functions can detect computer-induced errors: a hash is a short fingerprint of data, and any change to the data changes it. Databases add rules such as primary keys and foreign keys to keep records consistent.
+
+<Stepper title="A fingerprint catches a change" frames={[
+  { say: "Fingerprint the original message and store the result.", cells: { values: ["pay 100 to alice", "416fa307"], hot: [1], marks: { 0: "message", 1: "fingerprint" } } },
+  { say: "A copy arrives. Fingerprint it the same way.", cells: { values: ["pay 900 to alice", "7fd7d645"], hot: [1], marks: { 0: "received", 1: "fingerprint" } } },
+  { say: "The fingerprints differ, so the data changed on the way. Integrity failed, and we know it.", cells: { values: ["416fa307", "7fd7d645"], hot: [0, 1], marks: { 0: "saved", 1: "received" } } },
+]} />
+
+<Steps title="Four ways integrity is checked" items={[{ title: "Error-correcting codes", body: "guard against physical faults" }, { title: "Luhn and Damm", body: "catch human typing mistakes in numbers" }, { title: "Hash functions", body: "detect computer-induced errors" }, { title: "Database rules", body: "primary and foreign keys keep records consistent" }]} />
+
+**Balance.** The three goals are largely pursued through a structured risk management process. Standards such as the ISO/IEC 27000 family and the NIST Cybersecurity Framework give organizations guidance on doing this.
+
+<Callout kind="warn" title="Availability">The sources used for this lesson name availability as the third goal but do not define it. It is usually described as information and systems being accessible when needed. That is general background, so check it against a second source.</Callout>
+
+## Common misconceptions
+**"Security means keeping hackers out."** That is confidentiality. Corrupted or altered data is an integrity failure even when nobody attacked, and the third goal is about keeping information usable.
+
+**"The CIA triad is about the intelligence agency."** The sources say the name is unrelated to the US government organization.
+
+## Try it yourself
+About 20 minutes with Python.
+
+1. Save this as `integrity.py`:
+
+```python
+import hashlib
+
+def fingerprint(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+original = "pay 100 to alice"
+saved = fingerprint(original)
+
+received = "pay 900 to alice"
+print("saved:   ", saved[:16])
+print("received:", fingerprint(received)[:16])
+print("unchanged?", fingerprint(received) == saved)
+```
+
+2. Run `python integrity.py`. You should see `saved:    416fa307f298795c`, `received: 7fd7d6456a11940f` and `unchanged? False`.
+3. Change `received` to exactly the original text and run again. The fingerprints should match and it should print `unchanged? True`.
+4. Change just one letter to uppercase and notice how completely the fingerprint changes.
+5. Write down one confidentiality failure, one integrity failure and one availability failure for a system you use. Check that none of your integrity failures needs an attacker.
+
+## Going further
+(General background, not from our sources.) Availability is usually described as information and systems being accessible when authorized users need them, and a single incident such as ransomware can hit all three goals at once. A hash by itself catches accidental changes; stopping a deliberate attacker needs more, such as signatures, which come later on this path. Search for "threat modeling", "hash function" and "availability in information security" next.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Which three goals make up the CIA triad?", options: ["Control, identity, access", "Confidentiality, integrity, availability", "Cryptography, intelligence, authentication", "Confidentiality, identity, authorization"], answer: 1, why: "The triad is confidentiality, integrity and availability." },
+  { q: "A disk error flips a bit in a saved file. Which goal failed?", options: ["Confidentiality", "Integrity", "Neither, because no attacker was involved", "Authentication"], answer: 1, why: "Any unintended change to data, including hardware failure, is a failure of integrity." },
+  { q: "What does confidentiality limit?", options: ["The size of files", "Access to or distribution of certain information", "How fast data moves", "How many users exist"], answer: 1, why: "Confidentiality is rules or a promise that limit access to information." },
+  { q: "What does a changed hash tell you?", options: ["The data was encrypted", "The data differs from what was fingerprinted", "The network is down", "The password is wrong"], answer: 1, why: "A hash is a fingerprint, so any change to the data changes it." },
+  { q: "What do the sources say about balancing the goals?", options: ["Maximum protection is always best", "Security must be balanced against cost and productivity", "Only availability matters", "Balance is not needed"], answer: 1, why: "The sources say security is balanced against cost and should not hamper productivity." },
+]} />

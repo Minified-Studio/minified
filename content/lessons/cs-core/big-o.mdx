@@ -1,21 +1,33 @@
 ## In one minute
 Big O notation describes how an algorithm's running time, or memory, grows as its input grows. It keeps only the fastest-growing part and ignores constant factors, because that shape decides the winner once the data is large. It is why a much slower computer running a smarter algorithm eventually beats a faster computer running a clumsy one.
 
+<Bars title="Steps for 1,000 items" bars={[{ label: "O(1)", value: 1 }, { label: "O(log n)", value: 10 }, { label: "O(n)", value: 1000 }, { label: "O(n log n)", value: 10000 }, { label: "O(n squared)", value: 1000000 }]} hot={4} unit="steps" caption="Rounded. The shape of the growth matters more than the exact count." />
+
 ## Why you should care
 - **Interviews.** Almost every algorithm question ends with "what is the complexity?".
 - **Real systems.** Code that is fine on a hundred rows can take hours on a million. Big O tells you which code will do that before you ship it.
 - **Choosing tools.** Every data structure has costs for searching, inserting and sorting. You choose by comparing them.
 
 ## How it works
-**What it measures.** Big O classifies algorithms by how their run time or space requirements grow with the input. You count elementary operations, assuming each takes a fixed amount of time, and write the count as a function of the input size, called n. Big O gives an upper bound on the growth, and it describes what happens when n gets large.
+**What it measures.** Big O classifies algorithms by how their run time or memory grows with the input. You count elementary operations as a function of the input size, n. It gives an upper bound, and it describes what happens when n gets large.
 
-**What it throws away.** Keep the term that grows fastest and drop constant factors. An algorithm that takes 3n squared plus 5n plus 20 steps is O(n squared): once n is large, the n squared term swamps the rest, and the 3 is only a constant. Any two reasonable implementations of the same algorithm differ by a constant factor, the hidden constant, so the notation ignores it on purpose.
+**What it throws away.** Keep the term that grows fastest and drop constant factors. An algorithm that takes 3n squared plus 5n plus 20 steps is O(n squared).
 
-**Worst case.** Running time can vary between inputs of the same size, so Big O is normally quoted for the worst case unless the average case is stated. For linear search, the worst case is that the item you want is last.
+<Table title="The biggest term swamps the rest" columns={["n", "3n squared + 5n + 20", "3n squared alone"]} rows={[[10, 370, 300], [100, 30520, 30000], [1000, 3005020, 3000000]]} hot={[2]} />
 
-**Common classes.** Constant time does not grow with n, like reading one element of an array. Logarithmic time, O(log n), halves the problem each step, like binary search. Linear time, O(n), looks at every item once, like finding the minimum of an unsorted array. Linearithmic, O(n log n), is the speed of the fastest possible comparison sorts. Quadratic, O(n squared), is bubble sort and insertion sort. Brute-force searches can be factorial, like brute-forcing the traveling salesman problem, and those become unusable quickly.
+**Worst case.** Running time can vary between inputs of the same size, so Big O is normally quoted for the worst case. For linear search, the worst case is that the item you want is last.
 
-**Why a slower machine can win.** The source races a linear search on a fast computer against a binary search on a much slower one. With small lists the fast machine looks far better. At a million elements they tie. At the very large end, one takes about a year and the other about 1.4 milliseconds. The growth rate beats the raw speed.
+<Table title="The common classes" columns={["Class", "Name", "Example"]} rows={[["O(1)", "constant", "reading one array element"], ["O(log n)", "logarithmic", "binary search"], ["O(n)", "linear", "finding the minimum of an unsorted array"], ["O(n log n)", "linearithmic", "the fastest comparison sorts"], ["O(n squared)", "quadratic", "bubble sort, insertion sort"], ["O(n!)", "factorial", "brute-forcing the traveling salesman problem"]]} hot={[1]} />
+
+<Stepper title="Binary search for 11" frames={[
+  { say: "The list is sorted. Look at the middle: 7. Too small, so throw away the left half.", cells: { values: [1, 3, 5, 7, 9, 11, 13, 15], hot: [3], dim: [0, 1, 2, 3], marks: { 0: "low", 3: "mid", 7: "high" } } },
+  { say: "Middle of what is left: 11. Found, after 2 looks.", cells: { values: [1, 3, 5, 7, 9, 11, 13, 15], hot: [5], dim: [0, 1, 2, 3], marks: { 4: "low", 5: "mid", 7: "high" } } },
+  { say: "A linear search would have checked 6 items to get here. Each extra halving handles twice as many items.", cells: { values: [1, 3, 5, 7, 9, 11, 13, 15], hot: [0, 1, 2, 3, 4, 5] } },
+]} />
+
+**Why a slower machine can win.** The source races a linear search on a fast computer against a binary search on a much slower one.
+
+<Compare left={{ title: "Fast computer, linear search", points: ["Looks far better on small lists", "Ties at about a million elements", "Takes about a year at the very large end"] }} right={{ title: "Slow computer, binary search", points: ["Looks far worse on small lists", "Ties at about a million elements", "Takes about 1.4 milliseconds at the very large end"] }} caption="The growth rate beats the raw speed." />
 
 ## Common misconceptions
 **"Big O tells you how many seconds code takes."** It tells you how the work grows with input size. Constants and hardware are deliberately ignored, so you still need to measure real code.

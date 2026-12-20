@@ -1,27 +1,45 @@
 ## In one minute
 A computer runs your program by repeating one small loop: fetch the next instruction from memory, decode it to see what it means, and execute it. The part of the machine that does this is the central processing unit, or CPU. Your program is nothing more than a long list of those tiny instructions, copied from slow permanent storage into fast temporary memory so the CPU can reach them quickly.
 
+<Flow title="The loop that runs every program" nodes={[{ label: "Fetch", sub: "get the next instruction from memory", arrow: "then" }, { label: "Decode", sub: "work out what it means", arrow: "then" }, { label: "Execute", sub: "do it, then go back to fetch" }]} hot={0} caption="A program is a long list of tiny instructions, and the CPU repeats this loop on them until it shuts down." />
+
 ## Why you should care
 - **Performance.** Programs run fast or slow largely depending on how often they wait on memory or storage. You cannot reason about that without knowing the difference between them.
 - **Debugging and security.** Crashes, infinite loops and many attacks come down to what the CPU was told to fetch and execute next.
 - **Everything later.** Compilers, operating systems, concurrency and caching all build on this loop. Almost every later topic assumes you have a picture of it.
 
 ## How it works
-**The parts.** The CPU contains an arithmetic-logic unit (the ALU, which does maths and logic), registers (tiny, very fast storage slots inside the CPU) and a control unit that directs the other parts. Main memory, called RAM, holds the instructions and data currently in use. The CPU reaches it over a memory bus: it sends an address on one set of wires, then reads or writes data on another.
+<Machine title="Inside a computer" focus="cpu" flow={["ram:cpu", "storage:ram"]} caption="Programs are copied from storage into RAM, then the CPU fetches from RAM." />
 
-**The loop.** The CPU repeats three stages from the moment it is powered on until it shuts down.
+**The parts.** The CPU does the work. Main memory (RAM) holds the instructions and data in use. A memory bus joins them: the CPU sends an address on one set of wires, then reads or writes data on another.
 
-1. **Fetch.** A register called the program counter holds the address of the next instruction. That address is sent to memory, the instruction comes back, the program counter moves on, and the instruction is held in an instruction register.
-2. **Decode.** The control unit reads the instruction and works out what operation it is and what data it needs.
-3. **Execute.** The right part does the work. The ALU might add two numbers, memory might be read or written, or a jump might change the program counter so that the next fetch comes from somewhere else.
+<Cpu title="The CPU" cores={2} active={[0]} caption="Each core runs the fetch, decode, execute loop." />
 
-An `if` statement or a loop in your code ends up as an instruction that changes the program counter. That is how a program does anything other than run straight down a list.
+<Ram title="RAM" hot={[1, 2]} caption="Fast, loses its contents without power." />
 
-**Memory versus storage.** Memory (RAM) is fast and volatile, meaning it loses its contents when the power goes. Storage, such as an SSD or hard drive, is slower but keeps its contents. Access time per byte is measured in nanoseconds for memory and in milliseconds for storage, so a program is copied from storage into memory before it runs. When memory fills up, the operating system can move the least-used chunks to a file on storage and bring them back later. This is called virtual memory.
+<Layers title="The parts, top first" layers={[{ label: "CPU", sub: "ALU (maths and logic), registers (tiny fast slots), control unit" }, { label: "Memory bus", sub: "address out, data back" }, { label: "RAM", sub: "fast, loses its contents without power" }, { label: "Storage", sub: "SSD or hard drive: slower, keeps its contents" }]} hot={0} />
 
-**A worked trace.** Take a program of three instructions: load 5, add 3, print the result. The CPU fetches the first, decodes it as a load, and executes it by putting 5 in a register. It then fetches, decodes and executes the add, and the register now holds 8. Finally the print instruction shows 8. Three trips round the loop, and nothing else is happening.
+**The loop.** From power-on to shutdown, the CPU repeats three stages.
 
-**Where the program comes from.** The first instruction cycle begins as soon as power is applied, from a start address fixed by the machine's design. That address points to startup code in read-only memory, which loads the operating system from storage into RAM so it can run.
+<Steps items={[{ title: "Fetch", body: "The program counter holds the next address. The instruction comes back from memory and the counter moves on." }, { title: "Decode", body: "The control unit works out the operation and the data it needs." }, { title: "Execute", body: "The ALU adds, memory is read or written, or a jump changes the program counter." }]} />
+
+An `if` or a loop in your code becomes an instruction that changes the program counter. That is how a program does anything other than run straight down a list.
+
+**Trace three instructions.** Load 5, add 3, print the result. Step through it.
+
+<Stepper title="Three trips round the loop" frames={[
+  { say: "Fetch and decode: the program counter points at the first instruction, load 5.", cells: { values: ["load 5", "add 3", "print"], hot: [0], marks: { 0: "counter" } } },
+  { say: "Execute: the register now holds 5.", cells: { values: [5], hot: [0], marks: { 0: "register" } } },
+  { say: "Fetch and decode the second instruction, add 3.", cells: { values: ["load 5", "add 3", "print"], hot: [1], marks: { 1: "counter" } } },
+  { say: "Execute: the ALU adds, and the register holds 8.", cells: { values: [8], hot: [0], marks: { 0: "register" } } },
+  { say: "The third instruction, print, shows 8. Nothing else was happening.", cells: { values: ["load 5", "add 3", "print"], hot: [2], marks: { 2: "counter" } } },
+]} />
+
+**Memory versus storage.** A program is copied from storage into memory before it runs, because memory is far faster. When memory fills up, the operating system can move the least-used chunks to a file on storage and bring them back later. That is virtual memory.
+
+<Table title="Two kinds of keeping data" columns={["", "Memory (RAM)", "Storage (SSD, hard drive)"]} rows={[["Access time per byte", "nanoseconds", "milliseconds"], ["Without power", "contents lost (volatile)", "contents kept"], ["Role", "where running programs live", "where programs are kept"]]} hot={[0]} />
+
+<Callout kind="note" title="Where the first instruction comes from">The first cycle starts when power is applied, at a start address fixed by the machine's design. It points to startup code in read-only memory, which loads the operating system from storage into RAM.</Callout>
 
 ## Common misconceptions
 **"The computer runs my code directly."** The sources describe something plainer. The CPU executes the instructions of a program, simple operations such as arithmetic, reading and writing memory, and jumps, fetched one at a time. How the code you write ends up as those instructions is covered in a later topic on compilers and interpreters, so we leave it there for now.

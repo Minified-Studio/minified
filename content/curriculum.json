@@ -25,6 +25,34 @@
               "status": "drafting"
             },
             {
+              "slug": "boolean-logic-and-gates",
+              "title": "Boolean logic and logic gates",
+              "summary": "AND, OR, NOT and how gates turn them into hardware.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "building-an-adder",
+              "title": "From gates to an adder",
+              "summary": "How a few gates add two numbers, the first step toward a CPU.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "cpu-and-instruction-cycle",
+              "title": "The CPU and the instruction cycle",
+              "summary": "Fetch, decode, execute, and the registers in between.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "assembly-basics",
+              "title": "Assembly language basics",
+              "summary": "Reading the human-friendly form of machine code.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "programming-basics",
               "title": "Variables, types and control flow",
               "summary": "The building blocks every language shares.",
@@ -44,6 +72,89 @@
               "summary": "How source code turns into something a machine can run.",
               "needs": [],
               "status": "drafting"
+            },
+            {
+              "slug": "strings-and-text",
+              "title": "Strings and text",
+              "summary": "Characters, encodings and why string handling bites.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "input-output-and-files",
+              "title": "Input, output and files",
+              "summary": "How programs read and write the outside world.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "errors-and-exceptions",
+              "title": "Errors and exceptions",
+              "summary": "Failing safely: return codes, exceptions, and clean-up.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "pointers-and-references",
+              "title": "Pointers and references",
+              "summary": "Names for memory locations, and what can go wrong.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Maths for computing",
+          "summary": "Just enough maths to reason about code, and no more.",
+          "topics": [
+            {
+              "slug": "discrete-math-and-logic",
+              "title": "Logic and proofs",
+              "summary": "Statements, implication and how to convince yourself something is true.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "sets-and-functions",
+              "title": "Sets, relations and functions",
+              "summary": "The vocabulary behind data structures and databases.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "modular-arithmetic",
+              "title": "Modular arithmetic",
+              "summary": "Clock maths, used by hashing, cryptography and cycles.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "combinatorics-and-counting",
+              "title": "Counting and combinatorics",
+              "summary": "Permutations, combinations and why some problems explode.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "probability-basics",
+              "title": "Probability basics",
+              "summary": "Chance, expectation and how randomness shows up in code.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "induction-and-recurrences",
+              "title": "Induction and recurrences",
+              "summary": "Proving loops and recursion correct, and solving their costs.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "graph-theory-basics",
+              "title": "Graph theory basics",
+              "summary": "Nodes, edges, paths and the language of graphs.",
+              "needs": [],
+              "status": "planned"
             }
           ]
         },
@@ -59,9 +170,37 @@
               "status": "drafting"
             },
             {
+              "slug": "best-worst-average-case",
+              "title": "Best, worst and average case",
+              "summary": "Why the same algorithm can have several honest answers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "amortized-analysis",
+              "title": "Amortized analysis",
+              "summary": "Why a dynamic array append is cheap on average.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "recurrence-relations",
+              "title": "Recurrences and the master theorem",
+              "summary": "Costing recursive algorithms.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "time-space-tradeoffs",
               "title": "Time and space trade-offs",
               "summary": "Spending memory to save time, and the other way round.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "profiling-and-benchmarking",
+              "title": "Profiling and benchmarking",
+              "summary": "Measuring real programs instead of guessing.",
               "needs": [],
               "status": "planned"
             }
@@ -75,6 +214,20 @@
               "slug": "arrays",
               "title": "Arrays and dynamic arrays",
               "summary": "The simplest structure, and why it is usually the right one.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "two-dimensional-arrays",
+              "title": "Two-dimensional arrays and matrices",
+              "summary": "Grids, row-major order and common traps.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "strings-as-arrays",
+              "title": "Strings as arrays",
+              "summary": "Treating text as data: scanning, comparing, building.",
               "needs": [],
               "status": "planned"
             },
@@ -93,9 +246,37 @@
               "status": "planned"
             },
             {
+              "slug": "deques-and-circular-buffers",
+              "title": "Deques and circular buffers",
+              "summary": "Queues you can use from both ends, and fixed-size rings.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "monotonic-stack",
+              "title": "Monotonic stacks",
+              "summary": "A stack trick behind many next-greater-element problems.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "hash-tables",
               "title": "Hash tables",
               "summary": "Near-instant lookup by key, and what happens on a collision.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "hash-functions-and-collisions",
+              "title": "Hash functions and collisions",
+              "summary": "What makes a hash good and what happens when two keys clash.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "sets-and-maps",
+              "title": "Sets and maps in practice",
+              "summary": "Choosing between set, dict and counter for everyday problems.",
               "needs": [],
               "status": "planned"
             },
@@ -114,9 +295,37 @@
               "status": "planned"
             },
             {
+              "slug": "tree-traversals",
+              "title": "Tree traversals",
+              "summary": "In-order, pre-order, post-order and level-order.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "balanced-trees",
+              "title": "Balanced trees (AVL, red-black)",
+              "summary": "Keeping a tree short so lookups stay fast.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "b-trees",
+              "title": "B-trees",
+              "summary": "The tree databases and file systems use.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "heaps",
               "title": "Heaps and priority queues",
               "summary": "Always having the biggest (or smallest) item at hand.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "priority-queues",
+              "title": "Priority queues",
+              "summary": "Always getting the most important item next.",
               "needs": [],
               "status": "planned"
             },
@@ -133,6 +342,34 @@
               "summary": "Trees for words, prefixes and autocomplete.",
               "needs": [],
               "status": "planned"
+            },
+            {
+              "slug": "union-find",
+              "title": "Union-find (disjoint sets)",
+              "summary": "Tracking which items are connected.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "segment-and-fenwick-trees",
+              "title": "Segment and Fenwick trees",
+              "summary": "Fast range queries with updates.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "skip-lists-and-bloom-filters",
+              "title": "Skip lists and Bloom filters",
+              "summary": "Probabilistic structures and what they trade away.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "lru-cache-design",
+              "title": "Designing an LRU cache",
+              "summary": "Combining a hash table and a linked list.",
+              "needs": [],
+              "status": "planned"
             }
           ]
         },
@@ -144,6 +381,34 @@
               "slug": "searching",
               "title": "Searching and binary search",
               "summary": "Finding things fast in sorted data.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "binary-search-variants",
+              "title": "Binary search and its variants",
+              "summary": "Boundaries, rotated arrays and searching on answers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "two-pointers",
+              "title": "Two pointers",
+              "summary": "Scanning from both ends or at two speeds.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "sliding-window",
+              "title": "Sliding window",
+              "summary": "Moving a window over data instead of recomputing.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "prefix-sums",
+              "title": "Prefix sums",
+              "summary": "Answering range questions in constant time.",
               "needs": [],
               "status": "planned"
             },
@@ -162,6 +427,27 @@
               "status": "planned"
             },
             {
+              "slug": "divide-and-conquer",
+              "title": "Divide and conquer",
+              "summary": "Splitting a problem, solving the pieces, combining.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "merge-sort-and-quicksort",
+              "title": "Merge sort and quicksort",
+              "summary": "The two sorts you are expected to explain.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "intervals",
+              "title": "Intervals and scheduling",
+              "summary": "Merging, overlapping and sweeping ranges.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "graph-traversal",
               "title": "Graph traversal: BFS and DFS",
               "summary": "Two ways to explore everything reachable.",
@@ -169,9 +455,30 @@
               "status": "planned"
             },
             {
+              "slug": "topological-sort",
+              "title": "Topological sort",
+              "summary": "Ordering tasks that depend on each other.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "cycle-detection",
+              "title": "Cycle detection",
+              "summary": "Spotting loops in graphs and linked lists.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "shortest-paths",
               "title": "Shortest paths",
               "summary": "Dijkstra and the idea behind route finding.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "minimum-spanning-trees",
+              "title": "Minimum spanning trees",
+              "summary": "Connecting everything as cheaply as possible.",
               "needs": [],
               "status": "planned"
             },
@@ -190,6 +497,34 @@
               "status": "planned"
             },
             {
+              "slug": "dp-patterns",
+              "title": "Dynamic programming patterns",
+              "summary": "Knapsack, subsequences, grids and how to spot them.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "string-algorithms",
+              "title": "String matching algorithms",
+              "summary": "Naive search, KMP and Rabin-Karp.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "number-algorithms",
+              "title": "Number algorithms",
+              "summary": "GCD, primes and the sieve.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "randomized-algorithms",
+              "title": "Randomized algorithms",
+              "summary": "Using chance to be simple or fast.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "bit-manipulation",
               "title": "Bit manipulation",
               "summary": "Working directly on the bits of a number.",
@@ -203,9 +538,37 @@
           "summary": "What the operating system does for your program.",
           "topics": [
             {
+              "slug": "memory-hierarchy-and-caches",
+              "title": "The memory hierarchy and CPU caches",
+              "summary": "Registers, cache, RAM, disk, and why locality matters.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "operating-systems-basics",
+              "title": "What an operating system does",
+              "summary": "Kernel, user space and the services programs rely on.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "system-calls",
+              "title": "System calls",
+              "summary": "How a program asks the kernel for something.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "processes-and-threads",
               "title": "Processes and threads",
               "summary": "How one machine does many things at once.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "scheduling",
+              "title": "CPU scheduling",
+              "summary": "How the OS decides what runs next.",
               "needs": [],
               "status": "planned"
             },
@@ -217,9 +580,23 @@
               "status": "planned"
             },
             {
+              "slug": "synchronization-and-deadlocks",
+              "title": "Locks, races and deadlocks",
+              "summary": "Sharing data safely between threads.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "memory-management",
               "title": "Memory: stack, heap and virtual memory",
               "summary": "Where your data lives while the program runs.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "virtual-memory",
+              "title": "Virtual memory",
+              "summary": "Giving every process its own private address space.",
               "needs": [],
               "status": "planned"
             },
@@ -234,6 +611,61 @@
               "slug": "file-systems",
               "title": "File systems",
               "summary": "How a disk becomes folders and files.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "io-and-interrupts",
+              "title": "I/O and interrupts",
+              "summary": "How devices get the CPU's attention.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "virtualization-basics",
+              "title": "Virtual machines and containers",
+              "summary": "Isolating programs, from hypervisors to containers.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Theory of computation",
+          "summary": "What can be computed, and what cannot.",
+          "topics": [
+            {
+              "slug": "finite-automata-and-regex",
+              "title": "Finite automata and regular expressions",
+              "summary": "Pattern matching as a machine.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "grammars-and-parsing",
+              "title": "Grammars and parsing",
+              "summary": "How languages and compilers read structure.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "turing-machines",
+              "title": "Turing machines",
+              "summary": "The simplest model of a computer.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "halting-problem",
+              "title": "Computability and the halting problem",
+              "summary": "Problems no program can solve.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "p-vs-np",
+              "title": "P, NP and NP-completeness",
+              "summary": "Why some problems seem to be fundamentally hard.",
               "needs": [],
               "status": "planned"
             }
@@ -251,9 +683,44 @@
               "status": "planned"
             },
             {
+              "slug": "coding-patterns-map",
+              "title": "A map of coding patterns",
+              "summary": "Recognising which technique a problem is asking for.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "testing-your-solution",
+              "title": "Testing your solution",
+              "summary": "Edge cases, dry runs and finding your own bugs.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "communicating",
               "title": "Thinking out loud",
               "summary": "Showing your reasoning is half of the interview.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "behavioral-interviews",
+              "title": "Behavioral interviews",
+              "summary": "Telling clear stories about your work.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "system-design-interview",
+              "title": "The system design interview",
+              "summary": "A repeatable way to approach open-ended design.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "mock-interviews-and-feedback",
+              "title": "Mock interviews and feedback",
+              "summary": "Practice that actually improves you.",
               "needs": [],
               "status": "planned"
             }
@@ -279,9 +746,30 @@
               "status": "planned"
             },
             {
+              "slug": "shell-scripting",
+              "title": "Shell scripting",
+              "summary": "Automating small jobs with scripts.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "editors-and-ides",
+              "title": "Editors and IDEs",
+              "summary": "Working fast in your tools.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "git",
               "title": "Git",
               "summary": "Saving history, working in branches and undoing mistakes.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "branching-strategies",
+              "title": "Branching strategies",
+              "summary": "Trunk-based, feature branches and release flows.",
               "needs": [],
               "status": "planned"
             },
@@ -305,6 +793,137 @@
               "summary": "Unit, integration and why tests exist at all.",
               "needs": [],
               "status": "planned"
+            },
+            {
+              "slug": "unit-vs-integration-tests",
+              "title": "Unit, integration and end-to-end tests",
+              "summary": "What each layer is for.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "test-driven-development",
+              "title": "Test-driven development",
+              "summary": "Writing the test first and why some teams swear by it.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "mocking-and-test-doubles",
+              "title": "Mocks, stubs and fakes",
+              "summary": "Isolating code under test.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Writing good code",
+          "summary": "Habits that make code easy to change.",
+          "topics": [
+            {
+              "slug": "choosing-a-language",
+              "title": "Choosing a language",
+              "summary": "Picking a tool for the job instead of a favourite.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "clean-code-and-naming",
+              "title": "Clean code and naming",
+              "summary": "Making code read like a plan.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "refactoring",
+              "title": "Refactoring",
+              "summary": "Improving structure without changing behaviour.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "code-review",
+              "title": "Code review",
+              "summary": "Giving and getting reviews that help.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "object-oriented-design",
+              "title": "Object-oriented design",
+              "summary": "Classes, interfaces and composition.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "functional-programming-basics",
+              "title": "Functional programming basics",
+              "summary": "Pure functions, immutability and their payoffs.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "solid-and-coupling",
+              "title": "SOLID, coupling and cohesion",
+              "summary": "Principles for keeping modules independent.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "dependency-management",
+              "title": "Dependency management",
+              "summary": "Packages, versions and lockfiles.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Working on a team",
+          "summary": "How software actually gets made with other people.",
+          "topics": [
+            {
+              "slug": "agile-and-scrum",
+              "title": "Agile, Scrum and Kanban",
+              "summary": "Common ways teams plan and ship.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "estimation-and-planning",
+              "title": "Estimation and planning",
+              "summary": "Saying how long something takes, honestly.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "technical-debt",
+              "title": "Technical debt",
+              "summary": "When shortcuts are fine and when they cost you.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "documentation",
+              "title": "Documentation that gets read",
+              "summary": "READMEs, ADRs and comments.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "working-with-legacy-code",
+              "title": "Working with legacy code",
+              "summary": "Changing code you did not write.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "open-source-contribution",
+              "title": "Contributing to open source",
+              "summary": "Finding a project and sending your first patch.",
+              "needs": [],
+              "status": "planned"
             }
           ]
         },
@@ -316,6 +935,27 @@
               "slug": "api",
               "title": "APIs",
               "summary": "How one program asks another to do something.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "rest-api-design",
+              "title": "Designing REST APIs",
+              "summary": "Resources, verbs, status codes and versioning.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "graphql-and-grpc",
+              "title": "GraphQL and gRPC",
+              "summary": "Other ways to build an API and when they fit.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "authentication-in-apis",
+              "title": "Authentication in APIs",
+              "summary": "Sessions, tokens and keys from the server's side.",
               "needs": [],
               "status": "planned"
             },
@@ -334,6 +974,27 @@
               "status": "planned"
             },
             {
+              "slug": "sql-joins-and-queries",
+              "title": "SQL queries and joins",
+              "summary": "Asking relational databases useful questions.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "schema-design",
+              "title": "Schema design and normalisation",
+              "summary": "Shaping tables so data stays consistent.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "orms-and-migrations",
+              "title": "ORMs and migrations",
+              "summary": "Mapping objects to rows and evolving a schema.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "indexes-and-transactions",
               "title": "Indexes and transactions",
               "summary": "Why some queries are fast, and how data stays correct.",
@@ -344,6 +1005,13 @@
               "slug": "nosql",
               "title": "NoSQL and when to use it",
               "summary": "Documents, key-value stores and the trade-offs.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "choosing-a-database",
+              "title": "Choosing a database",
+              "summary": "Relational, document, key-value, graph or search.",
               "needs": [],
               "status": "planned"
             },
@@ -374,6 +1042,96 @@
               "summary": "Protecting a service from too many requests.",
               "needs": [],
               "status": "planned"
+            },
+            {
+              "slug": "error-handling-and-retries",
+              "title": "Error handling and retries",
+              "summary": "Timeouts, backoff and circuit breakers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "background-jobs",
+              "title": "Background jobs and schedulers",
+              "summary": "Work that does not belong in a request.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "file-uploads-and-storage",
+              "title": "File uploads and object storage",
+              "summary": "Storing and serving large files.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "search-and-full-text",
+              "title": "Search and full-text indexing",
+              "summary": "How search boxes work.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Frontend and the web platform",
+          "summary": "What runs in the browser.",
+          "topics": [
+            {
+              "slug": "html-and-css-basics",
+              "title": "HTML and CSS basics",
+              "summary": "Structure and style.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "javascript-basics",
+              "title": "JavaScript basics",
+              "summary": "The language of the browser.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "the-dom-and-events",
+              "title": "The DOM and events",
+              "summary": "How pages respond to users.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "frontend-frameworks",
+              "title": "Frontend frameworks",
+              "summary": "Components and state, as React and its peers do it.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "rendering-ssr-vs-csr",
+              "title": "Rendering: server, client and static",
+              "summary": "Where HTML gets built and why it matters.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "web-performance",
+              "title": "Web performance",
+              "summary": "Loading fast: assets, caching and Core Web Vitals.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "accessibility",
+              "title": "Accessibility",
+              "summary": "Building for everyone, including screen readers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "state-management",
+              "title": "State management",
+              "summary": "Keeping the UI and data in agreement.",
+              "needs": [],
+              "status": "planned"
             }
           ]
         },
@@ -389,9 +1147,37 @@
               "status": "planned"
             },
             {
+              "slug": "infrastructure-as-code",
+              "title": "Infrastructure as code",
+              "summary": "Describing servers in files.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "ci-cd",
               "title": "CI/CD",
               "summary": "Testing and releasing automatically.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "deployment-strategies",
+              "title": "Deployment strategies",
+              "summary": "Blue-green, canary and rollbacks.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "feature-flags",
+              "title": "Feature flags",
+              "summary": "Shipping code without releasing features.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "environments-and-config",
+              "title": "Environments and configuration",
+              "summary": "Dev, staging, production and secrets in config.",
               "needs": [],
               "status": "planned"
             },
@@ -413,6 +1199,27 @@
               "slug": "observability",
               "title": "Logs, metrics and traces",
               "summary": "Seeing what a running system is doing.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "monitoring-and-alerting",
+              "title": "Monitoring and alerting",
+              "summary": "Knowing something broke before users tell you.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "sre-and-slos",
+              "title": "SRE, SLOs and error budgets",
+              "summary": "Reliability as a number.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "on-call-and-postmortems",
+              "title": "On-call and blameless postmortems",
+              "summary": "Responding and learning.",
               "needs": [],
               "status": "planned"
             }
@@ -437,6 +1244,34 @@
               "status": "planned"
             },
             {
+              "slug": "sharding-and-replication",
+              "title": "Sharding and replication",
+              "summary": "Splitting and copying data across machines.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "message-brokers",
+              "title": "Message brokers and event streams",
+              "summary": "Kafka-style systems and when to use them.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "distributed-consensus",
+              "title": "Distributed consensus",
+              "summary": "How machines agree: Raft and Paxos in outline.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "designing-for-failure",
+              "title": "Designing for failure",
+              "summary": "Redundancy, graceful degradation and chaos testing.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "consistency-and-cap",
               "title": "Consistency, availability and the CAP theorem",
               "summary": "What you give up when data lives on many machines.",
@@ -453,6 +1288,27 @@
               "status": "planned"
             },
             {
+              "slug": "design-a-url-shortener",
+              "title": "Case study: URL shortener",
+              "summary": "A small system design, end to end.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "design-a-chat-system",
+              "title": "Case study: chat system",
+              "summary": "Real-time messaging at scale.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "design-a-news-feed",
+              "title": "Case study: news feed",
+              "summary": "Fan-out and ranking.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "design-patterns",
               "title": "Design patterns and clean code",
               "summary": "Reusable shapes for organizing code.",
@@ -463,6 +1319,47 @@
               "slug": "webassembly",
               "title": "WebAssembly",
               "summary": "Running fast, portable code in the browser and beyond.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Career and craft",
+          "summary": "Growing as an engineer.",
+          "topics": [
+            {
+              "slug": "reading-code",
+              "title": "Reading unfamiliar code",
+              "summary": "Finding your way in a large codebase.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "software-licenses",
+              "title": "Software licenses",
+              "summary": "What you may and may not do with code.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "ethics-and-privacy",
+              "title": "Ethics and privacy in software",
+              "summary": "Responsibilities that come with the code.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "building-a-portfolio",
+              "title": "Building a portfolio",
+              "summary": "Projects that show what you can do.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "job-search-and-resume",
+              "title": "Job search and resume",
+              "summary": "Presenting yourself as an engineer.",
               "needs": [],
               "status": "planned"
             }
@@ -488,6 +1385,27 @@
               "status": "planned"
             },
             {
+              "slug": "history-of-the-internet",
+              "title": "A short history of the internet",
+              "summary": "From ARPANET to today.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "isps-and-peering",
+              "title": "ISPs, peering and the backbone",
+              "summary": "Who carries your traffic.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "latency-and-bandwidth",
+              "title": "Latency, bandwidth and throughput",
+              "summary": "What 'fast' means for a network.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "ip-addresses",
               "title": "IP addresses",
               "summary": "How every device on a network gets found.",
@@ -495,9 +1413,37 @@
               "status": "planned"
             },
             {
+              "slug": "ipv6",
+              "title": "IPv6",
+              "summary": "Why we needed more addresses and how they work.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "mac-addresses-and-arp",
+              "title": "MAC addresses and ARP",
+              "summary": "How local delivery finds a device.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "packets-and-routing",
               "title": "Packets and routing",
               "summary": "Why data is cut into pieces and how it finds its way.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "bgp-and-internet-routing",
+              "title": "BGP and internet routing",
+              "summary": "How networks tell each other where things are.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "tcp-ip-vs-osi",
+              "title": "TCP/IP versus OSI",
+              "summary": "The two layering models and how they map.",
               "needs": [],
               "status": "planned"
             },
@@ -522,6 +1468,20 @@
               "status": "planned"
             },
             {
+              "slug": "congestion-control",
+              "title": "Congestion control",
+              "summary": "How TCP avoids drowning the network.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "flow-control-and-windows",
+              "title": "Flow control and windows",
+              "summary": "Not sending faster than the receiver can read.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "udp",
               "title": "UDP",
               "summary": "Fast and careless, and why that is sometimes right.",
@@ -532,6 +1492,20 @@
               "slug": "ports-and-sockets",
               "title": "Ports and sockets",
               "summary": "How one machine tells programs apart.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "socket-programming",
+              "title": "Socket programming",
+              "summary": "Writing a client and server from scratch.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "quic",
+              "title": "QUIC",
+              "summary": "Reliable transport over UDP.",
               "needs": [],
               "status": "planned"
             }
@@ -549,9 +1523,37 @@
               "status": "planned"
             },
             {
+              "slug": "dns-records-and-caching",
+              "title": "DNS records and caching",
+              "summary": "A, CNAME, MX, TTL and what they mean.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "http",
               "title": "HTTP",
               "summary": "The language browsers and servers speak.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "http-methods-and-status-codes",
+              "title": "HTTP methods and status codes",
+              "summary": "The vocabulary of the web.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "http-caching",
+              "title": "HTTP caching",
+              "summary": "Cache-Control, ETags and conditional requests.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "cors",
+              "title": "CORS",
+              "summary": "Why browsers block cross-origin requests and how to allow them.",
               "needs": [],
               "status": "planned"
             },
@@ -584,6 +1586,20 @@
               "status": "planned"
             },
             {
+              "slug": "server-sent-events-and-polling",
+              "title": "Server-sent events and polling",
+              "summary": "Other ways to push data to a browser.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "webrtc",
+              "title": "WebRTC",
+              "summary": "Peer-to-peer audio, video and data.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "cdn",
               "title": "CDNs",
               "summary": "Serving content from somewhere near you.",
@@ -594,6 +1610,20 @@
               "slug": "load-balancers",
               "title": "Load balancers and reverse proxies",
               "summary": "Spreading traffic across many servers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "reverse-proxies",
+              "title": "Reverse proxies and gateways",
+              "summary": "What sits in front of your servers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "email-protocols",
+              "title": "Email: SMTP, IMAP and friends",
+              "summary": "How a message travels between servers.",
               "needs": [],
               "status": "planned"
             }
@@ -625,6 +1655,27 @@
               "status": "planned"
             },
             {
+              "slug": "routers-and-switches",
+              "title": "Routers and switches",
+              "summary": "What each device does.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "vlans",
+              "title": "VLANs",
+              "summary": "Splitting one physical network into several.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "home-network-setup",
+              "title": "Setting up a home network",
+              "summary": "Router, Wi-Fi and common problems.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "firewalls",
               "title": "Firewalls",
               "summary": "Deciding which traffic gets through.",
@@ -635,6 +1686,33 @@
               "slug": "vpn",
               "title": "VPNs",
               "summary": "A private tunnel across a public network.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Wireless and mobile",
+          "summary": "Networks without cables.",
+          "topics": [
+            {
+              "slug": "wifi-standards-and-security",
+              "title": "Wi-Fi standards and security",
+              "summary": "WPA, channels and range.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "bluetooth-and-iot-networking",
+              "title": "Bluetooth and IoT networking",
+              "summary": "Small devices, small protocols.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "cellular-networks",
+              "title": "Cellular networks: 4G and 5G",
+              "summary": "How phones connect.",
               "needs": [],
               "status": "planned"
             }
@@ -657,6 +1735,27 @@
               "summary": "Reading real traffic.",
               "needs": [],
               "status": "planned"
+            },
+            {
+              "slug": "traceroute-and-mtr",
+              "title": "Ping, traceroute and mtr",
+              "summary": "Finding where a path breaks.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "network-performance-testing",
+              "title": "Network performance testing",
+              "summary": "Measuring throughput and loss.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "network-automation",
+              "title": "Network automation",
+              "summary": "Managing devices with code.",
+              "needs": [],
+              "status": "planned"
             }
           ]
         }
@@ -668,6 +1767,40 @@
       "summary": "From how a model learns to how language models and agents work.",
       "startWith": "Start here to go from \"what is machine learning\" to building with models.",
       "modules": [
+        {
+          "name": "Maths for machine learning",
+          "summary": "The maths behind the models.",
+          "topics": [
+            {
+              "slug": "linear-algebra-for-ml",
+              "title": "Linear algebra for ML",
+              "summary": "Vectors, matrices and what multiplication means.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "calculus-for-ml",
+              "title": "Calculus for ML",
+              "summary": "Derivatives and gradients.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "probability-and-statistics-for-ml",
+              "title": "Probability and statistics for ML",
+              "summary": "Distributions, variance and Bayes.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "numpy-and-pandas",
+              "title": "NumPy and pandas",
+              "summary": "Working with arrays and tables in Python.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
         {
           "name": "Machine learning basics",
           "summary": "The ideas everything else rests on.",
@@ -687,9 +1820,51 @@
               "status": "planned"
             },
             {
+              "slug": "data-cleaning",
+              "title": "Data cleaning",
+              "summary": "Missing values, outliers and leakage.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "train-test-split-and-validation",
+              "title": "Train, validation and test sets",
+              "summary": "Measuring honestly.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "supervised-and-unsupervised",
               "title": "Supervised and unsupervised learning",
               "summary": "Learning with answers, and without them.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "logistic-regression",
+              "title": "Logistic regression",
+              "summary": "Classifying with a simple model.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "decision-trees-and-forests",
+              "title": "Decision trees and random forests",
+              "summary": "Rules learned from data.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "clustering",
+              "title": "Clustering",
+              "summary": "Finding groups without labels.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "dimensionality-reduction",
+              "title": "Dimensionality reduction and PCA",
+              "summary": "Fewer features, most of the information.",
               "needs": [],
               "status": "planned"
             },
@@ -704,6 +1879,27 @@
               "slug": "overfitting",
               "title": "Overfitting and evaluation",
               "summary": "How to tell learning from memorizing.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "evaluation-metrics",
+              "title": "Evaluation metrics",
+              "summary": "Accuracy, precision, recall and AUC.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "regularization",
+              "title": "Regularization",
+              "summary": "Keeping models from memorising.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "bias-and-fairness",
+              "title": "Bias and fairness",
+              "summary": "When models are unfair and how to notice.",
               "needs": [],
               "status": "planned"
             },
@@ -742,6 +1938,27 @@
               "status": "planned"
             },
             {
+              "slug": "activation-functions-and-layers",
+              "title": "Activations and layers",
+              "summary": "The pieces of a network.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "optimizers-and-learning-rates",
+              "title": "Optimizers and learning rates",
+              "summary": "SGD, Adam and tuning.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "training-tricks",
+              "title": "Training tricks",
+              "summary": "Batching, normalisation and dropout.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "cnn-and-vision",
               "title": "Convolutional networks and vision",
               "summary": "How models learn to see.",
@@ -752,6 +1969,20 @@
               "slug": "sequence-models",
               "title": "Sequence models",
               "summary": "Handling text and time, before transformers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "autoencoders-and-gans",
+              "title": "Autoencoders and GANs",
+              "summary": "Generating by learning to compress or compete.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "pytorch-basics",
+              "title": "PyTorch basics",
+              "summary": "Building and training a small network.",
               "needs": [],
               "status": "planned"
             },
@@ -814,6 +2045,27 @@
               "slug": "hallucination",
               "title": "Hallucination",
               "summary": "Why models state false things confidently.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "context-windows",
+              "title": "Context windows",
+              "summary": "What a model can see at once.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "alignment-and-rlhf",
+              "title": "Alignment and RLHF",
+              "summary": "Shaping model behaviour with feedback.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "llm-safety-and-jailbreaks",
+              "title": "LLM safety and jailbreaks",
+              "summary": "Where guardrails fail.",
               "needs": [],
               "status": "planned"
             }
@@ -892,6 +2144,82 @@
               "summary": "Measuring a model beyond \"it seems fine\".",
               "needs": [],
               "status": "planned"
+            },
+            {
+              "slug": "structured-outputs",
+              "title": "Structured outputs",
+              "summary": "Getting reliable JSON from a model.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "memory-and-context-engineering",
+              "title": "Memory and context engineering",
+              "summary": "Deciding what the model sees.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "model-apis-and-costs",
+              "title": "Model APIs, latency and cost",
+              "summary": "Choosing and budgeting.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "mlops-and-deployment",
+              "title": "MLOps and deployment",
+              "summary": "Getting models into production and keeping them healthy.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Applied AI areas",
+          "summary": "Where ML is used.",
+          "topics": [
+            {
+              "slug": "recommender-systems",
+              "title": "Recommender systems",
+              "summary": "Predicting what you will like.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "nlp-classics",
+              "title": "Classic NLP",
+              "summary": "Bag of words, TF-IDF and named entities.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "computer-vision-tasks",
+              "title": "Computer vision tasks",
+              "summary": "Detection, segmentation and OCR.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "speech-and-audio",
+              "title": "Speech and audio models",
+              "summary": "Recognising and generating speech.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "time-series-forecasting",
+              "title": "Time series forecasting",
+              "summary": "Predicting what happens next.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "multimodal-models",
+              "title": "Multimodal models",
+              "summary": "Text, images and audio together.",
+              "needs": [],
+              "status": "planned"
             }
           ]
         },
@@ -933,6 +2261,27 @@
               "summary": "What it takes to run a model on your own machine.",
               "needs": [],
               "status": "planned"
+            },
+            {
+              "slug": "ai-ethics-and-regulation",
+              "title": "AI ethics and regulation",
+              "summary": "Risks, rules and responsibility.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "interpretability",
+              "title": "Interpretability",
+              "summary": "Looking inside models to explain them.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "ai-for-your-career",
+              "title": "AI in your career",
+              "summary": "Using AI tools well as an engineer.",
+              "needs": [],
+              "status": "planned"
             }
           ]
         }
@@ -970,6 +2319,34 @@
               "summary": "Fewer doors, and fewer keys.",
               "needs": [],
               "status": "planned"
+            },
+            {
+              "slug": "security-mindset",
+              "title": "The security mindset",
+              "summary": "Thinking like an attacker, acting like a defender.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "risk-and-compliance",
+              "title": "Risk, compliance and frameworks",
+              "summary": "NIST, ISO 27001 and what auditors look for.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "linux-for-security",
+              "title": "Linux for security work",
+              "summary": "The command-line skills security work assumes.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "security-ethics-and-law",
+              "title": "Ethics and the law",
+              "summary": "Authorisation, disclosure and staying legal.",
+              "needs": [],
+              "status": "planned"
             }
           ]
         },
@@ -988,6 +2365,27 @@
               "slug": "mfa",
               "title": "Multi-factor authentication",
               "summary": "Why a second proof matters.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "authorization-models",
+              "title": "Authorization models",
+              "summary": "RBAC, ABAC and least privilege.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "single-sign-on-and-saml",
+              "title": "SSO, SAML and OpenID Connect",
+              "summary": "One login for many apps.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "password-managers-and-passkeys",
+              "title": "Password managers and passkeys",
+              "summary": "Better than passwords.",
               "needs": [],
               "status": "planned"
             },
@@ -1040,6 +2438,27 @@
                 "networking/tls"
               ],
               "status": "planned"
+            },
+            {
+              "slug": "randomness-and-keys",
+              "title": "Randomness and key management",
+              "summary": "Where keys come from and where they go.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "encryption-at-rest-and-in-transit",
+              "title": "Encryption at rest and in transit",
+              "summary": "Protecting data on disk and on the wire.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "post-quantum-cryptography",
+              "title": "Post-quantum cryptography",
+              "summary": "Preparing for quantum computers.",
+              "needs": [],
+              "status": "planned"
             }
           ]
         },
@@ -1065,6 +2484,41 @@
               "slug": "xss-and-csrf",
               "title": "XSS and CSRF",
               "summary": "Making a browser act for the attacker.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "ssrf-and-injection-families",
+              "title": "SSRF and other injection attacks",
+              "summary": "Command, template and server-side request forgery.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "broken-access-control",
+              "title": "Broken access control",
+              "summary": "The top web flaw in practice.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "secure-coding-practices",
+              "title": "Secure coding practices",
+              "summary": "Validating input and handling errors safely.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "api-security",
+              "title": "API security",
+              "summary": "Authentication, limits and abuse.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "code-scanning-and-sast",
+              "title": "Code scanning and SAST/DAST",
+              "summary": "Finding flaws with tools.",
               "needs": [],
               "status": "planned"
             },
@@ -1126,6 +2580,103 @@
                 "networking/firewalls"
               ],
               "status": "planned"
+            },
+            {
+              "slug": "social-engineering",
+              "title": "Social engineering",
+              "summary": "Attacking people, not systems.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "denial-of-service",
+              "title": "Denial of service",
+              "summary": "Overwhelming a service and defending.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "web-application-pentesting",
+              "title": "Web application pentesting",
+              "summary": "A legal, structured way to test apps.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "cloud-security",
+              "title": "Cloud security",
+              "summary": "Shared responsibility, IAM and misconfiguration.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "container-and-kubernetes-security",
+              "title": "Container and Kubernetes security",
+              "summary": "Locking down workloads.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "endpoint-security-and-edr",
+              "title": "Endpoint security and EDR",
+              "summary": "Protecting laptops and servers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "zero-trust",
+              "title": "Zero trust",
+              "summary": "Never trust, always verify.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Offense and defense skills",
+          "summary": "Learning the craft safely.",
+          "topics": [
+            {
+              "slug": "ctf-and-practice-labs",
+              "title": "CTFs and practice labs",
+              "summary": "Safe places to practise.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "reconnaissance-and-osint",
+              "title": "Reconnaissance and OSINT",
+              "summary": "Learning about a target from public sources.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "reverse-engineering-basics",
+              "title": "Reverse engineering basics",
+              "summary": "Reading compiled programs.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "memory-corruption-basics",
+              "title": "Memory corruption basics",
+              "summary": "Buffer overflows and why mitigations exist.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "security-tools-nmap-wireshark",
+              "title": "Security tools: Nmap and Wireshark",
+              "summary": "Scanning and inspecting networks.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "bug-bounties",
+              "title": "Bug bounties and disclosure",
+              "summary": "Finding and reporting flaws responsibly.",
+              "needs": [],
+              "status": "planned"
             }
           ]
         },
@@ -1151,6 +2702,27 @@
               "slug": "reading-a-postmortem",
               "title": "Reading a postmortem",
               "summary": "Learning from other people's incidents.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "digital-forensics-basics",
+              "title": "Digital forensics basics",
+              "summary": "Preserving and reading evidence.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "threat-intelligence",
+              "title": "Threat intelligence",
+              "summary": "Using what is known about attackers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "security-careers",
+              "title": "Security careers and certifications",
+              "summary": "Paths into the field.",
               "needs": [],
               "status": "planned"
             }

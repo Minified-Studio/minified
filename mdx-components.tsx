@@ -1,9 +1,27 @@
 import type { MDXComponents } from "mdx/types";
 import { Quiz } from "@/components/learn/quiz";
+import { Stepper } from "@/components/learn/stepper";
+import {
+  Callout,
+  Cells,
+  Compare,
+  Flow,
+  Layers,
+  Stack,
+  Timeline,
+} from "@/components/learn/visuals";
 
 /* Styles for every .mdx file. */
 const components: MDXComponents = {
   Quiz,
+  Stepper,
+  Callout,
+  Cells,
+  Compare,
+  Flow,
+  Layers,
+  Stack,
+  Timeline,
   h2: (props) => <h2 className="mt-10 text-2xl" {...props} />,
   h3: (props) => <h3 className="mt-8 text-xl" {...props} />,
   p: (props) => <p className="mt-4 leading-7" {...props} />,

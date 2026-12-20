@@ -11,9 +11,20 @@ A function is a named, reusable chunk of code. When one function calls another, 
 
 **The call stack.** Imagine a pile of notes. When code calls a function, the address of the instruction after the call, called the return address, is pushed on top of the pile. When the function finishes, its note is popped and execution continues from that address. If the function calls another function, another note goes on top. The pile grows and shrinks as the program runs. Because each call has its own note, the same function can be called from many places, and it can even call itself: recursion works automatically.
 
+Watch a call stack grow and shrink as `main` calls `draw`, and `draw` calls `drawLine`.
+
+<Stepper title="A call stack" frames={[
+  { say: "The program starts. Only main is running.", stack: [{ name: "main()", detail: "running" }] },
+  { say: "main calls draw. A new note, with its return address, goes on top.", stack: [{ name: "draw()", detail: "running" }, { name: "main()", detail: "waiting" }] },
+  { say: "draw calls drawLine. The pile is three deep.", stack: [{ name: "drawLine()", detail: "running" }, { name: "draw()", detail: "waiting" }, { name: "main()", detail: "waiting" }] },
+  { say: "drawLine finishes. Its note is removed and draw carries on.", stack: [{ name: "draw()", detail: "running" }, { name: "main()", detail: "waiting" }] },
+]} />
+
 **Locals and parameters.** The stack usually holds more than return addresses. Each call also gets space for its local variables and, when there are many, its parameters. Making room is as quick as moving the top of the stack. Each call has its own separate space, and its local variables disappear when it returns. This is what the scope rules from the last topic look like inside the machine.
 
 **When the stack runs out.** The call stack has a limited size, often fixed when the program starts. If a program uses more than is available, a stack overflow occurs, and the program usually crashes. The most common cause is excessively deep or infinite recursion, where a function keeps calling itself without stopping. The other main cause is a very large local variable, such as a huge array declared inside a function. Programs with several threads usually have less stack space per thread, which makes overflows more likely.
+
+<Callout kind="warn" title="Stack overflow">A function that keeps calling itself with no stopping point keeps adding notes. The stack is limited, so the program crashes.</Callout>
 
 **Ways around it.** A recursive function can be rewritten as a loop that keeps its own stack of values. Some compilers and languages also offer tail-call optimization, which lets one form of recursion, tail recursion, run without using extra stack space.
 

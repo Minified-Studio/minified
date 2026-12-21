@@ -1,0 +1,763 @@
+{
+  "keywords": [
+    {
+      "slug": "compiler",
+      "term": "Compiler",
+      "short": "A program that translates code from one language into another, usually from a high-level language into machine code.",
+      "body": [
+        "A compiler reads a whole program, checks it, and writes out a translation. The result is often an executable the CPU can run with no further translation, so the cost is paid once, before the program runs.",
+        "Compilers work in stages, from reading the text to producing the target code. The other lessons in this module take those stages one at a time."
+      ],
+      "topic": "cs-core/compilers-and-interpreters",
+      "also": ["interpreter", "machine-code", "transpiler", "compiler-front-end"]
+    },
+    {
+      "slug": "interpreter",
+      "term": "Interpreter",
+      "short": "A program that runs code directly, without first translating the whole program into machine code.",
+      "body": [
+        "An interpreter walks over the program, or over a compact form of it such as bytecode, and carries out each step itself. The same program runs anywhere the interpreter runs, and there is no separate build step.",
+        "The price is extra work at run time, since the interpreter does its own bookkeeping for every step. Many real systems mix both ideas."
+      ],
+      "topic": "cs-core/compilers-and-interpreters",
+      "also": ["compiler", "bytecode", "dispatch-loop"]
+    },
+    {
+      "slug": "machine-code",
+      "term": "Machine code",
+      "short": "The numbered instructions a CPU actually executes.",
+      "body": [
+        "Machine code is a stream of binary patterns, each one telling the CPU to do a small thing such as add two numbers or read memory. Every CPU family has its own set, so code built for one family generally does not run on another.",
+        "People rarely write it by hand. Assembly language is a readable spelling of it, and compilers produce it from high-level languages."
+      ],
+      "topic": "cs-core/compilers-and-interpreters",
+      "also": ["instruction-set-architecture", "assembler"]
+    },
+    {
+      "slug": "bytecode",
+      "term": "Bytecode",
+      "short": "A compact, machine-independent instruction format that a virtual machine or interpreter runs.",
+      "body": [
+        "Bytecode sits between source code and machine code. A compiler turns source into bytecode once, and a virtual machine then runs it, or compiles the busy parts to machine code while the program runs.",
+        "Java, C#, and Python all use some form of it. It is why the same compiled Java file can run on different kinds of computer."
+      ],
+      "topic": "cs-core/compilers-and-interpreters",
+      "also": ["stack-machine", "jvm", "jit-compilation"]
+    },
+    {
+      "slug": "transpiler",
+      "term": "Transpiler",
+      "short": "A compiler that translates one high-level language into another high-level language.",
+      "body": [
+        "A transpiler, also called a source-to-source compiler, keeps the output at roughly the same level as the input. Turning TypeScript into JavaScript is the common example.",
+        "The stages inside are the same as in any compiler. Only the target is different."
+      ],
+      "topic": "cs-core/compilers-and-interpreters",
+      "also": ["compiler"]
+    },
+    {
+      "slug": "compiler-front-end",
+      "term": "Front end",
+      "short": "The part of a compiler that reads the source language and checks it.",
+      "body": [
+        "The front end covers lexing, parsing, and semantic analysis. Its job is to understand the program and report mistakes, and it knows a lot about the source language and nothing about the target machine.",
+        "It hands an intermediate representation to the back end. Splitting a compiler this way lets one back end serve many languages."
+      ],
+      "topic": "cs-core/compilers-and-interpreters",
+      "also": ["compiler-back-end", "intermediate-representation"]
+    },
+    {
+      "slug": "compiler-back-end",
+      "term": "Back end",
+      "short": "The part of a compiler that optimizes the program and produces code for a specific machine.",
+      "body": [
+        "The back end takes the intermediate representation from the front end, improves it, and generates instructions for a particular CPU family. It knows about registers, instruction sets, and calling conventions.",
+        "Because the back end is separate, a new language can reuse an existing one, and a new CPU only needs a new back end."
+      ],
+      "topic": "cs-core/compilers-and-interpreters",
+      "also": ["compiler-front-end", "code-generation", "llvm"]
+    },
+    {
+      "slug": "assembler",
+      "term": "Assembler",
+      "short": "A program that turns assembly language into machine code.",
+      "body": [
+        "Assembly language writes each machine instruction as a short readable name, such as add or mov. An assembler converts those names into the binary patterns the CPU reads.",
+        "The match is close to one-to-one, which is why an assembler is much simpler than a compiler."
+      ],
+      "topic": "cs-core/assembly-basics",
+      "also": ["machine-code", "instruction-set-architecture"]
+    },
+    {
+      "slug": "instruction-set-architecture",
+      "term": "Instruction set architecture",
+      "short": "The list of instructions a CPU family understands, and the rules for using them.",
+      "body": [
+        "The instruction set architecture, or ISA, is the contract between software and the processor. It defines the instructions, the registers, and how memory is addressed. x86 and ARM are two well-known ones.",
+        "Two chips can be built very differently inside and still run the same programs if they share an ISA."
+      ],
+      "topic": "cs-core/cpu-and-instruction-cycle",
+      "also": ["machine-code", "cpu-register"]
+    },
+    {
+      "slug": "cpu-register",
+      "term": "Register",
+      "short": "A tiny, very fast storage slot inside the CPU.",
+      "body": [
+        "Registers hold the values the CPU is working on right now, such as the operands of an addition. There are only a handful of them compared with the billions of bytes in RAM, but reading one is far faster than reading memory.",
+        "A compiler spends real effort deciding which values live in registers at each moment."
+      ],
+      "topic": "cs-core/cpu-and-instruction-cycle",
+      "also": ["program-counter", "register-allocation"]
+    },
+    {
+      "slug": "program-counter",
+      "term": "Program counter",
+      "short": "The register that holds the address of the next instruction to run.",
+      "body": [
+        "After each fetch, the program counter moves on to the following instruction. A jump or a branch works by writing a new address into it.",
+        "This is how an if statement or a loop in your code changes what runs next."
+      ],
+      "topic": "cs-core/cpu-and-instruction-cycle",
+      "also": ["cpu-register"]
+    },
+    {
+      "slug": "call-stack",
+      "term": "Call stack",
+      "short": "The region of memory that tracks which functions are running and where each should return to.",
+      "body": [
+        "Each time a function is called, a block of memory is pushed on the stack with its local variables and its return address. When the function finishes, the block is popped and execution continues from the return address.",
+        "Because the stack has a fixed size, very deep recursion can run it out of space."
+      ],
+      "topic": "cs-core/functions-and-the-stack",
+      "also": ["stack-frame", "stack-overflow"]
+    },
+    {
+      "slug": "stack-frame",
+      "term": "Stack frame",
+      "short": "The block on the call stack that belongs to one function call.",
+      "body": [
+        "A frame holds a call's arguments, its local variables, and the address to return to. A new frame is made for every call, which is why each call to a recursive function has its own separate variables.",
+        "Which parts of the frame are filled in by the caller and which by the callee is set by the calling convention."
+      ],
+      "topic": "cs-core/functions-and-the-stack",
+      "also": ["call-stack", "calling-convention"]
+    },
+    {
+      "slug": "stack-overflow",
+      "term": "Stack overflow",
+      "short": "The crash that happens when the call stack runs out of room.",
+      "body": [
+        "The usual cause is a function that keeps calling itself without ever reaching a stopping case. Each call adds a frame until the stack's limit is passed.",
+        "The operating system usually ends the program when this happens."
+      ],
+      "topic": "cs-core/functions-and-the-stack",
+      "also": ["call-stack", "segmentation-fault"]
+    },
+    {
+      "slug": "lexer",
+      "term": "Lexer",
+      "short": "The first stage of a compiler: it cuts the source text into tokens.",
+      "body": [
+        "A lexer, also called a scanner or tokenizer, reads characters from left to right and groups them into words such as numbers, names, and symbols. It throws away things the later stages do not need, such as spaces and comments.",
+        "Its output is a flat list of tokens, which the parser then arranges into structure."
+      ],
+      "topic": "cs-core/lexical-analysis",
+      "also": ["token", "lexeme", "maximal-munch", "parser"]
+    },
+    {
+      "slug": "token",
+      "term": "Token",
+      "short": "One labelled piece of source code, such as a number, a name, or a plus sign.",
+      "body": [
+        "A token pairs a kind, such as NUMBER or IDENTIFIER, with the text it came from. The line x = 3 + 4 becomes the tokens name x, equals, number 3, plus, number 4.",
+        "Tokens usually also remember their line and column so that later stages can point at the right place in an error message."
+      ],
+      "topic": "cs-core/lexical-analysis",
+      "also": ["lexeme", "lexer", "identifier"]
+    },
+    {
+      "slug": "lexeme",
+      "term": "Lexeme",
+      "short": "The actual characters in the source that make up one token.",
+      "body": [
+        "The token kind is the category, and the lexeme is the specific text. For the token kind IDENTIFIER, the lexemes might be total, count, or x.",
+        "The two words are often used loosely, but the difference is useful when you build a lexer."
+      ],
+      "topic": "cs-core/lexical-analysis",
+      "also": ["token"]
+    },
+    {
+      "slug": "maximal-munch",
+      "term": "Maximal munch",
+      "short": "The lexer rule of always taking the longest piece of text that forms a valid token.",
+      "body": [
+        "Given the text <=, a lexer that follows maximal munch reads one less-or-equal token, not a less-than followed by an equals sign. Given iffy, it reads one name, not the keyword if followed by fy.",
+        "It is a simple rule that settles most ambiguity between tokens."
+      ],
+      "topic": "cs-core/lexical-analysis",
+      "also": ["lexer", "identifier"]
+    },
+    {
+      "slug": "identifier",
+      "term": "Identifier",
+      "short": "A name a programmer chooses, for a variable, a function, or a type.",
+      "body": [
+        "A lexer reads a run of letters, digits, and underscores that does not start with a digit as an identifier. It then checks a table of reserved words, so that while is a keyword and whale is an identifier.",
+        "Later, semantic analysis works out which thing each identifier refers to."
+      ],
+      "topic": "cs-core/lexical-analysis",
+      "also": ["symbol-table", "scope"]
+    },
+    {
+      "slug": "literal",
+      "term": "Literal",
+      "short": "A value written directly in the source, such as 42, 3.14, or \"hello\".",
+      "body": [
+        "The lexer recognizes the shape of a literal and the compiler records its value. Number literals, string literals, and true or false are the common kinds.",
+        "A literal is different from a variable: its value is fixed in the text, so the compiler can often use it ahead of time."
+      ],
+      "topic": "cs-core/lexical-analysis",
+      "also": ["token", "constant-folding"]
+    },
+    {
+      "slug": "grammar",
+      "term": "Grammar",
+      "short": "A set of rules that describes which sequences of tokens form a valid program.",
+      "body": [
+        "A grammar says what a statement, an expression, or a function may look like, built from smaller pieces. Language designers write one so that the language is defined precisely, and parsers are written to follow it.",
+        "The most common kind in programming languages is the context-free grammar."
+      ],
+      "topic": "cs-core/grammars-and-parsing",
+      "also": ["context-free-grammar", "bnf", "parser"]
+    },
+    {
+      "slug": "context-free-grammar",
+      "term": "Context-free grammar",
+      "short": "A grammar whose rules each replace one named piece with a sequence of other pieces, regardless of what surrounds it.",
+      "body": [
+        "A rule such as expression becomes expression plus term can be used anywhere an expression is expected. Because rules can refer to themselves, a context-free grammar can describe nested structure such as brackets inside brackets.",
+        "That ability is exactly what regular expressions lack, which is why parsers are needed on top of lexers."
+      ],
+      "topic": "cs-core/grammars-and-parsing",
+      "also": ["grammar", "bnf", "ambiguous-grammar"]
+    },
+    {
+      "slug": "bnf",
+      "term": "BNF",
+      "short": "Backus-Naur form, a standard notation for writing grammars.",
+      "body": [
+        "In BNF each rule has a name on the left, an arrow or the symbol ::= in the middle, and the allowed pieces on the right, with a vertical bar between alternatives. Many language specifications use it or a close variant.",
+        "Reading BNF is a useful skill, since it is how most languages define their syntax."
+      ],
+      "topic": "cs-core/grammars-and-parsing",
+      "also": ["grammar", "context-free-grammar"]
+    },
+    {
+      "slug": "ambiguous-grammar",
+      "term": "Ambiguous grammar",
+      "short": "A grammar that allows the same text to be read in more than one way.",
+      "body": [
+        "The text 1 - 2 - 3 can be grouped as (1 - 2) - 3 or as 1 - (2 - 3), which give different answers. A grammar that permits both is ambiguous.",
+        "Language designers remove ambiguity by rewriting the rules or by adding precedence and associativity rules."
+      ],
+      "topic": "cs-core/grammars-and-parsing",
+      "also": ["operator-precedence", "context-free-grammar"]
+    },
+    {
+      "slug": "parser",
+      "term": "Parser",
+      "short": "The compiler stage that turns a list of tokens into a tree showing the program's structure.",
+      "body": [
+        "The parser checks the tokens against the grammar and builds a tree in which each node is a piece of the program, such as a function made of statements made of expressions. If the tokens do not fit the grammar, it reports a syntax error.",
+        "Parsers are written by hand, as with recursive descent, or generated by a tool from a grammar."
+      ],
+      "topic": "cs-core/parsing-and-syntax-trees",
+      "also": ["recursive-descent", "abstract-syntax-tree", "syntax-error", "lexer"]
+    },
+    {
+      "slug": "recursive-descent",
+      "term": "Recursive descent",
+      "short": "A way of writing a parser with one function for each grammar rule.",
+      "body": [
+        "Each function reads the tokens its rule expects and calls the functions for the rules inside it. Because grammars refer to themselves, those functions end up calling each other and themselves.",
+        "It is popular because the code looks like the grammar and is easy to read and debug. Several widely used compilers have hand-written recursive descent parsers."
+      ],
+      "topic": "cs-core/parsing-and-syntax-trees",
+      "also": ["parser", "operator-precedence", "grammar"]
+    },
+    {
+      "slug": "parse-tree",
+      "term": "Parse tree",
+      "short": "A tree that records every grammar rule used to read a piece of text.",
+      "body": [
+        "A parse tree keeps all the detail, including brackets and the names of every intermediate rule. That makes it faithful to the text, but also bulky.",
+        "Most compilers simplify it straight away into an abstract syntax tree."
+      ],
+      "topic": "cs-core/parsing-and-syntax-trees",
+      "also": ["abstract-syntax-tree", "parser"]
+    },
+    {
+      "slug": "abstract-syntax-tree",
+      "term": "Abstract syntax tree",
+      "short": "A tree of the program's meaningful structure, with the punctuation and fussy detail removed.",
+      "body": [
+        "In an abstract syntax tree, or AST, the expression 2 + 3 * 4 becomes a plus node with the number 2 on one side and a times node on the other. Brackets are gone, because the shape of the tree already says what groups with what.",
+        "Every later stage works on this tree or on something built from it. Tools such as formatters, linters, and code editors use ASTs too."
+      ],
+      "topic": "cs-core/parsing-and-syntax-trees",
+      "also": ["parse-tree", "parser", "type-checking"]
+    },
+    {
+      "slug": "operator-precedence",
+      "term": "Operator precedence",
+      "short": "The rules for which operators bind tighter, such as multiplication before addition.",
+      "body": [
+        "Precedence is why 2 + 3 * 4 is 14 and not 20. Associativity is the companion rule, which decides how equal operators group, so that 8 - 3 - 2 means (8 - 3) - 2.",
+        "A parser enforces both, either by layering the grammar rules or by giving each operator a number, as a Pratt parser does."
+      ],
+      "topic": "cs-core/parsing-and-syntax-trees",
+      "also": ["ambiguous-grammar", "recursive-descent"]
+    },
+    {
+      "slug": "syntax-error",
+      "term": "Syntax error",
+      "short": "A mistake in the shape of the code, such as a missing bracket, found while parsing.",
+      "body": [
+        "A syntax error means the tokens do not fit the grammar. The parser stops at the first token that cannot belong and reports where it was.",
+        "Good compilers try to recover and keep going, so that one mistake does not hide all the others. A syntax error differs from a type error, which is found later."
+      ],
+      "topic": "cs-core/parsing-and-syntax-trees",
+      "also": ["parser", "type-checking"]
+    },
+    {
+      "slug": "symbol-table",
+      "term": "Symbol table",
+      "short": "A lookup structure where the compiler records each name and what it stands for.",
+      "body": [
+        "When the compiler sees a declaration, it stores the name along with its type and where it was declared. When it later sees a use of that name, it looks it up to find out which thing is meant, or to report that nothing by that name exists.",
+        "Symbol tables are usually nested, one per scope, which is how an inner variable can hide an outer one with the same name."
+      ],
+      "topic": "cs-core/semantic-analysis",
+      "also": ["scope", "identifier", "type-checking"]
+    },
+    {
+      "slug": "scope",
+      "term": "Scope",
+      "short": "The part of a program where a name can be used.",
+      "body": [
+        "A variable declared inside a function is normally visible only in that function. A block, a module, or a whole file can each form its own scope.",
+        "Most languages use lexical scope: what a name means depends on where it is written in the source, not on who called the function."
+      ],
+      "topic": "cs-core/semantic-analysis",
+      "also": ["symbol-table", "identifier"]
+    },
+    {
+      "slug": "type-checking",
+      "term": "Type checking",
+      "short": "Verifying that each operation is used on values of a kind it supports.",
+      "body": [
+        "The checker walks the syntax tree and works out a type for every expression. It reports a problem when, for example, a number is used as a function, or a string is added to a list.",
+        "Done before the program runs, it catches a whole class of mistakes early. Done while the program runs, it is called dynamic typing."
+      ],
+      "topic": "cs-core/semantic-analysis",
+      "also": ["static-typing", "dynamic-typing", "type-inference"]
+    },
+    {
+      "slug": "type-inference",
+      "term": "Type inference",
+      "short": "The compiler working out types for you instead of making you write them.",
+      "body": [
+        "If you write x = 5, the compiler can see that x is a whole number without being told. Languages such as Rust, Haskell, Go, and TypeScript infer many types this way.",
+        "The program is still statically typed. The annotations were just left out."
+      ],
+      "topic": "cs-core/semantic-analysis",
+      "also": ["type-checking", "static-typing"]
+    },
+    {
+      "slug": "static-typing",
+      "term": "Static typing",
+      "short": "Checking types before the program runs, at compile time.",
+      "body": [
+        "In a statically typed language each expression has a type known from the source, so many mistakes are reported before anything runs. Java, C, Rust, and Go work this way.",
+        "The trade is some extra writing, or inference, in exchange for earlier errors and often faster code."
+      ],
+      "topic": "cs-core/semantic-analysis",
+      "also": ["dynamic-typing", "type-checking"]
+    },
+    {
+      "slug": "dynamic-typing",
+      "term": "Dynamic typing",
+      "short": "Checking types while the program runs.",
+      "body": [
+        "In a dynamically typed language, values carry their type with them, and an operation is checked when it is actually executed. Python and JavaScript work this way.",
+        "It makes quick experiments easy, but a type mistake in a path that rarely runs can stay hidden until it does."
+      ],
+      "topic": "cs-core/semantic-analysis",
+      "also": ["static-typing", "type-checking"]
+    },
+    {
+      "slug": "intermediate-representation",
+      "term": "Intermediate representation",
+      "short": "A form of the program, between source and machine code, that is easy to analyze and improve.",
+      "body": [
+        "An intermediate representation, or IR, is simpler than source code and not tied to one CPU. Compilers convert to it so they can run optimizations once and then target many machines.",
+        "Common shapes are three-address code, control-flow graphs, and SSA form, and most real compilers use more than one."
+      ],
+      "topic": "cs-core/intermediate-representations",
+      "also": ["three-address-code", "control-flow-graph", "ssa", "llvm"]
+    },
+    {
+      "slug": "three-address-code",
+      "term": "Three-address code",
+      "short": "An IR where each instruction does one simple operation on at most three values.",
+      "body": [
+        "The line x = a + b * c is split into t1 = b * c and then x = a + t1. Each instruction names at most two inputs and one output.",
+        "Breaking expressions down this way makes every step explicit, which is exactly what analysis and register allocation need."
+      ],
+      "topic": "cs-core/intermediate-representations",
+      "also": ["intermediate-representation", "ssa"]
+    },
+    {
+      "slug": "basic-block",
+      "term": "Basic block",
+      "short": "A straight run of instructions with one way in at the top and one way out at the bottom.",
+      "body": [
+        "Once execution enters a basic block it runs every instruction in it, in order, with no jumps in the middle. Branches and jump targets are what separate one block from the next.",
+        "Because nothing can interrupt it, a block is a safe unit for optimizations."
+      ],
+      "topic": "cs-core/intermediate-representations",
+      "also": ["control-flow-graph"]
+    },
+    {
+      "slug": "control-flow-graph",
+      "term": "Control-flow graph",
+      "short": "A graph whose nodes are basic blocks and whose arrows show where execution can go next.",
+      "body": [
+        "An if statement makes a block with two arrows leaving it, and a loop makes an arrow that points back. Drawing the program this way shows its real shape, whatever the source looked like.",
+        "Many optimizations, such as finding code that can never run, are graph questions on the control-flow graph."
+      ],
+      "topic": "cs-core/intermediate-representations",
+      "also": ["basic-block", "dead-code-elimination"]
+    },
+    {
+      "slug": "ssa",
+      "term": "SSA form",
+      "short": "An IR where every variable is assigned exactly once.",
+      "body": [
+        "Static single assignment, or SSA, gives every assignment a new name: x1, x2, x3. Where two paths join, a special phi instruction picks the right version depending on which path was taken.",
+        "With one definition per name, it is simple to see where each value comes from, which makes many optimizations easier to write."
+      ],
+      "topic": "cs-core/intermediate-representations",
+      "also": ["three-address-code", "constant-folding", "llvm"]
+    },
+    {
+      "slug": "llvm",
+      "term": "LLVM",
+      "short": "A widely used compiler toolkit built around a shared IR.",
+      "body": [
+        "LLVM provides an IR, a large set of optimizations on it, and back ends for many CPUs. A language only needs a front end that produces LLVM IR to get optimized machine code for all of them.",
+        "Clang, Rust, and Swift are among the compilers that use it."
+      ],
+      "topic": "cs-core/intermediate-representations",
+      "also": ["intermediate-representation", "compiler-back-end"]
+    },
+    {
+      "slug": "constant-folding",
+      "term": "Constant folding",
+      "short": "Working out an expression at compile time when all its inputs are known.",
+      "body": [
+        "A compiler that sees 2 + 3 * 4 can replace it with 14 and emit no arithmetic at all. Even Python does this, as the example in the compilers lesson shows.",
+        "It is one of the simplest optimizations, and it often exposes further ones."
+      ],
+      "topic": "cs-core/compiler-optimization",
+      "also": ["literal", "dead-code-elimination"]
+    },
+    {
+      "slug": "dead-code-elimination",
+      "term": "Dead code elimination",
+      "short": "Removing code whose result is never used or that can never run.",
+      "body": [
+        "After constant folding, an if whose condition is always false has a branch that cannot be reached, and a variable that is assigned but never read has a pointless assignment. The optimizer deletes both.",
+        "The program does the same thing, with less to run and less to load."
+      ],
+      "topic": "cs-core/compiler-optimization",
+      "also": ["constant-folding", "control-flow-graph"]
+    },
+    {
+      "slug": "inlining",
+      "term": "Inlining",
+      "short": "Replacing a function call with the body of the function.",
+      "body": [
+        "A call has a cost: arguments are set up, a frame is made, and control jumps away and back. For a small function, copying its body into the caller avoids all of that.",
+        "Inlining also lets the optimizer see across the old boundary, which can unlock more improvements. Too much of it makes the program larger, so compilers limit it."
+      ],
+      "topic": "cs-core/compiler-optimization",
+      "also": ["stack-frame", "constant-folding"]
+    },
+    {
+      "slug": "loop-unrolling",
+      "term": "Loop unrolling",
+      "short": "Repeating a loop's body several times per pass to cut the loop's own overhead.",
+      "body": [
+        "A loop spends some work on counting and checking whether to continue. Unrolled four times, the loop does four copies of the body for each check.",
+        "The program gets bigger, and the gain depends on the machine, so compilers apply it selectively."
+      ],
+      "topic": "cs-core/compiler-optimization",
+      "also": ["strength-reduction"]
+    },
+    {
+      "slug": "common-subexpression-elimination",
+      "term": "Common subexpression elimination",
+      "short": "Computing a repeated expression once and reusing the result.",
+      "body": [
+        "If a + b appears twice and neither a nor b changes between them, the second use can reuse the first answer. The compiler stores the value in a temporary and reads that instead.",
+        "It is safe only when the compiler can prove the inputs did not change, which is why analysis comes first."
+      ],
+      "topic": "cs-core/compiler-optimization",
+      "also": ["constant-folding", "ssa"]
+    },
+    {
+      "slug": "strength-reduction",
+      "term": "Strength reduction",
+      "short": "Swapping an expensive operation for a cheaper equivalent one.",
+      "body": [
+        "Multiplying by 2 can become a shift left by one bit, and a multiplication by the loop counter can become an addition that is updated each pass. The answer is the same and the operation is cheaper.",
+        "How much it matters depends on the CPU, since modern processors already make some multiplications cheap."
+      ],
+      "topic": "cs-core/compiler-optimization",
+      "also": ["loop-unrolling"]
+    },
+    {
+      "slug": "code-generation",
+      "term": "Code generation",
+      "short": "The final compiler stage, which writes out instructions for a specific CPU.",
+      "body": [
+        "Code generation turns the optimized IR into the target machine's instructions. It has to choose which instructions to use, decide which values live in which registers, and follow the platform's calling convention.",
+        "Its output is assembly or machine code, which an assembler and linker then turn into a program."
+      ],
+      "topic": "cs-core/code-generation",
+      "also": ["instruction-selection", "register-allocation", "calling-convention"]
+    },
+    {
+      "slug": "instruction-selection",
+      "term": "Instruction selection",
+      "short": "Choosing which machine instructions best carry out each piece of the IR.",
+      "body": [
+        "One IR operation can often be done several ways on a real CPU. Some chips can add a value and read memory in a single instruction, for example, so the compiler picks that form when it fits.",
+        "Good selection uses the processor's strengths and avoids long sequences where one instruction would do."
+      ],
+      "topic": "cs-core/code-generation",
+      "also": ["code-generation", "instruction-set-architecture"]
+    },
+    {
+      "slug": "register-allocation",
+      "term": "Register allocation",
+      "short": "Deciding which values live in the CPU's few registers at each point in the program.",
+      "body": [
+        "A program may have thousands of temporary values and a CPU only has a small number of registers. The allocator assigns registers so that two values that are in use at once never share one.",
+        "When there are too many, some values are moved out to memory, which is called spilling."
+      ],
+      "topic": "cs-core/code-generation",
+      "also": ["spilling", "cpu-register"]
+    },
+    {
+      "slug": "spilling",
+      "term": "Spilling",
+      "short": "Saving a value to memory because there are not enough registers to hold it.",
+      "body": [
+        "Reading and writing memory is slower than using a register, so the allocator tries to spill values that are used least, and keep the busy ones in registers.",
+        "Heavy spilling is one reason a complicated function can run slower than its size suggests."
+      ],
+      "topic": "cs-core/code-generation",
+      "also": ["register-allocation", "cache"]
+    },
+    {
+      "slug": "calling-convention",
+      "term": "Calling convention",
+      "short": "The agreed rules for how functions pass arguments and return values.",
+      "body": [
+        "The convention says which registers carry the first few arguments, where the rest go on the stack, where the result is returned, and which registers a function must leave as it found them.",
+        "Code from different compilers can call each other only because they follow the same convention on a given platform."
+      ],
+      "topic": "cs-core/code-generation",
+      "also": ["stack-frame", "cpu-register"]
+    },
+    {
+      "slug": "object-file",
+      "term": "Object file",
+      "short": "The compiled output for one source file, not yet joined into a whole program.",
+      "body": [
+        "An object file contains machine code and data, plus a table of the names it defines and the names it needs from elsewhere. If your file calls a function that lives in another file, the call is left as a gap to be filled later.",
+        "The linker fills those gaps when it combines object files."
+      ],
+      "topic": "cs-core/linking-and-loading",
+      "also": ["linker", "relocation"]
+    },
+    {
+      "slug": "linker",
+      "term": "Linker",
+      "short": "A tool that combines object files and libraries into one runnable program.",
+      "body": [
+        "The linker matches each name that a file needs with the file that defines it, and joins the pieces into a single executable or library. If a needed name is missing, it reports an undefined symbol.",
+        "It runs after the compiler, which is why a program can compile fine and still fail to link."
+      ],
+      "topic": "cs-core/linking-and-loading",
+      "also": ["object-file", "relocation", "static-linking", "dynamic-linking"]
+    },
+    {
+      "slug": "relocation",
+      "term": "Relocation",
+      "short": "Adjusting addresses in code so it works at the place it ends up in memory.",
+      "body": [
+        "When a compiler makes an object file it does not know where the code will finally sit. The linker, and sometimes the loader, patch the addresses in once the layout is known.",
+        "Position-independent code avoids most of this by referring to things relative to where it is."
+      ],
+      "topic": "cs-core/linking-and-loading",
+      "also": ["linker", "loader"]
+    },
+    {
+      "slug": "static-linking",
+      "term": "Static linking",
+      "short": "Copying the library code into your executable when it is built.",
+      "body": [
+        "A statically linked program carries everything it needs inside one file, so it runs without anything else being installed. The file is larger, and a fix in a library means rebuilding the program.",
+        "It is the opposite choice to dynamic linking."
+      ],
+      "topic": "cs-core/linking-and-loading",
+      "also": ["dynamic-linking", "linker"]
+    },
+    {
+      "slug": "dynamic-linking",
+      "term": "Dynamic linking",
+      "short": "Connecting a program to shared libraries when it starts or while it runs.",
+      "body": [
+        "The executable records which libraries it needs, and the loader finds them when the program starts. Many programs can share a single copy of a library in memory, and updating the library fixes all of them.",
+        "On Windows these are DLL files, on Linux .so files, and on macOS .dylib files. The cost is that a missing or mismatched library breaks the program."
+      ],
+      "topic": "cs-core/linking-and-loading",
+      "also": ["static-linking", "loader"]
+    },
+    {
+      "slug": "loader",
+      "term": "Loader",
+      "short": "The part of the operating system that puts a program into memory and starts it.",
+      "body": [
+        "When you run a program, the loader reads the executable file, sets up its address space, maps its code and data in, links any shared libraries, and jumps to the entry point.",
+        "Only after the loader is done does the first instruction of your program run."
+      ],
+      "topic": "cs-core/linking-and-loading",
+      "also": ["dynamic-linking", "relocation", "process"]
+    },
+    {
+      "slug": "stack-machine",
+      "term": "Stack machine",
+      "short": "A simple kind of virtual machine where instructions work on a stack of values.",
+      "body": [
+        "To compute 2 + 3 the machine pushes 2, pushes 3, and then runs add, which pops both and pushes 5. No register names are needed, which keeps the instructions small and the compiler simple.",
+        "The Java virtual machine and Python's interpreter are both stack-based."
+      ],
+      "topic": "cs-core/bytecode-and-virtual-machines",
+      "also": ["bytecode", "jvm", "dispatch-loop"]
+    },
+    {
+      "slug": "opcode",
+      "term": "Opcode",
+      "short": "The part of an instruction that says which operation to perform.",
+      "body": [
+        "Each instruction is an opcode, plus any operands it needs. In bytecode the opcode is often a single byte, which is where the name comes from.",
+        "A virtual machine reads the opcode and then does the matching action."
+      ],
+      "topic": "cs-core/bytecode-and-virtual-machines",
+      "also": ["bytecode", "dispatch-loop"]
+    },
+    {
+      "slug": "jvm",
+      "term": "JVM",
+      "short": "The Java virtual machine: the program that runs Java bytecode.",
+      "body": [
+        "A Java compiler produces bytecode in class files, and the JVM loads and runs them. It interprets code at first, then compiles the busy parts to machine code, and it manages memory with garbage collection.",
+        "Other languages, such as Kotlin and Scala, also compile to JVM bytecode and so run on it."
+      ],
+      "topic": "cs-core/bytecode-and-virtual-machines",
+      "also": ["bytecode", "jit-compilation", "garbage-collection"]
+    },
+    {
+      "slug": "dispatch-loop",
+      "term": "Dispatch loop",
+      "short": "The core of an interpreter: fetch the next opcode, run it, repeat.",
+      "body": [
+        "It is the same fetch and execute cycle as a CPU, written in software. The interpreter keeps a counter for the current position, reads an opcode, jumps to the code that handles it, and then continues.",
+        "Making this loop fast is a large part of making an interpreter fast."
+      ],
+      "topic": "cs-core/bytecode-and-virtual-machines",
+      "also": ["interpreter", "opcode", "program-counter"]
+    },
+    {
+      "slug": "jit-compilation",
+      "term": "JIT compilation",
+      "short": "Compiling code to machine code while the program is running.",
+      "body": [
+        "A just-in-time compiler starts by interpreting, watches which code runs a lot, and compiles that code to machine code on the spot. A short startup cost is traded for speed on the code that matters.",
+        "Because it sees real behaviour, it can make assumptions an ahead-of-time compiler cannot. The JVM and the engines in web browsers use it."
+      ],
+      "topic": "cs-core/jit-compilation",
+      "also": ["hot-path", "ahead-of-time-compilation", "deoptimization"]
+    },
+    {
+      "slug": "hot-path",
+      "term": "Hot path",
+      "short": "The code that runs most often and so is worth optimizing hardest.",
+      "body": [
+        "Programs tend to spend most of their time in a small part of the code, such as an inner loop. A JIT counts how often code runs and spends its effort on the hot parts.",
+        "The same idea applies when you tune your own code: measure first and work on the hot path."
+      ],
+      "topic": "cs-core/jit-compilation",
+      "also": ["jit-compilation"]
+    },
+    {
+      "slug": "ahead-of-time-compilation",
+      "term": "Ahead-of-time compilation",
+      "short": "Compiling everything to machine code before the program is run.",
+      "body": [
+        "This is the traditional kind of compiling: the build produces an executable, and nothing is translated at run time. Programs start fast and need no compiler on the target machine.",
+        "It cannot use facts that only appear while the program runs, which is the advantage a JIT has."
+      ],
+      "topic": "cs-core/jit-compilation",
+      "also": ["jit-compilation", "compiler"]
+    },
+    {
+      "slug": "deoptimization",
+      "term": "Deoptimization",
+      "short": "Throwing away optimized code and going back to a safe slower version when an assumption fails.",
+      "body": [
+        "A JIT may compile a function assuming that a value is always a number. If a string turns up later, the fast code is no longer correct, so the runtime drops back to the interpreter and may compile again with better information.",
+        "It is what lets a JIT be bold safely."
+      ],
+      "topic": "cs-core/jit-compilation",
+      "also": ["jit-compilation", "inline-cache"]
+    },
+    {
+      "slug": "inline-cache",
+      "term": "Inline cache",
+      "short": "A small cache at a call site that remembers what it found last time.",
+      "body": [
+        "In a dynamic language, looking up a method or property on an object is slow because the object's shape is not known in advance. An inline cache records the shape it saw last time and skips the lookup when the same shape comes up again.",
+        "JavaScript engines rely heavily on this idea."
+      ],
+      "topic": "cs-core/jit-compilation",
+      "also": ["deoptimization", "dynamic-typing"]
+    },
+    {
+      "slug": "bootstrapping",
+      "term": "Bootstrapping",
+      "short": "Writing a compiler in the language it compiles.",
+      "body": [
+        "A first version is built some other way, perhaps in another language. Once it works, the compiler can compile its own source, and from then on the project depends only on itself.",
+        "Many well-known languages, including C, Go, and Rust, have compilers written in themselves."
+      ],
+      "topic": "cs-core/build-a-tiny-compiler",
+      "also": ["compiler"]
+    }
+  ]
+}

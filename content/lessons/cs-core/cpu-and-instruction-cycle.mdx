@@ -1,0 +1,134 @@
+## In one minute
+The central processing unit, or CPU, is the part of a computer that runs programs. It does one thing, over and over: fetch an instruction from memory, work out what it means, and carry it out. Each instruction is tiny, such as add two numbers, copy a value, or jump somewhere else. The CPU is useful only because it does this billions of times every second, using a handful of very fast storage slots called <Term k="cpu-register">registers</Term>, a calculator called the <Term k="alu">ALU</Term>, and a <Term k="control-unit">control unit</Term> that directs the rest.
+
+<Cpu title="A CPU in its package" cores={4} active={[0, 1]} caption="The metal pins connect the chip to the board. Under the lid, one piece of silicon holds several cores. Here two of the four are busy." />
+
+## Why you should care
+- **Speed is not one number.** Clock speed, cores, caches and how well the CPU guesses what comes next all matter. Without this picture, a spec sheet is just numbers.
+- **It explains odd performance.** Why walking an array in order is faster than jumping around, why a branchy loop can be slow, and why more cores do not always help all come from how a CPU works.
+- **Everything above it is built on it.** The operating system, compilers and threads all make sense once you know what the CPU actually offers them.
+
+## How it works
+**The parts of a core.** A modern CPU chip has several cores, and each core is a complete instruction-running machine. Inside one core there are four main pieces.
+
+<Layers title="Inside one core, top first" layers={[{ label: "Control unit", sub: "reads each instruction and tells the other parts what to do" }, { label: "ALU", sub: "the arithmetic logic unit: adds, subtracts, compares, and does logic on bits" }, { label: "Registers", sub: "a few dozen tiny slots that hold the values being worked on right now" }, { label: "Cache", sub: "small, fast memory that keeps recently used data close by" }]} hot={0} caption="Real cores have much more, but these four are the idea." />
+
+The <Term k="control-unit">control unit</Term> is the conductor. It does no arithmetic. It decodes an instruction and switches on the right paths. The <Term k="alu">ALU</Term> is the calculator: it takes values from registers, does the operation, and puts the answer back. Both are built from the logic gates you met earlier, wired into larger circuits.
+
+**Registers.** A <Term k="cpu-register">register</Term> is a storage slot inside the CPU. Reading one happens within a single clock cycle, far quicker than reaching memory, so the CPU keeps the values it is using right now in registers. Some registers are general purpose, and some have a special job.
+
+<Table title="The registers you will meet most" columns={["Register", "What it holds", "Why it matters"]} rows={[["General purpose", "Values the program is working on", "Where an addition takes its inputs from and puts its answer"], ["Program counter", "Address of the next instruction", "Changing it is how jumps, loops and function calls work"], ["Instruction register", "The instruction being run now", "What the control unit decodes"], ["Stack pointer", "Top of the call stack", "Moves on every function call and return"], ["Flags", "Single bits about the last result, such as zero or negative", "How an if or a loop decides which way to go"]]} hot={[1]} caption="The names vary between CPU families. The jobs do not." />
+
+The <Term k="program-counter">program counter</Term> and the <Term k="flags-register">flags register</Term> are what turn a straight list of instructions into a program that can make decisions. A comparison sets a flag. A conditional jump reads the flag and either changes the program counter or leaves it alone.
+
+**Memory and the bus.** The CPU does not hold your whole program. The instructions and data sit in RAM, and the CPU reaches them over the <Term k="memory-bus">memory bus</Term>. It puts an address on one set of wires and gets the contents back on another.
+
+<Machine title="The CPU and what it talks to" focus="cpu" flow={["ram:cpu"]} caption="Instructions and data flow from RAM to the CPU. Programs were copied into RAM from storage earlier." />
+
+**The instruction cycle.** Every instruction goes through the same <Term k="instruction-cycle">instruction cycle</Term>. The simple version has three stages, and many textbooks show five.
+
+<Steps items={[{ title: "Fetch", body: "Send the program counter's address to memory and receive the instruction. Then advance the program counter." }, { title: "Decode", body: "The control unit reads the instruction's opcode to learn the operation, and finds which registers or values it uses." }, { title: "Execute", body: "The ALU does the calculation, or a jump changes the program counter." }, { title: "Memory access", body: "If the instruction reads or writes memory, it happens here. Many instructions skip this stage." }, { title: "Write back", body: "The result is stored in a register, ready for the next instruction." }]} caption="The first three are the loop from the previous lesson. The last two are the usual detail." />
+
+**Trace a loop.** This program adds 3, 2 and 1. It keeps a countdown in r1 and a running total in r2. Step through it and watch the program counter and the zero flag.
+
+<Stepper title="A countdown loop" frames={[
+  { say: "Start. Both registers are 0, the zero flag is off, and the program counter points at instruction 0.", cells: { values: [0, 0, 0, "no"], hot: [2], marks: { 0: "r1", 1: "r2", 2: "counter", 3: "zero flag" } } },
+  { say: "Two LOAD instructions run: r1 becomes 3 and r2 becomes 0. The program counter is now 2, the start of the loop.", cells: { values: [3, 0, 2, "no"], hot: [0], marks: { 0: "r1", 1: "r2", 2: "counter", 3: "zero flag" } } },
+  { say: "ADD r2, r1: the ALU adds 3 to r2. The total is 3.", cells: { values: [3, 3, 3, "no"], hot: [1], marks: { 0: "r1", 1: "r2", 2: "counter", 3: "zero flag" } } },
+  { say: "SUB1 r1: the countdown drops to 2. The result is not zero, so the zero flag stays off.", cells: { values: [2, 3, 4, "no"], hot: [0, 3], marks: { 0: "r1", 1: "r2", 2: "counter", 3: "zero flag" } } },
+  { say: "JNZ 2 means jump if not zero. The flag is off, so the program counter is set back to 2. That one change is the loop.", cells: { values: [2, 3, 2, "no"], hot: [2], marks: { 0: "r1", 1: "r2", 2: "counter", 3: "zero flag" } } },
+  { say: "Second pass through ADD and SUB1: the total is 5 and the countdown is 1.", cells: { values: [1, 5, 4, "no"], hot: [0, 1], marks: { 0: "r1", 1: "r2", 2: "counter", 3: "zero flag" } } },
+  { say: "JNZ jumps back again. Still not zero.", cells: { values: [1, 5, 2, "no"], hot: [2], marks: { 0: "r1", 1: "r2", 2: "counter", 3: "zero flag" } } },
+  { say: "Third pass: the total is 6, and SUB1 brings r1 to 0. The result was zero, so the zero flag turns on.", cells: { values: [0, 6, 4, "yes"], hot: [0, 3], marks: { 0: "r1", 1: "r2", 2: "counter", 3: "zero flag" } } },
+  { say: "JNZ sees the flag on and does not jump. The program counter moves on to PRINT, which shows 6.", cells: { values: [0, 6, 5, "yes"], hot: [2, 1], marks: { 0: "r1", 1: "r2", 2: "counter", 3: "zero flag" } } },
+]} />
+
+**The clock.** All of this is paced by a clock, a signal that ticks at a steady rate. One tick is a <Term k="clock-speed">clock cycle</Term>, and the number of ticks per second is the clock speed, measured in hertz. A CPU at 3 GHz ticks three billion times a second. An instruction can take one cycle or many, depending on what it does.
+
+**Pipelining.** Waiting for one instruction to finish before starting the next would leave most of the core idle. Instead, a <Term k="pipeline">pipeline</Term> works like a car wash: while one instruction is being executed, the next is being decoded and the one after is being fetched.
+
+<Table title="Three instructions through a five-stage pipeline" columns={["", "Cycle 1", "Cycle 2", "Cycle 3", "Cycle 4", "Cycle 5"]} rows={[["Instruction A", "Fetch", "Decode", "Execute", "Memory", "Write back"], ["Instruction B", "", "Fetch", "Decode", "Execute", "Memory"], ["Instruction C", "", "", "Fetch", "Decode", "Execute"]]} hot={[0]} caption="Each instruction still takes five cycles, but a new one finishes almost every cycle once the pipeline is full." />
+
+Pipelines have a weakness: a branch. When the CPU reaches a conditional jump, it does not yet know which instruction comes next, but the pipeline has to keep fetching something. So CPUs use <Term k="branch-prediction">branch prediction</Term>: they guess the outcome from past behaviour and fetch ahead on the guess. A right guess costs nothing. A wrong one means throwing away the work in the pipeline and starting again.
+
+**Cache.** Reaching RAM takes far longer than a single clock cycle, and a CPU that waited each time would spend most of its life idle. A <Term k="cache">cache</Term> is a small, fast memory on the chip that keeps copies of recently used data. Chips usually have several levels, each larger and slower than the last.
+
+<Table title="Why there are levels of memory" columns={["Level", "Rough size", "Rough time to reach"]} rows={[["Registers", "a few hundred bytes", "inside one cycle"], ["L1 cache", "tens of kilobytes", "about a nanosecond"], ["L2 cache", "hundreds of kilobytes to a few megabytes", "a few nanoseconds"], ["L3 cache", "megabytes to tens of megabytes", "around ten nanoseconds"], ["RAM", "gigabytes", "around a hundred nanoseconds"]]} hot={[4]} caption="General background, not from our sources. These are orders of magnitude, and they differ from chip to chip." />
+
+**Cores.** A <Term k="core">core</Term> is one complete instruction-running unit. A chip with four cores can run four streams of instructions at the same moment. That only helps if the program is written to have more than one stream, using threads or several processes. A single-threaded program uses one core, however many are present.
+
+**The instruction set.** The list of instructions a CPU understands, along with its registers, is its <Term k="instruction-set-architecture">instruction set architecture</Term>. A program built for one cannot run on a CPU with a different one, which is why a phone and a laptop usually need different builds of the same app. Designs are often grouped by approach, a split explained under <Term k="risc-and-cisc">RISC and CISC</Term>.
+
+<Compare left={{ title: "CISC (for example x86)", points: ["Many instructions, some of them doing several steps", "Instructions can differ in length", "Programs can be shorter"] }} right={{ title: "RISC (for example ARM, RISC-V)", points: ["Fewer, simpler instructions", "Often the same length each, which suits pipelines", "A task may need more instructions"] }} caption="Modern chips of both kinds blur the line." />
+
+## Common misconceptions
+**"More gigahertz always means a faster CPU."** Clock speed says how often the CPU ticks, not how much it gets done per tick. A chip that completes more instructions each cycle, or has better caches and branch prediction, can beat a higher-clocked one. Compare chips of the same family, or look at real benchmarks.
+
+**"More cores always make my program faster."** Only a program that splits its work into several streams can use them. Many tasks also have steps that must happen in order, so extra cores sit idle.
+
+**"The CPU is the whole computer."** The CPU runs instructions. Memory, storage, the graphics card and the rest of the machine are separate parts that it talks to.
+
+**"The CPU understands my code."** It understands only its own machine instructions. Source code in any language has to be translated into them first, which a later module covers.
+
+## Try it yourself
+About 25 minutes with Python. It is entirely safe.
+
+1. Create `toycpu2.py`. This is the countdown program from the stepper, with registers, a zero flag and a cycle counter:
+
+```python
+program = [
+    ("LOAD", "r1", 3),
+    ("LOAD", "r2", 0),
+    ("ADD", "r2", "r1"),
+    ("SUB1", "r1"),
+    ("JNZ", 2),
+    ("PRINT", "r2"),
+    ("HALT",),
+]
+
+regs = {"r1": 0, "r2": 0}
+pc = 0
+zero = False
+cycles = 0
+
+while True:
+    instr = program[pc]       # fetch
+    pc += 1
+    op = instr[0]             # decode
+    cycles += 1
+    if op == "LOAD":          # execute
+        regs[instr[1]] = instr[2]
+    elif op == "ADD":
+        regs[instr[1]] += regs[instr[2]]
+    elif op == "SUB1":
+        regs[instr[1]] -= 1
+        zero = regs[instr[1]] == 0
+    elif op == "JNZ":
+        if not zero:
+            pc = instr[1]
+    elif op == "PRINT":
+        print(regs[instr[1]])
+    elif op == "HALT":
+        break
+
+print("instructions run:", cycles)
+```
+
+2. Run it with `python toycpu2.py`. You should see `6`, then `instructions run: 13`.
+3. Change the starting value `3` to `5`. Predict the total and the instruction count before you run it, then check.
+4. Time it. Set the start to `200000`, and add `import time` at the top, `start = time.perf_counter()` before the loop and a final print of `cycles / (time.perf_counter() - start)`. That is how many toy instructions your machine managed per second. A real CPU manages billions in hardware.
+5. Comment out the line `zero = regs[instr[1]] == 0`, run it, and stop it with Ctrl+C. The flag never turns on, so `JNZ` always jumps back. A loop ends only when the flag changes.
+6. On your own machine, find the real numbers: run `python -c "import os; print(os.cpu_count())"` for the number of logical processors, and look up your CPU's model to see its cache sizes and clock speed.
+
+## Going further
+(General background, not from our sources.) Real cores run several instructions at once and may execute them out of order, then tidy up so the results look in order. Some chips run two streams of instructions on one core, called simultaneous multithreading, to keep the core busy while one stream waits. Security researchers found that branch prediction and caches could leak information, which led to the Spectre and Meltdown flaws in 2018. To go deeper, read an instruction set manual for a small design such as RISC-V, and look up the classic five-stage RISC pipeline.
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does the control unit do?", options: ["It does the arithmetic", "It decodes instructions and directs the other parts", "It stores the program permanently"], answer: 1, why: "The control unit reads the instruction and switches on the right paths. The ALU does the calculating." },
+  { q: "What does the ALU do?", options: ["Arithmetic and logic on values", "Holds the program counter", "Talks to the disk"], answer: 0, why: "The arithmetic logic unit adds, compares and works on bits." },
+  { q: "How does a loop work at the CPU level?", options: ["A conditional jump changes the program counter back to an earlier address", "The CPU copies the code several times", "A second core runs the repeat"], answer: 0, why: "A comparison sets a flag, and a jump that reads the flag sets the program counter to an earlier instruction." },
+  { q: "Why does a pipeline speed up a CPU?", options: ["Each instruction takes fewer stages", "Different instructions are in different stages at the same time", "It raises the clock speed"], answer: 1, why: "An instruction still goes through every stage, but the stages overlap, so one finishes almost every cycle." },
+  { q: "Why does a CPU have a cache?", options: ["RAM is much slower than the CPU, so recent data is kept close", "To store files permanently", "To replace the registers"], answer: 0, why: "Waiting for RAM on every access would leave the CPU idle, so a small fast memory keeps copies of recently used data." },
+  { q: "A program is written with a single thread. What happens on a 16-core CPU?", options: ["It runs 16 times faster", "It uses one core, and the rest are free for other work", "It will not start"], answer: 1, why: "A core runs one stream of instructions. Extra cores help only when the program has more than one stream." },
+]} />

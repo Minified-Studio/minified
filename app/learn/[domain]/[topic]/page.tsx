@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
 import type { ComponentType } from "react";
 import { domainTopics, domains, getTopic, topicRef } from "@/lib/curriculum";
+import { keywordHref, keywordsForTopic } from "@/lib/keywords";
 
 export function generateStaticParams() {
   return domains.flatMap((d) =>
@@ -50,6 +51,7 @@ export default async function TopicPage({
     topic.status === "published",
   );
   const needs = topic.needs.map(topicRef).filter((n) => n !== undefined);
+  const terms = keywordsForTopic(`${domain.slug}/${topic.slug}`);
 
   return (
     <>
@@ -129,6 +131,25 @@ export default async function TopicPage({
             questions to check you understood. Until then, use the order above
             to see what comes next.
           </p>
+        </section>
+      )}
+
+      {terms.length > 0 && (
+        <section className="mt-10 max-w-3xl">
+          <Label>key terms</Label>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {terms.map((k) => (
+              <li key={k.slug}>
+                <Link
+                  href={keywordHref(k.slug)}
+                  title={k.short}
+                  className="block border border-graphite px-3 py-1 font-mono text-sm text-ice hover:border-ice"
+                >
+                  {k.term}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

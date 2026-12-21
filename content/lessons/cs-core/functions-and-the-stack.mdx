@@ -1,5 +1,5 @@
 ## In one minute
-A function is a named, reusable chunk of code. When one function calls another, the computer has to remember where to come back to. It does this with a structure called the call stack: each call pushes a note, the return address, onto the top, and finishing a call removes it. That one mechanism explains why functions work, why a function can call itself, and why a function that never stops calling itself crashes the program.
+A function is a named, reusable chunk of code. When one function calls another, the computer has to remember where to come back to. It does this with a structure called the <Term k="call-stack">call stack</Term>: each call pushes a note, the return address, onto the top, and finishing a call removes it. That one mechanism explains why functions work, why a function can call itself, and why a function that never stops calling itself crashes the program.
 
 <Stack title="Calling main, then draw, then drawLine" frames={[{ name: "drawLine()", detail: "running" }, { name: "draw()", detail: "waiting" }, { name: "main()", detail: "waiting" }]} hot={0} caption="Each call pushes a note. Finishing a call removes it." />
 
@@ -28,7 +28,7 @@ Watch a call stack grow and shrink as `main` calls `draw`, and `draw` calls `dra
 
 <Stack title="One call, expanded" frames={[{ name: "return address", detail: "where to continue" }, { name: "parameters", detail: "when there are many" }, { name: "local variables", detail: "gone when it returns" }]} hot={0} />
 
-**When the stack runs out.** The call stack has a limited size. Use more than is available and you get a stack overflow, usually a crash.
+**When the stack runs out.** The call stack has a limited size. Use more than is available and you get a <Term k="stack-overflow">stack overflow</Term>, usually a crash.
 
 <Compare left={{ title: "Common cause: recursion", points: ["Excessively deep or infinite recursion", "A function keeps calling itself without stopping"] }} right={{ title: "Other cause: big locals", points: ["A huge array declared inside a function", "Threads usually get less stack each, so overflow is likelier"] }} />
 

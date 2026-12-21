@@ -1,0 +1,1544 @@
+{
+  "keywords": [
+    {
+      "slug": "cache",
+      "term": "Cache",
+      "short": "A small, fast store that keeps copies of recently used data close to where it is needed.",
+      "body": [
+        "CPUs have several levels of cache between the registers and RAM. When the CPU asks for data, a cache that already holds it answers far faster than memory could.",
+        "The same idea appears everywhere in computing: browsers cache pages, operating systems cache disk contents, and databases cache query results."
+      ],
+      "topic": "cs-core/memory-hierarchy-and-caches",
+      "also": [
+        "cache-miss",
+        "cache-line",
+        "locality-of-reference"
+      ]
+    },
+    {
+      "slug": "cache-miss",
+      "term": "Cache miss",
+      "short": "When the data the CPU wants is not in the cache and has to be fetched from slower memory.",
+      "body": [
+        "A hit is answered quickly from the cache. A miss makes the CPU wait while the data comes up from RAM, and it is then stored in the cache for next time.",
+        "A lot of performance tuning comes down to arranging data and loops so that misses are rare."
+      ],
+      "topic": "cs-core/memory-hierarchy-and-caches",
+      "also": [
+        "cache",
+        "locality-of-reference"
+      ]
+    },
+    {
+      "slug": "cache-line",
+      "term": "Cache line",
+      "short": "The fixed-size chunk of memory a cache loads in one go.",
+      "body": [
+        "A cache does not fetch single bytes. It fetches a whole line, commonly 64 bytes on current PCs, so reading one value also brings in its neighbours for free.",
+        "That is why walking through an array in order is fast: most reads find their data already loaded."
+      ],
+      "topic": "cs-core/memory-hierarchy-and-caches",
+      "also": [
+        "cache",
+        "locality-of-reference"
+      ]
+    },
+    {
+      "slug": "locality-of-reference",
+      "term": "Locality of reference",
+      "short": "The tendency of programs to reuse recent data and to use data near it.",
+      "body": [
+        "Temporal locality means that something used just now is likely to be used again soon. Spatial locality means that things stored next to each other tend to be used together.",
+        "Caches only work because real programs behave this way, and code written to match it runs faster."
+      ],
+      "topic": "cs-core/memory-hierarchy-and-caches",
+      "also": [
+        "cache",
+        "cache-line"
+      ]
+    },
+    {
+      "slug": "operating-system",
+      "term": "Operating system",
+      "short": "The software that manages the hardware and gives programs a safe, simple way to use it.",
+      "body": [
+        "An operating system shares the CPU, memory, storage, and devices among many programs, and keeps them from interfering with each other. It also offers services such as files and network connections, so programs do not need to know how each device works.",
+        "Windows, macOS, Linux, Android, and iOS are all operating systems."
+      ],
+      "topic": "cs-core/operating-systems-basics",
+      "also": [
+        "kernel",
+        "shell",
+        "system-call"
+      ]
+    },
+    {
+      "slug": "kernel",
+      "term": "Kernel",
+      "short": "The core of the operating system, which runs with full access to the hardware.",
+      "body": [
+        "The kernel handles the jobs that need that access: scheduling processes, managing memory, talking to devices, and enforcing permissions. Everything else, from your browser to the desktop, runs on top of it.",
+        "Programs reach the kernel through system calls."
+      ],
+      "topic": "cs-core/operating-systems-basics",
+      "also": [
+        "kernel-mode",
+        "system-call",
+        "operating-system"
+      ]
+    },
+    {
+      "slug": "shell",
+      "term": "Shell",
+      "short": "A program that lets you give the operating system commands by typing them.",
+      "body": [
+        "A shell reads a line, works out which program you mean, and asks the operating system to run it. Bash, zsh, and PowerShell are common ones.",
+        "It is an ordinary program, not part of the kernel, which is why you can swap it for another."
+      ],
+      "topic": "cs-core/operating-systems-basics",
+      "also": [
+        "operating-system",
+        "process"
+      ]
+    },
+    {
+      "slug": "firmware",
+      "term": "Firmware",
+      "short": "Software stored on the hardware itself, which runs first when the machine powers on.",
+      "body": [
+        "Firmware lives in non-volatile memory on the motherboard, so it is there even when nothing else is. It sets up the basic hardware and then looks for something to boot.",
+        "Many devices have their own firmware, such as drives, keyboards, and network cards."
+      ],
+      "topic": "cs-core/boot-process",
+      "also": [
+        "uefi",
+        "bootloader"
+      ]
+    },
+    {
+      "slug": "uefi",
+      "term": "UEFI and BIOS",
+      "short": "The firmware standards that start a PC and hand control to a bootloader.",
+      "body": [
+        "BIOS is the older design and UEFI is its modern replacement. Both test the hardware, find a disk to boot from, and load the program stored there.",
+        "UEFI adds features such as larger disks and Secure Boot, which checks that the code it loads has not been tampered with."
+      ],
+      "topic": "cs-core/boot-process",
+      "also": [
+        "firmware",
+        "bootloader"
+      ]
+    },
+    {
+      "slug": "bootloader",
+      "term": "Bootloader",
+      "short": "A small program whose job is to load the operating system kernel into memory and start it.",
+      "body": [
+        "The firmware loads the bootloader, and the bootloader loads the kernel. It may also offer a menu, for example to choose between two operating systems.",
+        "GRUB is a common one on Linux. The last thing it does is jump into the kernel."
+      ],
+      "topic": "cs-core/boot-process",
+      "also": [
+        "firmware",
+        "kernel",
+        "init-process"
+      ]
+    },
+    {
+      "slug": "init-process",
+      "term": "Init process",
+      "short": "The first process the kernel starts, which in turn starts everything else.",
+      "body": [
+        "Once the kernel is running it creates a first user-space process, which then starts services such as networking and the login screen. On Linux that is traditionally called init, and on many systems today it is systemd.",
+        "Every other process descends from it."
+      ],
+      "topic": "cs-core/boot-process",
+      "also": [
+        "bootloader",
+        "process",
+        "fork"
+      ]
+    },
+    {
+      "slug": "user-mode",
+      "term": "User mode",
+      "short": "The restricted state the CPU is in while ordinary programs run.",
+      "body": [
+        "In user mode a program cannot touch hardware, change the memory of other programs, or run certain privileged instructions. If it tries, the CPU stops it and the kernel steps in.",
+        "That is why one crashing program does not bring the whole machine down."
+      ],
+      "topic": "cs-core/kernel-and-user-mode",
+      "also": [
+        "kernel-mode",
+        "protection-ring",
+        "system-call"
+      ]
+    },
+    {
+      "slug": "kernel-mode",
+      "term": "Kernel mode",
+      "short": "The privileged CPU state in which the kernel runs, with full access to the hardware.",
+      "body": [
+        "Code in kernel mode can run any instruction and reach any memory, so a bug there can crash the whole system. For that reason only the kernel and its drivers run in this mode.",
+        "A program enters it briefly by making a system call, and returns to user mode afterwards."
+      ],
+      "topic": "cs-core/kernel-and-user-mode",
+      "also": [
+        "user-mode",
+        "kernel",
+        "device-driver"
+      ]
+    },
+    {
+      "slug": "protection-ring",
+      "term": "Protection ring",
+      "short": "A level of privilege the CPU enforces, with the most trusted code on the inside.",
+      "body": [
+        "On x86 the levels are numbered, with ring 0 the most privileged and ring 3 the least. In practice operating systems use just two of them: the kernel in ring 0 and user programs in ring 3.",
+        "The CPU checks the level on each privileged operation."
+      ],
+      "topic": "cs-core/kernel-and-user-mode",
+      "also": [
+        "user-mode",
+        "kernel-mode"
+      ]
+    },
+    {
+      "slug": "monolithic-kernel",
+      "term": "Monolithic kernel",
+      "short": "A kernel design in which most operating system services run together in kernel mode.",
+      "body": [
+        "Scheduling, memory management, file systems, and drivers all share one address space. Calls between them are fast because they are plain function calls.",
+        "The cost is that a bug in any part, such as one driver, can bring down the whole kernel. Linux is a monolithic kernel."
+      ],
+      "topic": "cs-core/kernel-and-user-mode",
+      "also": [
+        "microkernel",
+        "kernel",
+        "kernel-module"
+      ]
+    },
+    {
+      "slug": "microkernel",
+      "term": "Microkernel",
+      "short": "A kernel design that keeps only the bare essentials in kernel mode and runs the rest as separate programs.",
+      "body": [
+        "Services such as file systems and drivers run in user mode and talk to the small kernel by passing messages. A crash in one of them is contained, and the system can restart it.",
+        "The cost is the extra message passing. Examples include QNX and MINIX."
+      ],
+      "topic": "cs-core/kernel-and-user-mode",
+      "also": [
+        "monolithic-kernel",
+        "kernel"
+      ]
+    },
+    {
+      "slug": "system-call",
+      "term": "System call",
+      "short": "The way a program asks the kernel to do something it is not allowed to do itself.",
+      "body": [
+        "Reading a file, creating a process, and sending data over the network are all system calls. The program puts a request number and arguments in agreed places and executes a special instruction that switches the CPU into kernel mode and runs the kernel's handler.",
+        "Most programmers never write one directly, because libraries wrap them."
+      ],
+      "topic": "cs-core/system-calls",
+      "also": [
+        "trap",
+        "libc",
+        "file-descriptor",
+        "kernel-mode"
+      ]
+    },
+    {
+      "slug": "trap",
+      "term": "Trap",
+      "short": "A deliberate or accidental jump from a running program into the kernel.",
+      "body": [
+        "A system call is a deliberate trap. A page fault or dividing by zero is an accidental one, which the CPU reports to the kernel so that it can decide what to do.",
+        "After the kernel handles it, execution either resumes the program or ends it."
+      ],
+      "topic": "cs-core/system-calls",
+      "also": [
+        "system-call",
+        "interrupt",
+        "page-fault"
+      ]
+    },
+    {
+      "slug": "libc",
+      "term": "libc",
+      "short": "The standard C library, which wraps system calls in ordinary functions.",
+      "body": [
+        "When you call printf, or fopen, you are using libc. It does the formatting and buffering, and eventually makes the real system call, such as write, for you.",
+        "Other languages run on top of it, or on an equivalent, so most programs reach the kernel through it."
+      ],
+      "topic": "cs-core/system-calls",
+      "also": [
+        "system-call",
+        "dynamic-linking"
+      ]
+    },
+    {
+      "slug": "file-descriptor",
+      "term": "File descriptor",
+      "short": "A small number the kernel gives a program to refer to an open file, pipe, or connection.",
+      "body": [
+        "When a program opens a file, the kernel returns a number such as 3. The program passes that number to later calls such as read and write, and the kernel knows which file it means.",
+        "On Unix systems 0, 1, and 2 are standard input, standard output, and standard error, and sockets and pipes use descriptors too."
+      ],
+      "topic": "cs-core/system-calls",
+      "also": [
+        "pipe",
+        "socket",
+        "system-call"
+      ]
+    },
+    {
+      "slug": "process",
+      "term": "Process",
+      "short": "A running program, together with its own memory and resources.",
+      "body": [
+        "A program is a file on disk, and a process is that program in action. Each process has its own address space, so one process cannot read another's memory, plus open files and at least one thread of execution.",
+        "Running the same program twice gives two separate processes."
+      ],
+      "topic": "cs-core/processes-and-threads",
+      "also": [
+        "thread",
+        "process-control-block",
+        "address-space",
+        "fork"
+      ]
+    },
+    {
+      "slug": "thread",
+      "term": "Thread",
+      "short": "A single line of execution inside a process.",
+      "body": [
+        "A process can have many threads. They share its memory and open files, but each has its own stack and its own position in the code.",
+        "Sharing makes communication cheap, and it also makes bugs easy, since two threads can change the same data at the same time."
+      ],
+      "topic": "cs-core/processes-and-threads",
+      "also": [
+        "process",
+        "race-condition",
+        "context-switch"
+      ]
+    },
+    {
+      "slug": "process-control-block",
+      "term": "Process control block",
+      "short": "The record the kernel keeps for each process.",
+      "body": [
+        "The block holds the process's id, its state, its saved registers, where its memory is, and which files it has open. When the kernel switches away from a process it saves the registers there, and it restores them from it when the process runs again.",
+        "It is the kernel's whole picture of a process."
+      ],
+      "topic": "cs-core/processes-and-threads",
+      "also": [
+        "process",
+        "context-switch"
+      ]
+    },
+    {
+      "slug": "context-switch",
+      "term": "Context switch",
+      "short": "Stopping one process or thread and starting another on the same CPU.",
+      "body": [
+        "The kernel saves the current registers, picks another task, and loads its saved registers. To the programs it looks as if each had the CPU to itself.",
+        "A switch is not free: it takes time and can leave the caches full of the wrong data, which is why too many switches slow a system."
+      ],
+      "topic": "cs-core/processes-and-threads",
+      "also": [
+        "scheduler",
+        "process-control-block",
+        "preemption"
+      ]
+    },
+    {
+      "slug": "fork",
+      "term": "fork",
+      "short": "The Unix system call that creates a new process by copying the current one.",
+      "body": [
+        "After fork there are two nearly identical processes, a parent and a child, and the call returns a different value in each so that they can tell which is which. The child usually then calls exec to load a different program.",
+        "It is how a shell starts the programs you type."
+      ],
+      "topic": "cs-core/processes-and-threads",
+      "also": [
+        "process",
+        "zombie-process",
+        "init-process"
+      ]
+    },
+    {
+      "slug": "zombie-process",
+      "term": "Zombie process",
+      "short": "A process that has finished but whose parent has not yet collected its exit status.",
+      "body": [
+        "The process is dead and uses no CPU, but the kernel keeps a small record of it so that the parent can still ask how it ended. The parent clears the record by calling wait.",
+        "A program that forgets to do this can leave many zombies behind."
+      ],
+      "topic": "cs-core/processes-and-threads",
+      "also": [
+        "fork",
+        "process"
+      ]
+    },
+    {
+      "slug": "scheduler",
+      "term": "Scheduler",
+      "short": "The part of the kernel that decides which task runs on the CPU next.",
+      "body": [
+        "There are usually more runnable tasks than CPU cores, so the scheduler shares the time between them. Its choices affect how responsive the machine feels and how much total work gets done.",
+        "Different algorithms trade fairness, speed of response, and throughput against each other."
+      ],
+      "topic": "cs-core/scheduling",
+      "also": [
+        "time-slice",
+        "preemption",
+        "round-robin",
+        "starvation"
+      ]
+    },
+    {
+      "slug": "preemption",
+      "term": "Preemption",
+      "short": "The kernel taking the CPU away from a running task without waiting for it to give it up.",
+      "body": [
+        "A timer interrupt wakes the kernel regularly, and it can then switch to another task. A program that loops forever therefore cannot freeze the machine.",
+        "The older alternative is cooperative scheduling, where each task has to hand back the CPU itself."
+      ],
+      "topic": "cs-core/scheduling",
+      "also": [
+        "time-slice",
+        "interrupt",
+        "context-switch"
+      ]
+    },
+    {
+      "slug": "time-slice",
+      "term": "Time slice",
+      "short": "The short amount of CPU time a task is allowed before it may be preempted.",
+      "body": [
+        "Also called a quantum, it is usually some milliseconds. Too long, and the system feels sluggish, since other tasks wait. Too short, and a lot of time goes on context switches instead of real work."
+      ],
+      "topic": "cs-core/scheduling",
+      "also": [
+        "round-robin",
+        "preemption"
+      ]
+    },
+    {
+      "slug": "round-robin",
+      "term": "Round robin",
+      "short": "A scheduling method that gives each task one time slice in turn, in a circle.",
+      "body": [
+        "Tasks wait in a queue. The first one runs for a slice, goes to the back of the queue if it is not finished, and the next one runs.",
+        "It is simple and fair, and it gives every task regular turns."
+      ],
+      "topic": "cs-core/scheduling",
+      "also": [
+        "time-slice",
+        "starvation",
+        "multilevel-feedback-queue"
+      ]
+    },
+    {
+      "slug": "starvation",
+      "term": "Starvation",
+      "short": "When a task never gets the resource it needs because others always go first.",
+      "body": [
+        "In a scheduler that always prefers high-priority tasks, a low-priority task may wait forever if there is a steady stream of urgent ones. Locks can cause the same problem.",
+        "One common fix is aging, which raises a task's priority the longer it waits."
+      ],
+      "topic": "cs-core/scheduling",
+      "also": [
+        "round-robin",
+        "deadlock"
+      ]
+    },
+    {
+      "slug": "multilevel-feedback-queue",
+      "term": "Multilevel feedback queue",
+      "short": "A scheduler with several queues of different priority, in which tasks move between queues based on how they behave.",
+      "body": [
+        "A task that uses its whole time slice looks like a long computation and is moved down to a lower priority. A task that often waits for input looks interactive and stays high.",
+        "This favours quick, interactive work without needing to know in advance what each task will do."
+      ],
+      "topic": "cs-core/scheduling",
+      "also": [
+        "round-robin",
+        "scheduler"
+      ]
+    },
+    {
+      "slug": "pipe",
+      "term": "Pipe",
+      "short": "A one-way channel that carries the output of one process into the input of another.",
+      "body": [
+        "The shell's vertical bar makes one: in ls | sort, the output of ls flows through a pipe into sort. The kernel holds a small buffer between them, and makes the reader wait when it is empty and the writer wait when it is full.",
+        "Pipes are the simplest way for processes to talk."
+      ],
+      "topic": "cs-core/inter-process-communication",
+      "also": [
+        "file-descriptor",
+        "socket",
+        "shared-memory"
+      ]
+    },
+    {
+      "slug": "signal",
+      "term": "Signal",
+      "short": "A short message the kernel delivers to a process to tell it something has happened.",
+      "body": [
+        "Pressing Ctrl+C sends the interrupt signal, and the kill command can send others. A process can handle most signals with its own code, or let the default action happen, which is often to end.",
+        "Signals carry no data beyond which one it was, so they suit simple notifications."
+      ],
+      "topic": "cs-core/inter-process-communication",
+      "also": [
+        "process",
+        "interrupt"
+      ]
+    },
+    {
+      "slug": "shared-memory",
+      "term": "Shared memory",
+      "short": "A region of memory that two or more processes can both read and write.",
+      "body": [
+        "It is the fastest way to pass data between processes, because nothing is copied. The kernel simply maps the same physical memory into each process's address space.",
+        "The catch is that the processes must coordinate, with locks or similar, or they will step on each other's writes."
+      ],
+      "topic": "cs-core/inter-process-communication",
+      "also": [
+        "pipe",
+        "mutex",
+        "race-condition"
+      ]
+    },
+    {
+      "slug": "socket",
+      "term": "Socket",
+      "short": "An endpoint for two-way communication, either over a network or between programs on one machine.",
+      "body": [
+        "A program creates a socket, connects it to an address, and then reads and writes it much like a file. Web browsers and servers talk this way.",
+        "Sockets between processes on the same machine, called Unix domain sockets, work in much the same way without any network."
+      ],
+      "topic": "cs-core/inter-process-communication",
+      "also": [
+        "file-descriptor",
+        "pipe"
+      ]
+    },
+    {
+      "slug": "message-queue",
+      "term": "Message queue",
+      "short": "A mailbox where one process leaves messages and another picks them up later.",
+      "body": [
+        "The sender and receiver do not have to run at the same time, since the queue holds messages until they are read. This makes it easy to hand out work, or to keep different parts of a system loosely coupled.",
+        "The same idea scales up to message brokers used between whole services."
+      ],
+      "topic": "cs-core/inter-process-communication",
+      "also": [
+        "pipe",
+        "socket"
+      ]
+    },
+    {
+      "slug": "concurrency",
+      "term": "Concurrency",
+      "short": "Having several tasks in progress during the same period of time.",
+      "body": [
+        "Tasks may take turns on a single core, or run at the same moment on several. What matters is that their steps overlap in time, so the order they happen in is not fixed.",
+        "That uncertain order is the source of most concurrency bugs."
+      ],
+      "topic": "cs-core/concurrency",
+      "also": [
+        "parallelism",
+        "race-condition",
+        "thread"
+      ]
+    },
+    {
+      "slug": "parallelism",
+      "term": "Parallelism",
+      "short": "Doing several things at literally the same moment, on separate cores.",
+      "body": [
+        "Concurrency is about structuring a program so that tasks can overlap. Parallelism is about actually running them simultaneously, which needs more than one core.",
+        "A concurrent program can run on one core, and a parallel one needs several."
+      ],
+      "topic": "cs-core/concurrency",
+      "also": [
+        "concurrency",
+        "thread"
+      ]
+    },
+    {
+      "slug": "race-condition",
+      "term": "Race condition",
+      "short": "A bug where the result depends on the unpredictable timing of two or more tasks.",
+      "body": [
+        "Suppose two threads each add 1 to a shared counter. Each reads the value, adds one, and writes it back, and if both read before either writes, one of the additions is lost.",
+        "The bug may appear only now and then, which makes it hard to find. The cure is to control access to the shared data."
+      ],
+      "topic": "cs-core/concurrency",
+      "also": [
+        "atomic-operation",
+        "critical-section",
+        "mutex"
+      ]
+    },
+    {
+      "slug": "atomic-operation",
+      "term": "Atomic operation",
+      "short": "An operation that happens all at once, so no other task can see it half finished.",
+      "body": [
+        "Hardware provides a few atomic instructions, such as compare-and-swap, and libraries build counters and locks on them. An atomic increment of a shared counter cannot lose an update.",
+        "Atomic operations avoid the cost of a full lock for simple cases."
+      ],
+      "topic": "cs-core/concurrency",
+      "also": [
+        "race-condition",
+        "mutex"
+      ]
+    },
+    {
+      "slug": "critical-section",
+      "term": "Critical section",
+      "short": "A piece of code that must not run in two threads at once.",
+      "body": [
+        "It is usually the code that reads and then changes shared data. A lock is placed around it so that only one thread at a time is inside.",
+        "Keeping critical sections short means threads spend less time waiting for each other."
+      ],
+      "topic": "cs-core/synchronization-and-deadlocks",
+      "also": [
+        "mutex",
+        "race-condition"
+      ]
+    },
+    {
+      "slug": "mutex",
+      "term": "Mutex",
+      "short": "A lock that lets only one thread at a time into a critical section.",
+      "body": [
+        "A thread locks the mutex before entering the section and unlocks it when it leaves. Any other thread that tries to lock it in the meantime has to wait.",
+        "Forgetting to unlock, or locking in the wrong order, leads to a deadlock."
+      ],
+      "topic": "cs-core/synchronization-and-deadlocks",
+      "also": [
+        "critical-section",
+        "semaphore",
+        "deadlock",
+        "spinlock"
+      ]
+    },
+    {
+      "slug": "semaphore",
+      "term": "Semaphore",
+      "short": "A counter that controls how many tasks may use a resource at once.",
+      "body": [
+        "A semaphore starts at a number. A task takes one by decrementing it, waiting if it is zero, and gives it back by incrementing it afterwards.",
+        "With a count of one it behaves like a mutex. With a larger count it can limit, say, how many connections are open at the same time."
+      ],
+      "topic": "cs-core/synchronization-and-deadlocks",
+      "also": [
+        "mutex",
+        "condition-variable"
+      ]
+    },
+    {
+      "slug": "condition-variable",
+      "term": "Condition variable",
+      "short": "A way for a thread to sleep until another thread says something has changed.",
+      "body": [
+        "A consumer thread that finds a queue empty can wait on a condition variable instead of checking over and over. When a producer adds an item, it signals the variable and the consumer wakes up.",
+        "It is always used together with a mutex, and the waiting thread re-checks its condition after it wakes."
+      ],
+      "topic": "cs-core/synchronization-and-deadlocks",
+      "also": [
+        "mutex",
+        "semaphore"
+      ]
+    },
+    {
+      "slug": "deadlock",
+      "term": "Deadlock",
+      "short": "When tasks wait for each other in a cycle, so none of them can ever continue.",
+      "body": [
+        "Thread A holds lock 1 and wants lock 2, while thread B holds lock 2 and wants lock 1. Each waits for the other forever.",
+        "A common prevention is to make every thread take locks in the same agreed order."
+      ],
+      "topic": "cs-core/synchronization-and-deadlocks",
+      "also": [
+        "mutex",
+        "starvation"
+      ]
+    },
+    {
+      "slug": "spinlock",
+      "term": "Spinlock",
+      "short": "A lock that waits by repeatedly checking, instead of going to sleep.",
+      "body": [
+        "A thread trying to take a spinlock loops until it is free. That wastes CPU time, but it avoids the cost of sleeping and waking, so it pays off when the wait will be very short.",
+        "Kernels use spinlocks for short critical sections where sleeping is not allowed."
+      ],
+      "topic": "cs-core/synchronization-and-deadlocks",
+      "also": [
+        "mutex",
+        "atomic-operation"
+      ]
+    },
+    {
+      "slug": "heap",
+      "term": "Heap",
+      "short": "The region of memory a program uses for data that must outlive a single function call.",
+      "body": [
+        "The stack is tidy but short-lived, because a function's frame disappears when it returns. The heap is where a program asks for memory of any size, at any time, and keeps it until it is released.",
+        "In C that is malloc and free. In languages with garbage collection, the runtime releases heap memory for you."
+      ],
+      "topic": "cs-core/memory-management",
+      "also": [
+        "call-stack",
+        "malloc",
+        "memory-leak"
+      ]
+    },
+    {
+      "slug": "address-space",
+      "term": "Address space",
+      "short": "The range of memory addresses a process can use, which is private to that process.",
+      "body": [
+        "Each process sees its own addresses, laid out as code, data, heap, and stack. The same address in two processes refers to different physical memory, or to none at all.",
+        "This is what stops one program from reading or damaging another's data."
+      ],
+      "topic": "cs-core/memory-management",
+      "also": [
+        "virtual-memory",
+        "process",
+        "heap"
+      ]
+    },
+    {
+      "slug": "segmentation-fault",
+      "term": "Segmentation fault",
+      "short": "The crash that happens when a program touches memory it is not allowed to use.",
+      "body": [
+        "Reading or writing an address that is not mapped, or writing to read-only memory, makes the CPU raise a fault. The kernel then sends the process a signal, and by default the process ends.",
+        "Typical causes are using a null or dangling pointer, and running off the end of an array."
+      ],
+      "topic": "cs-core/memory-management",
+      "also": [
+        "page-fault",
+        "address-space",
+        "signal"
+      ]
+    },
+    {
+      "slug": "memory-leak",
+      "term": "Memory leak",
+      "short": "Memory a program no longer needs but never gives back.",
+      "body": [
+        "Each time the leak happens, the program holds a little more memory, so over hours or days it grows until the machine slows down or the program is killed.",
+        "In C it comes from forgetting to free. With garbage collection it can still happen if something keeps a reference to data nobody will use again."
+      ],
+      "topic": "cs-core/memory-management",
+      "also": [
+        "heap",
+        "garbage-collection"
+      ]
+    },
+    {
+      "slug": "malloc",
+      "term": "malloc",
+      "short": "The C function that asks for a block of memory from the heap.",
+      "body": [
+        "You tell malloc how many bytes you need and it returns the address of a block that size, or nothing if it cannot. When you are done you give the block back with free.",
+        "Under the hood, malloc is an allocator that keeps track of which parts of the heap are in use, and it asks the kernel for more memory when it runs out."
+      ],
+      "topic": "cs-core/memory-allocation",
+      "also": [
+        "heap",
+        "free-list",
+        "fragmentation"
+      ]
+    },
+    {
+      "slug": "fragmentation",
+      "term": "Fragmentation",
+      "short": "Free memory that is split into pieces too small to be useful.",
+      "body": [
+        "External fragmentation is when there is plenty of free space in total, but scattered in small gaps between used blocks, so a large request fails. Internal fragmentation is space wasted inside a block that is bigger than what was asked for.",
+        "Allocators use different strategies to keep both under control."
+      ],
+      "topic": "cs-core/memory-allocation",
+      "also": [
+        "malloc",
+        "buddy-allocator",
+        "free-list"
+      ]
+    },
+    {
+      "slug": "free-list",
+      "term": "Free list",
+      "short": "A list the allocator keeps of the blocks of memory that are available.",
+      "body": [
+        "To satisfy a request, the allocator searches the list for a block that is big enough, perhaps splitting it. When memory is freed, the block is added back, and neighbouring free blocks can be merged.",
+        "How the search is done, such as first fit or best fit, affects speed and fragmentation."
+      ],
+      "topic": "cs-core/memory-allocation",
+      "also": [
+        "malloc",
+        "fragmentation"
+      ]
+    },
+    {
+      "slug": "buddy-allocator",
+      "term": "Buddy allocator",
+      "short": "An allocator that hands out memory in power-of-two sized blocks and splits and merges them in pairs.",
+      "body": [
+        "A request is rounded up to the next power of two. A larger block is split in half repeatedly until it is the right size, and each half is the other's buddy.",
+        "When both buddies are free they merge back into one, which makes joining free space quick. The Linux kernel uses this idea for pages."
+      ],
+      "topic": "cs-core/memory-allocation",
+      "also": [
+        "fragmentation",
+        "free-list",
+        "memory-pool"
+      ]
+    },
+    {
+      "slug": "memory-pool",
+      "term": "Memory pool",
+      "short": "A chunk of memory reserved up front and cut into equal-sized pieces for fast reuse.",
+      "body": [
+        "If a program makes huge numbers of small objects that are all the same size, a pool hands them out and takes them back very quickly, with no searching and no fragmentation.",
+        "Game engines and operating system kernels use pools for this reason."
+      ],
+      "topic": "cs-core/memory-allocation",
+      "also": [
+        "buddy-allocator",
+        "fragmentation"
+      ]
+    },
+    {
+      "slug": "virtual-memory",
+      "term": "Virtual memory",
+      "short": "A trick that gives every process its own private, continuous range of addresses, whatever the real memory looks like.",
+      "body": [
+        "Programs use virtual addresses, and the hardware and kernel translate them to physical addresses in RAM. Two processes can use the same virtual address without clashing, and a process can use more memory than the machine physically has.",
+        "It gives protection, simplicity, and flexibility all at once."
+      ],
+      "topic": "cs-core/virtual-memory",
+      "also": [
+        "virtual-address",
+        "physical-address",
+        "swap-space",
+        "page-table"
+      ]
+    },
+    {
+      "slug": "virtual-address",
+      "term": "Virtual address",
+      "short": "An address as the program sees it, before translation to real memory.",
+      "body": [
+        "Every pointer in your program holds a virtual address. The memory management unit translates it into a physical address on every access.",
+        "That is why printing a pointer in two different runs can show the same number while the physical memory behind it differs."
+      ],
+      "topic": "cs-core/virtual-memory",
+      "also": [
+        "physical-address",
+        "mmu",
+        "address-space"
+      ]
+    },
+    {
+      "slug": "physical-address",
+      "term": "Physical address",
+      "short": "The real location of a byte in the machine's RAM.",
+      "body": [
+        "Only the hardware and the kernel work with physical addresses. Programs never see them, which is what lets the kernel move data around without the program noticing."
+      ],
+      "topic": "cs-core/virtual-memory",
+      "also": [
+        "virtual-address",
+        "page-table"
+      ]
+    },
+    {
+      "slug": "swap-space",
+      "term": "Swap space",
+      "short": "A part of the disk used as overflow when RAM is full.",
+      "body": [
+        "The kernel can move memory that has not been used lately out to swap, and bring it back when it is needed. That lets the system run more than fits in RAM.",
+        "Disk is much slower than memory, so a machine that leans on swap heavily feels very slow."
+      ],
+      "topic": "cs-core/virtual-memory",
+      "also": [
+        "page-replacement",
+        "thrashing",
+        "demand-paging"
+      ]
+    },
+    {
+      "slug": "demand-paging",
+      "term": "Demand paging",
+      "short": "Loading a page of a program into memory only when it is first used.",
+      "body": [
+        "When a program starts, the kernel does not read the whole file. Pages are brought in as the program touches them, each by way of a page fault.",
+        "Programs start quickly and memory is not wasted on code that is never run."
+      ],
+      "topic": "cs-core/virtual-memory",
+      "also": [
+        "page-fault",
+        "swap-space"
+      ]
+    },
+    {
+      "slug": "memory-mapped-file",
+      "term": "Memory-mapped file",
+      "short": "A file that is made to appear as a range of memory, so you can read it by reading addresses.",
+      "body": [
+        "With mmap the kernel maps a file into your address space. Touching an address loads the matching part of the file by way of a page fault, and writes can be saved back to the file.",
+        "It is used for loading programs and libraries, and for fast access to large files."
+      ],
+      "topic": "cs-core/virtual-memory",
+      "also": [
+        "demand-paging",
+        "shared-memory"
+      ]
+    },
+    {
+      "slug": "page",
+      "term": "Page",
+      "short": "The fixed-size block, commonly 4 KiB, in which virtual memory is managed.",
+      "body": [
+        "Memory is divided into pages, and the physical memory into frames of the same size. The kernel moves, protects, and maps memory one page at a time.",
+        "Using fixed sizes avoids the fragmentation problems of variable-sized chunks."
+      ],
+      "topic": "cs-core/paging-and-tlb",
+      "also": [
+        "page-table",
+        "page-fault"
+      ]
+    },
+    {
+      "slug": "page-table",
+      "term": "Page table",
+      "short": "The kernel's map from virtual pages to physical frames for one process.",
+      "body": [
+        "Each entry says where a page lives in RAM, or that it is not present, and whether it may be read, written, or run. Each process has its own table, which is why their address spaces are separate.",
+        "Because a full table would be huge, real systems use several levels of smaller tables."
+      ],
+      "topic": "cs-core/paging-and-tlb",
+      "also": [
+        "page",
+        "mmu",
+        "tlb"
+      ]
+    },
+    {
+      "slug": "mmu",
+      "term": "MMU",
+      "short": "The memory management unit: the hardware that translates virtual addresses to physical ones.",
+      "body": [
+        "On each memory access the MMU looks up the page table, checks the permissions, and produces the physical address. If something is wrong, it raises a fault to the kernel.",
+        "It sits between the CPU and the memory, and does this fast enough to be done for every access."
+      ],
+      "topic": "cs-core/paging-and-tlb",
+      "also": [
+        "page-table",
+        "tlb",
+        "virtual-address"
+      ]
+    },
+    {
+      "slug": "tlb",
+      "term": "TLB",
+      "short": "A small cache inside the CPU that remembers recent address translations.",
+      "body": [
+        "Walking the page table on every access would be slow. The translation lookaside buffer keeps recent results, so most accesses are translated at once.",
+        "A miss costs a walk of the page table, and switching processes can require flushing it."
+      ],
+      "topic": "cs-core/paging-and-tlb",
+      "also": [
+        "page-table",
+        "mmu",
+        "cache"
+      ]
+    },
+    {
+      "slug": "page-fault",
+      "term": "Page fault",
+      "short": "A trap that happens when a program uses a page that is not currently mapped in memory.",
+      "body": [
+        "The kernel looks at why. If the page is valid but was not loaded or was swapped out, it brings it in and the program carries on as if nothing happened. If the address is not valid at all, the program gets a segmentation fault.",
+        "Most page faults are normal and harmless."
+      ],
+      "topic": "cs-core/paging-and-tlb",
+      "also": [
+        "demand-paging",
+        "segmentation-fault",
+        "trap"
+      ]
+    },
+    {
+      "slug": "page-replacement",
+      "term": "Page replacement",
+      "short": "Choosing which page to remove from memory when a new one needs the room.",
+      "body": [
+        "When RAM is full, the kernel must evict something. The ideal choice is the page that will not be needed for the longest time, which cannot be known, so systems guess from the past, as in least recently used.",
+        "A modified page must be written out to disk before its frame can be reused."
+      ],
+      "topic": "cs-core/paging-and-tlb",
+      "also": [
+        "swap-space",
+        "thrashing"
+      ]
+    },
+    {
+      "slug": "thrashing",
+      "term": "Thrashing",
+      "short": "When a system spends more time moving pages in and out of memory than doing real work.",
+      "body": [
+        "It happens when the programs running need more memory than there is, so each page fault evicts a page that is needed again almost immediately. The disk is busy all the time and the programs barely move.",
+        "The cures are more memory, or running fewer things at once."
+      ],
+      "topic": "cs-core/paging-and-tlb",
+      "also": [
+        "page-replacement",
+        "swap-space"
+      ]
+    },
+    {
+      "slug": "garbage-collection",
+      "term": "Garbage collection",
+      "short": "Automatic recovery of memory that a program can no longer reach.",
+      "body": [
+        "The runtime works out which objects are still reachable from the program and frees the rest, so the programmer does not call free. Java, Python, JavaScript, Go, and C# all do it.",
+        "The convenience has a cost in extra work, and in pauses, which different collectors try to reduce."
+      ],
+      "topic": "cs-core/garbage-collection",
+      "also": [
+        "reference-counting",
+        "mark-and-sweep",
+        "generational-collection",
+        "memory-safety"
+      ]
+    },
+    {
+      "slug": "reference-counting",
+      "term": "Reference counting",
+      "short": "Tracking how many references point at each object, and freeing it when the count reaches zero.",
+      "body": [
+        "Every time a reference is made the count goes up, and every time one is dropped it goes down. It frees memory promptly and in small steps.",
+        "Its weakness is cycles: two objects that point at each other never reach zero, even if nothing else uses them, so many systems add a second mechanism."
+      ],
+      "topic": "cs-core/garbage-collection",
+      "also": [
+        "mark-and-sweep",
+        "memory-leak"
+      ]
+    },
+    {
+      "slug": "mark-and-sweep",
+      "term": "Mark and sweep",
+      "short": "A collector that marks everything reachable, then frees everything that was not marked.",
+      "body": [
+        "It starts from the roots, such as the stack and global variables, and follows every reference, marking what it finds. Anything left unmarked is garbage and is swept away.",
+        "Unlike reference counting, it handles cycles, but it usually has to pause the program while it works."
+      ],
+      "topic": "cs-core/garbage-collection",
+      "also": [
+        "reference-counting",
+        "generational-collection"
+      ]
+    },
+    {
+      "slug": "generational-collection",
+      "term": "Generational collection",
+      "short": "A garbage collection strategy that checks young objects often and old ones rarely.",
+      "body": [
+        "It relies on the observation that most objects die young. New objects go into a small area that is collected often and cheaply, and the survivors are promoted to an older area that is collected less often.",
+        "It reduces the time spent collecting for typical programs."
+      ],
+      "topic": "cs-core/garbage-collection",
+      "also": [
+        "mark-and-sweep",
+        "garbage-collection"
+      ]
+    },
+    {
+      "slug": "memory-safety",
+      "term": "Memory safety",
+      "short": "A guarantee that a program cannot read or write memory it should not.",
+      "body": [
+        "Memory-unsafe languages let bugs such as buffer overflows and use-after-free happen, and these are a common source of security holes. Garbage-collected languages avoid many of them, and Rust enforces rules at compile time to prevent them.",
+        "It is one of the main reasons people choose a language."
+      ],
+      "topic": "cs-core/garbage-collection",
+      "also": [
+        "segmentation-fault",
+        "garbage-collection"
+      ]
+    },
+    {
+      "slug": "file-system",
+      "term": "File system",
+      "short": "The method an operating system uses to organise and store files on a disk.",
+      "body": [
+        "It turns a flat run of storage blocks into named files inside folders, and tracks sizes, owners, and times. NTFS, ext4, APFS, and FAT32 are all file systems.",
+        "Different file systems make different trade-offs in speed, reliability, and features."
+      ],
+      "topic": "cs-core/file-systems",
+      "also": [
+        "file",
+        "directory",
+        "inode",
+        "mount"
+      ]
+    },
+    {
+      "slug": "file",
+      "term": "File",
+      "short": "A named collection of bytes stored by the operating system.",
+      "body": [
+        "To the operating system a file is just a sequence of bytes. What those bytes mean, whether a picture, a program, or text, is up to the programs that read them.",
+        "Unix systems extend the idea so that many other things, such as devices and pipes, can be treated like files."
+      ],
+      "topic": "cs-core/file-systems",
+      "also": [
+        "file-system",
+        "file-descriptor",
+        "directory"
+      ]
+    },
+    {
+      "slug": "directory",
+      "term": "Directory",
+      "short": "A special file that lists the names of other files and where to find them.",
+      "body": [
+        "Directories can contain other directories, which makes the tree you see as folders. A path such as /home/ana/notes.txt is a route down that tree.",
+        "Internally a directory is a table that maps each name to an inode or equivalent."
+      ],
+      "topic": "cs-core/file-systems",
+      "also": [
+        "file",
+        "inode"
+      ]
+    },
+    {
+      "slug": "mount",
+      "term": "Mount",
+      "short": "Attaching a file system to a place in the directory tree so its files become reachable.",
+      "body": [
+        "On Unix systems there is a single tree, and each disk or partition is mounted at some directory in it. Plugging in a USB drive makes the system mount it somewhere, and unmounting it first makes sure all writes are finished.",
+        "Windows gives each volume its own drive letter instead."
+      ],
+      "topic": "cs-core/file-systems",
+      "also": [
+        "file-system",
+        "directory"
+      ]
+    },
+    {
+      "slug": "inode",
+      "term": "Inode",
+      "short": "The record a Unix-style file system keeps about one file, apart from its name.",
+      "body": [
+        "An inode stores the file's size, owner, permissions, timestamps, and where its data blocks are. The name lives in a directory, which points to the inode.",
+        "Because the name and the inode are separate, one file can have several names, which are called hard links."
+      ],
+      "topic": "cs-core/file-system-internals",
+      "also": [
+        "directory",
+        "hard-link",
+        "disk-block"
+      ]
+    },
+    {
+      "slug": "disk-block",
+      "term": "Block",
+      "short": "The fixed-size unit in which a file system reads, writes, and allocates storage.",
+      "body": [
+        "A file system divides the disk into blocks, often 4 KiB, and a file occupies a whole number of them. A tiny file still takes one block, which is a little wasted space.",
+        "Reading and writing in whole blocks matches how disks work."
+      ],
+      "topic": "cs-core/file-system-internals",
+      "also": [
+        "inode",
+        "fragmentation"
+      ]
+    },
+    {
+      "slug": "journaling",
+      "term": "Journaling",
+      "short": "Writing down what you are about to change before changing it, so a crash can be repaired.",
+      "body": [
+        "A file update may take several writes, and a power cut between them could leave the disk in an inconsistent state. A journaling file system first records the intended changes in a log, then applies them.",
+        "After a crash it reads the log and either finishes or discards the unfinished changes. That avoids a long scan of the whole disk."
+      ],
+      "topic": "cs-core/file-system-internals",
+      "also": [
+        "file-system",
+        "superblock"
+      ]
+    },
+    {
+      "slug": "hard-link",
+      "term": "Hard link",
+      "short": "An extra name for the same file, pointing at the same inode.",
+      "body": [
+        "All the names of a file are equal, and the file's data is removed only when the last name is deleted and nothing has it open. A hard link cannot usually cross to another file system.",
+        "A symbolic link is different, because it is a separate small file holding a path."
+      ],
+      "topic": "cs-core/file-system-internals",
+      "also": [
+        "symbolic-link",
+        "inode"
+      ]
+    },
+    {
+      "slug": "symbolic-link",
+      "term": "Symbolic link",
+      "short": "A small file that holds the path of another file, and redirects to it.",
+      "body": [
+        "Opening a symbolic link, or symlink, takes you to whatever it points at. If the target is moved or deleted, the link is left dangling and no longer works.",
+        "Unlike a hard link, it can point to a directory or to another file system."
+      ],
+      "topic": "cs-core/file-system-internals",
+      "also": [
+        "hard-link",
+        "directory"
+      ]
+    },
+    {
+      "slug": "superblock",
+      "term": "Superblock",
+      "short": "The block that describes the file system as a whole.",
+      "body": [
+        "It records things such as the block size, how many blocks and inodes there are, and where to find the rest of the structures. The operating system reads it first when mounting.",
+        "It is so important that many file systems keep backup copies."
+      ],
+      "topic": "cs-core/file-system-internals",
+      "also": [
+        "inode",
+        "mount"
+      ]
+    },
+    {
+      "slug": "interrupt",
+      "term": "Interrupt",
+      "short": "A signal from hardware that makes the CPU stop what it is doing and run a handler.",
+      "body": [
+        "A key press, a network packet arriving, or a timer ticking all raise one. The CPU saves where it was, runs the kernel's handler for that kind of event, and then goes back.",
+        "Interrupts let the system react to events without constantly checking for them."
+      ],
+      "topic": "cs-core/io-and-interrupts",
+      "also": [
+        "interrupt-handler",
+        "polling",
+        "preemption"
+      ]
+    },
+    {
+      "slug": "interrupt-handler",
+      "term": "Interrupt handler",
+      "short": "The kernel code that runs when a particular interrupt arrives.",
+      "body": [
+        "Handlers must be quick, because other things are blocked while they run. They usually do the urgent part, such as noting that data arrived, and leave the longer work to be done later.",
+        "The CPU finds the right handler by looking up the interrupt number in a table the kernel set up at boot."
+      ],
+      "topic": "cs-core/io-and-interrupts",
+      "also": [
+        "interrupt",
+        "device-driver"
+      ]
+    },
+    {
+      "slug": "polling",
+      "term": "Polling",
+      "short": "Checking over and over whether a device is ready, instead of waiting to be told.",
+      "body": [
+        "It is simple and has low delay, but it wastes CPU time when nothing is happening. Interrupts avoid that by letting the device speak up.",
+        "For very busy devices, polling can win, because handling an interrupt has its own cost."
+      ],
+      "topic": "cs-core/io-and-interrupts",
+      "also": [
+        "interrupt",
+        "spinlock"
+      ]
+    },
+    {
+      "slug": "dma",
+      "term": "DMA",
+      "short": "Direct memory access: letting a device move data to or from RAM without the CPU copying every byte.",
+      "body": [
+        "The CPU tells the device where in memory to read or write and how much, then goes on with other work. The device does the transfer itself and raises an interrupt when it is done.",
+        "It is how disks and network cards move large amounts of data efficiently."
+      ],
+      "topic": "cs-core/io-and-interrupts",
+      "also": [
+        "interrupt",
+        "memory-mapped-io"
+      ]
+    },
+    {
+      "slug": "buffering",
+      "term": "Buffering",
+      "short": "Holding data in memory temporarily to smooth out differences in speed.",
+      "body": [
+        "Programs write small pieces, but devices prefer large ones, so the system collects the pieces in a buffer and sends them together. Reading ahead into a buffer works the same way in the other direction.",
+        "A side effect is that data may not reach the device straight away, which is why programs flush buffers when it matters."
+      ],
+      "topic": "cs-core/io-and-interrupts",
+      "also": [
+        "pipe",
+        "dma"
+      ]
+    },
+    {
+      "slug": "device-driver",
+      "term": "Device driver",
+      "short": "The kernel code that knows how to operate one kind of hardware device.",
+      "body": [
+        "Each device has its own commands and quirks. A driver hides them behind a standard interface, so the rest of the system can read from a disk or draw to a screen without knowing which make it is.",
+        "Because drivers run in kernel mode, a faulty one can crash the whole machine."
+      ],
+      "topic": "cs-core/device-drivers",
+      "also": [
+        "kernel-module",
+        "kernel-mode",
+        "device-file",
+        "memory-mapped-io"
+      ]
+    },
+    {
+      "slug": "kernel-module",
+      "term": "Kernel module",
+      "short": "A piece of code that can be loaded into a running kernel, and removed again.",
+      "body": [
+        "Modules mean a kernel need not include every driver in advance. When new hardware appears, the matching module is loaded.",
+        "Once loaded, the code runs with full kernel privileges, so it has to be trusted."
+      ],
+      "topic": "cs-core/device-drivers",
+      "also": [
+        "device-driver",
+        "monolithic-kernel"
+      ]
+    },
+    {
+      "slug": "memory-mapped-io",
+      "term": "Memory-mapped I/O",
+      "short": "Controlling a device by reading and writing special memory addresses.",
+      "body": [
+        "A device's control registers are made to appear at certain addresses. Writing a value to one of them sends the device a command, and reading one gets its status.",
+        "A driver is mostly code that does this in the right order."
+      ],
+      "topic": "cs-core/device-drivers",
+      "also": [
+        "device-driver",
+        "dma"
+      ]
+    },
+    {
+      "slug": "device-file",
+      "term": "Device file",
+      "short": "A special file that represents a device, so programs can use it with ordinary file calls.",
+      "body": [
+        "On Linux the files in /dev stand for devices. Reading from one asks the driver for data, and writing to one sends data to the device.",
+        "It is a good example of the Unix idea that many things can be treated as files."
+      ],
+      "topic": "cs-core/device-drivers",
+      "also": [
+        "file",
+        "device-driver",
+        "file-descriptor"
+      ]
+    },
+    {
+      "slug": "file-permissions",
+      "term": "File permissions",
+      "short": "The settings that say who may read, write, or run a file.",
+      "body": [
+        "Unix systems keep three sets of read, write, and execute bits for each file: one for the owner, one for the owner's group, and one for everyone else. A value such as 644 or 755 is these bits written as numbers.",
+        "The kernel checks them on every attempt to open the file."
+      ],
+      "topic": "cs-core/users-and-permissions",
+      "also": [
+        "access-control-list",
+        "superuser",
+        "setuid"
+      ]
+    },
+    {
+      "slug": "access-control-list",
+      "term": "Access control list",
+      "short": "A list attached to a file or resource that names exactly who may do what.",
+      "body": [
+        "The basic owner, group, and others scheme cannot say, for example, that two particular people may write a file. An access control list, or ACL, can list each person or group with its own rights.",
+        "Windows uses ACLs throughout, and many Unix systems support them as an extra."
+      ],
+      "topic": "cs-core/users-and-permissions",
+      "also": [
+        "file-permissions",
+        "least-privilege"
+      ]
+    },
+    {
+      "slug": "superuser",
+      "term": "Superuser",
+      "short": "The account that is allowed to do anything on the system.",
+      "body": [
+        "It is called root on Unix systems and Administrator on Windows. Permission checks mostly do not apply to it, so a mistake or a compromise has the greatest effect.",
+        "Commands such as sudo let an ordinary user run a single command with these rights."
+      ],
+      "topic": "cs-core/users-and-permissions",
+      "also": [
+        "least-privilege",
+        "setuid",
+        "file-permissions"
+      ]
+    },
+    {
+      "slug": "least-privilege",
+      "term": "Least privilege",
+      "short": "The rule of giving each program and person only the access they need.",
+      "body": [
+        "If a program with narrow rights is compromised, the damage is limited to those rights. A web server should not run as the superuser, for instance.",
+        "It is one of the most important ideas in security, and operating systems are built to support it."
+      ],
+      "topic": "cs-core/users-and-permissions",
+      "also": [
+        "superuser",
+        "access-control-list"
+      ]
+    },
+    {
+      "slug": "setuid",
+      "term": "setuid",
+      "short": "A permission bit that makes a program run with its owner's rights rather than the caller's.",
+      "body": [
+        "The passwd command needs to change a protected file that ordinary users cannot write. It is marked setuid and owned by root, so it runs with root's rights while you use it.",
+        "Such programs are a classic target for attackers, since any bug in them can hand out those rights."
+      ],
+      "topic": "cs-core/users-and-permissions",
+      "also": [
+        "superuser",
+        "least-privilege"
+      ]
+    },
+    {
+      "slug": "virtual-machine",
+      "term": "Virtual machine",
+      "short": "A complete computer simulated in software, running its own operating system.",
+      "body": [
+        "A virtual machine, or VM, acts like a real computer, with its own virtual CPU, memory, and disk. The software inside cannot tell it is not on real hardware, and several VMs can share one physical machine safely.",
+        "The word has a second use in programming languages, such as the Java virtual machine, which runs bytecode instead."
+      ],
+      "topic": "cs-core/virtualization-basics",
+      "also": [
+        "hypervisor",
+        "emulation",
+        "jvm",
+        "container"
+      ]
+    },
+    {
+      "slug": "hypervisor",
+      "term": "Hypervisor",
+      "short": "The software that creates virtual machines and shares the real hardware among them.",
+      "body": [
+        "Some hypervisors run directly on the hardware, and others run as a program inside a normal operating system. Either way, they give each guest its own slice of CPU, memory, and devices.",
+        "Modern CPUs have special features to make this fast."
+      ],
+      "topic": "cs-core/virtualization-basics",
+      "also": [
+        "virtual-machine",
+        "kernel"
+      ]
+    },
+    {
+      "slug": "emulation",
+      "term": "Emulation",
+      "short": "Imitating one kind of computer on another, instruction by instruction.",
+      "body": [
+        "An emulator reads the instructions of the imitated machine and does what each would have done. It can run software for a different CPU, such as an old console game on a modern PC, but is slower than running natively.",
+        "Virtualization is faster because it runs the guest's code directly on the real CPU when the types match."
+      ],
+      "topic": "cs-core/virtualization-basics",
+      "also": [
+        "virtual-machine",
+        "interpreter"
+      ]
+    },
+    {
+      "slug": "container",
+      "term": "Container",
+      "short": "An isolated group of processes that thinks it has the whole machine to itself, but shares the host's kernel.",
+      "body": [
+        "A container is not a virtual computer. It is ordinary processes that the kernel has restricted so they see their own files, network, and process list.",
+        "Because there is no second operating system to boot, containers start fast and are light compared with virtual machines. The trade is weaker isolation, since the kernel is shared."
+      ],
+      "topic": "cs-core/containers-and-namespaces",
+      "also": [
+        "namespace",
+        "cgroup",
+        "container-image",
+        "virtual-machine"
+      ]
+    },
+    {
+      "slug": "namespace",
+      "term": "Namespace",
+      "short": "A kernel feature that gives a group of processes their own private view of some part of the system.",
+      "body": [
+        "There are namespaces for process ids, network interfaces, mounted file systems, hostnames, and more. A process in its own process namespace sees itself as process 1 and cannot see others.",
+        "Namespaces control what a container can see."
+      ],
+      "topic": "cs-core/containers-and-namespaces",
+      "also": [
+        "container",
+        "cgroup",
+        "chroot"
+      ]
+    },
+    {
+      "slug": "cgroup",
+      "term": "cgroup",
+      "short": "A Linux kernel feature that limits how much CPU, memory, and other resources a group of processes can use.",
+      "body": [
+        "Control groups put a ceiling on a container, so that a runaway program cannot starve everything else on the machine. They can also measure how much each group uses.",
+        "Together, cgroups control what a container can use, while namespaces control what it can see."
+      ],
+      "topic": "cs-core/containers-and-namespaces",
+      "also": [
+        "container",
+        "namespace"
+      ]
+    },
+    {
+      "slug": "container-image",
+      "term": "Container image",
+      "short": "A packaged, read-only snapshot of the files a container needs to run.",
+      "body": [
+        "An image holds a program together with its libraries and settings, so it runs the same way anywhere. Starting a container from it gives a new running instance, and many containers can start from one image.",
+        "Images are built in layers, so common parts are shared and stored once."
+      ],
+      "topic": "cs-core/containers-and-namespaces",
+      "also": [
+        "container",
+        "dynamic-linking"
+      ]
+    },
+    {
+      "slug": "chroot",
+      "term": "chroot",
+      "short": "A Unix call that changes what a process treats as the root of the file system.",
+      "body": [
+        "After chroot, a process can only see the files below the directory it was given, as if that were the whole disk. It was an early way of confining programs.",
+        "It does not isolate processes, network, or users, which is why namespaces were added to go further."
+      ],
+      "topic": "cs-core/containers-and-namespaces",
+      "also": [
+        "namespace",
+        "container"
+      ]
+    }
+  ]
+}

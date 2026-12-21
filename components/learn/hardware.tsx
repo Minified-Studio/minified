@@ -186,67 +186,145 @@ export function Ssd({ label = "SSD", title, caption }: Common & { label?: string
 /* ---------- Machine (motherboard) ---------- */
 
 type Part = "cpu" | "ram" | "gpu" | "storage";
-const NODES: Record<Part, { x: number; y: number; w: number; h: number; name: string }> = {
-  cpu: { x: 190, y: 80, w: 110, h: 110, name: "CPU" },
-  ram: { x: 350, y: 50, w: 100, h: 150, name: "RAM" },
-  gpu: { x: 40, y: 232, w: 230, h: 52, name: "GPU" },
-  storage: { x: 340, y: 232, w: 130, h: 52, name: "Storage" },
-};
 const LINKS: Record<string, string> = {
-  "cpu-ram": "M300 135 H350",
-  "cpu-gpu": "M245 190 V232",
-  "cpu-storage": "M290 190 V258 H340",
-  "ram-storage": "M400 200 V232",
+  "cpu-ram": "M270 100 H350",
+  "cpu-gpu": "M170 160 V250",
+  "cpu-storage": "M250 160 V224 H570 V106",
+  "ram-storage": "M422 100 H470",
 };
 
+const edge = (on: boolean) => (on ? "stroke-lime" : "stroke-slate");
+const lit = (on: boolean) => (on ? "fill-lime" : "fill-graphite");
+
+/** The processor in its socket: pins, a metal lid, and the die underneath with four cores. */
+function CpuPart({ on }: { on: boolean }) {
+  return (
+    <g>
+      <rect x="150" y="40" width="120" height="120" rx="6" className="fill-ink stroke-graphite" strokeWidth="2" />
+      {Array.from({ length: 11 }, (_, i) => (
+        <g key={i} className="fill-slate">
+          <circle cx={160 + i * 10} cy="45" r="1.5" />
+          <circle cx={160 + i * 10} cy="155" r="1.5" />
+        </g>
+      ))}
+      {Array.from({ length: 9 }, (_, i) => (
+        <g key={i} className="fill-slate">
+          <circle cx="155" cy={60 + i * 10} r="1.5" />
+          <circle cx="265" cy={60 + i * 10} r="1.5" />
+        </g>
+      ))}
+      <polygon points="152,148 152,158 162,158" className="fill-paper" opacity="0.7" />
+      <rect x="160" y="50" width="100" height="100" rx="6" className={`fill-carbon ${edge(on)}`} strokeWidth={on ? 3 : 2} />
+      <rect x="178" y="68" width="64" height="64" rx="3" className="fill-ink stroke-graphite" strokeWidth="2" />
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x={183 + (i % 2) * 29} y={73 + Math.floor(i / 2) * 29} width="26" height="26" rx="2" className={lit(on)}>
+          {on && <animate attributeName="opacity" values="0.3;1;0.3" dur="1.6s" begin={`${i * 0.3}s`} repeatCount="indefinite" />}
+        </rect>
+      ))}
+    </g>
+  );
+}
+
+/** Two memory sticks standing in their slots: a row of chips on each, gold contacts at the bottom. */
+function RamPart({ on }: { on: boolean }) {
+  return (
+    <g>
+      {[350, 392].map((x, s) => (
+        <g key={x}>
+          <rect x={x - 4} y="170" width="38" height="8" rx="2" className="fill-ink stroke-graphite" strokeWidth="2" />
+          <rect x={x} y="30" width="30" height="140" rx="3" className={`fill-carbon ${edge(on)}`} strokeWidth={on ? 3 : 2} />
+          {[0, 1, 2, 3].map((i) => (
+            <rect key={i} x={x + 6} y={40 + i * 28} width="18" height="20" rx="2" className={on ? "fill-lime" : "fill-ink stroke-graphite"} strokeWidth="1.5">
+              {on && <animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" begin={`${(s * 4 + i) * 0.18}s`} repeatCount="indefinite" />}
+            </rect>
+          ))}
+          {Array.from({ length: 6 }, (_, j) => (
+            <rect key={j} x={x + 3 + j * 4.5} y="160" width="2.5" height="10" className="fill-paper" opacity="0.7" />
+          ))}
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** A graphics card in its slot: bracket, two fans, a heatsink, and gold contacts along the bottom edge. */
+function GpuPart({ on, spin }: { on: boolean; spin: boolean }) {
+  const cy = 285;
+  const fan = (cx: number) => (
+    <g key={cx}>
+      <circle cx={cx} cy={cy} r="28" className="fill-ink stroke-slate" strokeWidth="2" />
+      <g>
+        {[0, 72, 144, 216, 288].map((a) => (
+          <path key={a} d={`M${cx} ${cy} q8 -13 0 -22 q-10 9 0 22`} transform={`rotate(${a} ${cx} ${cy})`} className="fill-graphite stroke-slate" strokeWidth="1" />
+        ))}
+        {spin && <animateTransform attributeName="transform" type="rotate" from={`0 ${cx} ${cy}`} to={`360 ${cx} ${cy}`} dur={on ? "0.7s" : "2.4s"} repeatCount="indefinite" />}
+      </g>
+      <circle cx={cx} cy={cy} r="5" className={on ? "fill-lime" : "fill-slate"} />
+    </g>
+  );
+  return (
+    <g>
+      <rect x="100" y="322" width="300" height="10" rx="2" className="fill-ink stroke-graphite" strokeWidth="2" />
+      <rect x="50" y="244" width="8" height="82" className="fill-graphite stroke-slate" strokeWidth="1.5" />
+      <rect x="60" y="250" width="360" height="70" rx="6" className={`fill-carbon ${edge(on)}`} strokeWidth={on ? 3 : 2} />
+      {fan(130)}
+      {fan(220)}
+      {Array.from({ length: 12 }, (_, i) => (
+        <line key={i} x1={290 + i * 10} y1="258" x2={290 + i * 10} y2="312" className="stroke-graphite" strokeWidth="3" />
+      ))}
+      {Array.from({ length: 30 }, (_, i) => (
+        <rect key={i} x={106 + i * 9.6} y="320" width="4" height="8" className="fill-paper" opacity="0.7" />
+      ))}
+    </g>
+  );
+}
+
+/** An M.2 solid-state drive: a gold-contact end, two flash chips, and a controller chip. */
+function StoragePart({ on }: { on: boolean }) {
+  return (
+    <g>
+      <rect x="470" y="70" width="110" height="36" rx="3" className={`fill-carbon ${edge(on)}`} strokeWidth={on ? 3 : 2} />
+      {Array.from({ length: 6 }, (_, j) => (
+        <rect key={j} x={473 + j * 3.6} y="76" width="2" height="24" className="fill-paper" opacity="0.7" />
+      ))}
+      {[498, 526].map((x, i) => (
+        <rect key={x} x={x} y="76" width="24" height="24" rx="2" className={on ? "fill-lime" : "fill-ink stroke-graphite"} strokeWidth="1.5">
+          {on && <animate attributeName="opacity" values="0.3;1;0.3" dur="1.2s" begin={`${i * 0.3}s`} repeatCount="indefinite" />}
+        </rect>
+      ))}
+      <rect x="554" y="80" width="18" height="16" rx="2" className="fill-ink stroke-ice" strokeWidth="1.5" />
+    </g>
+  );
+}
+
 /**
- * The inside of a computer, simplified. focus lights one part ("cpu", "ram", "gpu" or "storage").
+ * The inside of a computer, simplified: each part is drawn as the real component on a motherboard.
+ * focus lights one part ("cpu", "ram", "gpu" or "storage").
  * flow animates data between parts, written "from:to", for example ["storage:ram", "ram:cpu"].
  * Links that exist: cpu-ram, cpu-gpu, cpu-storage, ram-storage (either direction).
  */
 export function Machine({ focus, flow = [], title, caption }: Common & { focus?: Part; flow?: string[] }) {
+  const busy = (p: Part) => focus === p || flow.some((f) => f.split(":").includes(p));
+  const name = (x: number, y: number, p: Part, text: string) => (
+    <text x={x} y={y} textAnchor="middle" className={`${T} ${focus === p ? "fill-lime" : "fill-slate"}`} fontSize="12">
+      {text}
+    </text>
+  );
   return (
     <Figure title={title} caption={caption}>
-      <svg viewBox="0 0 500 310" className="mx-auto w-full max-w-2xl" role="img" aria-label="Inside a computer">
-        <rect x="10" y="10" width="480" height="290" rx="10" className="fill-carbon stroke-graphite" strokeWidth="2" />
+      <svg viewBox="0 0 600 375" className="mx-auto w-full max-w-2xl" role="img" aria-label="Inside a computer: CPU, RAM, graphics card and SSD on a motherboard">
+        <rect x="10" y="10" width="580" height="355" rx="10" className="fill-carbon stroke-graphite" strokeWidth="2" />
         {Object.values(LINKS).map((d) => (
           <path key={d} d={d} className="fill-none stroke-graphite" strokeWidth="4" />
         ))}
-        {(Object.keys(NODES) as Part[]).map((k) => {
-          const n = NODES[k];
-          const on = focus === k;
-          return (
-            <g key={k}>
-              <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="6" className={`fill-ink ${on ? "stroke-lime" : "stroke-slate"}`} strokeWidth={on ? 3 : 2} />
-              {k === "cpu" &&
-                [0, 1, 2, 3].map((i) => (
-                  <rect key={i} x={n.x + 14 + (i % 2) * 46} y={n.y + 14 + Math.floor(i / 2) * 46} width="36" height="36" rx="3" className={on ? "fill-lime" : "fill-graphite"}>
-                    {on && <animate attributeName="opacity" values="0.3;1;0.3" dur="1.6s" begin={`${i * 0.3}s`} repeatCount="indefinite" />}
-                  </rect>
-                ))}
-              {k === "ram" &&
-                [0, 1, 2].map((i) => (
-                  <rect key={i} x={n.x + 12 + i * 28} y={n.y + 12} width="18" height={n.h - 48} rx="2" className={on ? "fill-lime" : "fill-graphite"}>
-                    {on && <animate attributeName="opacity" values="0.3;1;0.3" dur="1.4s" begin={`${i * 0.25}s`} repeatCount="indefinite" />}
-                  </rect>
-                ))}
-              {k === "gpu" &&
-                [60, 130].map((cx) => (
-                  <circle key={cx} cx={cx} cy={n.y + 22} r="14" className={on ? "fill-lime" : "fill-graphite"} />
-                ))}
-              {k === "storage" && <circle cx={n.x + n.w - 14} cy={n.y + 14} r="4" className={on ? "fill-lime" : "fill-slate"} />}
-              <text
-                x={n.x + n.w / 2}
-                y={k === "cpu" || k === "ram" ? n.y + n.h - 10 : n.y + n.h - 8}
-                textAnchor="middle"
-                className={`${T} ${on ? "fill-lime" : "fill-slate"}`}
-                fontSize="12"
-              >
-                {n.name}
-              </text>
-            </g>
-          );
-        })}
+        <CpuPart on={focus === "cpu"} />
+        <RamPart on={focus === "ram"} />
+        <GpuPart on={focus === "gpu"} spin={busy("gpu")} />
+        <StoragePart on={focus === "storage"} />
+        {name(210, 178, "cpu", "CPU")}
+        {name(386, 194, "ram", "RAM")}
+        {name(525, 128, "storage", "Storage")}
+        {name(240, 352, "gpu", "GPU")}
         {flow.map((f) => {
           const [a, b] = f.split(":");
           const fwd = LINKS[`${a}-${b}`];

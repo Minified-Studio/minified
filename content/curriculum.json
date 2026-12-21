@@ -43,7 +43,7 @@
               "title": "The CPU and the instruction cycle",
               "summary": "Fetch, decode, execute, and the registers in between.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "assembly-basics",
@@ -552,6 +552,20 @@
               "status": "planned"
             },
             {
+              "slug": "boot-process",
+              "title": "Booting: from power button to login",
+              "summary": "Firmware, the bootloader, and how the kernel takes over.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "kernel-and-user-mode",
+              "title": "Kernel mode, user mode and protection",
+              "summary": "Why programs cannot touch the hardware directly, and what the kernel guards.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "system-calls",
               "title": "System calls",
               "summary": "How a program asks the kernel for something.",
@@ -569,6 +583,13 @@
               "slug": "scheduling",
               "title": "CPU scheduling",
               "summary": "How the OS decides what runs next.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "inter-process-communication",
+              "title": "Talking between processes",
+              "summary": "Pipes, signals, shared memory and sockets.",
               "needs": [],
               "status": "planned"
             },
@@ -594,9 +615,23 @@
               "status": "planned"
             },
             {
+              "slug": "memory-allocation",
+              "title": "Allocators and fragmentation",
+              "summary": "How malloc hands out memory, and why free space gets chopped up.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "virtual-memory",
               "title": "Virtual memory",
               "summary": "Giving every process its own private address space.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "paging-and-tlb",
+              "title": "Paging, page tables and the TLB",
+              "summary": "How a virtual address becomes a physical one, and what a page fault is.",
               "needs": [],
               "status": "planned"
             },
@@ -615,6 +650,13 @@
               "status": "planned"
             },
             {
+              "slug": "file-system-internals",
+              "title": "Inodes, directories and journaling",
+              "summary": "How a file system lays files out on disk and survives a crash.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "io-and-interrupts",
               "title": "I/O and interrupts",
               "summary": "How devices get the CPU's attention.",
@@ -622,9 +664,110 @@
               "status": "planned"
             },
             {
+              "slug": "device-drivers",
+              "title": "Device drivers",
+              "summary": "The kernel code that speaks each device's language.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "users-and-permissions",
+              "title": "Users, permissions and access control",
+              "summary": "Who may do what, and how the OS enforces it.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
               "slug": "virtualization-basics",
               "title": "Virtual machines and containers",
               "summary": "Isolating programs, from hypervisors to containers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "containers-and-namespaces",
+              "title": "Containers, namespaces and cgroups",
+              "summary": "How one kernel fakes many separate machines.",
+              "needs": [],
+              "status": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Inside a compiler",
+          "summary": "How source code becomes something a machine can run, one stage at a time.",
+          "topics": [
+            {
+              "slug": "lexical-analysis",
+              "title": "Lexing: from text to tokens",
+              "summary": "How a compiler splits source text into words.",
+              "needs": [
+                "cs-core/finite-automata-and-regex"
+              ],
+              "status": "planned"
+            },
+            {
+              "slug": "parsing-and-syntax-trees",
+              "title": "Parsing and syntax trees",
+              "summary": "Recursive descent, operator precedence and the abstract syntax tree.",
+              "needs": [
+                "cs-core/grammars-and-parsing"
+              ],
+              "status": "planned"
+            },
+            {
+              "slug": "semantic-analysis",
+              "title": "Names, scopes and types",
+              "summary": "Symbol tables and type checking: the meaning pass.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "intermediate-representations",
+              "title": "Intermediate representations",
+              "summary": "Three-address code, control-flow graphs and SSA.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "compiler-optimization",
+              "title": "How compilers optimize",
+              "summary": "Constant folding, dead code, inlining and loop tricks.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "code-generation",
+              "title": "Code generation and registers",
+              "summary": "Choosing instructions and fitting values into a few registers.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "linking-and-loading",
+              "title": "Linking and loading",
+              "summary": "Object files, symbols, static and dynamic libraries, and the loader.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "bytecode-and-virtual-machines",
+              "title": "Bytecode and virtual machines",
+              "summary": "Stack machines, the JVM and the Python interpreter loop.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "jit-compilation",
+              "title": "Just-in-time compilation",
+              "summary": "Compiling hot code while the program runs.",
+              "needs": [],
+              "status": "planned"
+            },
+            {
+              "slug": "build-a-tiny-compiler",
+              "title": "Project: build a tiny compiler",
+              "summary": "Compile arithmetic to a stack machine, from lexer to output.",
               "needs": [],
               "status": "planned"
             }

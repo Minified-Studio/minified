@@ -1,5 +1,5 @@
 ## In one minute
-A computer runs your program by repeating one small loop: fetch the next instruction from memory, decode it to see what it means, and execute it. The part of the machine that does this is the central processing unit, or CPU. Your program is nothing more than a long list of those tiny instructions, copied from slow permanent storage into fast temporary memory so the CPU can reach them quickly.
+A computer runs your program by repeating one small loop: fetch the next instruction from memory, decode it to see what it means, and execute it. The part of the machine that does this is the central processing unit, or [CPU](/learn/cs-core/cpu-and-instruction-cycle). Your program is nothing more than a long list of those tiny instructions, copied from slow permanent storage into fast temporary memory so the CPU can reach them quickly.
 
 <Flow title="The loop that runs every program" nodes={[{ label: "Fetch", sub: "get the next instruction from memory", arrow: "then" }, { label: "Decode", sub: "work out what it means", arrow: "then" }, { label: "Execute", sub: "do it, then go back to fetch" }]} hot={0} caption="A program is a long list of tiny instructions, and the CPU repeats this loop on them until it shuts down." />
 
@@ -11,9 +11,11 @@ A computer runs your program by repeating one small loop: fetch the next instruc
 ## How it works
 <Machine title="Inside a computer" focus="cpu" flow={["ram:cpu", "storage:ram"]} caption="Programs are copied from storage into RAM, then the CPU fetches from RAM." />
 
-**The parts.** The CPU does the work. Main memory (RAM) holds the instructions and data in use. A memory bus joins them: the CPU sends an address on one set of wires, then reads or writes data on another.
+**The parts.** The [CPU](/learn/cs-core/cpu-and-instruction-cycle) does the work. Main memory (RAM) holds the instructions and data in use. A memory bus joins them: the CPU sends an address on one set of wires, then reads or writes data on another.
 
 <Cpu title="The CPU" cores={2} active={[0]} caption="Each core runs the fetch, decode, execute loop." />
+
+<Callout kind="tip" title="Want the full picture of the CPU?">A full lesson, [The CPU and the instruction cycle](/learn/cs-core/cpu-and-instruction-cycle), opens up a core: the control unit, the ALU, registers, the clock, pipelines, cache and cores, with a loop you can step through and a toy CPU to extend.</Callout>
 
 <Ram title="RAM" hot={[1, 2]} caption="Fast, loses its contents without power." />
 
@@ -23,7 +25,7 @@ A computer runs your program by repeating one small loop: fetch the next instruc
 
 <Steps items={[{ title: "Fetch", body: "The program counter holds the next address. The instruction comes back from memory and the counter moves on." }, { title: "Decode", body: "The control unit works out the operation and the data it needs." }, { title: "Execute", body: "The ALU adds, memory is read or written, or a jump changes the program counter." }]} />
 
-An `if` or a loop in your code becomes an instruction that changes the program counter. That is how a program does anything other than run straight down a list.
+An `if` or a loop in your code becomes an instruction that changes the <Term k="program-counter">program counter</Term>. That is how a program does anything other than run straight down a list.
 
 **Trace three instructions.** Load 5, add 3, print the result. Step through it.
 
@@ -35,7 +37,7 @@ An `if` or a loop in your code becomes an instruction that changes the program c
   { say: "The third instruction, print, shows 8. Nothing else was happening.", cells: { values: ["load 5", "add 3", "print"], hot: [2], marks: { 2: "counter" } } },
 ]} />
 
-**Memory versus storage.** A program is copied from storage into memory before it runs, because memory is far faster. When memory fills up, the operating system can move the least-used chunks to a file on storage and bring them back later. That is virtual memory.
+**Memory versus storage.** A program is copied from storage into memory before it runs, because memory is far faster. When memory fills up, the <Term k="operating-system">operating system</Term> can move the least-used chunks to a file on storage and bring them back later. That is <Term k="virtual-memory">virtual memory</Term>.
 
 <Table title="Two kinds of keeping data" columns={["", "Memory (RAM)", "Storage (SSD, hard drive)"]} rows={[["Access time per byte", "nanoseconds", "milliseconds"], ["Without power", "contents lost (volatile)", "contents kept"], ["Role", "where running programs live", "where programs are kept"]]} hot={[0]} />
 

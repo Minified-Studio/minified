@@ -1,5 +1,5 @@
 ## In one minute
-A processor only understands machine code: a very simple language of numbered instructions. Anything written in a friendlier language has to be translated. A compiler translates the whole program ahead of time, usually into machine code. An interpreter runs the program without converting it to machine code first. Many real systems blend the two, translating to a compact form called bytecode and then interpreting it or compiling it just in time.
+A processor only understands <Term k="machine-code">machine code</Term>: a very simple language of numbered instructions. Anything written in a friendlier language has to be translated. A <Term k="compiler">compiler</Term> translates the whole program ahead of time, usually into machine code. An <Term k="interpreter">interpreter</Term> runs the program without converting it to machine code first. Many real systems blend the two, translating to a compact form called <Term k="bytecode">bytecode</Term> and then interpreting it or compiling it just in time.
 
 <Compare left={{ title: "Compiler", points: ["Translates the whole program ahead of time", "Usually into machine code: an executable", "Pays the cost once, before running"] }} right={{ title: "Interpreter", points: ["Runs the program without converting it to machine code first", "Same code runs on any platform that has the interpreter", "Pays interpretive overhead as it runs"] }} caption="Many real systems blend the two." />
 
@@ -13,7 +13,7 @@ A processor only understands machine code: a very simple language of numbered in
 
 <Layers title="From the language you write to the chip" layers={[{ label: "High-level language", sub: "what you write" }, { label: "Assembly", sub: "readable, almost one-to-one with machine code" }, { label: "Machine code", sub: "the CPU family's own instruction set" }]} hot={0} />
 
-**Compilers.** A compiler translates code from a source language into a target language, usually down to machine code, and may run several phases on the way.
+**Compilers.** A compiler translates code from a source language into a target language, usually down to machine code, and may run several phases on the way. Each phase has its own lesson later, starting with the <Term k="lexer">lexer</Term>.
 
 <Stepper title="Inside a compiler" frames={[
   { say: "Preprocessing: prepare the source text.", flow: { nodes: [{ label: "Preprocess" }, { label: "Lexing" }, { label: "Parsing" }, { label: "Semantics" }, { label: "IR and optimize" }, { label: "Code generation" }], hot: 0 } },
@@ -24,7 +24,7 @@ A processor only understands machine code: a very simple language of numbered in
   { say: "Code generation: produce the target code.", flow: { nodes: [{ label: "Preprocess" }, { label: "Lexing" }, { label: "Parsing" }, { label: "Semantics" }, { label: "IR and optimize" }, { label: "Code generation" }], hot: 5 } },
 ]} />
 
-**Interpreters and hybrids.** Some interpreters run source directly. Others first translate to bytecode and run that. Java and .NET may then compile the bytecode to machine code just in time, called JIT compilation.
+**Interpreters and hybrids.** Some interpreters run source directly. Others first translate to bytecode and run that. Java and .NET may then compile the bytecode to machine code just in time, called <Term k="jit-compilation">JIT compilation</Term>.
 
 <Table title="The trade-offs" columns={["Approach", "Cost", "Benefit"]} rows={[["Compile ahead of time", "a build step", "an executable; no translation per run"], ["Interpret", "interpretive overhead", "portable; short edit-build-run cycle"], ["Bytecode plus JIT", "a one-time startup cost", "can reach native speed"]]} />
 

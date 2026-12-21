@@ -2,6 +2,7 @@ import type { MDXComponents } from "mdx/types";
 import { Quiz } from "@/components/learn/quiz";
 import { Cpu, Gpu, Machine, NetworkPath, Ram, Ssd, Terminal } from "@/components/learn/hardware";
 import { Stepper } from "@/components/learn/stepper";
+import { Term } from "@/components/learn/term";
 import {
   Callout,
   Cells,
@@ -19,6 +20,7 @@ import {
 const components: MDXComponents = {
   Quiz,
   Stepper,
+  Term,
   Callout,
   Cells,
   Compare,

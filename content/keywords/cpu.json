@@ -1,0 +1,114 @@
+{
+  "keywords": [
+    {
+      "slug": "alu",
+      "term": "ALU",
+      "short": "The arithmetic logic unit: the part of a CPU core that does the calculating.",
+      "body": [
+        "The ALU takes values from registers, performs an operation such as add, subtract, compare, or AND, and produces a result. Comparisons also set the flags that conditional jumps use.",
+        "It is built from logic gates arranged into larger circuits, such as the adder you build in an earlier lesson."
+      ],
+      "topic": "cs-core/cpu-and-instruction-cycle",
+      "also": ["control-unit", "cpu-register", "flags-register"]
+    },
+    {
+      "slug": "control-unit",
+      "term": "Control unit",
+      "short": "The part of a CPU core that decodes instructions and directs the other parts.",
+      "body": [
+        "The control unit reads each instruction, works out what it asks for, and switches on the right paths so that the registers, the ALU, and memory do their part. It does no arithmetic itself.",
+        "It is also what advances the program counter after each fetch."
+      ],
+      "topic": "cs-core/cpu-and-instruction-cycle",
+      "also": ["alu", "instruction-cycle", "program-counter"]
+    },
+    {
+      "slug": "flags-register",
+      "term": "Flags register",
+      "short": "A register of single bits that record facts about the last result, such as whether it was zero.",
+      "body": [
+        "After an arithmetic or compare instruction the CPU sets flags such as zero, negative, and carry. A conditional jump then reads a flag to decide whether to change the program counter.",
+        "This is how an if statement or a loop condition reaches the hardware."
+      ],
+      "topic": "cs-core/cpu-and-instruction-cycle",
+      "also": ["program-counter", "alu", "branch-prediction"]
+    },
+    {
+      "slug": "memory-bus",
+      "term": "Memory bus",
+      "short": "The set of wires that carries addresses and data between the CPU and memory.",
+      "body": [
+        "To read memory, the CPU puts an address on the address lines, and the data comes back on the data lines. To write, it sends the address and the new value.",
+        "The bus is a shared path, and its speed limits how fast the CPU can be fed, which is a large part of why caches exist."
+      ],
+      "topic": "cs-core/cpu-and-instruction-cycle",
+      "also": ["cache", "cpu-register"]
+    },
+    {
+      "slug": "instruction-cycle",
+      "term": "Instruction cycle",
+      "short": "The steps the CPU repeats for every instruction: fetch, decode, execute, and store the result.",
+      "body": [
+        "Fetch reads the instruction at the program counter. Decode works out what it means. Execute does the work, and if needed a memory access and write back finish the job. Then the cycle starts again with the next instruction.",
+        "It is also called the fetch-decode-execute cycle, and it runs from power-on until the machine shuts down."
+      ],
+      "topic": "cs-core/cpu-and-instruction-cycle",
+      "also": ["program-counter", "control-unit", "pipeline"]
+    },
+    {
+      "slug": "clock-speed",
+      "term": "Clock speed",
+      "short": "How many clock cycles a CPU completes each second, measured in hertz.",
+      "body": [
+        "A clock signal paces the CPU, and one tick is a clock cycle. A 3 GHz chip ticks three billion times a second.",
+        "Clock speed alone does not say how fast a CPU is, because chips differ in how much work they get done per cycle."
+      ],
+      "topic": "cs-core/cpu-and-instruction-cycle",
+      "also": ["pipeline", "core"]
+    },
+    {
+      "slug": "pipeline",
+      "term": "Pipeline",
+      "short": "Overlapping the stages of several instructions so the CPU is always busy.",
+      "body": [
+        "While one instruction is being executed, the next is being decoded and the one after is being fetched. Each instruction still takes several cycles, but about one finishes per cycle once the pipeline is full.",
+        "A jump whose result is not yet known is a problem for it, and branch prediction exists to deal with that."
+      ],
+      "topic": "cs-core/cpu-and-instruction-cycle",
+      "also": ["branch-prediction", "instruction-cycle", "clock-speed"]
+    },
+    {
+      "slug": "branch-prediction",
+      "term": "Branch prediction",
+      "short": "The CPU guessing which way a conditional jump will go, so the pipeline can keep working.",
+      "body": [
+        "The CPU remembers how a branch behaved before and fetches instructions along the likely path before the real answer is ready. If the guess is right, nothing is lost.",
+        "If it is wrong, the work started on the wrong path is thrown away, which costs several cycles. That is why code with unpredictable branches can be slower than its length suggests."
+      ],
+      "topic": "cs-core/cpu-and-instruction-cycle",
+      "also": ["pipeline", "flags-register"]
+    },
+    {
+      "slug": "core",
+      "term": "Core",
+      "short": "One complete instruction-running unit inside a CPU chip.",
+      "body": [
+        "Each core has its own registers, ALU, and control unit, and usually its own first-level cache. A chip with four cores can run four streams of instructions at the same moment.",
+        "A program benefits only if it is written to use more than one stream, with threads or several processes."
+      ],
+      "topic": "cs-core/cpu-and-instruction-cycle",
+      "also": ["thread", "parallelism", "cache"]
+    },
+    {
+      "slug": "risc-and-cisc",
+      "term": "RISC and CISC",
+      "short": "Two approaches to instruction set design: many complex instructions, or fewer simple ones.",
+      "body": [
+        "CISC designs, such as x86, offer many instructions, some of which do several steps at once. RISC designs, such as ARM and RISC-V, offer fewer, simpler instructions, often of equal length, which suits pipelines.",
+        "The difference matters less than it once did, because modern chips of both kinds translate and overlap instructions internally."
+      ],
+      "topic": "cs-core/cpu-and-instruction-cycle",
+      "also": ["instruction-set-architecture", "pipeline"]
+    }
+  ]
+}

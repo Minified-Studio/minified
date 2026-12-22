@@ -1,0 +1,107 @@
+## In one minute
+A computer adds numbers with a few logic gates. Adding two single bits needs two outputs: a sum bit and a carry bit. An XOR gate gives the sum, and an AND gate gives the carry. That pair is a half adder. Add a third input for a carry arriving from the column on the right and you have a full adder. Line up one full adder per bit, feed each carry into the next column, and you can add numbers of any width. That chain is the heart of the <Term k="alu">ALU</Term> inside a CPU.
+
+<Flow title="From gates to arithmetic" nodes={[{ label: "XOR + AND", sub: "two gates" }, { label: "Half adder", sub: "adds two bits" }, { label: "Full adder", sub: "adds two bits and a carry" }, { label: "Ripple adder", sub: "adds whole numbers" }]} hot={1} caption="Each step is built only from the step before it." />
+
+## Why you should care
+- **It shows hardware doing real work.** Last lesson, gates were rules in a truth table. Here a handful of them does arithmetic, which is the first thing a CPU needs.
+- **It explains overflow.** Why a byte wraps from 255 back to 0, and why `int` has a maximum, comes straight from a fixed number of adder columns.
+- **Subtraction, comparison and counting come for free.** Once you can add, a few extra gates give you the rest of the ALU.
+
+## How it works
+**Adding on paper.** You add decimal numbers column by column, right to left, and carry when a column goes past 9. Binary works the same way, except a column carries as soon as it reaches 2. There are only four sums to know for one column.
+
+<Table title="Adding two bits" columns={["A", "B", "A + B", "Sum bit", "Carry bit"]} rows={[[0, 0, "0", 0, 0], [0, 1, "1", 1, 0], [1, 0, "1", 1, 0], [1, 1, "10 in binary", 0, 1]]} hot={[3]} caption="The result needs two bits. The right one is the sum, the left one is the carry." />
+
+**The half adder.** Look at the two output columns. The sum bit is 1 when exactly one input is 1, which is XOR. The carry bit is 1 only when both inputs are 1, which is AND. So one XOR gate and one AND gate add two bits. This is called a half adder because it cannot accept a carry from a column to its right.
+
+<Callout kind="note" title="Recall">XOR is true when exactly one input is true. If the gates from the last lesson felt abstract, this is what they are for.</Callout>
+
+**The full adder.** Every column except the rightmost may receive a carry from its neighbour. So a column has three inputs: A, B and the carry in. Three bits add up to at most 3, which is `11` in binary, so there is still only a sum bit and a carry out.
+
+<Table title="A full adder" columns={["A", "B", "Carry in", "Sum", "Carry out"]} rows={[[0, 0, 0, 0, 0], [0, 0, 1, 1, 0], [0, 1, 0, 1, 0], [0, 1, 1, 0, 1], [1, 0, 0, 1, 0], [1, 0, 1, 0, 1], [1, 1, 0, 0, 1], [1, 1, 1, 1, 1]]} hot={[7]} caption="The sum is 1 when an odd number of inputs are 1. The carry out is 1 when two or more are." />
+
+You do not need new gates to build it. Use two half adders: the first adds A and B, the second adds that result to the carry in. If either half adder produced a carry, the full adder produces a carry out, so an OR gate joins them.
+
+<Steps items={[{ title: "Add A and B", body: "A half adder gives a partial sum and a first carry." }, { title: "Add the carry in", body: "A second half adder adds the partial sum and the carry in. Its sum is the final sum." }, { title: "Combine carries", body: "An OR gate on the two carries gives the carry out." }]} caption="Five gates in all: two XOR, two AND and one OR." />
+
+**Chaining columns.** To add two 4-bit numbers, use four full adders. The rightmost one gets a carry in of 0. Each adder's carry out wires into the carry in of the adder to its left. This is a <em>ripple-carry adder</em>, because a carry ripples from right to left. Step through 5 + 3:
+
+<Stepper title="Adding 0101 and 0011" frames={[
+  { say: "We add 5 (0101) and 3 (0011). Four columns, written right to left, so column 0 is the rightmost bit. The first carry in is 0.", cells: { values: [1, 0, 1, 0], hot: [0], marks: { 0: "col 0", 1: "col 1", 2: "col 2", 3: "col 3" } } },
+  { say: "Column 0: 1 + 1 + 0 carry in. The sum is 0 and the carry out is 1.", cells: { values: [0, "", "", ""], hot: [0], marks: { 0: "sum 0, carry 1", 1: "col 1", 2: "col 2", 3: "col 3" } } },
+  { say: "Column 1: 0 + 1 + 1 carry in. The sum is 0 and the carry out is 1.", cells: { values: [0, 0, "", ""], hot: [1], marks: { 0: "col 0", 1: "sum 0, carry 1", 2: "col 2", 3: "col 3" } } },
+  { say: "Column 2: 1 + 0 + 1 carry in. The sum is 0 and the carry out is 1 again.", cells: { values: [0, 0, 0, ""], hot: [2], marks: { 0: "col 0", 1: "col 1", 2: "sum 0, carry 1", 3: "col 3" } } },
+  { say: "Column 3: 0 + 0 + 1 carry in. The sum is 1 and the carry out is 0. Reading from the left, the answer is 1000, which is 8.", cells: { values: [0, 0, 0, 1], hot: [3], marks: { 0: "col 0", 1: "col 1", 2: "col 2", 3: "sum 1, carry 0" } } },
+]} />
+
+**Overflow.** A 4-bit adder has four columns and no more. Add 15 (`1111`) and 1 and every column carries, ending with a carry out of the leftmost adder that has nowhere to go. The four sum bits read `0000`. The same thing happens at larger sizes: an 8-bit adder wraps from 255 to 0, and a 32-bit one at 4,294,967,295. A CPU keeps that leftover carry out in a <Term k="flags-register">flag</Term>, so a program can notice it.
+
+**Speed.** In a ripple adder, column 3 cannot finish until column 2's carry arrives, which waits on column 1, and so on. A 64-bit adder built this way would be slow. Real ALUs use a <em>carry-lookahead</em> design that works out several carries at once with extra gates. It trades more gates for less waiting, and the result is the same.
+
+**Subtraction.** You do not need a separate subtractor. Negative numbers are stored in two's complement, where negating a number means flipping all its bits and adding 1. So A − B is A plus the flipped bits of B, with the carry in set to 1. The only extra parts are XOR gates that optionally flip B. One adder now does both jobs.
+
+<Callout kind="note" title="Where this goes next">The adder is one part of the ALU. The ALU also does AND, OR, comparisons and shifts, and a selector picks which result to use. The CPU lesson shows how the control unit tells it which.</Callout>
+
+## Common misconceptions
+**"The computer looks up the answer."** There is no table of sums. Every addition is done fresh by gates, which is why the same circuit works for any pair of numbers of that width.
+
+**"Carries happen one after another in software."** A carry is just a wire. In a ripple adder the carries do take time to travel, but it is electrical delay, not instructions being run.
+
+**"Overflow is an error the hardware raises."** The adder simply has no column for the extra bit. It is up to the CPU's flags and the program to notice and decide what to do.
+
+## Try it yourself
+About 20 minutes with Python. It is entirely safe.
+
+1. Save this as `adder.py`. It uses only gates, so no `+` on numbers appears in the adder itself:
+
+```python
+def XOR(a, b): return a ^ b
+def AND(a, b): return a & b
+def OR(a, b):  return a | b
+
+def half_adder(a, b):
+    return XOR(a, b), AND(a, b)               # sum, carry
+
+def full_adder(a, b, cin):
+    s1, c1 = half_adder(a, b)
+    s2, c2 = half_adder(s1, cin)
+    return s2, OR(c1, c2)                     # sum, carry out
+
+def ripple_add(x_bits, y_bits):
+    # bits are lists, rightmost bit first
+    carry = 0
+    out = []
+    for a, b in zip(x_bits, y_bits):
+        s, carry = full_adder(a, b, carry)
+        out.append(s)
+    return out, carry
+
+def to_bits(n, width):
+    return [(n >> i) & 1 for i in range(width)]
+
+def to_int(bits):
+    return sum(b << i for i, b in enumerate(bits))
+
+bits, carry = ripple_add(to_bits(5, 4), to_bits(3, 4))
+print(to_int(bits), "carry out:", carry)
+```
+
+2. Run `python adder.py`. You should see `8 carry out: 0`.
+3. Predict first, then check: change the call to `ripple_add(to_bits(15, 4), to_bits(1, 4))`. You should get `0 carry out: 1`. That is overflow.
+4. Print the full adder's truth table with three nested loops over `(0, 1)`, and compare it with the table above.
+5. Change the width from 4 to 8, then add 200 and 100. Predict the result before you run it. It is 300 − 256 = 44, with a carry out of 1.
+6. Challenge: make subtraction work. Flip every bit of the second number, then call the adder with a starting carry of 1. Try 9 − 4 in 8 bits. You will need to let `ripple_add` accept a starting carry.
+
+## Going further
+(General background, not from our sources.) Carry-lookahead, carry-select and prefix adders such as Kogge-Stone are the standard ways to speed up wide additions. Multiplication is built from many additions of shifted copies, and in hardware those are combined in trees to keep delay low. Floating-point numbers add extra circuits to line up exponents first. To go further, build the same adder in a logic simulator such as Logisim or the NandGame, and look up "two's complement" and "carry-lookahead adder".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Which gates make a half adder?", options: ["XOR for the sum and AND for the carry", "OR for the sum and NAND for the carry", "Two NOT gates", "XOR for the carry and AND for the sum"], answer: 0, why: "The sum is 1 when exactly one input is 1 (XOR). The carry is 1 only when both are 1 (AND)." },
+  { q: "Why does a full adder need three inputs?", options: ["To add three numbers", "Each column may receive a carry from the column on its right", "To make it faster", "To handle negative numbers"], answer: 1, why: "A and B are the column's bits. The third input is the carry out of the previous column." },
+  { q: "What is 1 + 1 + 1 in a full adder?", options: ["Sum 0, carry 1", "Sum 1, carry 1", "Sum 1, carry 0", "Sum 0, carry 0"], answer: 1, why: "Three ones add to 3, which is 11 in binary: a sum of 1 and a carry of 1." },
+  { q: "What does a 4-bit adder produce for 15 + 1?", options: ["16", "0000 with a carry out of 1", "1111", "An error message"], answer: 1, why: "All four columns carry, the sum bits read 0000, and the final carry has no column to go into, so it appears as a carry out." },
+  { q: "Why can a ripple-carry adder be slow for wide numbers?", options: ["Each column must wait for the carry from the column before it", "It uses software loops", "It needs a new gate for each value", "The gates cannot be fast"], answer: 0, why: "The carry has to travel through every column in turn, so delay grows with the width." },
+  { q: "How can an adder also subtract?", options: ["It cannot, a separate circuit is required", "Flip the bits of B and set the carry in to 1, then add", "Run it backwards", "Swap the sum and carry outputs"], answer: 1, why: "In two's complement, negating B means flipping its bits and adding 1, so A − B is an addition." },
+]} />

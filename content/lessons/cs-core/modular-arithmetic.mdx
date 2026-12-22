@@ -1,0 +1,127 @@
+## In one minute
+Modular arithmetic is clock arithmetic. On a 12-hour clock, 10 o'clock plus 5 hours is 3 o'clock, not 15, because after 12 the count starts again. We write this as 15 mod 12 = 3, meaning "the remainder when 15 is divided by 12". With a modulus n, only the n numbers 0 to n − 1 exist and everything wraps. This one idea powers hash tables, circular buffers, calendars, checksums and the cryptography that protects most of the internet.
+
+<Clock title="A clock with 12 positions" n={12} at={3} hot={[10]} caption="Start at 10 and move five steps clockwise. You land on 3, because 10 + 5 = 15 and 15 mod 12 = 3." />
+
+## Why you should care
+- **It is everywhere in code.** `%` wraps an index around an array, picks a hash bucket, alternates odd and even, and finds the day of the week.
+- **Overflow is modular arithmetic.** An 8-bit counter adds modulo 256, which is exactly what you saw in the adder lesson.
+- **Cryptography relies on it.** Public-key systems do their sums in a world where numbers wrap.
+
+## How it works
+**The remainder.** For whole numbers a and n, dividing a by n gives a quotient and a remainder: a = q × n + r, with the remainder r between 0 and n − 1. The remainder is `a mod n`. So 17 mod 5 is 2, since 17 = 3 × 5 + 2.
+
+<Table title="Counting around a clock of size 5" columns={["Number", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]} rows={[["Number mod 5", 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0]]} hot={[0]} caption="The remainders repeat in a cycle of length 5, forever." />
+
+**Congruence.** Two numbers are <em>congruent</em> mod n when they leave the same remainder, written a ≡ b (mod n). So 3, 8, 13 and −2 are all congruent mod 5. In effect, modular arithmetic treats numbers that differ by a multiple of n as the same.
+
+<Clock title="Everything that lands on 2 on a clock of 5" n={5} at={2} hot={[2]} caption="2, 7, 12, 17 and −3 all point at the same spot. They are one class of numbers." />
+
+**You can reduce at any time.** The big result: you may take the remainder before or after adding, subtracting or multiplying, and you get the same answer. This is why the rules below hold.
+
+<Table title="The rules" columns={["Operation", "Rule", "Example with n = 7"]} rows={[["Add", "(a + b) mod n = ((a mod n) + (b mod n)) mod n", "(10 + 12) mod 7 = (3 + 5) mod 7 = 1"], ["Subtract", "(a − b) mod n = ((a mod n) − (b mod n)) mod n", "(10 − 12) mod 7 = (3 − 5) mod 7 = 5"], ["Multiply", "(a × b) mod n = ((a mod n) × (b mod n)) mod n", "(10 × 12) mod 7 = (3 × 5) mod 7 = 1"], ["Power", "aᵏ mod n can be built by repeated multiplication, reducing each time", "3⁴ mod 7 = 81 mod 7 = 4"]]} hot={[0]} caption="Dividing is trickier and needs care, covered below." />
+
+The payoff is that numbers never get large. To work out 7¹⁰⁰⁰ mod 13 you do not compute the huge number: you multiply and reduce at every step, so nothing ever exceeds 13 × 13.
+
+**Worked example: what day is it in 100 days?** The week is a cycle of 7. If today is Monday, 100 days later is Monday plus 100 mod 7 days. 100 = 14 × 7 + 2, so the answer is two days on: Wednesday.
+
+<Stepper title="Days of the week with mod 7" frames={[
+  { say: "Number the days from 0: Monday is 0 and Sunday is 6. Today is Monday, which is 0.", cells: { values: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], hot: [0], marks: { 0: "today" } } },
+  { say: "In 100 days we move 100 places around a loop of 7. We only care about the remainder.", cells: { values: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], hot: [0], marks: { 0: "start" } } },
+  { say: "100 = 14 × 7 + 2. Fourteen full weeks bring us back to Monday, and 2 days remain.", cells: { values: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], hot: [0, 1, 2], marks: { 0: "start", 2: "after 2" } } },
+  { say: "(0 + 100) mod 7 = 2, and position 2 is Wednesday.", cells: { values: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], hot: [2], dim: [0, 1, 3, 4, 5, 6], marks: { 2: "answer" } } },
+]} />
+
+**Negative numbers and languages.** The remainder of a negative number depends on the language. Mathematically the result of a mod n is always between 0 and n − 1. Python follows that. C, Java and JavaScript give a result with the sign of the first number, so −7 % 3 is −1 there and 2 in Python.
+
+<Compare left={{ title: "Python and Ruby", points: ["-7 % 3 gives 2", "The result is never negative for a positive modulus", "Matches the maths"] }} right={{ title: "C, Java, JavaScript", points: ["-7 % 3 gives -1", "The sign follows the first number", "Use ((a % n) + n) % n to get the maths result"] }} caption="A classic source of wrap-around bugs when an index goes below zero." />
+
+<Callout kind="warn" title="Index underflow">Moving a pointer one step backward in a circular buffer with `(i - 1) % size` is wrong in C and Java when i is 0: you get -1, not size - 1. Add the size first: `(i - 1 + size) % size`.</Callout>
+
+**Where it shows up.** A short list of everyday uses, each of them wrapping a count.
+
+<Table title="Mod in the wild" columns={["Use", "How mod helps"]} rows={[["Array wrap-around", "next = (i + 1) % size keeps an index inside a circular buffer"], ["Hash tables", "bucket = hash(key) % number_of_buckets turns a big number into a valid slot"], ["Odd and even", "n % 2 is 0 for even and 1 for odd"], ["Calendars", "Days of the week repeat every 7, months and years follow cycles"], ["Check digits", "A final digit chosen so a sum mod 10 or mod 11 is zero catches typing slips"], ["Cryptography", "Keys and messages are numbers combined under a very large modulus"]]} hot={[1]} caption="Each one is a count that wraps." />
+
+**Division and inverses.** Dividing needs an inverse: the number you multiply by to get 1. Mod 7, 3 × 5 = 15 and 15 mod 7 = 1, so 5 is the inverse of 3. To divide by 3 mod 7, multiply by 5. Not every number has an inverse. It exists only when the number and the modulus share no factor other than 1, which is why a prime modulus is so convenient: every non-zero number has one.
+
+<Table title="Multiplication mod 5" columns={["×", 1, 2, 3, 4]} rows={[[1, 1, 2, 3, 4], [2, 2, 4, 1, 3], [3, 3, 1, 4, 2], [4, 4, 3, 2, 1]]} hot={[2]} caption="Every row has a 1 in it, so every non-zero number mod 5 has an inverse. Try the same table mod 6 and you will find rows with no 1." />
+
+**Fast powers.** A cryptographic system may need a number to a power with hundreds of digits, reduced by a modulus with hundreds of digits. The trick is repeated squaring: to get x¹⁶ square x four times, instead of multiplying 15 times, and reduce after each step. Python's `pow(x, k, n)` does exactly this.
+
+**A simple cipher.** The Caesar cipher shifts each letter along the alphabet and wraps around: a clock of 26. Shifting by 3 turns A into D and Y into B. Decrypting is shifting by −3, or equally by 23, since 3 + 23 = 26 and 26 mod 26 is 0.
+
+## Common misconceptions
+**"% is the same as division."** It is the remainder, the part division leaves over.
+
+**"Mod always gives a non-negative answer."** In maths it does. In several languages it does not, so check your language.
+
+**"Large numbers need large arithmetic."** Reduce as you go and the numbers stay small. That is why modular work is practical even for huge exponents.
+
+**"Any modulus works for hashing."** A power of two as the number of buckets looks only at the low bits of the hash, which can be poor if the hash is weak. A prime size, or a well-mixed hash, avoids that.
+
+## Try it yourself
+About 25 minutes with Python 3. It is entirely safe.
+
+1. Save this as `modular.py`:
+
+```python
+print(17 % 5, -7 % 3, 100 % 7)
+
+days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+print(days[(0 + 100) % 7])
+
+# Reduce at each step: same answer, small numbers
+a, b, n = 123456, 98765, 97
+print((a * b) % n, ((a % n) * (b % n)) % n)
+
+# Fast power and inverse
+print(pow(3, 1000, 13), pow(3, 4, 7))
+print(pow(3, -1, 7))
+
+# Circular buffer wrap-around
+size = 5
+i = 0
+for _ in range(7):
+    i = (i + 1) % size
+print("after 7 steps:", i)
+
+# Caesar cipher
+def shift(text, k):
+    out = []
+    for ch in text:
+        if ch.isalpha() and ch.isascii():
+            base = ord("A") if ch.isupper() else ord("a")
+            out.append(chr((ord(ch) - base + k) % 26 + base))
+        else:
+            out.append(ch)
+    return "".join(out)
+
+secret = shift("Hello, Yak!", 3)
+print(secret, shift(secret, -3))
+
+# Check digit: pick the last digit so the weighted sum is divisible by 10
+def check_digit(digits):
+    total = sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(digits))
+    return (10 - total % 10) % 10
+
+print(check_digit("400638133393"))
+```
+
+2. Run `python modular.py`. You should see `2 2 2`, then `Wed`, then two equal numbers, then `3 4`, then `5`, then `after 7 steps: 2`, then `Khoor, Bdn! Hello, Yak!`, then a single digit.
+3. Check `pow(3, -1, 7)` against the multiplication table above: 5 is the inverse of 3 mod 7.
+4. Predict, then check: what does `pow(3, -1, 6)` do? It raises an error, because 3 and 6 share a factor and no inverse exists.
+5. Change `size` to 8 and the number of steps to 20. Predict the final position first: 20 mod 8 is 4.
+6. Challenge: write `weekday(day_number)` that takes a number of days since a known Monday, even a negative one, and returns the day name. Test it on −1, which should be Sunday.
+
+## Going further
+(General background, not from our sources.) Euclid's algorithm finds the greatest common divisor of two numbers quickly, and its extended form finds modular inverses. The Chinese remainder theorem lets you solve several modular equations at once. RSA uses the fact that multiplying two large primes is easy but factoring the product is hard, and Diffie-Hellman uses modular powers. Random number generators such as the linear congruential generator are a single multiply, add and mod. To go further, implement `gcd`, then the extended version that returns an inverse.
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is 17 mod 5?", options: ["3", "2", "12", "5"], answer: 1, why: "17 = 3 × 5 + 2, so the remainder is 2." },
+  { q: "Which numbers are congruent to 3 mod 5?", options: ["3, 4, 5", "3, 5, 7", "3, 8, 13", "3, 6, 9"], answer: 2, why: "Numbers that differ by a multiple of 5 share a remainder, so 3, 8, 13 and also −2." },
+  { q: "Why can you reduce before multiplying in modular arithmetic?", options: ["It makes the numbers prime", "It removes negative numbers", "It is faster only", "The result mod n is the same either way"], answer: 3, why: "(a × b) mod n equals ((a mod n) × (b mod n)) mod n, so the numbers can stay small." },
+  { q: "What does -7 % 3 give in Python?", options: ["1", "2", "-2", "-1"], answer: 1, why: "Python gives a result between 0 and the modulus. C, Java and JavaScript give −1." },
+  { q: "Why does a hash table use mod?", options: ["To make hashes secret", "To fit a big hash number into the range of valid buckets", "To sort keys", "To remove duplicates"], answer: 1, why: "hash % buckets always lands in 0 to buckets − 1." },
+  { q: "When does a number have an inverse mod n?", options: ["Only when n is 10", "Always", "When it shares no common factor with n other than 1", "Only for even numbers"], answer: 2, why: "3 has an inverse mod 7 but not mod 6. A prime modulus gives every non-zero number an inverse." },
+]} />

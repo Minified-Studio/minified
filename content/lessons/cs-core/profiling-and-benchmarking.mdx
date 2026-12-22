@@ -1,0 +1,156 @@
+## In one minute
+Imagine your commute takes too long and you want it shorter. You could guess: maybe the bridge, maybe the lights. Or you could time each stretch and find that 25 of your 30 minutes are spent in one queue. Programs are the same. Programmers are famously bad at guessing where time goes, so the right habit is to <em>measure</em>. A <em>benchmark</em> times a piece of code. A <em>profiler</em> tells you which parts of a running program use the time or the memory. Together they let you find the real slow spot, fix that, and prove the fix worked. This lesson is about doing that properly.
+
+<Flame title="A flame graph: where the time went (an illustrative example)" frames={[{ name: "main", start: 0, end: 100, depth: 0 }, { name: "load", start: 0, end: 6, depth: 1 }, { name: "process", start: 6, end: 94, depth: 1 }, { name: "save", start: 94, end: 100, depth: 1 }, { name: "parse", start: 6, end: 18, depth: 2 }, { name: "dedupe", start: 18, end: 88, depth: 2 }, { name: "format", start: 88, end: 94, depth: 2 }, { name: "list_contains", start: 20, end: 86, depth: 3 }]} hot={7} caption="Each box is a function, and a wide box means a lot of time. The tall, wide stack in the middle is the place to look. The numbers here are invented to show the idea." />
+
+## Why you should care
+- **Guessing is usually wrong.** Experienced programmers still misjudge where the time goes. A measurement takes minutes and saves hours of fixing the wrong thing.
+- **It shows whether a change helped.** "I think it is faster" is not the same as "it went from 480 ms to 12 ms".
+- **It tells you when to stop.** If the slow part is a tiny share of the total, speeding it up changes almost nothing.
+
+## How it works
+**The loop.** Good performance work follows the same four steps every time.
+
+<Steps items={[{ title: "Measure", body: "Time the whole thing first, so you have a number to beat." }, { title: "Find the hot spot", body: "Use a profiler to see which function or line takes the time." }, { title: "Change one thing", body: "A single change at a time, so you know what caused the difference." }, { title: "Measure again", body: "Compare with the first number. If it did not help, undo it." }]} caption="Skipping the first step is the usual mistake. Skipping the last is the second." />
+
+An old saying warns against "premature optimisation": making code harder to read for a speed gain you never needed. The cure is not to ignore speed, but to measure first, so you spend effort only where it counts.
+
+**Benchmarking: timing a piece of code.** The simplest tool is a stopwatch around the code. But a single timing can mislead, so a few rules help.
+
+<Table title="Benchmarking rules" columns={["Pitfall", "What goes wrong", "What to do"]} rows={[["One run only", "A background task or a cold cache makes one run unusually slow", "Run many times and look at the minimum or median"], ["No warm-up", "The first run loads code and fills caches", "Do a few throwaway runs first"], ["Timing the wrong thing", "Printing or reading a file drowns out the code you meant to test", "Time only the part you care about"], ["Different inputs", "One version gets easy input, the other hard", "Use the same data for every version"], ["Tiny inputs", "Everything looks instant, and you learn nothing about growth", "Try several sizes, including large ones"], ["Wall clock versus CPU time", "Waiting on a disk or network counts as time but not as work", "Know which you are measuring"]]} hot={[0]} caption="The same code can time differently on each run. Trust a pattern over a single number." />
+
+**The doubling test.** To learn how code grows, run it at a size n, then 2n, then 4n, and look at the ratio of the times. This works for any code and needs no theory.
+
+<Table title="Reading the ratio when the input doubles" columns={["Time ratio per doubling", "Likely growth", "Example"]} rows={[["about 1", "constant, O(1)", "reading one array element"], ["about 2", "linear, O(n)", "membership in a set, run n times"], ["a little over 2", "n log n", "good sorting"], ["about 4", "quadratic, O(n²)", "membership in a list, run n times"], ["about 8", "cubic, O(n³)", "three nested loops"]]} hot={[3]} caption="From one real run: checking 1,000, 2,000 and 4,000 numbers against a list took about 0.0095, 0.037 and 0.152 seconds. Each doubling cost about 4 times as much." />
+
+**Profiling: finding the hot spot.** A benchmark tells you how long. A profiler tells you where. There are two main kinds.
+
+<Compare left={{ title: "Sampling profiler", points: ["Stops the program at regular intervals and records what it is doing", "Very low overhead, can run on real programs", "Statistical, so tiny functions may be missed", "Examples: py-spy, perf, Chrome DevTools"] }} right={{ title: "Tracing profiler", points: ["Records every function call and return", "Exact counts, but slows the program down", "Can distort timings for tiny functions", "Examples: Python's cProfile"] }} caption="Sampling is like glancing at a worker every second. Tracing is like timing every task they do." />
+
+Here is sampling in action. Every 10 milliseconds the profiler looks at which function is running and writes it down.
+
+<Stepper title="A sampling profiler, ten glances" frames={[
+  { say: "The program runs. Every 10 ms the profiler notes which function is on the stack right now.", cells: { values: ["", "", "", "", "", "", "", "", "", ""], marks: { 0: "t=0" } } },
+  { say: "The first three samples: the program is parsing, then deduping twice.", cells: { values: ["parse", "dedupe", "dedupe", "", "", "", "", "", "", ""], hot: [1, 2] } },
+  { say: "More glances. Mostly dedupe, with one visit to load.", cells: { values: ["parse", "dedupe", "dedupe", "dedupe", "load", "dedupe", "dedupe", "", "", ""], hot: [1, 2, 3, 5, 6] } },
+  { say: "All ten samples are in. Seven of ten were in dedupe, one each in parse, load and save.", cells: { values: ["parse", "dedupe", "dedupe", "dedupe", "load", "dedupe", "dedupe", "save", "dedupe", "dedupe"], hot: [1, 2, 3, 5, 6, 8, 9] } },
+  { say: "So dedupe is about 70 percent of the time. That is where to look. The more samples, the surer this is.", cells: { values: ["dedupe", "70%", "parse", "10%", "load", "10%", "save", "10%"], hot: [0, 1] } },
+]} />
+
+**What a real profile looks like.** Python ships with a tracing profiler called `cProfile`. Here is one run of the code in the exercise below. One function stands out at once.
+
+<Terminal title="python profile_demo.py (a real run, shortened)" lines={[{ text: "python profile_demo.py" }, { text: "118441 function calls in 0.493 seconds", kind: "out" }, { text: "ncalls  tottime  cumtime  function", kind: "out" }, { text: "     1    0.000    0.493  main", kind: "out" }, { text: "     1    0.478    0.479  dedupe_slow", kind: "ok" }, { text: "     1    0.000    0.012  parse", kind: "out" }]} caption="dedupe_slow used 0.478 of 0.493 seconds, about 97 percent. Your times will differ, but the shape will not." />
+
+Two columns matter most. <em>tottime</em> is time spent inside a function itself, and <em>cumtime</em> includes everything it called. A function with a large tottime is doing slow work. One with a large cumtime and small tottime is mostly waiting on something it calls.
+
+**How much can you gain?** Fixing the hot spot helps in proportion to its share. If a function takes 70% of the time and you make it 10 times faster, the program does not become 10 times faster. The other 30% is untouched.
+
+<Race title="Speeding up the 70% part by 10 times" runners={[{ label: "Before", value: 100, note: "70 hot + 30 other" }, { label: "After", value: 37, note: "7 hot + 30 other" }]} hot={1} unit="units" caption="The program gets about 2.7 times faster, not 10. This idea is called Amdahl's law: the untouched part limits the gain." />
+
+That is why you profile before you work. If the slow function were only 5% of the total, a tenfold improvement would barely register.
+
+**Averages hide the bad days.** For a service handling many requests, an average can look healthy while some users wait far too long. Look at <em>percentiles</em>: the p95 is the time that 95 out of 100 requests beat, and p99 the time that 99 beat.
+
+<Distribution title="Response times of 1,000 requests (an illustrative example)" bars={[{ label: "0-50", value: 620 }, { label: "50-100", value: 280 }, { label: "100-200", value: 70 }, { label: "200-500", value: 20 }, { label: "500+", value: 10 }]} hot={[4]} unit="" caption="Here most requests finish within 100 ms, but 10 out of 1,000 take over half a second. The average hides them. The p99 shows them. Numbers invented for the picture." />
+
+**Memory too.** Time is not the only thing to measure. A <em>memory profiler</em> shows which lines allocate the most, and helps find leaks, where memory grows and never comes back. Python has `tracemalloc` for this. The same loop applies: measure, find the heavy part, change one thing, measure again.
+
+**Real tools by language.** You do not have to build these yourself.
+
+<Table title="Where to look in each ecosystem" columns={["Language or platform", "Timing a snippet", "Finding hot spots"]} rows={[["Python", "timeit", "cProfile, py-spy"], ["JavaScript in the browser", "console.time, performance.now", "Chrome DevTools Performance tab"], ["Node.js", "console.time", "node --prof, --cpu-prof"], ["Go", "testing.B benchmarks", "pprof"], ["Java", "JMH", "Java Flight Recorder"], ["C, C++, Rust", "criterion, Google Benchmark", "perf, Instruments, valgrind"]]} hot={[0]} caption="General background, not from our sources. Names change, but every ecosystem has both a timer and a profiler." />
+
+<Callout kind="tip" title="Make it correct, then make it fast">Speed-ups often change code in tricky ways. Keep a test that proves the answer is still right, and run it after every optimisation. A fast wrong answer is worse than a slow right one.</Callout>
+
+## Common misconceptions
+**"I can see which code is slow by reading it."** Often you cannot. Hidden costs, such as a list search inside a loop, look innocent. Only a measurement shows it.
+
+**"Optimise as you write."** Write clearly first. Then measure, and optimise only the part that matters. Clear code is easier to speed up later.
+
+**"One timing is enough."** Timings vary run to run. Use several runs and a pattern, not one number.
+
+**"Faster in one test means faster everywhere."** A change that helps on a small input can hurt on a large one, or the other way round. Test at the sizes you really use.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `profile_demo.py`:
+
+```python
+import cProfile
+import io
+import pstats
+import random
+import timeit
+import tracemalloc
+
+def parse(n):
+    return [random.randrange(n // 2) for _ in range(n)]
+
+def dedupe_slow(items):
+    seen = []
+    for x in items:
+        if x not in seen:          # scans the whole list every time
+            seen.append(x)
+    return seen
+
+def dedupe_fast(items):
+    seen = set()
+    out = []
+    for x in items:
+        if x not in seen:
+            seen.add(x)
+            out.append(x)
+    return out
+
+def main():
+    data = parse(20000)
+    dedupe_slow(data)
+    dedupe_fast(data)
+
+# 1. Profile it
+profiler = cProfile.Profile()
+profiler.enable()
+main()
+profiler.disable()
+out = io.StringIO()
+pstats.Stats(profiler, stream=out).sort_stats("cumulative").print_stats(5)
+print("\n".join(line for line in out.getvalue().splitlines() if line.strip()))
+
+# 2. The doubling test
+for n in (1000, 2000, 4000):
+    data = list(range(n))
+    t = timeit.timeit(lambda: [x in data for x in range(n)], number=3)
+    print(f"list membership, n={n}: {t:.4f} s")
+
+# 3. Compare the two versions fairly
+data = parse(5000)
+slow = min(timeit.repeat(lambda: dedupe_slow(data), number=1, repeat=5))
+fast = min(timeit.repeat(lambda: dedupe_fast(data), number=1, repeat=5))
+print(f"slow {slow:.4f} s, fast {fast:.4f} s, ratio {slow / fast:.0f}x")
+
+# 4. Memory: who allocates the most?
+tracemalloc.start()
+big = [str(i) for i in range(100000)]
+current, peak = tracemalloc.get_traced_memory()
+print(f"peak memory: {peak / 1e6:.1f} MB")
+```
+
+2. Run `python profile_demo.py`. The profile should show `dedupe_slow` taking nearly all the time (roughly 0.4 to 0.5 seconds on a modern laptop), `parse` a small slice, and `dedupe_fast` almost nothing.
+3. Look at the doubling test. Each time `n` doubles, the time should roughly quadruple, which is the quadratic pattern from the table.
+4. Read the fair comparison. The ratio of slow to fast should be large, often more than 100 times at this size, and it grows as the data grows.
+5. Predict, then check: the peak memory for 100,000 short strings should be a few megabytes. Increase the count to 1,000,000 and see the peak grow about ten times.
+6. Change one thing at a time: replace `dedupe_slow` in `main` with `dedupe_fast`, rerun the profile, and confirm the total drops to a few hundredths of a second.
+7. Challenge: write your own tiny timer with `time.perf_counter()`. Wrap a function in a decorator that prints how long each call took, then use it on both dedupe functions.
+
+## Going further
+(General background, not from our sources.) Production systems add continuous profiling, which samples live servers all the time, and distributed tracing, which follows one request across many services to see where it waited. Tools like Linux `perf` read hardware counters for cache misses and branch mispredictions, tying back to the CPU lesson. Compiled languages add traps of their own: the compiler may delete the code you meant to time, so benchmark libraries include tricks to stop that. To go further, learn to read a flame graph in your language's tools, and look up "Amdahl's law" and "tail latency".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What should you do first when a program is too slow?", options: ["Rewrite the biggest function", "Measure to find where the time actually goes", "Buy more memory", "Remove all loops"], answer: 1, why: "Programmers guess badly. A profile shows the real hot spot, and fixing anything else wastes effort." },
+  { q: "Why run a benchmark several times and take the minimum or median?", options: ["To make it look better", "A single run can be distorted by background tasks and cold caches", "Because Python requires it", "To use more CPU"], answer: 1, why: "Noise affects individual runs, and repeating them reveals the typical, uncontaminated speed." },
+  { q: "You double the input and the time roughly quadruples. What growth is likely?", options: ["Constant", "Linear", "Quadratic", "Logarithmic"], answer: 2, why: "A ratio of about 4 per doubling points to n squared." },
+  { q: "A function that takes 70% of the time becomes 10 times faster. About how much faster is the whole program?", options: ["10 times", "2.7 times", "70 times", "Not at all"], answer: 1, why: "New time is 7 + 30 = 37 out of 100, so about 2.7 times faster. The untouched 30% limits the gain." },
+  { q: "How does a sampling profiler work?", options: ["It records every call", "It looks at what the program is doing at regular intervals and counts", "It reads the source code", "It rewrites the program"], answer: 1, why: "Frequent glances at the call stack add up to a statistical picture with very little slowdown." },
+  { q: "Why look at p99 latency as well as the average?", options: ["It is easier to compute", "A few very slow requests can hide behind a healthy average", "Averages are always wrong", "p99 is the fastest time"], answer: 1, why: "The p99 shows how bad the slowest one in a hundred requests is, which the average smooths over." },
+]} />

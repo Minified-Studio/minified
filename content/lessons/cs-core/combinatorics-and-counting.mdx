@@ -1,0 +1,141 @@
+## In one minute
+Imagine you are packing for a trip. You have 2 shirts and 3 pairs of trousers. How many different outfits can you make? You do not need to list them all: each shirt goes with each pair of trousers, so there are 2 × 3 = 6. That is <em>counting</em>, and the maths of counting without listing is called combinatorics. A few simple rules, multiply, add, arrange and choose, answer a huge range of questions: how many passwords exist, how many ways can a team be picked, and why some problems become impossible to brute-force once the input grows.
+
+<Graph title="Every outfit is one path through the tree" nodes={[{ id: "start", x: 40, y: 130, label: "start" }, { id: "red", x: 190, y: 65, label: "red" }, { id: "blue", x: 190, y: 195, label: "blue" }, { id: "rS", x: 350, y: 25, label: "S" }, { id: "rM", x: 350, y: 65, label: "M" }, { id: "rL", x: 350, y: 105, label: "L" }, { id: "bS", x: 350, y: 155, label: "S" }, { id: "bM", x: 350, y: 195, label: "M" }, { id: "bL", x: 350, y: 235, label: "L" }]} edges={[{ from: "start", to: "red" }, { from: "start", to: "blue" }, { from: "red", to: "rS" }, { from: "red", to: "rM" }, { from: "red", to: "rL" }, { from: "blue", to: "bS" }, { from: "blue", to: "bM" }, { from: "blue", to: "bL" }]} hot={["start", "red", "rM"]} hotEdges={[0, 3]} walk={["start", "red", "rM"]} caption="Two colours, then three sizes: 2 × 3 = 6 leaves. The dot walks one outfit: red, medium." />
+
+## Why you should care
+- **It tells you what is feasible.** Trying every possibility is fine when there are 100 of them and hopeless when there are 10²⁰. Counting tells you which one you face before you write any code.
+- **Security.** The strength of a password is a counting question: how many guesses must an attacker try?
+- **Algorithms.** Sorting, search, scheduling and many puzzles come down to arrangements and selections. The famous "brute force is too slow" is a counting statement.
+
+## How it works
+**The multiplication rule.** If you make one choice in a ways, and then a second choice in b ways whatever the first was, there are a × b combined ways. The tree above is the picture: every route from the left to a leaf is one outfit, and the number of leaves is the answer. Add a third choice, say 2 hats, and you multiply again: 2 × 3 × 2 = 12.
+
+<Steps items={[{ title: "Pick a shirt", body: "2 ways: red or blue." }, { title: "Pick trousers", body: "3 ways, whichever shirt you chose." }, { title: "Pick a hat", body: "2 ways, whatever came before." }, { title: "Multiply", body: "2 × 3 × 2 = 12 outfits in all." }]} caption="Each step multiplies. This works whenever the number of options at a step does not depend on what you chose earlier." />
+
+**The addition rule.** When you must pick from one group or another, and no option is in both, add. A café offers 4 teas and 3 coffees. To pick one drink there are 4 + 3 = 7 choices. If some options appear in both groups, you counted them twice, so subtract the overlap once, as in the sets lesson.
+
+<Compare left={{ title: "Multiply: and", points: ["A shirt AND trousers AND a hat", "Choices happen one after another", "2 × 3 × 2 = 12"] }} right={{ title: "Add: or", points: ["A tea OR a coffee", "You take just one from a group", "4 + 3 = 7"] }} caption="Say the problem aloud. If you hear and, multiply. If you hear or, add." />
+
+**Arrangements: permutations.** In how many orders can 3 books go on a shelf? There are 3 choices for the first place, then 2 left for the second, then 1 for the last. That is 3 × 2 × 1 = 6, written 3! and read "three factorial". Step through it.
+
+<Stepper title="Arranging three books" frames={[
+  { say: "Three books, A, B and C, and three empty slots on a shelf.", cells: { values: ["_", "_", "_"], marks: { 0: "slot 1", 1: "slot 2", 2: "slot 3" } } },
+  { say: "Slot 1 can take any of the 3 books. Suppose we pick B.", cells: { values: ["B", "_", "_"], hot: [0], marks: { 0: "3 choices" } } },
+  { say: "Slot 2 can take either of the 2 books left. Suppose we pick A.", cells: { values: ["B", "A", "_"], hot: [1], marks: { 1: "2 choices" } } },
+  { say: "Slot 3 gets the last book. There was no choice at all, so 1 way.", cells: { values: ["B", "A", "C"], hot: [2], marks: { 2: "1 choice" } } },
+  { say: "Multiply the choices: 3 × 2 × 1 = 6. Here they all are: ABC, ACB, BAC, BCA, CAB, CBA.", cells: { values: ["ABC", "ACB", "BAC", "BCA", "CAB", "CBA"], hot: [0, 1, 2, 3, 4, 5] } },
+]} />
+
+In general, n different things can be arranged in n! = n × (n − 1) × … × 2 × 1 ways. By agreement 0! = 1, because there is exactly one way to arrange nothing.
+
+**Factorials explode.** This is the most important fact about them: they grow faster than almost anything you will meet.
+
+<Distribution title="n! as n grows" bars={[{ label: "1!", value: 1 }, { label: "2!", value: 2 }, { label: "3!", value: 6 }, { label: "4!", value: 24 }, { label: "5!", value: 120 }, { label: "6!", value: 720 }]} hot={[5]} caption="Six items already have 720 orders. The bars grow so fast that the early ones barely show." />
+
+<Table title="How large factorials get" columns={["n", "n!", "What it means"]} rows={[[5, 120, "Orders of a hand of five cards"], [10, "3,628,800", "A few million. A computer lists these in a blink"], [20, "about 2.4 × 10¹⁸", "Too many to try one by one"], [52, "about 8 × 10⁶⁷", "Orders of a deck of cards. Each well-shuffled deck is almost certainly new"]]} hot={[2]} caption="General background, not from our sources. Rounded." />
+
+That is why "try every ordering" works for 8 cities on a delivery route and is hopeless for 25. It is the heart of the travelling salesperson problem.
+
+**Partial arrangements.** A race has 8 runners and the first three win gold, silver and bronze. Order matters, but you only fill 3 places: 8 × 7 × 6 = 336 podiums. In general, arranging k of n things is n × (n − 1) × … for k factors. It equals n! divided by (n − k)!.
+
+**Choosing: combinations.** Now suppose order does not matter. Picking a team of 2 from 4 friends, Ana, Bo, Cy and Di, the pair Ana and Bo is the same as Bo and Ana. Count the arrangements, 4 × 3 = 12, then divide by the 2! = 2 orders each pair can be written in. That gives 6.
+
+<Stepper title="Choosing 2 friends from 4" frames={[
+  { say: "Four friends: A, B, C and D. We want every team of 2. Order inside a team does not matter.", cells: { values: ["A", "B", "C", "D"], marks: { 0: "Ana", 1: "Bo", 2: "Cy", 3: "Di" } } },
+  { say: "Teams containing A: AB, AC and AD. That is 3 teams.", cells: { values: ["AB", "AC", "AD"], hot: [0, 1, 2] } },
+  { say: "Teams with B that we have not seen yet: BC and BD. BA is just AB again.", cells: { values: ["AB", "AC", "AD", "BC", "BD"], hot: [3, 4] } },
+  { say: "The only new team left with C is CD. Six teams in all.", cells: { values: ["AB", "AC", "AD", "BC", "BD", "CD"], hot: [5] } },
+  { say: "The shortcut: 4 × 3 = 12 ordered pairs, and every team was counted twice, so 12 ÷ 2 = 6.", cells: { values: [12, "÷", 2, "=", 6], hot: [4] } },
+]} />
+
+The number of ways to choose k things from n, with no order, is written C(n, k) and read "n choose k". It equals n! divided by k! times (n − k)!. A few handy values: C(4, 2) = 6, C(10, 2) = 45 and C(49, 6) = 13,983,816, the number of lottery tickets needed to hold every combination in a 6-from-49 draw.
+
+<Compare left={{ title: "Order matters", points: ["Gold, silver, bronze", "A password, a PIN, a seat plan", "8 × 7 × 6 = 336", "Called a permutation"] }} right={{ title: "Order does not matter", points: ["A team, a hand of cards, a topping set", "A lottery draw", "336 ÷ 3! = 56", "Called a combination"] }} caption="Ask: would swapping two of the chosen things give a different result? If yes, order matters." />
+
+**Handshakes.** At a party of 5, everyone shakes hands with everyone else once. That is choosing pairs, C(5, 2) = 10. The picture shows it: each line is one handshake.
+
+<Graph title="Five people, ten handshakes" nodes={[{ id: "1", x: 250, y: 30 }, { id: "2", x: 345, y: 99 }, { id: "3", x: 309, y: 211 }, { id: "4", x: 191, y: 211 }, { id: "5", x: 155, y: 99 }]} edges={[{ from: "1", to: "2" }, { from: "1", to: "3" }, { from: "1", to: "4" }, { from: "1", to: "5" }, { from: "2", to: "3" }, { from: "2", to: "4" }, { from: "2", to: "5" }, { from: "3", to: "4" }, { from: "3", to: "5" }, { from: "4", to: "5" }]} hot={["1"]} hotEdges={[0, 1, 2, 3]} caption="Person 1 shakes four hands (lit). The others add 3, 2 and 1 more: 4 + 3 + 2 + 1 = 10. For n people the count is C(n, 2), which is n × (n − 1) ÷ 2." />
+
+This is not just a party trick. It is how many pairs of items an algorithm compares in a double loop, and it is why checking every pair costs time that grows with the square of the input.
+
+**Pascal's triangle.** Every C(n, k) fits into one pretty pattern. Each number is the sum of the two above it, and row n, entry k, is C(n, k).
+
+<Pascal title="Pascal's triangle, rows 0 to 6" rows={7} hot={[[5, 2]]} caption="The lit entry is row 5, position 2, and it equals 10. That is C(5, 2): the ten handshakes of five people." />
+
+Why does adding the two above work? Take 5 people and choose 2. Either a particular person, Ana, is on the team, which leaves choosing 1 more from the other 4, so C(4, 1) = 4. Or she is not, so choose 2 from the other 4, so C(4, 2) = 6. Add them: 4 + 6 = 10. The row also sums to a power of two: row 5 adds to 32 = 2⁵, which is the number of subsets of 5 things.
+
+**Pigeonholes.** If 5 pigeons fly into 4 holes, some hole holds at least 2. That obvious fact, the <em>pigeonhole principle</em>, proves surprising things. Among 13 people, two share a birth month. Any hash function that maps more keys than buckets must cause a collision.
+
+<Cells title="5 pigeons in 4 holes" values={["P P", "P", "P", "P"]} hot={[0]} marks={{ 0: "two here", 1: "hole 2", 2: "hole 3", 3: "hole 4" }} caption="However they are placed, one hole holds two or more." />
+
+**Counting passwords.** The multiplication rule tells you how large a search space is. With k characters from an alphabet of size s, there are s × s × … × s = sᵏ possibilities.
+
+<Table title="Eight-character passwords" columns={["Allowed characters", "Alphabet size", "Possibilities"]} rows={[["lowercase letters", 26, "about 2.1 × 10¹¹"], ["letters and digits, both cases", 62, "about 2.2 × 10¹⁴"], ["every printable key", 94, "about 6.1 × 10¹⁵"]]} hot={[2]} caption="Each longer or richer alphabet multiplies the work for an attacker. Adding a character multiplies it by the alphabet size." />
+
+<Callout kind="tip" title="Length beats cleverness">One extra character multiplies the search space by 26 to 94. Swapping a letter for a symbol changes the alphabet. Adding length changes the exponent, which is worth far more.</Callout>
+
+## Common misconceptions
+**"Combinations and permutations are the same."** They differ by order. Choosing a team of 3 from 8 is 56 ways. Awarding gold, silver and bronze among 8 is 336, six times as many, because each team can be ordered 3! = 6 ways.
+
+**"Add when I should multiply."** Choices that happen one after the other multiply. Alternatives you pick between add. Three coins, flipped one after another, give 2 × 2 × 2 = 8 outcomes. Adding would give 6, which is wrong.
+
+**"Counting small cases is enough."** Counting grows in surprising ways. Try 3 items, then 5, then 10, and see whether your formula still agrees.
+
+**"I can always just try them all."** Not for factorial or exponential growth. 20 items in order is already 2.4 × 10¹⁸ possibilities.
+
+## Try it yourself
+About 25 minutes with Python 3. It is entirely safe.
+
+1. Save this as `counting.py`:
+
+```python
+import math
+from itertools import product, permutations, combinations
+
+# The multiplication rule, by listing
+outfits = list(product(["red", "blue"], ["S", "M", "L"], ["cap", "no cap"]))
+print(len(outfits), "outfits")
+
+# Permutations and combinations: formula and brute force agree
+print(math.factorial(3), len(list(permutations("ABC"))))
+print(math.perm(8, 3), len(list(permutations(range(8), 3))))
+print(math.comb(4, 2), len(list(combinations("ABCD", 2))))
+
+# Big numbers
+print(math.factorial(10), math.comb(49, 6))
+print(f"{math.factorial(52):.2e}")
+
+# Handshakes
+for n in (5, 10, 100):
+    print(n, "people:", math.comb(n, 2), "handshakes")
+
+# Passwords
+for size, name in ((26, "lowercase"), (62, "letters+digits"), (94, "printable")):
+    print(name, size ** 8)
+
+# Pascal's triangle from the sum rule
+row = [1]
+for _ in range(5):
+    row = [1] + [a + b for a, b in zip(row, row[1:])] + [1]
+print(row, sum(row))
+```
+
+2. Run `python counting.py`. You should see `12 outfits`, then `6 6`, `336 336`, `6 6`, then `3628800 13983816` and `8.07e+67`, then handshake counts of 10, 45 and 4950, then the three password totals and finally `[1, 5, 10, 10, 5, 1] 32`.
+3. Predict, then check: add a fourth list to the `product` call, `["jeans", "shorts"]`, and work out the new total before you run it. It should be 12 × 2 = 24.
+4. How many 4-digit PINs exist? Compute `10 ** 4`. How many have no repeated digit? Compute `math.perm(10, 4)`. The answers are 10,000 and 5,040.
+5. Use `itertools.combinations` to list all teams of 3 from 5 names, and count them. Compare with `math.comb(5, 3)`.
+6. Challenge: write a function `ways_to_climb(n)` that counts the ways to climb n stairs taking 1 or 2 at a time. Print it for n from 1 to 8. The sequence is Fibonacci, and the lesson on recurrences explains why.
+
+## Going further
+(General background, not from our sources.) Counting with repeats allowed, such as choosing 3 scoops from 5 flavours with repeats, uses a "stars and bars" argument. The inclusion-exclusion rule extends to three or more overlapping sets. Counting objects up to symmetry, such as bracelets, uses Burnside's lemma. In computing, combinatorial explosion is why a chess engine cannot try every game, and why algorithms prune the search. To go further, look up "stars and bars" and "derangements".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A café has 3 sandwiches, 4 drinks and 2 desserts. How many different meals of one of each?", options: ["9", "24", "12", "20"], answer: 1, why: "The choices happen one after another, so multiply: 3 × 4 × 2 = 24." },
+  { q: "In how many orders can 4 people stand in a queue?", options: ["4", "16", "24", "10"], answer: 2, why: "4! = 4 × 3 × 2 × 1 = 24." },
+  { q: "How many ways are there to pick a team of 2 from 5 people?", options: ["20", "10", "5", "25"], answer: 1, why: "Order does not matter: 5 × 4 = 20 ordered pairs, divided by 2, gives 10." },
+  { q: "Gold, silver and bronze go to 3 of 6 runners. How many outcomes?", options: ["20", "6", "120", "18"], answer: 2, why: "Order matters: 6 × 5 × 4 = 120. If only the group of medallists mattered it would be 20." },
+  { q: "11 pigeons fly into 10 holes. What must be true?", options: ["Every hole has one", "Some hole has at least two", "One hole is empty", "No hole has more than one"], answer: 1, why: "That is the pigeonhole principle: more items than slots forces a shared slot." },
+  { q: "Why is trying every ordering of 25 cities impractical?", options: ["25 is a prime number", "25! is astronomically large", "Computers cannot count that high", "It needs a special language"], answer: 1, why: "25! is about 1.6 × 10²⁵, far more than any computer could check one by one." },
+]} />

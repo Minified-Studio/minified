@@ -1,0 +1,115 @@
+## In one minute
+A program on its own can only compute. To be useful it must take things in and send things out: read what you type, show text on screen, open a file, talk over a network. This is called input and output, or I/O. Programs do not touch devices directly. They ask the operating system, which owns the hardware, to do it through a request called a <Term k="system-call">system call</Term>. To keep this simple, the system hands every program a few ready-made channels, called streams, and treats files as streams too.
+
+<Flow title="How a read reaches the disk" nodes={[{ label: "Your program", sub: "calls read()" }, { label: "Library buffer", sub: "batches small requests" }, { label: "Operating system", sub: "system call, file system" }, { label: "Device", sub: "SSD or disk" }]} hot={2} caption="The operating system is the only part allowed to talk to the device." />
+
+## Why you should care
+- **Nearly every program does it.** Reading a config, saving a game, logging an error, calling an API: all of it is I/O.
+- **It is the slow part.** Computation is quick and devices are not, so I/O decides how fast many programs feel.
+- **It fails in ways code does not.** Files go missing, disks fill, permissions deny you and networks drop. Real programs have to expect all of this.
+
+## How it works
+**The speed gap.** The CPU works in nanoseconds. Devices take far longer, and the gap is why I/O is treated with care.
+
+<Table title="How long reaching each place takes, roughly" columns={["Where", "Rough time", "If 1 ns were 1 second"]} rows={[["CPU register or L1 cache", "about 1 ns", "1 second"], ["RAM", "about 100 ns", "about 2 minutes"], ["SSD read", "about 100 microseconds", "about 28 hours"], ["Spinning hard disk", "about 10 milliseconds", "about 4 months"], ["Network round trip across a continent", "about 100 milliseconds", "about 3 years"]]} hot={[2]} caption="General background, not from our sources. Orders of magnitude only; real devices vary." />
+
+Because each trip is so costly, programs ask for data in large chunks and keep what they have read. That idea comes back below as buffering.
+
+**What a file is.** To the program, a file is a named sequence of bytes that lives on storage after the program ends. The file system, a part of the operating system, tracks which blocks on the device make up each file and what its name, size and permissions are. Your program never needs to know where on the disk anything is.
+
+<Machine title="Loading a file" flow={["storage:ram", "ram:cpu"]} caption="The bytes travel from storage into RAM, where the CPU can use them. This is why a program works on a copy in memory, not on the file itself." />
+
+**The three standard streams.** When a program starts, the operating system gives it three channels already open. They are the reason `print` shows text without any set-up.
+
+<Table title="Standard streams" columns={["Number", "Name", "Usually connected to", "For"]} rows={[[0, "standard input (stdin)", "the keyboard", "data going in"], [1, "standard output (stdout)", "the terminal", "normal results"], [2, "standard error (stderr)", "the terminal", "errors and warnings"]]} hot={[1]} caption="Keeping errors on their own channel means they do not get mixed into the results when output is redirected." />
+
+The streams can be re-pointed without changing the program. `>` sends output to a file, `<` takes input from one, and `|` connects the output of one program straight into the input of the next.
+
+<Terminal title="Redirection and pipes" lines={[{ text: "printf 'pear\\napple\\nfig\\n' > fruit.txt" }, { text: "sort fruit.txt" }, { text: "apple", kind: "out" }, { text: "fig", kind: "out" }, { text: "pear", kind: "out" }, { text: "sort fruit.txt | head -n 1" }, { text: "apple", kind: "ok" }]} caption="The sort program does not know or care that its output is going to head and not the screen." />
+
+**Opening, using and closing.** To use a file, a program follows a short routine. The operating system returns a small number called a <em>file descriptor</em>, or a handle, and every later call names the file by it.
+
+<Steps items={[{ title: "Open", body: "Name the file and say how: read, write or append. The system checks it exists and you may use it." }, { title: "Read or write", body: "Move bytes between the file and your program's memory, through the handle." }, { title: "Flush", body: "Make sure anything held back in a buffer is actually sent to the device." }, { title: "Close", body: "Hand the handle back. Forgetting this leaks handles, and the limit is finite." }]} caption="Most languages offer a block form that closes for you, such as the with statement in Python." />
+
+**Position and sequential reading.** An open file has a current position, like a bookmark. Each read starts at the position and moves it forward by the number of bytes read. Watch it work on a short file.
+
+<Stepper title="Reading a file line by line" frames={[
+  { say: "The file holds seven bytes: h, i, a newline, y, o, u and a final newline. The position starts at 0.", cells: { values: ["h", "i", "\\n", "y", "o", "u", "\\n"], hot: [0], marks: { 0: "pos" } } },
+  { say: "readline() returns the bytes up to and including the first newline: the text hi plus a newline.", cells: { values: ["h", "i", "\\n", "y", "o", "u", "\\n"], hot: [0, 1, 2], marks: { 0: "start", 3: "pos" } } },
+  { say: "The position moved to 3. The next readline() continues from there and returns you plus a newline.", cells: { values: ["h", "i", "\\n", "y", "o", "u", "\\n"], hot: [3, 4, 5, 6], dim: [0, 1, 2], marks: { 3: "start" } } },
+  { say: "The position is now at the end. A further readline() returns an empty string, which is how a loop knows the file is finished.", cells: { values: ["h", "i", "\\n", "y", "o", "u", "\\n", "end"], hot: [7], dim: [0, 1, 2, 3, 4, 5, 6], marks: { 7: "pos" } } },
+]} />
+
+**Buffering.** Each system call has a fixed cost, so writing one character at a time would be wasteful. Libraries keep a buffer, a block of memory in your program. Writes pile up there and are sent in one go when the buffer fills or when you flush or close.
+
+<Compare left={{ title: "Without a buffer", points: ["Every small write is a system call", "Slow for many tiny writes", "Data reaches the device at once"] }} right={{ title: "With a buffer", points: ["Writes collect in memory first", "Many writes become one call", "A crash can lose data not yet flushed"] }} caption="The reason a program that crashes may leave a log file missing its last lines." />
+
+**Text and binary.** At the bottom, every file is bytes. A <em>text file</em> is bytes that follow an encoding, so reading it as text means decoding them, and the previous lesson showed what goes wrong if you pick the wrong one. A <em>binary file</em>, such as an image or a compiled program, is bytes with its own structure that only the right program can interpret. Line endings are one more difference: Windows has traditionally used two bytes, a carriage return and a line feed, to end a line, while Linux and macOS use one.
+
+**Paths.** A file is found by its path. An absolute path starts at the root of the file system, such as `/home/ana/notes.txt`. A relative path starts from the program's current working directory, so `notes.txt` means "in the folder I was started from". Many "file not found" errors mean the working directory is not where you assumed.
+
+**Other kinds of I/O.** Files are one kind of stream. A network connection, a pipe from another program and a keyboard are others, and many systems let you treat them alike. That uniform view is one of the oldest ideas in Unix: nearly everything is something you can read bytes from and write bytes to.
+
+**Waiting.** A read from the keyboard or network may wait seconds for data to arrive. By default the program just stops until it is ready, which is called <em>blocking</em> I/O. Programs that must do other things in the meantime use threads, or an event loop that asks the system to say when data is ready.
+
+<Callout kind="warn" title="Never trust the path or the file">Files can be missing, locked, unreadable or in the wrong format. Check for errors on every open and read. Treat filenames from users as untrusted too: a name such as `../../secrets` is a classic way to reach files you did not mean to expose.</Callout>
+
+## Common misconceptions
+**"Writing to a file saves it immediately."** Data usually goes to a buffer in your program, then to a cache in the operating system, and only later to the device. A flush and a close move it along, and only special calls force the final step.
+
+**"print writes to the screen."** It writes to standard output. Where that goes depends on how the program was started. Redirect it and nothing appears on screen.
+
+**"A file is its contents in memory."** Opening a file does not load it. You read pieces through a handle, which is how a program can process a file bigger than RAM.
+
+**"Closing is optional."** A language may close files when it cleans up, but it may not do so promptly, and the buffered data may not be written. Close deliberately.
+
+## Try it yourself
+About 25 minutes with Python 3. It is entirely safe: it only creates a small file in the current folder.
+
+1. Save this as `io_demo.py`:
+
+```python
+import sys
+
+# 1. Write a file. The with block closes it for us.
+with open("notes.txt", "w", encoding="utf-8") as f:
+    f.write("first line\n")
+    f.write("second line\n")
+    f.write("café\n")
+
+# 2. Read it back one line at a time
+with open("notes.txt", encoding="utf-8") as f:
+    for number, line in enumerate(f, start=1):
+        print(number, line.rstrip("\n"))
+
+# 3. Append and check the size in bytes
+with open("notes.txt", "a", encoding="utf-8") as f:
+    f.write("appended\n")
+with open("notes.txt", "rb") as f:
+    data = f.read()
+print(len(data), "bytes")
+
+# 4. The three streams
+print("this goes to stdout")
+print("this goes to stderr", file=sys.stderr)
+```
+
+2. Run `python io_demo.py`. You should see the numbered lines, then `38 bytes`, then the two lines about the streams. Check the count: the first line is 11 bytes with its newline, the second is 12, `café` plus a newline is 6 because é takes two bytes, and `appended` plus a newline is 9.
+3. Redirect only the normal output: `python io_demo.py > out.txt`. The stderr line still appears on screen, and `out.txt` holds the rest. Open the file to see.
+4. Redirect only errors: `python io_demo.py 2> err.txt`.
+5. Predict, then check: read the file back with `encoding="latin-1"` instead and print the third line. You should see the garbled `cafÃ©`.
+6. Try to open a file that does not exist, `open("missing.txt")`, and read the error. Wrap it in a `try` block and print a friendly message. The next lesson covers this properly.
+7. Pipe it: `python io_demo.py | sort` and notice which lines are sorted and which stay on screen.
+
+## Going further
+(General background, not from our sources.) Beyond simple reads and writes, operating systems offer memory-mapped files, which let a file appear as part of memory, and asynchronous I/O interfaces such as epoll, kqueue and io_uring that let one thread watch thousands of connections. Databases add a write-ahead log, a record written to disk before the change, so they can recover after a crash. To go further, run `strace` on Linux or `dtruss` on macOS against a small program and watch the real system calls it makes.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Why does a program ask the operating system to read a file instead of reading the disk itself?", options: ["Disks cannot be read by programs at all", "The operating system owns the hardware and controls access to it", "It is faster to ask", "Files are stored in the CPU"], answer: 1, why: "Programs make system calls and the operating system, with its file system and drivers, does the work." },
+  { q: "What are the three standard streams?", options: ["Input, output and error", "Read, write and append", "Text, binary and network", "File, folder and path"], answer: 0, why: "Standard input, standard output and standard error are open when a program starts." },
+  { q: "Why is stderr separate from stdout?", options: ["So errors do not get mixed into results when output is redirected or piped", "It is faster", "To save memory", "Because errors are binary"], answer: 0, why: "A redirect with > affects only stdout, so error messages still reach the person." },
+  { q: "What does buffering do?", options: ["Encrypts the data", "Deletes old files", "Raises the CPU speed", "Collects small reads and writes so fewer system calls are needed"], answer: 3, why: "Each system call costs time, so libraries batch the data in memory." },
+  { q: "What does a relative path like notes.txt depend on?", options: ["The file's size", "The CPU", "The program's current working directory", "The file's encoding"], answer: 2, why: "A relative path starts from the folder the program is running in, which may not be what you expect." },
+  { q: "A program wrote a log line and then crashed. Why might the line be missing?", options: ["Logs cannot be written", "The disk was too fast", "The line was binary", "It was still in a buffer that was never flushed"], answer: 3, why: "Buffered data is only sent to the device on a flush or close." },
+]} />

@@ -1,0 +1,138 @@
+## In one minute
+Suppose you are looking for a book on a shelf of 100 books, by checking them one at a time from the left. If you are lucky, it is the first book and you are done in one look. If you are unlucky, it is the last one, or not there at all, and you check all 100. On average, if the book could be anywhere, you check about 50. All three statements are true, and each answers a different question. The same program can have a <em>best case</em>, a <em>worst case</em> and an <em>average case</em>, depending on what input it happens to get. Knowing which one someone is quoting, and which one you need, is the difference between a promise you can rely on and a hopeful guess.
+
+<Race title="Looking for a book among 100, one at a time" runners={[{ label: "Best case", value: 1, note: "it is first" }, { label: "Average case", value: 50, note: "about half" }, { label: "Worst case", value: 100, note: "last, or missing" }]} hot={2} unit="looks" caption="Same method, same shelf. The number of looks depends on where the book is." />
+
+## Why you should care
+- **Running time is not one number.** An algorithm that is fast on your test data may be very slow on someone else's. Asking "which case?" is how you notice.
+- **Guarantees versus hopes.** A system that must always answer in time, such as a brake controller or a web server under attack, needs the worst case. A batch job that runs once can live with the average.
+- **Reading other people's claims.** "Quicksort is O(n log n)" and "quicksort is O(n²)" are both said about the same algorithm. Both are true. They are about different cases.
+
+## How it works
+**The three cases.** Fix an input size n. Different inputs of that size can cost different amounts of work. Look at all of them.
+
+<Table title="Three honest answers about the same algorithm" columns={["Case", "Question it answers", "Linear search for one item in n"]} rows={[["Best", "What is the least work for any input of size n?", "1 look: the item is first"], ["Worst", "What is the most work for any input of size n?", "n looks: the item is last or missing"], ["Average", "What is the typical work over all the inputs, weighted by how likely each is?", "about n ÷ 2 looks if the item is somewhere in the list, equally likely anywhere"]]} hot={[1]} caption="Big O is usually quoted for the worst case, because it is a promise that always holds." />
+
+<Stepper title="Linear search: the same list, three outcomes" frames={[
+  { say: "We search a list of six items by checking from the left.", cells: { values: [7, 3, 9, 1, 5, 8] } },
+  { say: "Best case: we look for 7. It is the first item, so one look is enough.", cells: { values: [7, 3, 9, 1, 5, 8], hot: [0], marks: { 0: "found" } } },
+  { say: "Middle case: we look for 1. We check 7, 3, 9, then 1. Four looks.", cells: { values: [7, 3, 9, 1, 5, 8], hot: [3], dim: [0, 1, 2], marks: { 3: "found" } } },
+  { say: "Worst case: we look for 8, or for something not in the list. We check every item, six looks.", cells: { values: [7, 3, 9, 1, 5, 8], hot: [5], dim: [0, 1, 2, 3, 4], marks: { 5: "last" } } },
+]} />
+
+**Where the average comes from.** To get the average, you need to say how likely each input is. For linear search, if the item is equally likely to be at any position, the cost is 1, 2, 3, up to n, each equally often. The average of those is (n + 1) ÷ 2, about half of n. Change the assumption, such as "the item is usually near the front", and the answer changes. An average is always an average <em>under an assumption</em>.
+
+<Callout kind="warn" title="Average of what?">An average case claim hides a guess about the inputs. If real inputs are different from the guess, the average means nothing. Always ask what was assumed.</Callout>
+
+**A famous example: quicksort.** Quicksort picks a pivot, puts smaller items on one side and larger on the other, and sorts each side the same way. If the pivot splits the list roughly in half each time, the work is about n log n. But if you always pick the first item as the pivot, and the list is already sorted, every split leaves one side empty and the other almost the whole list. The work is then about n² ÷ 2.
+
+<LineChart title="Quicksort comparisons with the first item as pivot" xLabel="list size n" yLabel="comparisons" hot={0} series={[{ name: "sorted input (worst)", points: [[0, 0], [10, 45], [20, 190], [30, 435], [40, 780], [50, 1225], [60, 1770], [80, 3160], [100, 4950]] }, { name: "random order (average)", points: [[0, 0], [10, 24], [20, 71], [30, 128], [40, 191], [50, 259], [60, 331], [80, 484], [100, 648]] }]} caption="At n = 100, the worst case does 4,950 comparisons and the average does about 650. The gap widens quickly as n grows." />
+
+<Compare left={{ title: "Average case: O(n log n)", points: ["A random order of items", "The pivot lands near the middle most of the time", "Roughly 11,000 comparisons for 1,000 items"] }} right={{ title: "Worst case: O(n²)", points: ["Already sorted, with the first item as pivot", "One side is always empty", "499,500 comparisons for 1,000 items"] }} caption="The two numbers for 1,000 items come from running the code in the Try it yourself section." />
+
+That is why real implementations pick a better pivot, such as a random one or the median of three items, so that sorted input is no longer the unlucky case. The worst case still exists, but it is much harder to hit.
+
+**More examples.** Many familiar operations have different answers by case.
+
+<Table title="Cases for common operations" columns={["Operation", "Best", "Average", "Worst", "Why the worst happens"]} rows={[["Linear search", "O(1)", "O(n)", "O(n)", "Item last or missing"], ["Binary search", "O(1)", "O(log n)", "O(log n)", "Always halves, so every case is close"], ["Insertion sort", "O(n)", "O(n²)", "O(n²)", "Best on sorted input, worst on reversed"], ["Quicksort, first pivot", "O(n log n)", "O(n log n)", "O(n²)", "Already sorted input"], ["Hash table lookup", "O(1)", "O(1)", "O(n)", "Every key lands in the same bucket"], ["Merge sort", "O(n log n)", "O(n log n)", "O(n log n)", "Same work for every input"]]} hot={[3, 4]} caption="Merge sort and binary search are steady. Quicksort and hash tables are quick on average but have a bad day." />
+
+Notice the middle column often matches the best or the worst. Constant results, like merge sort, make planning easy. Results that vary make you decide which case matters.
+
+**When the worst case is an attack.** The worst case is not just bad luck. If someone knows how your hash table or sort chooses its path, they can feed it exactly the input that hits the slow case. This is a real attack: sending a web server many keys that all land in one bucket makes each lookup slow and ties the server up. Defences include random choices the attacker cannot predict, and algorithms with a good worst case.
+
+<Seesaw title="Which case do you plan for?" left="Average: usually fast" right="Worst: always safe" tilt={0} caption="Neither side is right in general. Pick by what happens if you are wrong." />
+
+**Choosing the case.** Use the worst case when the cost of being slow is high or when inputs may be hostile. Use the average when you run many times and only the total matters. Use the best case almost never: it is what you get when you are lucky.
+
+<Table title="Which case to trust" columns={["Situation", "Plan for", "Reason"]} rows={[["A real-time system, such as a flight controller", "Worst", "A late answer is a failure"], ["A public web service that anyone can send input to", "Worst", "An attacker will find the slow input"], ["A nightly job over a large dataset", "Average", "Only the total time matters"], ["A quick script on your own data", "Whichever is easiest", "You can simply measure it"]]} hot={[1]} caption="If a wrong guess hurts, plan for the worst." />
+
+## Common misconceptions
+**"Big O always means the worst case."** It is a bound on a growth rate. It is often quoted for the worst case, but you can state a Big O for the best or average case too, as the table shows.
+
+**"The average case is what usually happens."** Only if the inputs match the assumption behind the average. Real data is often more sorted, repeated or skewed than a random one.
+
+**"A fast average means it is safe."** Quicksort and hash tables are fast on average and still have a slow worst case that a bad input can trigger.
+
+**"Best case is the same as small input."** Best and worst are about the shape of the input at a fixed size. A small input is a different thing entirely.
+
+## Try it yourself
+About 25 minutes with Python 3. It is entirely safe.
+
+1. Save this as `cases.py`:
+
+```python
+import random
+import sys
+
+sys.setrecursionlimit(5000)   # the worst case recurses 1,000 levels deep
+
+# 1. Linear search: count looks for each position
+def looks(items, target):
+    count = 0
+    for x in items:
+        count += 1
+        if x == target:
+            break
+    return count
+
+data = list(range(100))
+print("best:", looks(data, 0), "worst:", looks(data, 99), "missing:", looks(data, -1))
+average = sum(looks(data, t) for t in data) / len(data)
+print("average over every position:", average)
+
+# 2. Quicksort with the first item as pivot: count comparisons
+def quicksort(items):
+    comparisons = 0
+    def sort(a):
+        nonlocal comparisons
+        if len(a) <= 1:
+            return a
+        pivot = a[0]
+        comparisons += len(a) - 1
+        left = [x for x in a[1:] if x < pivot]
+        right = [x for x in a[1:] if x >= pivot]
+        return sort(left) + [pivot] + sort(right)
+    sort(items)
+    return comparisons
+
+n = 1000
+ordered = list(range(n))
+shuffled = ordered[:]
+random.shuffle(shuffled)
+print("sorted input:  ", quicksort(ordered))
+print("shuffled input:", quicksort(shuffled))
+
+# 3. Insertion sort: best on sorted, worst on reversed
+def insertion_steps(items):
+    a = items[:]
+    steps = 0
+    for i in range(1, len(a)):
+        j = i
+        while j > 0 and a[j - 1] > a[j]:
+            a[j - 1], a[j] = a[j], a[j - 1]
+            j -= 1
+            steps += 1
+    return steps
+
+print("insertion sort, sorted: ", insertion_steps(list(range(200))))
+print("insertion sort, reversed:", insertion_steps(list(range(200, 0, -1))))
+```
+
+2. Run `python cases.py`. You should see `best: 1 worst: 100 missing: 100`, then `average over every position: 50.5`, then `sorted input:   499500`, then a shuffled count of roughly ten to thirteen thousand (it changes each run), then `0` and `19900` for insertion sort.
+3. Check the sorted quicksort number by hand: n × (n − 1) ÷ 2 = 1000 × 999 ÷ 2 = 499,500. The code matches the formula exactly.
+4. Without the `setrecursionlimit` line, the sorted run crashes with a `RecursionError`: the worst case makes the call stack 1,000 deep, which is the stack overflow from the earlier lesson. Now predict, then check: what will quicksort do on a list in reverse order? Try `list(range(n, 0, -1))`. It is also the worst case, 499,500, because the first item is then the biggest.
+5. Fix the pivot: change `pivot = a[0]` to `pivot = random.choice(a)` and move that pivot out of the lists, then rerun on the sorted input. The count should drop to the same order as the shuffled case.
+6. Challenge: use a list of 1,000 words where half are the same word, and count how many comparisons a search for a missing word costs versus one for a common word. Notice that real data is rarely evenly spread.
+
+## Going further
+(General background, not from our sources.) Randomised algorithms turn bad luck into a probability you can calculate: a random pivot makes the expected cost n log n for every input, with the worst case very unlikely. Introsort, used in many standard libraries, starts with quicksort and switches to heap sort if it detects the bad case, so the worst case stays n log n. Smoothed analysis asks how bad inputs are when a little noise is added. To go further, look up "expected running time" and "introsort".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is the best case for linear search?", options: ["n looks", "log n looks", "One look: the item is first", "No looks"], answer: 2, why: "If the target is the first item, a single comparison finds it." },
+  { q: "If an item is equally likely to be anywhere in a list of n, how many looks does linear search take on average?", options: ["About n ÷ 2", "About n", "About log n", "About 1"], answer: 0, why: "Positions 1 to n are equally likely, so the average is (n + 1) ÷ 2." },
+  { q: "Which input makes quicksort with the first item as pivot slow?", options: ["A random order", "An already sorted list", "A list of one item", "A list with no repeats"], answer: 1, why: "A sorted list gives a pivot that is always the smallest, so one side is empty each time and the work is about n² ÷ 2." },
+  { q: "A web service takes input from anyone. Which case should you plan for?", options: ["The best case", "The average case", "The worst case", "No case"], answer: 2, why: "Someone can send exactly the input that triggers the slow case, so you need its guarantee." },
+  { q: "What does an average case claim always rest on?", options: ["A guess about how likely each input is", "The speed of the computer", "The best case", "The size of memory"], answer: 0, why: "Without an assumption about the inputs, there is nothing to average over." },
+  { q: "Which algorithm does about the same work for every input of size n?", options: ["Insertion sort", "Linear search", "Merge sort", "Quicksort with a bad pivot"], answer: 2, why: "Merge sort always splits in half and merges, so its best, average and worst are all n log n." },
+]} />

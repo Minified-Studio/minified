@@ -1,0 +1,145 @@
+## In one minute
+Every value your program uses lives somewhere in memory, and every location has a number called its address. A <em>pointer</em> is a variable whose value is an address. Instead of holding the data, it says where the data is. A <em>reference</em> is the same idea with the sharp edges filed off: it points to a value, but the language handles the address for you. Pointers let programs share data without copying it, build structures such as linked lists and trees, and pass large things around cheaply. They also create the most famous bugs in computing, because several names can now reach the same data, and a name can outlive what it points to.
+
+<Memory title="x holds a number. p holds where x is." slots={[{ addr: "1000", name: "x", value: 7 }, { addr: "1004", name: "", value: "" }, { addr: "1008", name: "p", value: "1000" }]} arrows={[[2, 0]]} hot={[2]} caption="p does not contain 7. It contains the address 1000, so it can reach 7. Addresses here are simplified." />
+
+## Why you should care
+- **It explains surprising behaviour.** Why changing one list also changes another, why copying an object sometimes copies nothing, and why a function can alter its argument all come from this.
+- **Data structures are built from it.** Linked lists, trees and graphs are nodes joined by pointers.
+- **It is behind many security holes.** Reading or writing through a bad pointer is the root of a huge share of serious software vulnerabilities.
+
+## How it works
+**Memory has addresses.** Picture memory as a very long row of numbered boxes, one byte each. Every variable occupies one or more boxes, and the number of the first is its address. A 4-byte integer at address 1000 uses the boxes 1000 to 1003, so the next integer can sit at 1004.
+
+**Making and following a pointer.** In C, `&x` means "the address of x" and `*p` means "the thing p points to", also called following or dereferencing the pointer. Step through what happens.
+
+<Stepper title="Pointers in C" frames={[
+  { say: "int x = 7; creates a variable x holding 7, at some address, here 1000.", memory: { slots: [{ addr: "1000", name: "x", value: 7 }, { addr: "1004", name: "", value: "" }, { addr: "1008", name: "", value: "" }], hot: [0] } },
+  { say: "int *p = &x; creates a pointer p and stores x's address in it. p holds 1000, so it points at x.", memory: { slots: [{ addr: "1000", name: "x", value: 7 }, { addr: "1004", name: "", value: "" }, { addr: "1008", name: "p", value: "1000" }], arrows: [[2, 0]], hot: [2] } },
+  { say: "*p = 9; follows the pointer to address 1000 and writes 9 there. The variable x was never named, yet it changed.", memory: { slots: [{ addr: "1000", name: "x", value: 9 }, { addr: "1004", name: "", value: "" }, { addr: "1008", name: "p", value: "1000" }], arrows: [[2, 0]], hot: [0] } },
+  { say: "Reading x now gives 9. p and x are two routes to the same box. That is called aliasing.", memory: { slots: [{ addr: "1000", name: "x", value: 9 }, { addr: "1004", name: "", value: "" }, { addr: "1008", name: "p", value: "1000" }], arrows: [[2, 0]], hot: [0, 2] } },
+]} />
+
+**Pointers and arrays.** An array is a run of equal-sized boxes side by side. Because they are evenly spaced, a pointer to the first one can reach any other by adding to the address. In C, `p + 1` steps to the next element, however many bytes it takes. This is why array indexing is so quick, and why asking for one element past the end reaches whatever happens to be there.
+
+<Memory title="An array of three ints, and a pointer to the second" slots={[{ addr: "2000", name: "a[0]", value: 10 }, { addr: "2004", name: "a[1]", value: 20 }, { addr: "2008", name: "a[2]", value: 30 }, { addr: "2012", name: "q", value: "2004" }]} arrows={[[3, 1]]} hot={[1]} caption="q + 1 would point at a[2]. *(q + 1) is 30. The compiler multiplies the step by the size of an int." />
+
+**Passing by value and by reference.** When you give a function an argument, either a copy of the value goes in or an address does.
+
+<Compare left={{ title: "By value (a copy)", points: ["The function gets its own copy", "Changing it does not affect the caller", "Safe, but copying a big object is costly"] }} right={{ title: "By reference (an address)", points: ["The function gets a route to the original", "Changing it changes the caller's data", "Cheap, and lets a function return several results"] }} caption="C passes by value, and you pass a pointer when you want a reference. Languages differ in the default." />
+
+**References in higher-level languages.** In Python, JavaScript, Java and many others, variables holding objects such as lists and dictionaries are really references. Assigning does not copy the object, it copies the reference. So two names end up pointing at one object.
+
+<Stepper title="Two names, one list in Python" frames={[
+  { say: "a = [1, 2] makes a list object somewhere in memory, and the name a refers to it.", memory: { slots: [{ name: "a", value: "ref" }, { name: "", value: "" }, { name: "list", value: "[1, 2]" }], arrows: [[0, 2]], hot: [2] } },
+  { say: "b = a copies the reference, not the list. Both names now point at the same object.", memory: { slots: [{ name: "a", value: "ref" }, { name: "b", value: "ref" }, { name: "list", value: "[1, 2]" }], arrows: [[0, 2], [1, 2]], hot: [2] } },
+  { say: "b.append(3) changes the one list. a sees the change too, because it is the same list.", memory: { slots: [{ name: "a", value: "ref" }, { name: "b", value: "ref" }, { name: "list", value: "[1, 2, 3]" }], arrows: [[0, 2], [1, 2]], hot: [2] } },
+  { say: "b = list(a) makes a separate copy, and b now refers to it. A change to b no longer reaches a.", memory: { slots: [{ name: "a", value: "ref" }, { name: "b", value: "ref" }, { name: "list", value: "[1, 2, 3]" }, { name: "copy", value: "[1, 2, 3]" }], arrows: [[0, 2], [1, 3]], hot: [3] } },
+]} />
+
+Numbers, strings and similar simple values behave differently here only because they cannot be changed in place. A language that has references still has aliasing, and the same care applies.
+
+**Shallow and deep copies.** A copy of a list of lists copies only the outer list by default. The inner lists are still shared, so you have a new container holding the same contents. A <em>deep copy</em> duplicates everything all the way down.
+
+<Table title="Three ways to get a second name or copy" columns={["Written as", "What it makes", "Change an inner item through the new one"]} rows={[["b = a", "another name for the same object", "also changes a"], ["b = a.copy()", "a new outer list, with the same inner items", "also changes a if the item is itself a list"], ["b = copy.deepcopy(a)", "a new outer list and new inner items", "does not change a"]]} hot={[1]} caption="The middle row is the one that surprises people." />
+
+**Null.** A pointer that points at nothing holds a special value, written `NULL` in C, `null` in Java and `None` in Python. Following it is an error. Tony Hoare, who introduced null references in 1965, later called it his billion-dollar mistake. Languages now offer safer designs, such as types that say whether a value may be missing.
+
+**What can go wrong.** Pointers can be broken in a few well-known ways.
+
+<Table title="The classic pointer bugs" columns={["Bug", "What happened", "Result"]} rows={[["Null dereference", "Following a pointer that points at nothing", "A crash, or an exception"], ["Dangling pointer", "Keeping an address after the thing was freed or went out of scope", "Reads garbage, or corrupts something else"], ["Memory leak", "Losing the last pointer to memory that was never freed", "The program grows until it runs out of memory"], ["Out of bounds", "Using an address beyond the end of an array", "Reads or overwrites unrelated data"], ["Unwanted aliasing", "Changing data through one name that another name relies on", "A bug far from its cause"]]} hot={[1]} caption="The first four are mostly C and C++ trouble. The last happens everywhere." />
+
+A dangling pointer often comes from the <Term k="call-stack">call stack</Term>: a function returns the address of a local variable, but that variable's space is gone once the function ends.
+
+<Callout kind="warn" title="Returning the address of a local">In C, `int *bad() { int n = 5; return &n; }` hands back an address that is invalid the moment the function returns. The pointer looks fine and may even seem to work, then fail later. Safe designs keep the data somewhere that outlives the call.</Callout>
+
+**Who frees memory.** Memory a program asks for while running, called heap memory, must be given back. In C and C++ the programmer does this, and mistakes become the bugs above. In Python, Java and JavaScript a garbage collector finds objects that nothing points to any more and frees them. Rust takes a third route: the compiler tracks who owns each value and rejects code that could leave a dangling pointer.
+
+<Compare left={{ title: "Manual (C, C++)", points: ["You free what you allocate", "Fast and predictable", "Leaks and dangling pointers are your job to prevent"] }} right={{ title: "Automatic (Python, Java)", points: ["A collector frees unreachable objects", "Much safer", "Costs some time and memory, and the timing is less predictable"] }} caption="Rust is a third way: the compiler checks ownership, with no collector." />
+
+## Common misconceptions
+**"A pointer holds the data."** It holds the address. The data is elsewhere, and the pointer can be wrong while the data is fine.
+
+**"Python has no pointers, so aliasing cannot happen."** It has references, and two names for one list is the most common surprise in beginners' code.
+
+**"Assignment copies the value."** For simple values it appears to. For objects it copies the reference, so the object is shared.
+
+**"A bigger address means the memory is faster."** An address only identifies a place. Speed depends on whether the data is in cache, not on its number.
+
+## Try it yourself
+About 25 minutes. The Python parts need Python 3, and the C part needs a C compiler such as `cc` or `gcc`. It is entirely safe.
+
+1. Save this as `refs.py`:
+
+```python
+import copy
+
+a = [1, 2]
+b = a
+b.append(3)
+print(a, b, a is b)
+
+c = list(a)
+c.append(4)
+print(a, c, a is c)
+
+grid = [[0] * 3] * 3          # the classic trap
+grid[0][0] = 9
+print(grid)
+
+grid2 = [[0] * 3 for _ in range(3)]
+grid2[0][0] = 9
+print(grid2)
+
+outer = [[1, 2], [3]]
+shallow = outer.copy()
+deep = copy.deepcopy(outer)
+outer[0].append(99)
+print(shallow, deep)
+
+def add_item(items):
+    items.append("new")        # changes the caller's list
+
+mine = []
+add_item(mine)
+print(mine)
+```
+
+2. Run `python refs.py`. You should see `[1, 2, 3] [1, 2, 3] True`, then `[1, 2, 3] [1, 2, 3, 4] False`, then a grid with `9` at the start of every row, then a correct grid with `9` in the first row only, then `[[1, 2, 99], [3]] [[1, 2], [3]]`, and finally `['new']`.
+3. Explain each line before reading on. In the trap, `[[0] * 3] * 3` makes three references to the same inner list, which is why one change appears in every row.
+4. Print `id(a)` and `id(b)` to see that they are equal, and compare with `id(c)`.
+5. Now the C part. Save this as `ptr.c`:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int x = 7;
+    int *p = &x;
+    *p = 9;
+    printf("%d %d\n", x, *p);
+
+    int a[3] = {10, 20, 30};
+    int *q = a;
+    printf("%d %d\n", *q, *(q + 2));
+    printf("%ld\n", (long)((char *)(q + 1) - (char *)q));
+    return 0;
+}
+```
+
+6. Compile and run with `cc ptr.c -o ptr && ./ptr`. You should see `9 9`, then `10 30`, then `4`. The last line is the distance in bytes between neighbouring elements, which is the size of an int on most machines.
+7. Predict, then check: change the `*p = 9;` line to `p = NULL;` and run it again. Reading `*p` after that crashes the program, usually with a segmentation fault. This is the null dereference from the table.
+8. Challenge: write a Python function that takes a list of lists and returns a copy that does not share any inner list, without using the copy module.
+
+## Going further
+(General background, not from our sources.) Real addresses are virtual: the operating system gives each program its own numbering, and hardware translates it to physical memory. Tools such as Valgrind and AddressSanitizer catch many pointer bugs while a C program runs. Languages without pointer arithmetic, and Rust with its ownership rules, rule out whole families of these mistakes. To go further, build a singly linked list in C by hand, then in Python, and compare how each one decides when a node can be freed.
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a pointer hold?", options: ["A copy of the data", "The address of where the data is", "The size of the data", "The name of the variable"], answer: 1, why: "A pointer's value is an address. The data lives at that address." },
+  { q: "In C, what does *p do?", options: ["Takes the address of p", "Follows the pointer to the value it points at", "Deletes p", "Multiplies p"], answer: 1, why: "The star dereferences the pointer, giving access to the thing at the address." },
+  { q: "In Python, after b = a where a is a list, what happens when you call b.append(3)?", options: ["Only b changes", "Both names see the change, because they refer to the same list", "An error is raised", "a is copied first"], answer: 1, why: "Assignment copies the reference, so a and b are two names for one object." },
+  { q: "Why does [[0] * 3] * 3 behave strangely?", options: ["It makes three separate rows", "It makes three references to the same row", "It is invalid syntax", "It makes a row of None"], answer: 1, why: "The multiplication repeats the reference, so a change to one row shows in all three." },
+  { q: "What is a dangling pointer?", options: ["A pointer that is null", "A pointer to memory that has been freed or has gone out of scope", "A pointer to a pointer", "A pointer with no name"], answer: 1, why: "The address is still held, but what it pointed to is gone, so using it is unsafe." },
+  { q: "What does a garbage collector do?", options: ["Compiles the code", "Frees objects that nothing points to any more", "Deletes files", "Makes pointers faster"], answer: 1, why: "It finds unreachable objects automatically, which prevents most leaks and dangling pointers." },
+]} />

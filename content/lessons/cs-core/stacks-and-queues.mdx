@@ -1,0 +1,176 @@
+## In one minute
+Think of a stack of plates in a café. You add a clean plate on top, and when you need one you take it from the top too. The last plate put on is the first one used. That is a <em>stack</em>: last in, first out. Now think of the line at the till. The person who arrived first is served first, and new arrivals join at the back. That is a <em>queue</em>: first in, first out. Both are just lists with a strict rule about where things go in and come out. The rule sounds limiting, but it is exactly what makes them useful: stacks remember where you were so you can go back, and queues keep things fair and in order.
+
+<Tube kind="stack" items={["plate 1", "plate 2", "plate 3"]} hot={[2]} flow title="A stack: last in, first out" caption="The marker goes in at the top and comes back out at the top. Only the top plate is ever touched." />
+
+<Tube kind="queue" items={["Ana", "Bo", "Cy", "Di"]} hot={[0]} flow title="A queue: first in, first out" caption="People join at the back and leave from the front. Ana arrived first, so Ana leaves first." />
+
+## Why you should care
+- **You use them every day without knowing.** The undo button, the back button, the call stack that runs your functions, print jobs and the order tasks run in are all stacks and queues.
+- **They are the engines of two key searches.** Depth-first search is a stack, and breadth-first search is a queue, as the graph lesson showed.
+- **They make hard problems simple.** Matching brackets, evaluating a sum written in a different style, and many tricks with "the next bigger item" all fall out of a stack.
+
+## How it works
+**Stack operations.** A stack needs very little. You can <em>push</em> an item on top, <em>pop</em> the top item off and get it back, and <em>peek</em> at the top without removing it. All three are O(1), because they only touch one end. Step through it.
+
+<Stepper title="Push, push, push, pop" frames={[
+  { say: "An empty stack.", tube: { kind: "stack", items: [] } },
+  { say: "push A. It becomes the top.", tube: { kind: "stack", items: ["A"], hot: [0] } },
+  { say: "push B. B sits on top of A.", tube: { kind: "stack", items: ["A", "B"], hot: [1] } },
+  { say: "push C. The top is now C.", tube: { kind: "stack", items: ["A", "B", "C"], hot: [2] } },
+  { say: "pop returns C, the last one in, and removes it. B is the top again. A has to wait until B is gone.", tube: { kind: "stack", items: ["A", "B"], hot: [1] } },
+]} />
+
+**Where stacks appear.**
+
+<Table title="Stacks in real life" columns={["Where", "What is pushed", "What pop does"]} rows={[["Undo in an editor", "each change you make", "reverses the latest change"], ["Browser back button", "each page you visit", "returns to the previous page"], ["Function calls", "a record of each call", "returns to the caller"], ["Depth-first search", "places still to explore", "takes the newest place"], ["Checking brackets", "each opening bracket", "matches the latest unclosed one"]]} hot={[2]} caption="The call stack from the earlier lesson is exactly this idea, run by the CPU." />
+
+**A classic: are the brackets balanced?** A program has to check that every opening bracket has a matching closing bracket in the right order. So `([])` is fine and `([)]` is not. The most recent opening bracket must be closed first, which is last in, first out. A stack does it.
+
+<Stepper title="Check ([{}]) with a stack" frames={[
+  { say: "Read left to right. The first character is an opening bracket (. Push it.", stack: [{ name: "(" }], cells: { values: ["(", "[", "{", "}", "]", ")"], hot: [0], marks: { 0: "read" } } },
+  { say: "Next is [. Push it. The stack remembers what is still open.", stack: [{ name: "[" }, { name: "(" }], cells: { values: ["(", "[", "{", "}", "]", ")"], hot: [1], marks: { 1: "read" } } },
+  { say: "Next is {. Push it.", stack: [{ name: "{" }, { name: "[" }, { name: "(" }], cells: { values: ["(", "[", "{", "}", "]", ")"], hot: [2], marks: { 2: "read" } } },
+  { say: "Now a closing }. Pop the top. It is {, which matches. Good.", stack: [{ name: "[" }, { name: "(" }], cells: { values: ["(", "[", "{", "}", "]", ")"], hot: [3], marks: { 3: "read" } } },
+  { say: "Closing ]. Pop the top, [. It matches.", stack: [{ name: "(" }], cells: { values: ["(", "[", "{", "}", "]", ")"], hot: [4], marks: { 4: "read" } } },
+  { say: "Closing ). Pop the top, (. It matches. The input is finished and the stack is empty, so the brackets are balanced. A mismatch, or something left over, would mean not.", stack: [{ name: "(empty)" }], cells: { values: ["(", "[", "{", "}", "]", ")"], hot: [5], marks: { 5: "read" } } },
+]} />
+
+**Another: arithmetic without brackets.** In postfix notation the operator comes after its numbers: `3 4 +` means 3 plus 4. There are no brackets and no precedence rules, because a stack handles everything. Read each token. A number is pushed. An operator pops the top two numbers, applies itself, and pushes the answer. Here is `3 4 + 2 *`, which means (3 + 4) × 2.
+
+<Stepper title="Evaluate 3 4 + 2 *" frames={[
+  { say: "Read 3: it is a number, so push it. Read 4: push it.", stack: [{ name: "4" }, { name: "3" }] },
+  { say: "Read +: pop 4 and 3, add them, push the answer 7.", stack: [{ name: "7" }] },
+  { say: "Read 2: push it.", stack: [{ name: "2" }, { name: "7" }] },
+  { say: "Read *: pop 2 and 7, multiply them, push 14. The input is finished and the one value left, 14, is the answer.", stack: [{ name: "14" }] },
+]} />
+
+**Queue operations.** A queue lets you <em>enqueue</em> an item at the back and <em>dequeue</em> the item at the front. Again only the ends are touched, so both can be O(1).
+
+<Stepper title="A queue in action" frames={[
+  { say: "An empty queue.", tube: { kind: "queue", items: [] } },
+  { say: "enqueue Ana, then Bo, then Cy. They join at the back, in arrival order.", tube: { kind: "queue", items: ["Ana", "Bo", "Cy"], hot: [2] } },
+  { say: "dequeue returns Ana, who was first. Bo is now at the front.", tube: { kind: "queue", items: ["Bo", "Cy"], hot: [0] } },
+  { say: "enqueue Di. Di goes to the back, behind Cy.", tube: { kind: "queue", items: ["Bo", "Cy", "Di"], hot: [2] } },
+  { say: "dequeue returns Bo. The service order has been Ana, Bo, and will go Cy, Di: the order they arrived.", tube: { kind: "queue", items: ["Cy", "Di"], hot: [0] } },
+]} />
+
+**Where queues appear.**
+
+<Table title="Queues in real life" columns={["Where", "What waits", "Why a queue"]} rows={[["Printer", "print jobs", "First come, first served"], ["Web server", "requests waiting for a worker", "Fair order, and a place to hold the burst"], ["Breadth-first search", "places to explore next", "Explore nearest first, then further out"], ["Message systems", "messages between programs", "The sender and receiver work at different speeds"], ["Keyboard input", "keystrokes", "Never lose or reorder what was typed"]]} hot={[2]} caption="A queue is the standard tool for decoupling something that produces from something that consumes." />
+
+**The two side by side.**
+
+<Compare left={{ title: "Stack (LIFO)", points: ["Last in, first out", "Both ends of the action are at the top", "push, pop, peek", "Remembers where you came from"] }} right={{ title: "Queue (FIFO)", points: ["First in, first out", "Add at the back, take from the front", "enqueue, dequeue", "Keeps things fair and in order"] }} caption="The same items, in the same order, come out in opposite orders." />
+
+**Building them.** A stack is easy on an array: push is `append` and pop removes the last item. A queue is trickier. If you use an array and remove from the front, every other item has to shuffle left, which is O(n). That makes a loop of dequeues quadratic. There are two good fixes.
+
+<Table title="Ways to build a queue" columns={["Way", "Enqueue", "Dequeue", "Catch"]} rows={[["Array, remove from the front", "O(1)", "O(n)", "Shifts everything. Slow for big queues"], ["Linked list with head and tail pointers", "O(1)", "O(1)", "An extra pointer per item"], ["Circular buffer (next lesson)", "O(1)", "O(1)", "Fixed size, or resize when full"], ["Python's collections.deque", "O(1)", "O(1)", "Use this one in practice"]]} hot={[3]} caption="In Python, never use list.pop(0) for a large queue. Use deque and popleft." />
+
+<Callout kind="warn" title="Empty means check first">Popping an empty stack, or dequeuing an empty queue, is an error in most languages. Always check that it is not empty first, or catch the error. A stack that is not empty when the input ends is also how the bracket checker spots unmatched brackets.</Callout>
+
+**Turning one into the other.** A stack reverses order: push every letter of a word, then pop them all, and the word comes out backwards. A queue keeps order. Two stacks can even make a queue, by pouring one into the other, which reverses twice. This is a favourite puzzle, and it shows how closely the two are related.
+
+## Common misconceptions
+**"Stack and queue are two names for a list."** They are lists with a strict rule. The rule is the point: it limits what you can do so the structure stays fast and the code stays simple.
+
+**"A stack is slower than a queue."** Both do their main operations in O(1). They differ in which item comes out.
+
+**"Python has no stack or queue."** A plain list works as a stack. For a queue use `collections.deque`.
+
+**"The call stack and a stack I make are different things."** They are the same idea. The CPU keeps one for function calls, and you can keep your own for anything.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `stacks_queues.py`:
+
+```python
+from collections import deque
+import time
+
+# 1. A stack is just a list used at one end
+stack = []
+for item in "ABC":
+    stack.append(item)
+print(stack.pop(), stack.pop(), stack)
+
+# 2. Balanced brackets
+def balanced(text):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in text:
+        if ch in "([{":
+            stack.append(ch)
+        elif ch in pairs:
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+    return not stack
+
+for case in ("([{}])", "([)]", "((", ""):
+    print(repr(case), balanced(case))
+
+# 3. Evaluate postfix
+def postfix(text):
+    stack = []
+    for token in text.split():
+        if token in "+-*/":
+            b, a = stack.pop(), stack.pop()
+            stack.append({"+": a + b, "-": a - b, "*": a * b, "/": a / b}[token])
+        else:
+            stack.append(float(token))
+    return stack.pop()
+
+print(postfix("3 4 + 2 *"))
+
+# 4. A queue: first in, first out
+line = deque()
+for name in ("Ana", "Bo", "Cy"):
+    line.append(name)
+print(line.popleft(), line.popleft(), line)
+
+# 5. Breadth-first search uses a queue
+graph = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}
+order, queue, seen = [], deque(["A"]), {"A"}
+while queue:
+    node = queue.popleft()
+    order.append(node)
+    for nxt in graph[node]:
+        if nxt not in seen:
+            seen.add(nxt)
+            queue.append(nxt)
+print(order)
+
+# 6. Why not list.pop(0)?
+n = 100000
+as_list = list(range(n))
+as_deque = deque(range(n))
+start = time.perf_counter()
+while as_list:
+    as_list.pop(0)
+list_time = time.perf_counter() - start
+start = time.perf_counter()
+while as_deque:
+    as_deque.popleft()
+deque_time = time.perf_counter() - start
+print("list.pop(0) is about", round(list_time / deque_time), "times slower than deque.popleft")
+```
+
+2. Run `python stacks_queues.py`. You should see `C B ['A']`, then four lines `'([{}])' True`, `'([)]' False`, `'((' False` and `'' True`, then `14.0`, then `Ana Bo deque(['Cy'])`, then `['A', 'B', 'C', 'D']`, and a final ratio that changes by machine, usually tens to hundreds of times.
+3. In `balanced`, the line `if not stack or stack.pop() != pairs[ch]` handles a closing bracket with nothing open. Try the input `")"` and explain why it returns False.
+4. Predict, then check: what does `postfix("5 1 2 + 4 * + 3 -")` return? It works out as 5 + (1 + 2) × 4 − 3 = 14.0.
+5. Make the stack check also say <em>where</em> the first mistake is, by storing each bracket together with its position.
+6. Challenge: build a queue out of two stacks (two lists). Push onto an "in" stack, and when you dequeue with the "out" stack empty, pour everything across, which reverses the order.
+
+## Going further
+(General background, not from our sources.) A priority queue is a queue where the item with the highest priority leaves first, not the oldest. It is built with a heap and powers schedulers and shortest-path algorithms. Blocking queues let one thread hand work to another safely. Message brokers such as Kafka and RabbitMQ are queues that work across machines. Stack machines, including the Java virtual machine and WebAssembly, run programs by pushing and popping values. To go further, look up "priority queue", "shunting yard algorithm" and "producer consumer".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does LIFO stand for, and which structure follows it?", options: ["Last in, first on: a list", "Longest in, first out: a heap", "Last in, first out: a queue", "Last in, first out: a stack"], answer: 3, why: "A stack returns the most recently added item first." },
+  { q: "Which structure would you use for a print queue?", options: ["A matrix", "A stack", "A queue", "A set"], answer: 2, why: "Jobs should be printed in the order they arrived, which is first in, first out." },
+  { q: "Why is list.pop(0) a poor way to dequeue from a large list?", options: ["It returns the wrong item", "Every other item shifts left, so it costs O(n)", "It deletes the whole list", "It is not allowed"], answer: 1, why: "Removing the front of an array moves everything after it. A deque avoids this." },
+  { q: "In the bracket checker, what does an empty stack at the end mean?", options: ["An error", "Too many closing brackets", "The input was empty", "Every opening bracket was matched"], answer: 3, why: "If nothing is left over, each opening bracket had its closing partner." },
+  { q: "Which search uses a queue, and which uses a stack?", options: ["Depth first uses a queue, breadth first uses a stack", "Neither uses either", "Breadth first uses a queue, depth first uses a stack", "Both use a queue"], answer: 2, why: "A queue explores the nearest places first, and a stack dives down the newest path." },
+  { q: "What happens if you push the letters of a word onto a stack and then pop them all?", options: ["The letters sort themselves", "The word comes out in the same order", "The word comes out reversed", "Nothing"], answer: 2, why: "The last letter pushed is the first popped, so the order reverses." },
+]} />

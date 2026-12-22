@@ -1,0 +1,204 @@
+## In one minute
+Think of a shelf of books that you keep in alphabetical order. If you add books sensibly, the shelf stays tidy. But imagine a rule that every new book must go at the far right end of a ladder of shelves, each one hanging off the last: after a hundred books you would climb a hundred steps to reach the newest. That is what happens to a plain binary search tree when its values arrive in sorted order. It becomes a long chain, and searching it is as slow as scanning a list. A <em>balanced tree</em> fixes this by repairing itself. After each insert or delete it checks whether one side has grown too tall, and if so, it makes a small local rearrangement called a <em>rotation</em>. The tree never drifts into a chain, so height stays near log₂ n, and search, insert and delete are guaranteed fast, not merely fast on average.
+
+<Tree title="The same three values, before and after balancing" root={{ v: 2, kids: [{ v: 1 }, { v: 3 }] }} hot={[2]} marks={{ 2: "new root" }} caption="Inserting 1, 2, 3 in order into a plain tree gives a chain. A balanced tree rotates it into this shape: height 1 instead of 2, with the same sorted order." />
+
+## Why you should care
+- **It turns "usually fast" into "always fast".** A plain search tree can be pushed into its worst case by sorted input, which is common in real data.
+- **It is what real libraries use.** C++ `std::map`, Java `TreeMap` and the Linux kernel's scheduler use balanced trees.
+- **Rotations are a lovely small idea.** One local twist keeps a whole tree in order and in shape.
+
+## How it works
+**Height is what matters.** Every operation walks one path from the root, so its cost is at most the height. A balanced tree promises that the height stays about log₂ n.
+
+<Race title="Height after inserting 1, 2, 3, ... 1,000 in order" runners={[{ label: "Plain search tree", value: 999, note: "a chain" }, { label: "Balanced (AVL) tree", value: 9, note: "measured by running the code below" }, { label: "Best possible", value: 9, note: "a perfect tree" }]} hot={1} unit="levels" caption="The balanced tree ends up as short as it could possibly be here." />
+
+**A rotation.** A rotation changes the shape of a tree without changing its in-order sequence, so it is still a valid search tree. Take a node that is too heavy on the left. Its left child becomes the new top, and the old top slides down to the right.
+
+<Stepper title="A right rotation: 3, 2, 1" frames={[
+  { say: "We inserted 3, then 2, then 1. Each is smaller than the last, so they hang down the left: a chain of height 2.", tree: { root: { v: 3, kids: [{ v: 2, kids: [{ v: 1 }, null] }, null] }, hot: [3], marks: { 3: "too heavy on the left" } } },
+  { say: "The middle node, 2, is going to become the top. Lift it up.", tree: { root: { v: 3, kids: [{ v: 2, kids: [{ v: 1 }, null] }, null] }, hot: [2, 1, 3] } },
+  { say: "The old top, 3, drops to be 2's right child. 2 had no right child, so nothing else needs to move.", tree: { root: { v: 2, kids: [{ v: 1 }, { v: 3 }] }, hot: [2] } },
+  { say: "The in-order order is still 1, 2, 3, and the height is now 1. The tree is balanced, and only a few links changed.", tree: { root: { v: 2, kids: [{ v: 1 }, { v: 3 }] }, hot: [1, 2, 3] } },
+]} />
+
+The mirror image, a <em>left rotation</em>, fixes a tree that is too heavy on the right. If the node being lifted already has a child on the inside, that child changes parent so that the ordering still holds: it moves across to fill the gap.
+
+<Stepper title="A rotation that has to move a subtree" frames={[
+  { say: "Imagine the left side of 10 has grown too tall (more nodes hang below 2). Its left child, 5, has its own right child, 7.", tree: { root: { v: 10, kids: [{ v: 5, kids: [{ v: 2 }, { v: 7 }] }, { v: 12 }] }, hot: [10, 5], marks: { 7: "in between" } } },
+  { say: "Lift 5 to the top. Now 10 needs to go on 5's right, but 5's right slot is taken by 7.", tree: { root: { v: 5, kids: [{ v: 2 }, { v: 10, kids: [{ v: 7 }, { v: 12 }] }] }, hot: [5, 10] } },
+  { say: "7 is greater than 5 and less than 10, so it fits as 10's new left child. Every value is still in the right place, and the tree is shorter.", tree: { root: { v: 5, kids: [{ v: 2 }, { v: 10, kids: [{ v: 7 }, { v: 12 }] }] }, hot: [7] } },
+]} />
+
+**Knowing when to rotate: the balance factor.** For each node, the balance factor is the height of the left subtree minus the height of the right. An <em>AVL tree</em>, named after its inventors, keeps every balance factor at −1, 0 or +1. The moment an insert makes one reach +2 or −2, a rotation puts it right.
+
+<Table title="Reading a balance factor" columns={["Balance factor", "Meaning", "Action"]} rows={[["0", "Both sides equally tall", "Nothing"], ["+1 or −1", "One side one taller", "Nothing: still allowed"], ["+2", "Left is two taller than right", "Rotate to the right (maybe twice)"], ["−2", "Right is two taller than left", "Rotate to the left (maybe twice)"]]} hot={[2, 3]} caption="Each node stores its height, so the factor is found in a moment." />
+
+**The four cases.** An imbalance has four shapes, depending on whether the new node went left-left, left-right, right-right or right-left of the unbalanced node.
+
+<Table title="The four repairs" columns={["Shape", "Where the new node landed", "Repair"]} rows={[["Left-left", "Left child's left side", "One right rotation"], ["Right-right", "Right child's right side", "One left rotation"], ["Left-right", "Left child's right side (a zig-zag)", "Left rotation on the child, then right rotation on the node"], ["Right-left", "Right child's left side (a zig-zag)", "Right rotation on the child, then left rotation on the node"]]} hot={[2]} caption="The first two are straight lines. The last two bend, and need a double rotation." />
+
+<Stepper title="A double rotation: insert 3, 1, 2" frames={[
+  { say: "Insert 3, then 1, then 2. 1 is left of 3, and 2 is right of 1: a zig-zag, not a straight line.", tree: { root: { v: 3, kids: [{ v: 1, kids: [null, { v: 2 }] }, null] }, hot: [3], marks: { 3: "+2" } } },
+  { say: "A single right rotation would not help, because it leaves the zig-zag on the other side. First, straighten it: rotate left around 1, lifting 2.", tree: { root: { v: 3, kids: [{ v: 2, kids: [{ v: 1 }, null] }, null] }, hot: [2, 1] } },
+  { say: "Now it is a straight line, left-left. Rotate right around 3, lifting 2 to the top.", tree: { root: { v: 2, kids: [{ v: 1 }, { v: 3 }] }, hot: [2] } },
+  { say: "Balanced. Two rotations, in order, for the zig-zag.", tree: { root: { v: 2, kids: [{ v: 1 }, { v: 3 }] }, hot: [1, 2, 3] } },
+]} />
+
+**A longer run.** Insert 10, 20, 30, 40, 50, 25 into an AVL tree, and the tree repairs itself four times.
+
+<Stepper title="Inserting 10, 20, 30, 40, 50, 25" frames={[
+  { say: "Insert 10, 20 and 30. Each is bigger, so they chain to the right. The node 10 is too heavy on the right.", tree: { root: { v: 10, kids: [null, { v: 20, kids: [null, { v: 30 }] }] }, hot: [10], marks: { 10: "−2" } } },
+  { say: "A left rotation lifts 20 to the top.", tree: { root: { v: 20, kids: [{ v: 10 }, { v: 30 }] }, hot: [20] } },
+  { say: "Insert 40 and 50. The node 30 now has a chain of two on its right: too heavy.", tree: { root: { v: 20, kids: [{ v: 10 }, { v: 30, kids: [null, { v: 40, kids: [null, { v: 50 }] }] }] }, hot: [30], marks: { 30: "−2" } } },
+  { say: "A left rotation around 30 lifts 40. The tree is balanced again.", tree: { root: { v: 20, kids: [{ v: 10 }, { v: 40, kids: [{ v: 30 }, { v: 50 }] }] }, hot: [40] } },
+  { say: "Insert 25. It goes right of 20, left of 40, left of 30. The root 20 is now too heavy on the right, and the new value is in the right-left zig-zag.", tree: { root: { v: 20, kids: [{ v: 10 }, { v: 40, kids: [{ v: 30, kids: [{ v: 25 }, null] }, { v: 50 }] }] }, hot: [20, 40, 30, 25], marks: { 20: "−2" } } },
+  { say: "Double rotation: rotate right around 40, then left around 20. Value 30 becomes the root, and everything is balanced. Four rotations in total, for six values.", tree: { root: { v: 30, kids: [{ v: 20, kids: [{ v: 10 }, { v: 25 }] }, { v: 40, kids: [null, { v: 50 }] }] }, hot: [30] } },
+]} />
+
+**Cost.** An insert walks down one path, adds a leaf, then walks back up fixing heights. It needs at most one single or double rotation to restore balance. A delete may need a rotation at several levels on the way up. Either way the total is O(log n).
+
+<Table title="Balanced tree operations" columns={["Operation", "Cost", "Rotations"]} rows={[["Search", "O(log n)", "None"], ["Insert", "O(log n)", "At most one (single or double)"], ["Delete", "O(log n)", "Up to O(log n) along the path"], ["Smallest and largest", "O(log n)", "None"], ["Walk in sorted order", "O(n)", "None"]]} hot={[1]} caption="The worst case is guaranteed, not just the average." />
+
+**How strict should the balance be?** AVL trees are strict: heights of the two sides differ by at most 1. That keeps lookups very fast but may need more rotations. Other schemes relax the rule.
+
+<Table title="A few balanced trees" columns={["Kind", "Rule in a sentence", "Height limit", "Where used"]} rows={[["AVL", "Sides differ in height by at most 1", "about 1.44 × log₂ n", "Read-heavy data"], ["Red-black", "Nodes are red or black, with colour rules that keep the longest path under twice the shortest", "about 2 × log₂ n", "C++ map, Java TreeMap, Linux kernel"], ["B-tree", "Many keys per node, all leaves at the same depth", "log base k of n for wide nodes", "Databases and file systems"], ["Treap", "Random priorities, and the tree is also a heap on them", "log n on average", "Simple randomised designs"]]} hot={[1]} caption="General background, not from our sources. Red-black trees rotate less often than AVL trees, which suits workloads with many writes." />
+
+<Callout kind="tip" title="You rarely write one yourself">In day-to-day work you use a library's ordered map or a database index. What you gain from this lesson is knowing why they promise O(log n), and what it costs to keep order.</Callout>
+
+## Common misconceptions
+**"Balanced means perfectly full."** No. A balanced tree allows a little unevenness, such as heights differing by one. Perfect trees only have certain sizes, such as 7 or 15 nodes.
+
+**"A rotation changes the order of the values."** It never does. The in-order sequence stays exactly the same. Only the shape changes.
+
+**"Balanced trees are always faster than plain ones."** Not on random data, where a plain tree is usually short already and does less work. The balance pays off when input could be sorted or adversarial.
+
+**"Hash tables make search trees pointless."** A hash table cannot do ordered questions: smallest, next larger, a range. A balanced tree can.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `avl.py`:
+
+```python
+import math
+import random
+import sys
+
+sys.setrecursionlimit(5000)
+
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+        self.height = 1
+
+rotations = 0
+
+def height(n):
+    return n.height if n else 0
+
+def update(n):
+    n.height = 1 + max(height(n.left), height(n.right))
+
+def balance(n):
+    return height(n.left) - height(n.right)
+
+def rotate_right(y):
+    global rotations
+    rotations += 1
+    x = y.left
+    y.left = x.right
+    x.right = y
+    update(y)
+    update(x)
+    return x
+
+def rotate_left(x):
+    global rotations
+    rotations += 1
+    y = x.right
+    x.right = y.left
+    y.left = x
+    update(x)
+    update(y)
+    return y
+
+def insert(n, value):
+    if n is None:
+        return Node(value)
+    if value < n.value:
+        n.left = insert(n.left, value)
+    elif value > n.value:
+        n.right = insert(n.right, value)
+    else:
+        return n
+    update(n)
+    b = balance(n)
+    if b > 1:                                   # too heavy on the left
+        if value > n.left.value:                # left-right: straighten first
+            n.left = rotate_left(n.left)
+        return rotate_right(n)
+    if b < -1:                                  # too heavy on the right
+        if value < n.right.value:               # right-left: straighten first
+            n.right = rotate_right(n.right)
+        return rotate_left(n)
+    return n
+
+def pre_order(n):
+    return [n.value] + pre_order(n.left) + pre_order(n.right) if n else []
+
+def in_order(n):
+    return in_order(n.left) + [n.value] + in_order(n.right) if n else []
+
+def build(values):
+    global rotations
+    rotations = 0
+    root = None
+    for v in values:
+        root = insert(root, v)
+    return root
+
+def is_balanced(n):
+    return n is None or (abs(balance(n)) <= 1 and is_balanced(n.left) and is_balanced(n.right))
+
+root = build([1, 2, 3])
+print("1,2,3:", pre_order(root), "height", height(root) - 1, "rotations", rotations)
+
+root = build([3, 1, 2])
+print("3,1,2:", pre_order(root), "rotations", rotations)
+
+root = build([10, 20, 30, 40, 50, 25])
+print("six values:", pre_order(root), "height", height(root) - 1, "rotations", rotations)
+
+root = build(range(1, 1001))
+print("1..1000 in order: height", height(root) - 1, "rotations", rotations,
+      "still sorted:", in_order(root) == list(range(1, 1001)))
+
+values = list(range(100000))
+random.shuffle(values)
+root = build(values)
+print("100,000 shuffled: height", height(root) - 1,
+      "balanced:", is_balanced(root),
+      "limit about", math.ceil(1.44 * math.log2(100002)))
+```
+
+2. Run `python avl.py`. You should see `1,2,3: [2, 1, 3] height 1 rotations 1`, then `3,1,2: [2, 1, 3] rotations 2`, then `six values: [30, 20, 10, 25, 40, 50] height 2 rotations 4`, then `1..1000 in order: height 9 rotations 990 still sorted: True`, and finally `100,000 shuffled: height` with 19 (it can vary by one or two), `balanced: True` and `limit about 24`.
+3. Find the double rotation in the code: the `value > n.left.value` line is the left-right case, and it runs a left rotation before the right one. Delete those two lines, rerun with `[3, 1, 2]`, and see the tree fail to balance.
+4. Predict, then check: how many rotations does inserting 1 to 7 in order need? Each time a node becomes too heavy on the right, one left rotation fixes it. Count by running `build(range(1, 8)); print(rotations)`. The answer is 4, and the tree ends up perfect.
+5. Compare with the plain tree from the last lesson: build both from 1 to 1,000 in order and print the heights, 999 against 9.
+6. Challenge: add a `delete` function. After removing a node, update heights and apply the same four repairs on the way back up.
+
+## Going further
+(General background, not from our sources.) Red-black trees guarantee that the longest path is at most twice the shortest by colouring nodes, and need at most three rotations per insert. Splay trees move each accessed node to the root, giving good amortized costs and speed for repeated access. Scapegoat trees rebuild a whole subtree when it becomes too lopsided, with no rotation bookkeeping. Persistent balanced trees let you keep every old version of a map cheaply. To go further, look up "red-black tree", "splay tree" and "scapegoat tree".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Why does a plain binary search tree need balancing?", options: ["Sorted input turns it into a chain, making operations O(n)", "It cannot store numbers", "It uses too much memory", "It has too many nodes"], answer: 0, why: "Each new value goes to the same end, so the tree becomes as tall as it has nodes." },
+  { q: "What does a rotation change?", options: ["The key type", "The values in the tree", "The shape, while keeping the in-order order the same", "The number of nodes"], answer: 2, why: "A rotation rearranges a few links, so the tree is still a valid search tree but shorter." },
+  { q: "In an AVL tree, when is a rotation needed?", options: ["When the tree has 100 nodes", "Only on delete", "After every insert", "When a node's balance factor reaches +2 or −2"], answer: 3, why: "Balance factors of −1, 0 and +1 are allowed. Anything beyond means one side is too tall." },
+  { q: "Which case needs a double rotation?", options: ["Right-right", "Left-right, a zig-zag", "An empty tree", "Left-left"], answer: 1, why: "A zig-zag must first be straightened into a line, then rotated." },
+  { q: "About how tall is an AVL tree with a million nodes, at most?", options: ["About 1,000", "About 500,000", "About 1,000,000", "About 30"], answer: 3, why: "Height is at most about 1.44 times log₂ of a million, which is under 30." },
+  { q: "Why use a balanced tree instead of a hash table?", options: ["It never needs resizing", "It is always faster at lookups", "It keeps keys in order, so it answers smallest, next larger and range questions", "It uses no memory"], answer: 2, why: "A hash table has no order to exploit, while a search tree keeps one." },
+]} />

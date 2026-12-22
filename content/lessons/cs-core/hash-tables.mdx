@@ -1,0 +1,183 @@
+## In one minute
+Imagine a coat check. You hand over your coat, and the clerk does a quick sum on your ticket number to decide which hook it goes on. When you come back, they do the same sum and walk straight to that hook. They never search the whole room. A <em>hash table</em> works just like that. You give it a key, such as a name, and a value to store. A <em>hash function</em> turns the key into a number, a bit of arithmetic picks a slot, and the value goes in that slot. To look it up later, you do the same sum and go directly there. That makes finding, adding and removing an item take about the same short time whether the table holds ten items or ten million. It is the idea behind Python's dict, JavaScript's objects and maps, and the database index.
+
+<HashTable title="A key goes to its slot by arithmetic" buckets={[["cat", "act"], [], ["dog"], [], ["fish"], ["bird"]]} hot={0} fly={{ label: "cat", to: 0 }} caption="The key cat is turned into a number, and the number into a bucket. The marker flies straight to bucket 0 without looking at the others." />
+
+## Why you should care
+- **It is the workhorse of everyday programming.** Counting words, looking up users by id, caching results, removing duplicates and grouping data all use a dictionary or a set.
+- **It turns slow searches into instant ones.** The two-sum problem, the duplicate check and the "have I seen this?" test all drop from quadratic to linear with a hash table.
+- **It shows how a good idea has limits.** Collisions, resizing and the worst case all come from one design.
+
+## How it works
+**A table of buckets.** A hash table is an array of slots called <em>buckets</em>. To store the pair (key, value), you need to decide which bucket gets it. Two steps do it.
+
+<Steps items={[{ title: "Hash", body: "A hash function turns the key into a whole number. The same key always gives the same number." }, { title: "Reduce", body: "Take that number mod the number of buckets, to get a bucket index from 0 up to the last." }, { title: "Store", body: "Put the key and value into that bucket." }, { title: "Look up", body: "Repeat the first two steps on the key and go straight to that bucket." }]} caption="The reduce step is the remainder operation from the modular arithmetic lesson." />
+
+**A toy hash function.** Real hash functions are cleverer, but for learning, use a simple one: add up the character codes of the letters. With 8 buckets, the bucket is that sum mod 8.
+
+<Table title="Hashing five words, with 8 buckets" columns={["Key", "Letters add up to", "Sum mod 8", "Bucket"]} rows={[["cat", "99 + 97 + 116 = 312", "312 mod 8 = 0", 0], ["dog", "100 + 111 + 103 = 314", "314 mod 8 = 2", 2], ["bird", "98 + 105 + 114 + 100 = 417", "417 mod 8 = 1", 1], ["act", "97 + 99 + 116 = 312", "312 mod 8 = 0", 0], ["fish", "102 + 105 + 115 + 104 = 426", "426 mod 8 = 2", 2]]} hot={[3, 4]} caption="Notice act lands in bucket 0 just like cat, because the letters add up to the same number. And fish shares bucket 2 with dog." />
+
+**Collisions.** What if two keys land in the same bucket? This is a <em>collision</em>, and it is unavoidable: there are far more possible keys than buckets. The simplest cure is <em>chaining</em>: each bucket holds a small list of everything that landed there. Watch the table fill.
+
+<Stepper title="Inserting five words" frames={[
+  { say: "An empty table with eight buckets.", table: { buckets: [[], [], [], [], [], [], [], []] } },
+  { say: "Insert cat. Hash 312, mod 8 is 0. It goes into bucket 0.", table: { buckets: [["cat"], [], [], [], [], [], [], []], hot: 0 } },
+  { say: "Insert dog. Hash 314, mod 8 is 2. Bucket 2.", table: { buckets: [["cat"], [], ["dog"], [], [], [], [], []], hot: 2 } },
+  { say: "Insert bird. Hash 417, mod 8 is 1. Bucket 1.", table: { buckets: [["cat"], ["bird"], ["dog"], [], [], [], [], []], hot: 1 } },
+  { say: "Insert act. Hash 312, mod 8 is 0, the same as cat. A collision. We add act to the chain in bucket 0, after cat.", table: { buckets: [["cat", "act"], ["bird"], ["dog"], [], [], [], [], []], hot: 0 } },
+  { say: "Insert fish. Hash 426, mod 8 is 2, shared with dog. Another collision, handled the same way.", table: { buckets: [["cat", "act"], ["bird"], ["dog", "fish"], [], [], [], [], []], hot: 2 } },
+]} />
+
+**Looking something up.** Hash the key, go to its bucket, and walk along the chain comparing keys until you find a match or reach the end. To look up act: hash gives 0, bucket 0 holds cat, then act. cat does not match, act does. Two comparisons, instead of searching all five words.
+
+<Compare left={{ title: "Lookup with a short chain", points: ["Most buckets hold 0 or 1 key", "Hash, jump, one comparison", "Effectively constant time"] }} right={{ title: "Lookup with a long chain", points: ["Many keys share one bucket", "Hash, jump, then walk the chain", "In the worst case every key is in one bucket, which is O(n)"] }} caption="Speed depends on keeping chains short." />
+
+**Keeping chains short: the load factor.** The <em>load factor</em> is the number of items divided by the number of buckets. At 5 items in 8 buckets, it is 0.625. The higher it climbs, the longer the chains. So when the table gets too full, typically at around 0.75, it grows: it makes a new table with twice the buckets and puts every item in again. That is expensive once in a while, and cheap on average, exactly the pattern from the amortized lesson.
+
+<Race title="Typical chain length as the table fills up" runners={[{ label: "load 0.25", value: 0.25 }, { label: "load 0.5", value: 0.5 }, { label: "load 0.75", value: 0.75 }, { label: "load 1.0", value: 1 }, { label: "load 2.0", value: 2 }, { label: "load 4.0", value: 4 }]} hot={2} unit="items per bucket" caption="The average chain length equals the load factor. Keeping the load below about 0.75 keeps lookups short." />
+
+<Stepper title="Resizing a table that is getting full" frames={[
+  { say: "A table with 4 buckets and 3 items. The load is 0.75, which is the limit.", table: { buckets: [["a"], ["b"], [], ["c"]] } },
+  { say: "We add a fourth item, d. The load would be 1.0, too crowded, so first the table grows: allocate 8 buckets.", table: { buckets: [[], [], [], [], [], [], [], []] } },
+  { say: "Every item is re-hashed with the new size, because index = hash mod 8 is different from mod 4. They spread out. Then d is added.", table: { buckets: [["a"], ["b"], [], ["c"], ["d"], [], [], []] } },
+]} />
+
+Notice every item has to be hashed again, since the bucket depends on the table size. That one resize costs O(n), but doubling means resizes get rarer, so adding stays O(1) amortized.
+
+**What makes a good hash function?** It must be fast, give the same answer for the same key every time, and spread keys evenly over the buckets. The toy sum-of-letters is poor: words with the same letters, like cat and act, always collide, and the sums bunch together. Real functions mix the bits thoroughly so that a small change to the key changes the hash a lot. The next lesson looks at this in detail.
+
+**Two rules for keys.** First, a key must be <em>hashable</em>: it must not change while it is in the table, or its hash would change and it would be lost. This is why Python lets you use strings, numbers and tuples as keys, but not lists. Second, two keys that are equal must have equal hashes. If they could differ, a lookup would go to the wrong bucket and miss.
+
+<Table title="Which Python values can be keys?" columns={["Value", "Hashable?", "Why"]} rows={[["\"cat\", 42, 3.5", "yes", "Cannot change"], ["(1, 2)", "yes, if its contents are", "A tuple cannot change"], ["[1, 2]", "no", "A list can change, so its hash would change"], ["{\"a\": 1}", "no", "A dictionary can change"], ["frozenset", "yes", "An unchangeable set"]]} hot={[2]} caption="Python raises TypeError: unhashable type if you try." />
+
+**What a hash table costs.**
+
+<Table title="Hash table operations" columns={["Operation", "Average", "Worst case", "Why the worst happens"]} rows={[["Insert", "O(1)", "O(n)", "Every key in one bucket, or a resize"], ["Look up", "O(1)", "O(n)", "Every key in one bucket"], ["Delete", "O(1)", "O(n)", "Every key in one bucket"], ["Go through every item", "O(n)", "O(n)", "Must visit them all"], ["Find the smallest key", "O(n)", "O(n)", "A hash table has no order to exploit"]]} hot={[1]} caption="Fast on average, with a bad day possible. A hash table is not the tool for ordered questions, like the smallest key. Use a tree for that." />
+
+**Another way to handle collisions.** Chaining keeps a list per bucket. <em>Open addressing</em> stores everything in the array itself: if the bucket is taken, it tries the next one, and the next, until it finds a free slot. Python's dict uses a form of open addressing.
+
+<Compare left={{ title: "Chaining", points: ["Each bucket holds a small list", "Simple to delete from", "Extra memory for list nodes", "Table can go above load 1"] }} right={{ title: "Open addressing", points: ["Everything lives in one array", "On a clash, probe the next slots", "Cache friendly, no extra nodes", "Must stay below load 1, and deletion needs care"] }} caption="Both give O(1) on average when the load is kept low." />
+
+**A set is a hash table with only keys.** A <em>set</em> stores keys without values, using the same machinery. That is why testing `x in some_set` is fast, and why removing duplicates with a set is so quick.
+
+<Callout kind="tip" title="Reach for a dict">Whenever you find yourself searching a list again and again for a key, stop. A dictionary or a set makes the search a single hash. Many slow loops turn fast with one change.</Callout>
+
+**Where hash tables are used.**
+
+<Table title="Hash tables at work" columns={["Use", "Key", "Value"]} rows={[["Counting words", "the word", "how many times"], ["A cache", "the question or input", "the stored answer"], ["Finding duplicates", "each item", "(only the key, in a set)"], ["Two-sum", "numbers seen so far", "their index"], ["An index in a database", "a column value", "the rows that hold it"], ["Variables in an interpreter", "the name", "its value"]]} hot={[0]} caption="A great many problems are 'count it, group it or look it up'." />
+
+## Common misconceptions
+**"A hash table is always O(1)."** It is O(1) on average, when the hash function spreads keys well and the load is kept low. A bad one makes it O(n).
+
+**"The hash table keeps keys in order."** Not by design. Python's dict happens to remember insertion order, but a hash table does not sort. Do not use it when you need the keys in sorted order.
+
+**"Two different keys can never hash to the same bucket."** They can, and they do. Collisions are normal, and every design must handle them.
+
+**"A hash is the same as encryption."** A hash function for tables is just fast arithmetic for spreading keys. Cryptographic hashes are a different, much slower tool with extra guarantees.
+
+## Try it yourself
+About 35 minutes with Python 3. It is entirely safe.
+
+1. Save this as `hash_table.py`:
+
+```python
+class HashTable:
+    def __init__(self, buckets=8):
+        self.buckets = [[] for _ in range(buckets)]
+        self.count = 0
+        self.max_load = 0.75
+
+    def _hash(self, key):
+        return sum(ord(ch) for ch in key)          # the toy hash
+
+    def _index(self, key):
+        return self._hash(key) % len(self.buckets)
+
+    def put(self, key, value):
+        chain = self.buckets[self._index(key)]
+        for pair in chain:
+            if pair[0] == key:
+                pair[1] = value                   # replace
+                return
+        chain.append([key, value])
+        self.count += 1
+        if self.count / len(self.buckets) > self.max_load:
+            self._grow()
+
+    def get(self, key, default=None):
+        for k, v in self.buckets[self._index(key)]:
+            if k == key:
+                return v
+        return default
+
+    def delete(self, key):
+        chain = self.buckets[self._index(key)]
+        for i, pair in enumerate(chain):
+            if pair[0] == key:
+                del chain[i]
+                self.count -= 1
+                return True
+        return False
+
+    def _grow(self):
+        old = [pair for chain in self.buckets for pair in chain]
+        self.buckets = [[] for _ in range(len(self.buckets) * 2)]
+        self.count = 0
+        for key, value in old:
+            self.put(key, value)
+
+    def show(self):
+        for i, chain in enumerate(self.buckets):
+            print(i, [k for k, _ in chain])
+
+table = HashTable(buckets=8)
+for word in ["cat", "dog", "bird", "act"]:
+    table.put(word, len(word))
+table.show()
+print("lookup act:", table.get("act"), "missing:", table.get("emu"))
+table.put("fish", 4)                 # 5 items in 8 buckets: load 0.625, no resize yet
+print("buckets after growth:", len(table.buckets))
+table.show()
+print(table.delete("dog"), table.delete("emu"))
+
+# Using Python's own dict for counting and for two-sum
+from collections import Counter
+print(Counter("the cat and the hat".split()))
+
+def two_sum(nums, target):
+    seen = {}                        # number -> index
+    for i, x in enumerate(nums):
+        if target - x in seen:
+            return seen[target - x], i
+        seen[x] = i
+    return None
+
+print(two_sum([2, 7, 11, 15], 9))
+
+# Not everything can be a key
+for key in [(1, 2), "cat", [1, 2]]:
+    try:
+        {key: 1}
+        print(repr(key), "ok")
+    except TypeError as error:
+        print(repr(key), "->", error)
+```
+
+2. Run `python hash_table.py`. After the four words the buckets should show `0 ['cat', 'act']`, `1 ['bird']`, `2 ['dog']`, then `lookup act: 3 missing: None`. Adding `fish` makes 5 items in 8 buckets, a load of 0.625, which is below the limit, so no resize happens yet: the printed size stays `buckets after growth: 8`. Then `True False`, then the word count, then `(0, 1)`, then a line for each of the three keys with the list failing with `unhashable type: 'list'`.
+3. Make it resize: add three more words, which takes the table to 7 items and a load of 0.875, and watch the bucket count double to 16 and the chains spread out. Print the table again.
+4. Predict, then check: with 8 buckets and the toy hash, which of `"tac"` and `"cta"` collide with `"cat"`? All of them, since the letters add up to the same sum.
+5. Replace `_hash` with a better one: `h = 0` then `h = h * 31 + ord(ch)` for each character. Compare how the same words spread over 8 buckets. Count the longest chain.
+6. Challenge: switch to open addressing. Store everything in one array, and on a clash try the next slot with wrap-around. Handle deletion by leaving a marker, not a hole.
+
+## Going further
+(General background, not from our sources.) Cuckoo hashing gives every key two possible slots and guarantees a worst-case lookup of two probes. Consistent hashing spreads keys over many servers so that adding a server moves only a small share of them. Python randomises the hash of strings in each run, so that an attacker cannot craft keys that all collide. Perfect hashing builds a table with no collisions for a fixed set of keys. To go further, look up "open addressing", "consistent hashing" and "universal hashing".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What are the two steps for finding a key's bucket?", options: ["Compare every key, then pick the largest", "Encrypt, then decrypt", "Sort, then search", "Hash the key to a number, then take it mod the number of buckets"], answer: 3, why: "The hash function makes a number, and the remainder puts it in range." },
+  { q: "What is a collision?", options: ["A full table", "A crash", "Two different keys landing in the same bucket", "A deleted key"], answer: 2, why: "There are more possible keys than buckets, so some must share." },
+  { q: "Why does a hash table resize when the load factor gets high?", options: ["To save memory", "To keep chains short, so lookups stay fast", "To sort the keys", "Because the hash changes"], answer: 1, why: "A higher load means longer chains, so the table grows and spreads the items out." },
+  { q: "Why can a Python list not be a dictionary key?", options: ["A list can change, so its hash would change and the key would be lost", "Lists have no length", "Lists are not ordered", "Lists are too big"], answer: 0, why: "A key must stay the same while it is in the table, so only unchangeable values are hashable." },
+  { q: "When can a hash table lookup become O(n)?", options: ["When the keys are strings", "When the table is empty", "Never", "When many keys land in the same bucket, such as with a bad hash function"], answer: 3, why: "If every key shares one bucket, a lookup has to walk the whole chain." },
+  { q: "Which task is a poor fit for a hash table?", options: ["Caching results", "Counting words", "Finding duplicates", "Finding the smallest key"], answer: 3, why: "A hash table keeps no order, so the smallest key means checking every one." },
+]} />

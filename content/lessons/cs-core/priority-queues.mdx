@@ -1,0 +1,197 @@
+## In one minute
+A normal queue is fair in the plainest way: first come, first served. But plenty of lines are not like that. An emergency room sees the most urgent patient first. An airport boards first class before economy. Your phone shows the most important notification at the top. A <em>priority queue</em> is a queue where each item carries a priority, and the item that leaves next is always the one with the best priority, no matter when it arrived. It promises only two things: you can add an item with a priority, and you can take out the best one. The usual way to build it is a heap, which makes both moves cost about log₂ n steps.
+
+<Compare left={{ title: "Ordinary queue", points: ["Leaves in arrival order", "First in, first out", "Add at the back, take from the front", "Fair, but blind to urgency"] }} right={{ title: "Priority queue", points: ["Leaves in priority order", "Best priority out first", "Add anywhere, take the best", "Arrival time only breaks ties"] }} caption="Same two verbs, add and take, with a different rule for who leaves." />
+
+## Why you should care
+- **It is how programs decide what to do next.** Schedulers, timers, game events and job systems all take the next most important thing.
+- **It powers famous algorithms.** Dijkstra's shortest path, Huffman compression and A* search all run on one.
+- **It is a classic interview tool.** Merging sorted lists, the top k items and the running median are priority queue problems.
+
+## How it works
+**The interface.** A priority queue is an idea, defined by what it does, not how. Its operations are add, take the best, and peek at the best. How it is built is a separate choice.
+
+<Table title="The operations" columns={["Operation", "Meaning", "With a heap"]} rows={[["push(item, priority)", "Add an item", "O(log n)"], ["pop()", "Remove and return the best item", "O(log n)"], ["peek()", "Look at the best without removing", "O(1)"], ["len()", "How many are waiting", "O(1)"]]} hot={[1]} caption="This is an abstract data type: the contract, not the building." />
+
+**Ways to build one.** You could keep a plain list and do the work yourself, but the cost lands somewhere.
+
+<Table title="Three ways to build a priority queue of n items" columns={["Method", "Push", "Pop the best", "The catch"]} rows={[["Unsorted list", "O(1): add at the end", "O(n): scan for the best", "Fast to add, slow to take"], ["Sorted list", "O(n): shift items to insert", "O(1): take from the end", "Slow to add, fast to take"], ["Heap", "O(log n)", "O(log n)", "Neither is ever slow"]]} hot={[2]} caption="A heap balances the work so both moves are cheap. This is why it is the default." />
+
+<Race title="Taking the best of 1,000,000 waiting items: steps in the worst case" runners={[{ label: "Unsorted list scan", value: 1000000, note: "look at every item" }, { label: "Heap pop", value: 20, note: "about log₂ of a million" }]} hot={1} unit="steps" caption="Both give the right answer. The heap does it in a handful of swaps." />
+
+**In Python.** The `heapq` module turns a list into a priority queue. It is a min-heap, so the item with the smallest value leaves first. Pairs `(priority, item)` compare by priority first, which makes the pattern natural.
+
+<Terminal title="heapq in four lines" lines={[{ text: "import heapq", kind: "cmd" }, { text: "q = []; heapq.heappush(q, (2, 'email')); heapq.heappush(q, (1, 'outage'))", kind: "cmd" }, { text: "heapq.heappop(q)", kind: "cmd" }, { text: "(1, 'outage')", kind: "ok" }]} caption="Lowest number means most urgent. For highest-first, store the negated priority." />
+
+**Three practical wrinkles.**
+
+<Table title="Things that go wrong, and fixes" columns={["Problem", "What happens", "Fix"]} rows={[["Ties in priority", "Python compares the second item next, and fails if items cannot be compared", "Add a counter as a tiebreaker: (priority, counter, item)"], ["Same priority, arrival order matters", "Heaps are not stable, so equal priorities may come out in any order", "The counter also keeps first come, first served among equals"], ["Changing a priority", "A plain heap cannot find an item to update it", "Lazy deletion: mark the old entry dead, push a new one, skip dead ones on pop"], ["Highest first", "heapq only gives the smallest", "Negate the priority"]]} hot={[2]} caption="The counter and lazy deletion are the two tricks every real priority queue code needs." />
+
+<Stepper title="Lazy deletion: raising an urgency" frames={[
+  { say: "A queue holds write report (priority 3), fix outage (1), reply email (2), and call client (1). Smaller number means more urgent.", cells: { values: ["outage 1", "client 1", "email 2", "report 3"], hot: [3] } },
+  { say: "Write report becomes critical: priority 0. We cannot reach into the heap to change it. Instead, mark the old entry as dead, shown here crossed out.", cells: { values: ["outage 1", "client 1", "email 2", "report 3 (dead)"], hot: [3], marks: { 3: "dead" } } },
+  { say: "Push a fresh entry, report at priority 0. It floats to the top.", cells: { values: ["report 0", "outage 1", "client 1", "email 2", "report 3 (dead)"], hot: [0] } },
+  { say: "Pop: report 0 comes out first. Later, when the dead entry reaches the top, pop quietly discards it and carries on.", cells: { values: ["outage 1", "client 1", "email 2", "report 3 (dead)"], hot: [0] } },
+]} />
+
+**Where priority queues shine.**
+
+<Table title="Classic uses" columns={["Use", "Priority is", "What the queue holds"]} rows={[["Task scheduling", "Urgency, or deadline", "Jobs waiting to run"], ["Event simulation", "Time of the event", "Events that will happen in future"], ["Dijkstra's shortest path", "Distance found so far", "Places to explore next"], ["Merging k sorted lists", "The next value of each list", "One entry per list"], ["Top k of a stream", "The value itself", "The best k seen so far"], ["Huffman compression", "How often a symbol occurs", "Partial trees to combine"], ["Running median", "Two heaps: lower half, upper half", "The middle of the data"]]} hot={[2]} caption="General background, not from our sources." />
+
+**Merging sorted lists.** Say you have three sorted lists, and want one sorted list. Keep a heap holding the front item of each list. Pop the smallest, then push the next item from the same list. The heap never holds more than one entry per list, so each step costs log k for k lists.
+
+<Stepper title="Merging 1 4 7, 2 5 8 and 3 6 9 10" frames={[
+  { say: "The heap holds the front of each list: 1, 2 and 3. Output so far: nothing.", cells: { values: [1, 2, 3], hot: [0] } },
+  { say: "Pop 1. It came from the first list, so push that list's next item, 4. Output: 1.", cells: { values: [2, 3, 4], hot: [0] } },
+  { say: "Pop 2, push 5 from the second list. Output: 1 2.", cells: { values: [3, 4, 5], hot: [0] } },
+  { say: "Pop 3, push 6 from the third list. Output: 1 2 3.", cells: { values: [4, 5, 6], hot: [0] } },
+  { say: "Keep going. Each pop writes the next value of the final list, always in order, with only three items in the heap. Final: 1 2 3 4 5 6 7 8 9 10.", cells: { values: [7, 8, 9], hot: [0] } },
+]} />
+
+**Dijkstra's shortest path, in one picture.** To find the shortest route from A to every place, keep a heap of places to explore, each tagged with the distance found so far. Pop the closest, update its neighbours, push any that got closer. With this little map, the heap does all the work.
+
+<Table title="Roads: A to B 4, A to C 1, C to B 2, C to D 7, B to D 1" columns={["Pop", "Distance", "What it does", "Pushed"]} rows={[["A", 0, "Start", "B at 4, C at 1"], ["C", 1, "Closest is C", "B at 3 (better), D at 8"], ["B", 3, "Route A, C, B", "D at 4 (better)"], ["B (old)", 4, "Stale: B already done at 3", "Skipped"], ["D", 4, "Shortest to D is 4", "None"], ["D (old)", 8, "Stale: D already done at 4", "Skipped"]]} hot={[1, 4]} caption="Stale entries are the lazy deletion trick again: old entries stay in the heap and are discarded when they surface. Result: A 0, B 3, C 1, D 4." />
+
+**A running median with two heaps.** A median is the middle value. Keep the lower half in a max-heap and the upper half in a min-heap. The middle is then at the top of one or both, in O(1), and each new number costs O(log n).
+
+<Stepper title="Running median of 5, 15, 1, 3" frames={[
+  { say: "Add 5. The lower half holds 5, the upper half is empty. Median: 5.", cells: { values: ["low: 5", "high: —"], hot: [0] } },
+  { say: "Add 15. It goes to the upper half. Two values: 5 and 15, so the median is their average: 10.", cells: { values: ["low: 5", "high: 15"], hot: [0, 1] } },
+  { say: "Add 1. It goes to the lower half, which now has 5 and 1. Three values, the middle is the top of the lower half: 5.", cells: { values: ["low: 5, 1", "high: 15"], hot: [0] } },
+  { say: "Add 3. Lower half: 5, 3, 1 is too big, so move 5 over. Lower: 3, 1. Upper: 5, 15. The median is the average of 3 and 5: 4.", cells: { values: ["low: 3, 1", "high: 5, 15"], hot: [0, 1] } },
+]} />
+
+## Common misconceptions
+**"A priority queue is always a heap."** A heap is the usual way, but a priority queue is only the contract. A sorted list or a balanced tree also fits it.
+
+**"Priority queues keep everything sorted."** Only the best item is guaranteed. The rest are in whatever order the heap leaves them.
+
+**"Equal priorities leave in arrival order."** Not unless you add a counter. A plain heap is not stable.
+
+**"A bigger number always means higher priority."** It depends on the convention. Python's heapq takes the smallest first, so a small number is more urgent.
+
+## Try it yourself
+About 35 minutes with Python 3. It is entirely safe.
+
+1. Save this as `priority_queue.py`:
+
+```python
+import heapq
+import itertools
+
+class PriorityQueue:
+    """Smallest priority first. Ties leave in arrival order. Priorities can change."""
+    def __init__(self):
+        self.heap = []
+        self.count = itertools.count()
+        self.entries = {}
+        self.DEAD = object()
+
+    def add(self, item, priority):
+        if item in self.entries:
+            self.remove(item)
+        entry = [priority, next(self.count), item]
+        self.entries[item] = entry
+        heapq.heappush(self.heap, entry)
+
+    def remove(self, item):
+        entry = self.entries.pop(item)
+        entry[2] = self.DEAD
+
+    def pop(self):
+        while self.heap:
+            priority, _, item = heapq.heappop(self.heap)
+            if item is not self.DEAD:
+                del self.entries[item]
+                return item, priority
+        raise KeyError("empty")
+
+q = PriorityQueue()
+for name, urgency in [("write report", 3), ("fix outage", 1), ("reply email", 2), ("call client", 1)]:
+    q.add(name, urgency)
+q.add("write report", 0)          # raise its urgency
+q.remove("reply email")
+print([q.pop() for _ in range(3)])
+
+# Merge sorted lists
+def merge(lists):
+    heap = [(lst[0], i, 0) for i, lst in enumerate(lists) if lst]
+    heapq.heapify(heap)
+    out = []
+    while heap:
+        value, i, j = heapq.heappop(heap)
+        out.append(value)
+        if j + 1 < len(lists[i]):
+            heapq.heappush(heap, (lists[i][j + 1], i, j + 1))
+    return out
+
+print(merge([[1, 4, 7], [2, 5, 8], [3, 6, 9, 10]]))
+
+# Dijkstra
+graph = {"A": {"B": 4, "C": 1}, "C": {"B": 2, "D": 7}, "B": {"D": 1}, "D": {}}
+
+def shortest(graph, start):
+    dist = {start: 0}
+    heap = [(0, start)]
+    pops = 0
+    while heap:
+        d, node = heapq.heappop(heap)
+        pops += 1
+        if d > dist.get(node, float("inf")):
+            continue                           # a stale entry
+        for neighbour, weight in graph[node].items():
+            new = d + weight
+            if new < dist.get(neighbour, float("inf")):
+                dist[neighbour] = new
+                heapq.heappush(heap, (new, neighbour))
+    return dist, pops
+
+print(shortest(graph, "A"))
+
+# Events in time order
+events = []
+for time, what in [(5, "bus arrives"), (2, "alarm"), (9, "lunch"), (2, "coffee")]:
+    heapq.heappush(events, (time, what))
+print([heapq.heappop(events) for _ in range(4)])
+
+# Running median with two heaps
+low, high, medians = [], [], []            # low is a max-heap (negated)
+for x in [5, 15, 1, 3]:
+    if not low or x <= -low[0]:
+        heapq.heappush(low, -x)
+    else:
+        heapq.heappush(high, x)
+    if len(low) > len(high) + 1:
+        heapq.heappush(high, -heapq.heappop(low))
+    elif len(high) > len(low):
+        heapq.heappush(low, -heapq.heappop(high))
+    medians.append(-low[0] if len(low) > len(high) else (-low[0] + high[0]) / 2)
+print(medians)
+
+# Why the counter matters
+tied = []
+heapq.heappush(tied, (1, {"a": 1}))
+try:
+    heapq.heappush(tied, (1, {"b": 2}))
+except TypeError as error:
+    print("TypeError:", error)
+```
+
+2. Run `python priority_queue.py`. You should see `[('write report', 0), ('fix outage', 1), ('call client', 1)]`, then `[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]`, then `({'A': 0, 'B': 3, 'C': 1, 'D': 4}, 6)`, then `[(2, 'alarm'), (2, 'coffee'), (5, 'bus arrives'), (9, 'lunch')]`, then `[5, 10.0, 5, 4.0]`, and last `TypeError: '<' not supported between instances of 'dict' and 'dict'`.
+3. Notice the Dijkstra count: 6 pops for 4 places, because two were stale entries, just like the table above.
+4. Predict, then check: in the event list, `alarm` and `coffee` are both at time 2. Which comes first? Alphabetical order, since the tuple compares the second item: alarm.
+5. Change the queue to leave the highest priority first, by negating on the way in and out.
+6. Challenge: use the two-heap median on 100,000 random numbers and check it against `statistics.median` of the data at the end.
+
+## Going further
+(General background, not from our sources.) A heap is not the only structure. A bucket queue is faster when priorities are small whole numbers, and a van Emde Boas tree goes faster still in theory. Fibonacci heaps make Dijkstra's priority changes cheaper on paper, though plain binary heaps usually win in practice. Operating systems use multi-level queues and aging, so low-priority jobs are not starved forever. To go further, look up "bucket queue", "starvation and aging" and "A* search".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a priority queue always give you next?", options: ["The oldest item", "The newest item", "The item with the best priority", "A random item"], answer: 2, why: "Arrival order only matters to break ties. Priority decides who leaves." },
+  { q: "Why is a heap a good way to build one?", options: ["Both push and pop cost O(log n), so neither is slow", "It uses no memory", "It needs no comparisons", "It keeps everything sorted"], answer: 0, why: "Lists make one side O(n). A heap makes both cheap." },
+  { q: "Why add a counter, as in (priority, counter, item)?", options: ["To speed up the heap", "To make a max-heap", "To count the items", "To break ties without comparing items, and keep arrival order among equals"], answer: 3, why: "Equal priorities would otherwise compare the items, which may fail, and the order would be arbitrary." },
+  { q: "How can you change an item's priority in a plain heap?", options: ["Rebuild the heap every time", "Edit it in place", "Mark the old entry dead and push a new one, skipping dead entries on pop", "It is impossible"], answer: 2, why: "This lazy deletion avoids searching the heap for the old entry." },
+  { q: "Which job uses a heap holding one entry per input list?", options: ["Reversing a list", "Merging k sorted lists", "Counting words", "Finding a duplicate"], answer: 1, why: "The heap always holds the front of each list, so the smallest is at the top." },
+  { q: "With Python's heapq, how do you get the largest item first?", options: ["Store negated priorities", "Sort descending", "It is not possible", "Use heapq.largest"], answer: 0, why: "heapq is a min-heap, so negating turns the largest into the smallest." },
+]} />

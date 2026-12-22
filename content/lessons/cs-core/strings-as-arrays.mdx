@@ -1,0 +1,177 @@
+## In one minute
+A word is a row of letters, and a row of letters is an array. Once you see a string as a numbered line of characters, you can reuse everything you know about arrays: read the third letter by its index, walk along it with a loop, work from both ends at once, or slide a small window across it. Strings also have a few quirks of their own. They usually cannot be changed in place, joining them in a careless loop is slow, and what looks like one character can hide several. This lesson shows the handful of patterns that handle most text problems, from checking palindromes to finding the longest stretch with no repeats.
+
+<Cells title="The string 'hello' as an array" values={["h", "e", "l", "l", "o"]} hot={[1]} marks={{ 0: "-5", 1: "-4", 2: "-3", 3: "-2", 4: "-1" }} caption="Index 1 holds e. The small tags below are negative indexes, which count from the end: -1 is the last letter. Python and a few other languages allow them." />
+
+## Why you should care
+- **Text is data.** Names, messages, log lines, web addresses and code are all strings, and most programs spend much of their time reading and building them.
+- **A small set of patterns solves most problems.** Two pointers, counting, a sliding window and substring search turn up again and again, in real code and in interviews.
+- **It pays to know the traps.** Immutability, off-by-one slices and invisible multi-part characters cause many real bugs.
+
+## How it works
+**Reading and slicing.** You read one character by its index, and a <em>slice</em> takes a run of them. A slice has a start, which is included, and an end, which is not. So `s[1:4]` takes positions 1, 2 and 3.
+
+<Stepper title="Slicing 'computer'" frames={[
+  { say: "The string is computer, eight characters, indexes 0 to 7.", cells: { values: ["c", "o", "m", "p", "u", "t", "e", "r"] } },
+  { say: "s[1:4] starts at index 1 and stops before index 4. It takes o, m, p.", cells: { values: ["c", "o", "m", "p", "u", "t", "e", "r"], hot: [1, 2, 3], dim: [0, 4, 5, 6, 7], marks: { 1: "start", 4: "stop" } } },
+  { say: "s[:3] leaves the start empty, which means from the beginning. It takes c, o, m.", cells: { values: ["c", "o", "m", "p", "u", "t", "e", "r"], hot: [0, 1, 2], dim: [3, 4, 5, 6, 7], marks: { 3: "stop" } } },
+  { say: "s[-3:] starts three from the end and runs to the end. It takes t, e, r.", cells: { values: ["c", "o", "m", "p", "u", "t", "e", "r"], hot: [5, 6, 7], dim: [0, 1, 2, 3, 4], marks: { 5: "start" } } },
+  { say: "s[::-1] steps backwards through the whole string. It gives retupmoc, the string reversed.", cells: { values: ["r", "e", "t", "u", "p", "m", "o", "c"], hot: [0, 1, 2, 3, 4, 5, 6, 7] } },
+]} />
+
+A slice makes a new string. It does not change the original, because strings in most languages are <em>immutable</em>: once made, the characters cannot be edited. To "change" one letter you build a new string.
+
+**Pattern 1: two pointers.** To check whether a word reads the same backwards, compare the first and last letters, then the second and second-last, moving inwards. Stop at the first mismatch.
+
+<Stepper title="Is racecar a palindrome?" frames={[
+  { say: "Put a pointer at each end.", cells: { values: ["r", "a", "c", "e", "c", "a", "r"], hot: [0, 6], marks: { 0: "left", 6: "right" } } },
+  { say: "r and r match. Move both pointers inwards.", cells: { values: ["r", "a", "c", "e", "c", "a", "r"], hot: [1, 5], dim: [0, 6], marks: { 1: "left", 5: "right" } } },
+  { say: "a and a match. Move in again.", cells: { values: ["r", "a", "c", "e", "c", "a", "r"], hot: [2, 4], dim: [0, 1, 5, 6], marks: { 2: "left", 4: "right" } } },
+  { say: "c and c match. The pointers reach the middle, e, which matches itself. Every pair matched, so it is a palindrome.", cells: { values: ["r", "a", "c", "e", "c", "a", "r"], hot: [3], dim: [0, 1, 2, 4, 5, 6], marks: { 3: "middle" } } },
+]} />
+
+It looks at each letter once, so it takes time proportional to the length, O(n), and needs no extra memory. Reversing the string and comparing is shorter to write but builds a second copy.
+
+**Pattern 2: counting letters.** To see whether two words are anagrams, such as listen and silent, count each letter. If every count matches, they use the same letters. A table of counts, indexed by the letter, is the tool.
+
+<Distribution title="Letter counts in 'banana'" bars={[{ label: "a", value: 3 }, { label: "b", value: 1 }, { label: "n", value: 2 }]} hot={[0]} caption="Three a's, one b, two n's. Two words are anagrams if their count tables are identical." />
+
+<Table title="Are listen and silent anagrams?" columns={["Letter", "e", "i", "l", "n", "s", "t"]} rows={[["listen", 1, 1, 1, 1, 1, 1], ["silent", 1, 1, 1, 1, 1, 1]]} hot={[0, 1]} caption="Every count agrees, so yes. For lowercase English, a plain array of 26 counters works, with position letter minus a. A dictionary handles any alphabet." />
+
+**Pattern 3: the sliding window.** To find the longest stretch of a string with no repeated letter, keep a <em>window</em> with a left end and a right end. Grow it to the right. When the new letter is already inside, shrink from the left until the repeat is gone. Track the longest it ever gets.
+
+<Stepper title="Longest stretch with no repeats in 'abcabcbb'" frames={[
+  { say: "The window is a, b, c: three different letters. The longest so far is 3.", cells: { values: ["a", "b", "c", "a", "b", "c", "b", "b"], hot: [0, 1, 2], marks: { 0: "left", 2: "right" } } },
+  { say: "The right end moves to the next a. An a is already inside, so move the left end past it. The window is now b, c, a. Still length 3.", cells: { values: ["a", "b", "c", "a", "b", "c", "b", "b"], hot: [1, 2, 3], dim: [0], marks: { 1: "left", 3: "right" } } },
+  { say: "Right end on b: shrink from the left again. The window is c, a, b.", cells: { values: ["a", "b", "c", "a", "b", "c", "b", "b"], hot: [2, 3, 4], dim: [0, 1], marks: { 2: "left", 4: "right" } } },
+  { say: "Right end on c: the window is a, b, c again.", cells: { values: ["a", "b", "c", "a", "b", "c", "b", "b"], hot: [3, 4, 5], dim: [0, 1, 2], marks: { 3: "left", 5: "right" } } },
+  { say: "Right end on b: the earlier b is inside, so the left end jumps past it. The window is just c, b. Length 2.", cells: { values: ["a", "b", "c", "a", "b", "c", "b", "b"], hot: [5, 6], dim: [0, 1, 2, 3, 4], marks: { 5: "left", 6: "right" } } },
+  { say: "The last b repeats at once, so the window shrinks to one letter. The best length ever seen was 3.", cells: { values: ["a", "b", "c", "a", "b", "c", "b", "b"], hot: [7], dim: [0, 1, 2, 3, 4, 5, 6], marks: { 7: "left and right" } } },
+]} />
+
+Each end of the window only ever moves forward, so each letter is added once and dropped once. The whole scan is O(n). The same idea solves "longest stretch with at most 2 different letters", "shortest piece containing certain letters" and many more.
+
+**Pattern 4: searching for a smaller string.** To find a pattern inside a text, line the pattern up at the start of the text, compare letter by letter, and on a mismatch slide it one place right. This is the plain method.
+
+<Stepper title="Find abd in abcabd" frames={[
+  { say: "Line up the pattern abd at the start of the text abcabd and compare.", cells: { values: ["a", "b", "c", "a", "b", "d"], hot: [0, 1, 2], marks: { 0: "a b d" } } },
+  { say: "a matches a, b matches b, but d does not match c. Mismatch, so slide the pattern one place right.", cells: { values: ["a", "b", "c", "a", "b", "d"], hot: [2], dim: [0, 1], marks: { 2: "c is not d" } } },
+  { say: "Now the pattern starts at index 1. b is not a, mismatch at once. Slide again. Index 2: c is not a. Slide again.", cells: { values: ["a", "b", "c", "a", "b", "d"], hot: [1, 2], marks: { 1: "try", 2: "try" } } },
+  { say: "The pattern starts at index 3. a, b, d all match. Found at index 3.", cells: { values: ["a", "b", "c", "a", "b", "d"], hot: [3, 4, 5], marks: { 3: "found" } } },
+]} />
+
+In the worst case this does up to n times m comparisons, for text length n and pattern length m. Smarter methods such as Knuth-Morris-Pratt reach O(n + m) by remembering what already matched. In practice you use the built-in `find` or `in`, which are well tuned.
+
+**Building strings.** Because strings cannot change, "adding a letter" makes a new string and copies the old letters. Do that inside a loop and the copying adds up.
+
+<Race title="Copies made building a 1,000 character string, one letter at a time" runners={[{ label: "s = s + ch, in a loop", value: 500500, note: "copies the whole string each time" }, { label: "collect, then join once", value: 1000, note: "one copy at the end" }]} hot={1} unit="characters copied" caption="General background, not from our sources. Python sometimes optimises the first form, but the join is safe everywhere." />
+
+The fix is the same in most languages: put the pieces in a list or a builder, and join them once at the end.
+
+**Comparing strings.** Strings are compared letter by letter using their character codes, which is called <em>lexicographic</em> order, like a dictionary. The first difference decides. One catch: capital letters have smaller codes than small ones, so uppercase sorts first.
+
+<Table title="How strings compare" columns={["Left", "Right", "Left is smaller?", "Why"]} rows={[["apple", "banana", "yes", "a comes before b"], ["apple", "apples", "yes", "A prefix is smaller than the longer word"], ["Zebra", "apple", "yes", "Capital letters have smaller codes than lowercase"], ["10", "9", "yes", "As text, 1 comes before 9. Compare numbers as numbers"]]} hot={[2, 3]} caption="For human-friendly sorting, convert case or use your language's locale-aware comparison." />
+
+**The Unicode catch.** Everything above treats one index as one character. As the strings lesson showed, that is only true for plain characters. An accented letter can be two code points, and an emoji can be several. A slice that cuts through the middle of one produces broken text. For ordinary English the patterns work as written. For anything else, check how your language counts.
+
+## Common misconceptions
+**"I can change a letter with s[0] = 'x'."** In Python, Java and JavaScript this is not allowed. Build a new string, or convert to a list of characters, edit that, and join it back.
+
+**"s[a:b] includes index b."** It stops just before b. The length of the slice is b minus a, which is why this convention is handy.
+
+**"Building a string with + in a loop is fine."** It can be quadratic. Collect pieces and join them.
+
+**"Comparing strings means comparing lengths."** It compares letter by letter. A longer string can sort before a shorter one.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `strings_demo.py`:
+
+```python
+from collections import Counter
+
+s = "computer"
+print(s[1:4], s[:3], s[-3:], s[::-1])
+
+# Pattern 1: two pointers
+def is_palindrome(text):
+    left, right = 0, len(text) - 1
+    while left < right:
+        if text[left] != text[right]:
+            return False
+        left += 1
+        right -= 1
+    return True
+
+print(is_palindrome("racecar"), is_palindrome("hello"))
+
+# Pattern 2: counting
+def is_anagram(a, b):
+    return Counter(a) == Counter(b)
+
+print(Counter("banana"))
+print(is_anagram("listen", "silent"), is_anagram("apple", "paple"), is_anagram("abc", "abd"))
+
+# Pattern 3: sliding window
+def longest_unique(text):
+    last_seen = {}
+    left = 0
+    best = 0
+    for right, ch in enumerate(text):
+        if ch in last_seen and last_seen[ch] >= left:
+            left = last_seen[ch] + 1
+        last_seen[ch] = right
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_unique("abcabcbb"), longest_unique("bbbbb"), longest_unique("pwwkew"))
+
+# Pattern 4: search by sliding the pattern
+def find(text, pattern):
+    comparisons = 0
+    for start in range(len(text) - len(pattern) + 1):
+        for k in range(len(pattern)):
+            comparisons += 1
+            if text[start + k] != pattern[k]:
+                break
+        else:
+            return start, comparisons
+    return -1, comparisons
+
+print(find("abcabd", "abd"))
+
+# Building strings
+pieces = []
+for i in range(5):
+    pieces.append(str(i))
+print("-".join(pieces))
+
+# Comparing
+print("apple" < "banana", "Zebra" < "apple", "10" < "9", 10 < 9)
+
+# Strings do not change in place
+try:
+    s[0] = "C"
+except TypeError as error:
+    print("TypeError:", error)
+```
+
+2. Run `python strings_demo.py`. You should see `omp com ter retupmoc`, then `True False`, then `Counter({'a': 3, 'n': 2, 'b': 1})`, then `True True False` (apple and paple use the same letters), then `3 1 3`, then `(3, 8)`, then `0-1-2-3-4`, then `True True True False`, and finally a `TypeError` saying `'str' object does not support item assignment`.
+3. In `find`, the second number is the number of letter comparisons made: 3 at the first alignment, 1 and 1 at the next two, then 3 at the match, 8 in all, for a 6-letter text and 3-letter pattern.
+4. Predict, then check: what does `longest_unique("pwwkew")` return, and which stretch is it? It returns 3, for `wke` (or `kew`).
+5. Make the search worse on purpose: `find("a" * 1000 + "b", "a" * 50 + "b")`. Count the comparisons. They grow with the text times the pattern, not the text alone.
+6. Challenge: write `compress("aaabccdddd")` that returns `a3b1c2d4`, using one pass and a list for the output. Then write the reverse.
+
+## Going further
+(General background, not from our sources.) Hashing helps search: the Rabin-Karp method compares a rolling number for each window instead of every letter. A trie stores many words so that shared beginnings are stored once, which powers autocomplete. Suffix arrays and suffix trees answer many substring questions fast after one build. Regular expressions describe patterns of text, and are compiled into small machines that scan the text in one pass. To go further, look up "KMP algorithm", "trie" and "edit distance".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does s[1:4] return for s = \"computer\"?", options: ["mpu", "comp", "omp", "ompu"], answer: 2, why: "A slice includes the start index and stops before the end, so it takes positions 1, 2 and 3." },
+  { q: "Why does the two-pointer palindrome check use no extra memory?", options: ["It does not look at every letter", "It compares letters from both ends in place, with just two indexes", "It sorts the string", "It stores the string reversed"], answer: 1, why: "Only two index variables are needed, so the extra space is constant." },
+  { q: "How can you check that two words are anagrams?", options: ["Compare how many times each letter appears", "Compare the first letters", "Reverse one of them", "Compare their lengths"], answer: 0, why: "Anagrams use exactly the same letters, so every letter count matches." },
+  { q: "Why is the sliding window approach O(n)?", options: ["It sorts first", "It uses a hash of the whole string", "It skips letters", "Each end only moves forward, so each letter is added once and removed once"], answer: 3, why: "Neither end ever moves back, so the total movement is at most 2n." },
+  { q: "What is a good way to build a long string from many pieces?", options: ["Recursion", "Add to it with + in a loop", "Collect the pieces in a list and join once", "Use a global variable"], answer: 2, why: "Strings are immutable, so repeated + copies the text over and over. A join copies once." },
+  { q: "Why does \"Zebra\" < \"apple\" give True in most languages?", options: ["Z is longer", "Uppercase letters have smaller character codes than lowercase", "Zebra is an animal", "It is a bug"], answer: 1, why: "Strings are compared by character codes, and capital letters come before small ones." },
+]} />

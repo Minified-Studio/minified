@@ -1,0 +1,119 @@
+## In one minute
+Things go wrong: a file is missing, a number is divided by zero, a network call times out, a user types letters where a number should be. A program that ignores this either gives wrong answers or crashes. There are two main ways to report a failure. A function can return a special value or code that the caller must check, or it can raise an <em>exception</em>, which stops normal flow and jumps to the nearest piece of code that agrees to handle it. In both cases the goal is the same: notice the problem, recover if you can, clean up, and fail clearly if you cannot.
+
+<Flow title="What happens when something fails" nodes={[{ label: "Fault", sub: "bad input, missing file" }, { label: "Raised", sub: "an exception is created" }, { label: "Unwinds", sub: "calls are abandoned one by one" }, { label: "Caught", sub: "a handler deals with it" }]} hot={2} caption="If nothing catches it, the program ends and prints a stack trace." />
+
+## Why you should care
+- **Real programs meet bad input daily.** Handling it gracefully is what separates something you can trust from a demo.
+- **Reading a stack trace is a core skill.** It tells you exactly where the failure happened and the path that led there.
+- **Clean-up matters.** A failure halfway through must not leave a file open, a lock held or a database half-written.
+
+## How it works
+**Kinds of mistakes.** Not every problem is the same, and each is found at a different time.
+
+<Table title="Three kinds of fault" columns={["Kind", "Found", "Example", "Typical result"]} rows={[["Syntax error", "before the program runs", "a missing bracket or colon", "The program will not start"], ["Runtime error", "while it runs", "dividing by zero, opening a missing file", "An exception, perhaps a crash"], ["Logic bug", "only by checking results", "using + where you meant -", "Runs happily and gives a wrong answer"]]} hot={[2]} caption="Exceptions deal with the second row. The third is the hardest because nothing complains." />
+
+**Return codes.** The older style, still common in C and Go, is for a function to return a value that says whether it worked. The caller has to look at it every time, and forgetting is easy. Because the result and the error share one return value, the convention is often awkward, such as returning −1 for failure from a function that could legitimately return −1.
+
+**Exceptions.** Most modern languages offer exceptions instead. A function that cannot do its job <em>raises</em> or <em>throws</em> one: an object that describes what went wrong. Normal execution stops at that point. The language then looks for a handler, and an unhandled exception ends the program.
+
+<Compare left={{ title: "Return codes", points: ["Failure is an ordinary value", "The caller must check every time", "Easy to forget, so errors pass silently", "Visible in the code at the call site"] }} right={{ title: "Exceptions", points: ["Failure jumps out of normal flow", "Unhandled means loud, not silent", "Handling can happen far from the cause", "Can hide where a function may fail"] }} caption="Neither is better everywhere. Languages choose, and good code follows the local style." />
+
+**Unwinding.** When an exception is raised, the language works up the call stack, abandoning each function in turn until it finds one with a handler. This is why the call stack from the earlier lesson matters. Step through it.
+
+<Stepper title="An exception unwinding" frames={[
+  { say: "main calls report, report calls average, and average divides by the length of an empty list.", stack: [{ name: "average([])", detail: "running" }, { name: "report()", detail: "waiting" }, { name: "main()", detail: "waiting, has a handler" }] },
+  { say: "Dividing by zero is impossible, so average raises ZeroDivisionError. Its own work stops at once. It has no handler.", stack: [{ name: "average([])", detail: "raised ZeroDivisionError" }, { name: "report()", detail: "waiting" }, { name: "main()", detail: "waiting, has a handler" }] },
+  { say: "average is abandoned and its frame is removed. The exception is now in report, which has no handler either.", stack: [{ name: "report()", detail: "exception passing through" }, { name: "main()", detail: "waiting, has a handler" }] },
+  { say: "report is abandoned too. main has a handler for this kind of error, so the exception stops here.", stack: [{ name: "main()", detail: "handler runs, program continues" }] },
+]} />
+
+**Reading a stack trace.** If nothing handles the exception, the program ends and prints a record of the calls it was in, most recent last. Read it from the bottom: the last line says what went wrong, and the lines above show how the program got there.
+
+<Terminal title="An unhandled error" lines={[{ text: "python report.py" }, { text: "Traceback (most recent call last):", kind: "out" }, { text: "  File \"report.py\", line 9, in <module>", kind: "out" }, { text: "    main()", kind: "out" }, { text: "  File \"report.py\", line 6, in main", kind: "out" }, { text: "    print(average([]))", kind: "out" }, { text: "  File \"report.py\", line 2, in average", kind: "out" }, { text: "    return sum(xs) / len(xs)", kind: "out" }, { text: "ZeroDivisionError: division by zero", kind: "ok" }]} caption="The last line is the cause. The line number above it is the place to look." />
+
+**Try, catch, finally.** Handling takes a few parts. The names differ between languages, but the shape is shared.
+
+<Steps items={[{ title: "try", body: "The code that might fail goes here." }, { title: "except (catch)", body: "Runs only if a matching error was raised, and handles it." }, { title: "else", body: "Runs only if nothing was raised. Some languages have no such block." }, { title: "finally", body: "Always runs, whether or not an error happened. For clean-up." }]} caption="Python names shown. Java and JavaScript have try, catch and finally." />
+
+<Table title="Which block runs" columns={["What happened", "try", "except", "else", "finally"]} rows={[["No error", "runs to the end", "skipped", "runs", "runs"], ["Matching error", "stops at the error", "runs", "skipped", "runs"], ["Error with no matching handler", "stops at the error", "skipped", "skipped", "runs, then the error continues up"]]} hot={[2]} caption="The finally block runs in every row, which is what makes it good for clean-up." />
+
+**Clean up reliably.** Resources such as open files, network connections and locks must be released even if something fails halfway. Two tools exist for this. A finally block always runs. A scoped form, such as `with` in Python, `using` in C# or try-with-resources in Java, closes the resource for you when the block ends, however it ends. Prefer the scoped form where it exists.
+
+**Choose your response.** Catching an error is not the same as fixing it. Decide what is sensible.
+
+<Table title="What to do with an error" columns={["Situation", "Sensible response"]} rows={[["The user typed bad input", "Say what was wrong and ask again"], ["A network request timed out", "Retry a few times, with a pause, then give up and report"], ["An optional file is missing", "Use a default and carry on"], ["A bug, such as a value that should be impossible", "Let it crash loudly, and log the details"], ["You cannot handle it here", "Do not catch it. Let it travel up to code that can"]]} hot={[3]} caption="Crashing is better than carrying on with corrupt data." />
+
+<Callout kind="warn" title="Do not swallow errors">A catch that does nothing, or a bare catch-everything such as `except:`, hides real bugs and even stops you pressing Ctrl+C. Catch the narrowest kind you can handle, and say what you did. If you cannot do anything useful, leave it alone.</Callout>
+
+**Make your own.** Programs usually define exception types for their own failures, so callers can tell them apart from system ones. A name such as `EmptyInputError` says more than a generic error, and a good message says what was expected and what was found.
+
+**Guard clauses and checks.** Some failures are better avoided than caught. Checking input at the top of a function and refusing bad values early keeps problems close to their cause. Some languages call this a precondition, and an assertion states a fact you believe must be true, so a bug stops the program at once instead of spreading.
+
+## Common misconceptions
+**"An exception means the program is broken."** Many are normal events, such as a missing file or a failed login. The code is fine if it handles them.
+
+**"Wrap everything in one big try."** Too broad a handler catches errors you did not expect and hides the real cause. Put try around the smallest piece that can fail.
+
+**"Catching an exception fixes the problem."** It only stops the unwinding. The work that failed is still not done, and the code must deal with that.
+
+**"Exceptions are slow, so avoid them."** Raising one costs more than a plain return, but only when it happens. A program that fails rarely does not notice, and clear code is worth far more.
+
+## Try it yourself
+About 25 minutes with Python 3. It is entirely safe.
+
+1. Save this as `errors.py`:
+
+```python
+def average(numbers):
+    return sum(numbers) / len(numbers)
+
+def read_score(text):
+    try:
+        value = int(text)
+    except ValueError:
+        print("not a number:", repr(text))
+        return None
+    else:
+        return value
+    finally:
+        print("checked", repr(text))
+
+print(read_score("42"))
+print(read_score("4x2"))
+
+class EmptyError(Exception):
+    pass
+
+def safe_average(numbers):
+    if not numbers:
+        raise EmptyError("need at least one number")
+    return average(numbers)
+
+try:
+    safe_average([])
+except EmptyError as e:
+    print("caught:", e)
+
+average([])   # nothing handles this one
+```
+
+2. Run `python errors.py`. You should see `checked '42'` then `42`, then `not a number: '4x2'`, `checked '4x2'` and `None`, then `caught: need at least one number`, and finally a traceback ending in `ZeroDivisionError`.
+3. Notice the order for `"42"`: `checked` prints before `42`. The finally block runs just before the function hands back its value.
+4. Predict, then check: remove the `except ValueError` block entirely and call `read_score("4x2")`. The error should escape, but `checked` still prints first.
+5. Read the traceback at the end. Find the file line that caused it and the call chain above it.
+6. Replace `except EmptyError` with a bare `except:` and add `average(None)` inside the try. The `TypeError` is now caught by a handler written for something else. Narrow handlers stop this.
+7. Challenge: write `parse_age(text)` that raises `ValueError` with a helpful message if the text is not a whole number between 0 and 150, then call it in a loop until the user enters a valid age.
+
+## Going further
+(General background, not from our sources.) Some languages, such as Rust and Go, avoid exceptions for ordinary failures and use values that carry either a result or an error, with the compiler or convention pushing you to check them. Distributed systems add other ideas: timeouts, retries with growing delays, and operations that can be safely repeated. To go further, look up "exception safety" for how code stays consistent after a failure, and read your language's guide to its standard exceptions.
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is the main weakness of return codes for errors?", options: ["They are slower than exceptions", "The caller must remember to check them, and forgetting passes the error along silently", "They cannot return numbers", "They only work in C"], answer: 1, why: "A return code is an ordinary value, so nothing forces the caller to look at it." },
+  { q: "What does unwinding mean?", options: ["Undoing file writes", "Abandoning function calls one by one up the stack until a handler is found", "Restarting the program", "Slowing the program down"], answer: 1, why: "The language walks up the call stack, removing frames, until it finds code that handles the exception." },
+  { q: "Where in a stack trace should you look first?", options: ["The first line", "The last line, which names the error and where it happened", "The middle", "It does not matter"], answer: 1, why: "In Python the most recent call is last, and the final line gives the type and message." },
+  { q: "When does a finally block run?", options: ["Only when there is an error", "Only when there is no error", "In every case, error or not", "Never automatically"], answer: 2, why: "Finally exists for clean-up that must happen however the block ends." },
+  { q: "Why is a bare catch-everything handler a bad habit?", options: ["It makes the code slower", "It hides unexpected errors and real bugs", "It is not allowed", "It uses more memory"], answer: 1, why: "It catches mistakes you did not plan for, so they pass unnoticed." },
+  { q: "A function receives a value that should be impossible, which means there is a bug. What is usually best?", options: ["Silently return zero", "Fail loudly and log the details", "Retry forever", "Hide the error from the user"], answer: 1, why: "Continuing with corrupt data causes worse trouble later. Stopping clearly makes the bug easy to find." },
+]} />

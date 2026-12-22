@@ -1,0 +1,170 @@
+## In one minute
+Picture a kitchen. You can keep the ingredients you use every day out on the counter, which takes up space but lets you cook fast. Or you can keep everything in the cupboard, which frees the counter but means a walk every time. Programs face the same choice between <em>time</em> (how long it takes) and <em>space</em> (how much memory it uses). Very often you can spend extra memory to remember something and so skip repeating work, or spend extra work to avoid holding on to memory. This is called a time-space trade-off, and recognising it is one of the most useful tricks in programming.
+
+<Seesaw title="The basic trade" left="Less memory" right="Less time" tilt={0} caption="Push one side down and the other tends to rise. The skill is deciding which side your problem can afford." />
+
+## Why you should care
+- **It is the most common way to speed code up.** A cache, an index, a lookup table and a hash set are all "remember it instead of working it out again".
+- **It is also how to fit big problems in small machines.** Streaming, compression and recomputing save memory at the cost of time.
+- **It teaches you to ask the right question.** Before optimising, ask which of the two you are short of.
+
+## How it works
+**The idea in one picture.** Fibonacci numbers show it clearly. The naive recursive version recomputes the same values again and again. If you store each answer the first time, you never repeat it.
+
+<LineChart title="Calls needed to compute fib(n)" xLabel="n" yLabel="function calls" hot={0} series={[{ name: "naive", points: [[0, 0], [5, 15], [10, 177], [15, 1973], [20, 21891], [25, 242785], [30, 2692537]] }, { name: "remembering", points: [[0, 0], [5, 6], [10, 11], [15, 16], [20, 21], [25, 26], [30, 31]] }]} caption="At n = 30 the naive version makes about 2.7 million calls. The version that stores its answers makes 31. The price is a table of 31 numbers." />
+
+That is the trade: a little memory, a huge saving in time. It is called <em>memoisation</em>.
+
+**Trade 1: remember what you computed.** Suppose a function is slow, and it will be called with the same inputs more than once. Keep a table of inputs and answers. The next call looks the answer up instead of working it out.
+
+<Steps items={[{ title: "Check the table", body: "Have we answered this input before?" }, { title: "If yes, return it", body: "No work. Just a lookup." }, { title: "If no, compute it", body: "Do the slow work once." }, { title: "Store the answer", body: "Spend memory so next time is free." }]} caption="The table is a cache. Python offers it ready-made as functools.lru_cache." />
+
+**Trade 2: precompute for fast questions.** Suppose you get an array of numbers and many questions of the form "what is the sum from position a to position b?". Each question, answered by adding, takes up to n steps. Instead, spend a little time up front building a running total, called a <em>prefix sum</em>. Then any range sum is a single subtraction.
+
+<Stepper title="Prefix sums: sum of positions 2 to 5" frames={[
+  { say: "We have eight numbers. Each question would mean adding up a range, which can be slow if there are many questions.", cells: { values: [3, 1, 4, 1, 5, 9, 2, 6], marks: { 0: "pos 0" } } },
+  { say: "Build the running total once. Entry k holds the sum of the first k numbers. It takes one pass and n + 1 extra numbers of memory.", cells: { values: [0, 3, 4, 8, 9, 14, 23, 25, 31], hot: [0], marks: { 0: "empty", 1: "3", 8: "all" } } },
+  { say: "Question: the sum of positions 2 to 5, which is 4 + 1 + 5 + 9. Look at the running total after position 5, which is entry 6. It holds 23.", cells: { values: [0, 3, 4, 8, 9, 14, 23, 25, 31], hot: [6], marks: { 6: "23" } } },
+  { say: "Subtract the running total before position 2, which is entry 2. It holds 4. The answer is 23 − 4 = 19. Two lookups and one subtraction, however long the range.", cells: { values: [0, 3, 4, 8, 9, 14, 23, 25, 31], hot: [2, 6], marks: { 2: "4", 6: "23" } } },
+]} />
+
+With q questions on n numbers, the slow way costs about n × q steps. The prefix way costs n to build plus q for the questions, at the price of n extra numbers of memory.
+
+**Trade 3: use a set to avoid searching.** Given a list of numbers and a target, are there two that add up to it? The simple way tries every pair, which for 1,000 numbers is almost half a million checks. Instead, go through the list once, and for each number ask a set "have I already seen the number I need?". That is one lookup per item.
+
+<Race title="Two numbers that add to a target, among 1,000" runners={[{ label: "Try every pair", value: 499500, note: "no extra memory" }, { label: "One pass with a set", value: 1000, note: "1,000 numbers stored" }]} hot={1} unit="steps" caption="A set of 1,000 numbers buys a roughly 500-fold cut in work." />
+
+<Compare left={{ title: "Every pair", points: ["No extra memory", "About n² ÷ 2 checks", "Fine for 20 items, hopeless for 100,000"] }} right={{ title: "One pass and a set", points: ["Memory for up to n items", "About n lookups", "The set is the trade"] }} caption="A hash set makes each lookup O(1) on average, which turns a double loop into a single one." />
+
+**Trade 4: a lookup table.** Some functions are slow but have few possible inputs. Count the 1-bits in a byte: you could loop over 8 bits each time, or build a table of the answers for all 256 possible bytes once.
+
+<Cells title="A tiny lookup table: 1-bits in the numbers 0 to 7" values={[0, 1, 1, 2, 1, 2, 2, 3]} hot={[7]} marks={{ 0: "0", 3: "3", 7: "7" }} caption="Entry 7 is 111 in binary, with three 1-bits. A real table has 256 entries, 256 bytes of memory, and makes the count a single array read." />
+
+Old games used tables of pre-worked sine values for the same reason: reading a number is cheaper than working one out.
+
+**The other direction: spend time to save memory.** Now flip it. Python's `range(1_000_000)` takes only a few dozen bytes, because it does not store its numbers. It works each one out when asked. A list of the same numbers stores a million of them.
+
+<Race title="Memory for a million numbers (bytes, Python 3.9 on one machine)" runners={[{ label: "list(range(1,000,000))", value: 8000056, note: "stores every number" }, { label: "range(1,000,000)", value: 48, note: "works them out on demand" }]} hot={1} unit="bytes" caption="General background, not from our sources. Exact figures depend on the Python version." />
+
+This is why you read a huge file line by line instead of loading it all, and why generators and streams exist: they produce one item at a time and forget it. The cost is that you cannot jump back or look at an item twice without recomputing it.
+
+**More trades in the wild.** Once you see the pattern, it is everywhere.
+
+<Table title="Space for time, and time for space" columns={["Technique", "Spends", "Saves", "Typical use"]} rows={[["Cache or memoisation", "memory for old answers", "repeated work", "web pages, function results, database queries"], ["Index or hash table", "memory for a lookup structure", "searching", "databases, dictionaries"], ["Prefix sums, precomputed tables", "memory and a build pass", "work per question", "range queries, games, graphics"], ["Compression", "CPU time to pack and unpack", "storage and bandwidth", "files, web traffic, video"], ["Streaming and generators", "the ability to look back", "memory", "huge files, endless sequences"], ["Recompute instead of store", "CPU time", "memory", "tiny devices, large intermediate results"]]} hot={[0]} caption="General background, not from our sources. Both directions are real. Pick the one that matches your shortage." />
+
+**A third axis: accuracy.** Sometimes you can trade both for a small chance of being wrong. A Bloom filter answers "have I seen this?" using far less memory than a set, but now and then says "yes" when the true answer is "no". It never misses a real "yes". That is useful when a mistake is cheap, such as skipping an unneeded disk read.
+
+**Memory is not free time.** More memory is not always faster. A big table may no longer fit in the CPU's cache, so every lookup goes to slow main memory. Sometimes recomputing a value beats fetching a distant copy. This is the cache and memory ladder from the CPU lesson at work.
+
+<Callout kind="warn" title="The hardest part of a cache: staleness">A stored answer is only good while the thing it came from stays the same. If the real data changes and the cache does not, you serve wrong answers. Deciding when to throw a cached value away is a famous source of bugs.</Callout>
+
+**How to choose.** Ask three questions.
+
+<Table title="A decision guide" columns={["Question", "If yes", "If no"]} rows={[["Will the same work repeat many times?", "Store the result: a cache or a table", "Do not bother. A cache that is never hit is wasted space"], ["Is memory your limit, such as a phone or a huge dataset?", "Stream, compress, or recompute", "Spend memory freely, within reason"], ["Is the stored data stable?", "Caching is safe", "Plan how to invalidate it, or avoid caching"]]} hot={[0]} caption="First measure which resource you are actually short of." />
+
+## Common misconceptions
+**"Faster always means more memory."** Often the opposite: a better algorithm can be faster and smaller. A trade-off exists only when you cannot improve both.
+
+**"Memory is cheap, so always cache."** Memory is cheap, but a cache that grows forever is a leak, and big caches slow down the cache hierarchy. Bound the size, and only cache what repeats.
+
+**"Precomputing is always a win."** If you build a table and only ask one question, you did extra work for nothing.
+
+**"Saving memory always costs time."** Not always. A compact structure that fits in cache can be faster than a big one that does not.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `tradeoffs.py`:
+
+```python
+import sys
+import time
+from functools import lru_cache
+
+# 1. Memoisation: count the calls
+calls = 0
+def slow_fib(n):
+    global calls
+    calls += 1
+    return n if n < 2 else slow_fib(n - 1) + slow_fib(n - 2)
+
+slow_fib(27)
+print("naive calls for fib(27):", calls)
+
+calls = 0
+@lru_cache(maxsize=None)
+def fast_fib(n):
+    global calls
+    calls += 1
+    return n if n < 2 else fast_fib(n - 1) + fast_fib(n - 2)
+
+fast_fib(27)
+print("remembering calls for fib(27):", calls)
+
+# 2. Prefix sums
+numbers = [3, 1, 4, 1, 5, 9, 2, 6]
+prefix = [0]
+for x in numbers:
+    prefix.append(prefix[-1] + x)
+print(prefix, "sum of positions 2..5 =", prefix[6] - prefix[2])
+
+# 3. Two numbers adding to a target: pairs versus a set
+def pairs(nums, target):
+    checks = 0
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            checks += 1
+            if nums[i] + nums[j] == target:
+                return checks
+    return checks
+
+def with_set(nums, target):
+    seen = set()
+    checks = 0
+    for x in nums:
+        checks += 1
+        if target - x in seen:
+            return checks
+        seen.add(x)
+    return checks
+
+nums = list(range(1000))
+print("every pair:", pairs(nums, 5000), "checks")
+print("with a set:", with_set(nums, 5000), "checks")
+
+# 4. Memory: list versus range
+print(sys.getsizeof(list(range(1_000_000))), "bytes for a list")
+print(sys.getsizeof(range(1_000_000)), "bytes for a range")
+
+# 5. Time: membership in a list versus a set
+big = list(range(20000))
+as_set = set(big)
+start = time.perf_counter()
+for x in range(0, 20000, 10):
+    x in big
+list_time = time.perf_counter() - start
+start = time.perf_counter()
+for x in range(0, 20000, 10):
+    x in as_set
+set_time = time.perf_counter() - start
+print("list is about", round(list_time / set_time), "times slower than the set")
+```
+
+2. Run `python tradeoffs.py`. You should see `naive calls for fib(27): 635621` and `remembering calls for fib(27): 28`, then `[0, 3, 4, 8, 9, 14, 23, 25, 31] sum of positions 2..5 = 19`, then `every pair: 499500 checks` and `with a set: 1000 checks`, then `8000056 bytes for a list` and `48 bytes for a range`. The last line, the list-versus-set ratio, changes every run and is usually in the hundreds or thousands.
+3. Predict, then check: a target of 5000 is impossible for numbers up to 999, since 999 + 998 is only 1997, so both searches run to the end. That is why `pairs` does the full 499,500 checks and `with_set` does 1,000.
+4. Remove `@lru_cache` and try `fast_fib(35)` with the cache off. Notice how long it takes, then put the cache back.
+5. Change `maxsize=None` to `maxsize=10` and rerun `fast_fib(27)`. The call count rises, because the cache now forgets. This is a memory limit trading back against time.
+6. Challenge: write `range_sum(prefix, a, b)` and use it to answer 100,000 random range queries on a list of 100,000 numbers. Time it against adding each range directly.
+
+## Going further
+(General background, not from our sources.) Dynamic programming is memoisation done as a table, and it is the standard way to solve many optimisation problems. Database indexes are the same idea at scale: extra stored structure, kept in step with the data, for fast queries. Space-time trade-offs also show up in theory, where some problems have a proven minimum for the product of time and memory. Cache-friendly code is about fitting the working set into the fast levels. To go further, look up "dynamic programming", "Bloom filter" and "LRU cache".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a time-space trade-off?", options: ["Making code both faster and smaller at once", "Using more memory to save time, or more time to save memory", "Buying a faster computer", "Deleting unused code"], answer: 1, why: "Often one resource can be spent to save the other. A cache spends memory to save time, and streaming spends time to save memory." },
+  { q: "What does memoisation do?", options: ["Stores a function's answers so repeated inputs are looked up instead of recomputed", "Makes a function run on several cores", "Deletes old variables", "Compresses the code"], answer: 0, why: "It spends memory on a table of past results, so each answer is computed only once." },
+  { q: "How does a prefix-sum array answer a range sum quickly?", options: ["It sorts the data", "It stores running totals, so a range sum is one subtraction", "It uses a larger CPU", "It skips some items"], answer: 1, why: "The sum from a to b is the running total up to b minus the running total before a." },
+  { q: "Why does range(1000000) use so little memory compared with a list?", options: ["It is compressed", "It does not store the numbers, it works each out when asked", "It holds fewer numbers", "Python ignores it"], answer: 1, why: "It trades the ability to look anywhere instantly for not storing anything." },
+  { q: "What is the main danger of a cache?", options: ["It makes programs slower always", "Stored answers can become stale when the real data changes", "It uses no memory", "It cannot be removed"], answer: 1, why: "A cached answer is only valid while its source is unchanged, and knowing when to discard it is the hard part." },
+  { q: "When is precomputing a table a bad idea?", options: ["When you will ask many questions", "When you will only ask one question, so the build costs more than it saves", "When the data is stable", "When the table is small"], answer: 1, why: "A table pays off only if the work it saves exceeds the work to build it." },
+]} />

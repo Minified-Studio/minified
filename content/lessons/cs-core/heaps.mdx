@@ -1,0 +1,175 @@
+## In one minute
+Picture a hospital emergency room. People do not get treated in the order they arrive. The most urgent patient is seen next, whoever came first. The nurse at the desk does not keep the whole waiting room sorted. They only need to know who is most urgent right now, and to find the next one after that patient leaves. A <em>heap</em> is a data structure built for exactly this job. It is a tree with one simple rule: every parent is at least as small as its children (a <em>min-heap</em>), so the smallest value always sits at the top, ready to grab. It does not keep everything sorted, which is why it is cheap to maintain: adding a value or removing the top takes about log₂ n steps, and looking at the top takes one.
+
+<Tree title="A min-heap: every parent is smaller than its children" root={{ v: 1, kids: [{ v: 3, kids: [{ v: 5 }, { v: 9 }] }, { v: 2, kids: [{ v: 8 }, null] }] }} hot={[1]} marks={{ 1: "smallest" }} caption="The smallest value, 1, is always at the root. Siblings are in no particular order: 3 and 2 can sit either way round. Only the parent-child rule matters." />
+
+## Why you should care
+- **It is the engine of priority queues.** Task schedulers, event simulations, Dijkstra's shortest path and "top k" problems all rely on a heap.
+- **It is cheaper than sorting.** If you only need the smallest, or the top few, a heap does less work than sorting everything.
+- **It is a tree stored in a plain array.** No pointers at all, which makes it compact and quick.
+
+## How it works
+**The heap rule.** A heap has two properties. Shape: it is a complete binary tree, every level full except possibly the last, which fills from the left. Order: in a min-heap each node is less than or equal to its children. (A max-heap flips the rule, with the largest on top.) The rule says nothing about left against right, only about parent against child.
+
+<Compare left={{ title: "A heap", points: ["Parent is at most its children", "Smallest is always at the root", "Siblings in any order", "Cheap to update"] }} right={{ title: "A binary search tree", points: ["Left subtree smaller, right larger", "Everything is in sorted position", "Needs balancing", "Finds any value, not only the smallest"] }} caption="A heap knows less than a search tree, and that is exactly why it is simpler and faster for its one job." />
+
+**Stored in an array.** Because the tree is complete, there are no gaps, so the whole heap fits in an array, level by level. The links are arithmetic: for the item at index i, the children are at 2i + 1 and 2i + 2, and the parent at (i − 1) ÷ 2, rounded down.
+
+<Cells title="The heap above, as an array" values={[1, 3, 2, 5, 9, 8]} hot={[0, 1, 3]} marks={{ 0: "root", 1: "i = 1", 3: "child of 1" }} caption="Index 1 holds 3. Its children are at 2 × 1 + 1 = 3 and 2 × 1 + 2 = 4, which hold 5 and 9, exactly as in the tree. Its parent is at index 0, which holds 1." />
+
+**Peeking is instant.** The smallest value is at index 0. Looking at it costs one step.
+
+**Pushing: add at the end, then float up.** To insert a value, put it in the next free place, the end of the array, so the shape stays complete. That may break the order rule, so compare with the parent and swap while it is smaller. This is called <em>sifting up</em>. It travels at most the height of the tree.
+
+<Tree title="The path a new value travels" root={{ v: 3, kids: [{ v: 5, kids: [{ v: 1 }, null] }, { v: 8 }] }} hot={[1, 5, 3]} walk={[1, 5, 3]} marks={{ 1: "new" }} caption="The new value starts at the bottom and floats up, one swap per level, for as long as it is smaller than its parent. At most the height of the tree: about log₂ n." />
+
+<Stepper title="Push 1 into the heap 3, 5, 8" frames={[
+  { say: "The heap holds 3, 5 and 8, with 3 at the top. We want to add 1.", tree: { root: { v: 3, kids: [{ v: 5 }, { v: 8 }] }, hot: [3] } },
+  { say: "Put 1 in the next free spot, the left child of 5. The shape is complete, but 1 is smaller than its parent, 5. The rule is broken.", tree: { root: { v: 3, kids: [{ v: 5, kids: [{ v: 1 }, null] }, { v: 8 }] }, hot: [1, 5] } },
+  { say: "Swap 1 with its parent 5. Now 1 sits above 5.", tree: { root: { v: 3, kids: [{ v: 1, kids: [{ v: 5 }, null] }, { v: 8 }] }, hot: [1, 3] } },
+  { say: "1 is still smaller than its new parent, 3. Swap again. Now 1 is at the root, which has no parent, so we stop.", tree: { root: { v: 1, kids: [{ v: 3, kids: [{ v: 5 }, null] }, { v: 8 }] }, hot: [1] } },
+]} />
+
+**Popping: take the top, move the last item up, then sink it.** To remove the smallest, take the root. Now there is a hole at the top. Move the last item in the array into the root, which keeps the shape complete. It is probably too big for the top, so swap it downward with its smaller child until the order is right. This is called <em>sifting down</em>. Swapping with the smaller child, not just any child, matters: it keeps the smaller one on top.
+
+<Stepper title="Pop the smallest from 1, 3, 2, 5, 9, 8" frames={[
+  { say: "The heap, with its smallest value, 1, at the root. We pop it.", tree: { root: { v: 1, kids: [{ v: 3, kids: [{ v: 5 }, { v: 9 }] }, { v: 2, kids: [{ v: 8 }, null] }] }, hot: [1] } },
+  { say: "Take out 1, to return. Move the last item, 8, up to the root. The shape is still complete, but 8 is too big to be on top.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 5 }, { v: 9 }] }, { v: 2 }] }, hot: [8] } },
+  { say: "Compare 8 with its children, 3 and 2. The smaller is 2. Swap 8 with 2.", tree: { root: { v: 2, kids: [{ v: 3, kids: [{ v: 5 }, { v: 9 }] }, { v: 8 }] }, hot: [2, 8] } },
+  { say: "8 has no children now. It is in place, and the heap rule holds again. The new smallest is 2.", tree: { root: { v: 2, kids: [{ v: 3, kids: [{ v: 5 }, { v: 9 }] }, { v: 8 }] }, hot: [2] } },
+]} />
+
+**Cost.** Both moves travel along one path at most the height of the tree. The tree is complete, so its height is always about log₂ n, no balancing needed.
+
+<Table title="Heap operations" columns={["Operation", "Cost", "How"]} rows={[["Peek at the smallest", "O(1)", "Read index 0"], ["Push", "O(log n)", "Add at the end, sift up"], ["Pop the smallest", "O(log n)", "Replace the root with the last, sift down"], ["Build from n items", "O(n)", "Heapify (below)"], ["Find an arbitrary value", "O(n)", "A heap has no search order"], ["Sorted order of everything", "O(n log n)", "Pop n times: heapsort"]]} hot={[1, 2]} caption="Fast for the one job it was made for, and weak at everything else." />
+
+**Building a heap in one go.** You could push n items one by one, costing O(n log n). A clever shortcut, <em>heapify</em>, does it in O(n): treat the array as a tree, then sift down each non-leaf node, from the last one back to the root. Most nodes are near the bottom and have short trips, so the total is small.
+
+<Stepper title="Heapify 9, 4, 7, 1, 8, 2" frames={[
+  { say: "Treat the array as a tree. It is not a heap yet: 9 is on top of smaller values.", tree: { root: { v: 9, kids: [{ v: 4, kids: [{ v: 1 }, { v: 8 }] }, { v: 7, kids: [{ v: 2 }, null] }] }, hot: [9] } },
+  { say: "Start at the last parent, 7. Its child 2 is smaller, so sift down: swap.", tree: { root: { v: 9, kids: [{ v: 4, kids: [{ v: 1 }, { v: 8 }] }, { v: 2, kids: [{ v: 7 }, null] }] }, hot: [2, 7] } },
+  { say: "Next parent back, 4. Its smaller child is 1. Swap.", tree: { root: { v: 9, kids: [{ v: 1, kids: [{ v: 4 }, { v: 8 }] }, { v: 2, kids: [{ v: 7 }, null] }] }, hot: [1, 4] } },
+  { say: "Finally the root, 9. Its smaller child is 1: swap. Then 9 is below 1, with children 4 and 8, and 4 is smaller: swap again.", tree: { root: { v: 1, kids: [{ v: 4, kids: [{ v: 9 }, { v: 8 }] }, { v: 2, kids: [{ v: 7 }, null] }] }, hot: [1, 4, 9] } },
+  { say: "A valid heap: 1, 4, 2, 9, 8, 7 as an array. Each parent is smaller than its children.", tree: { root: { v: 1, kids: [{ v: 4, kids: [{ v: 9 }, { v: 8 }] }, { v: 2, kids: [{ v: 7 }, null] }] }, hot: [1] } },
+]} />
+
+**Heapsort.** Build a heap, then pop the smallest over and over. The values come out in sorted order. It runs in O(n log n) and sorts in place when done on a max-heap in the array itself, but it is usually slower in practice than quicksort, because it jumps around memory.
+
+**The top k.** Suppose you want the 3 largest of a million numbers. You do not need to sort them all. Keep a small min-heap of size 3. For each number, if it beats the smallest in the heap, replace it. The heap never exceeds 3 items, so each step costs about log₂ 3, and the whole job is O(n log k).
+
+<Compare left={{ title: "Sort everything", points: ["Cost about n log n", "Orders a million numbers to find three", "Needs all the data at once"] }} right={{ title: "Keep a heap of size k", points: ["Cost about n log k", "Never holds more than k items", "Works on a stream you cannot store"] }} caption="For small k the heap is much cheaper, and it needs almost no memory." />
+
+**Min-heap or max-heap?** They are mirror images. Python's `heapq` is a min-heap only. To get a max-heap, store negated values, so the biggest becomes the smallest.
+
+<Table title="Which heap for which job?" columns={["You want", "Use", "Note"]} rows={[["The smallest next", "Min-heap", "Scheduling the earliest event"], ["The largest next", "Max-heap (negate in Python)", "Highest priority first"], ["The k largest seen so far", "Min-heap of size k", "The root is the weakest of the top k"], ["The k smallest seen so far", "Max-heap of size k", "The root is the weakest of the bottom k"]]} hot={[2]} caption="The surprise is the third row: to keep the largest, use a min-heap, so the boundary value is at the top." />
+
+## Common misconceptions
+**"A heap is a sorted array."** No. Only the parent-child rule holds. In the array 1, 3, 2, 5, 9, 8, the value 3 comes before 2.
+
+**"The second smallest is always the second item."** It is one of the root's children, but which one is not known without a look.
+
+**"A heap can search quickly."** It can only find the smallest quickly. Searching for any other value is O(n).
+
+**"A heap is the same as the memory heap."** The names are unrelated. One is a data structure, the other is a region of memory for dynamic allocation.
+
+## Try it yourself
+About 35 minutes with Python 3. It is entirely safe.
+
+1. Save this as `heaps_demo.py`:
+
+```python
+import heapq
+
+class MinHeap:
+    def __init__(self):
+        self.a = []
+
+    def push(self, x):
+        a = self.a
+        a.append(x)
+        i = len(a) - 1
+        while i > 0 and a[(i - 1) // 2] > a[i]:            # sift up
+            a[(i - 1) // 2], a[i] = a[i], a[(i - 1) // 2]
+            i = (i - 1) // 2
+
+    def pop(self):
+        a = self.a
+        top, last = a[0], a.pop()
+        if a:
+            a[0] = last
+            i, n = 0, len(a)
+            while True:                                     # sift down
+                left, right, smallest = 2 * i + 1, 2 * i + 2, i
+                if left < n and a[left] < a[smallest]:
+                    smallest = left
+                if right < n and a[right] < a[smallest]:
+                    smallest = right
+                if smallest == i:
+                    break
+                a[i], a[smallest] = a[smallest], a[i]
+                i = smallest
+        return top
+
+heap = MinHeap()
+for x in (5, 3, 8, 1, 9, 2):
+    heap.push(x)
+    print("after pushing", x, "->", heap.a)
+
+print("popped:", [heap.pop() for _ in range(6)])
+
+# Python's built-in heap
+data = [9, 4, 7, 1, 8, 2]
+heapq.heapify(data)
+print("heapify:", data)
+
+# A max-heap by negating
+big = []
+for x in (4, 10, 7):
+    heapq.heappush(big, -x)
+print("largest:", -heapq.heappop(big))
+
+# Top 3 of a stream, keeping a heap of size 3
+def top_k(stream, k):
+    heap = []
+    for x in stream:
+        if len(heap) < k:
+            heapq.heappush(heap, x)
+        elif x > heap[0]:
+            heapq.heapreplace(heap, x)
+    return sorted(heap, reverse=True)
+
+print("top 3:", top_k([4, 91, 7, 56, 23, 88, 5, 12], 3))
+
+# Heapsort
+def heapsort(items):
+    h = list(items)
+    heapq.heapify(h)
+    return [heapq.heappop(h) for _ in range(len(h))]
+
+print(heapsort([7, 2, 9, 4, 1, 8, 3]))
+
+# A task list ordered by urgency, then name
+tasks = []
+for urgency, name in [(3, "write report"), (1, "fix outage"), (2, "reply email"), (1, "call client")]:
+    heapq.heappush(tasks, (urgency, name))
+print([heapq.heappop(tasks) for _ in range(4)])
+```
+
+2. Run `python heaps_demo.py`. You should see one line per push, such as `after pushing 5 -> [5]`, with the arrays `[5]`, `[3, 5]`, `[3, 5, 8]`, `[1, 3, 8, 5]`, `[1, 3, 8, 5, 9]`, `[1, 3, 2, 5, 9, 8]`. Then `popped: [1, 2, 3, 5, 8, 9]`, then `heapify: [1, 4, 2, 9, 8, 7]`, then `largest: 10`, then `top 3: [91, 88, 56]`, then `[1, 2, 3, 4, 7, 8, 9]`, then the tasks in order: `[(1, 'call client'), (1, 'fix outage'), (2, 'reply email'), (3, 'write report')]`.
+3. Compare the array after the fourth push with the stepper. The value 1 floats up two levels, ending at index 0.
+4. Predict, then check: in the task list, two tasks have urgency 1. Which comes out first? The tuple compares the second item next, so "call client" before "fix outage", alphabetically.
+5. Add a `peek` method and a `__len__`, then use the class for the top 3 job.
+6. Challenge: write `sift_down` on its own and build your own `heapify` with it. Count the swaps for 1,000 random values, and compare with the number needed by 1,000 pushes.
+
+## Going further
+(General background, not from our sources.) Binary heaps are the simplest. Pairing heaps, Fibonacci heaps and binomial heaps allow faster merging or cheaper priority changes, which helps shortest-path algorithms in theory. A d-ary heap has d children per node, trading shallower trees for more comparisons per level, which can be faster in practice. The median of a stream can be tracked with two heaps, a max-heap for the lower half and a min-heap for the upper half. To go further, look up "d-ary heap", "running median" and "Fibonacci heap".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Where is the smallest value in a min-heap?", options: ["In the middle", "It depends on the insert order", "At the root", "At the last leaf"], answer: 2, why: "The heap rule makes every parent at most its children, so the minimum must be at the top." },
+  { q: "How do you push a new value onto a heap?", options: ["Add it at the end, then swap upward while it is smaller than its parent", "Sort the whole array", "Add it to the leftmost leaf only if it is the smallest", "Insert it at the root"], answer: 0, why: "Adding at the end keeps the shape complete, and sifting up restores the order." },
+  { q: "When popping the smallest, what moves into the root first?", options: ["The second smallest", "The right child", "The smallest leaf", "The last item in the array"], answer: 3, why: "Taking the last item keeps the tree complete, and it is then sifted down into place." },
+  { q: "Where is the left child of the item at index i in the array layout?", options: ["2i", "2i + 1", "i ÷ 2", "i + 1"], answer: 1, why: "Children are at 2i + 1 and 2i + 2, and the parent at (i − 1) ÷ 2." },
+  { q: "To find the 3 largest of a huge stream, which heap should you keep?", options: ["No heap", "A max-heap of everything", "A min-heap of size 3", "A sorted list"], answer: 2, why: "The root of the min-heap is the weakest of the current top 3, so it is the one a better value replaces." },
+  { q: "Is a heap fast at finding an arbitrary value?", options: ["Yes, O(log n)", "No, it takes O(n)", "Yes, if sorted", "Yes, O(1)"], answer: 1, why: "A heap only orders parents against children, so it gives no help for searching." },
+]} />

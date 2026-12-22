@@ -1,0 +1,109 @@
+## In one minute
+A computer stores only numbers, so text works by agreement: each character is given a number, and the number is stored as bytes. <em>Unicode</em> is the agreement that gives every character in nearly every writing system a number, called a code point. An <em>encoding</em>, almost always UTF-8, says how a code point becomes bytes. Most string bugs come from mixing up three different things: the characters a person sees, the code points behind them, and the bytes that are stored.
+
+<Flow title="From what you see to what is stored" nodes={[{ label: "Character", sub: "what you see, such as €" }, { label: "Code point", sub: "its number, U+20AC" }, { label: "Bytes", sub: "E2 82 AC in UTF-8" }]} hot={2} caption="Unicode handles the first step. An encoding such as UTF-8 handles the second." />
+
+## Why you should care
+- **Garbled text.** The strange `Ã©` you sometimes see where `é` should be is one step in this chain going wrong.
+- **Wrong lengths.** The length of a string can mean characters, code points or bytes, and they are not always equal. Limits in databases and APIs usually count bytes.
+- **Comparison and search.** Two strings that look identical can differ underneath, and sorting rules change by language.
+
+## How it works
+**The old way: one byte, one character.** ASCII, standardised in 1963, gave 128 characters a number from 0 to 127: English letters, digits, punctuation and some control codes. Everything fits in 7 bits. Other languages were handled by dozens of incompatible extensions, each reusing the numbers 128 to 255 differently, so a file written on one system could look broken on another.
+
+<Table title="A small slice of ASCII" columns={["Character", "Number", "Binary"]} rows={[["A", 65, "01000001"], ["B", 66, "01000010"], ["a", 97, "01100001"], ["0", 48, "00110000"], ["space", 32, "00100000"], ["newline", 10, "00001010"]]} hot={[0, 2]} caption="Capital and small letters differ by exactly 32, which is a single bit." />
+
+**Unicode: one number for every character.** Unicode started in 1991 and now lists more than a hundred thousand characters, covering scripts, symbols and emoji. Each gets a <em>code point</em>, written as U+ followed by hex digits, such as U+0041 for A, U+00E9 for é, U+20AC for € and U+1F600 for 😀. The first 128 match ASCII exactly.
+
+<Timeline title="How text got standardised" events={[{ when: "1963", what: "ASCII fixes 128 characters" }, { when: "1980s", what: "Many incompatible 8-bit extensions for other languages" }, { when: "1991", what: "Unicode 1.0 gives characters one shared numbering" }, { when: "1992", what: "UTF-8 is designed, keeping ASCII files valid unchanged" }]} caption="Dates are general background, not from our sources." />
+
+**UTF-8: a variable number of bytes.** A code point is just a number, so something has to say how to write it in bytes. UTF-8 uses one byte for ASCII and two, three or four for everything else. The first bits of each byte say which kind it is.
+
+<Table title="How UTF-8 packs a code point" columns={["Code points", "Bytes", "Byte pattern"]} rows={[["U+0000 to U+007F", 1, "0xxxxxxx"], ["U+0080 to U+07FF", 2, "110xxxxx 10xxxxxx"], ["U+0800 to U+FFFF", 3, "1110xxxx 10xxxxxx 10xxxxxx"], ["U+10000 to U+10FFFF", 4, "11110xxx 10xxxxxx 10xxxxxx 10xxxxxx"]]} hot={[2]} caption="The x bits carry the code point's number. The leading bits make the format self-describing." />
+
+Watch the euro sign, U+20AC, being packed into three bytes.
+
+<Stepper title="Encoding € in UTF-8" frames={[
+  { say: "The code point U+20AC is the number 8364. In 16 bits that is 0010 0000 1010 1100.", cells: { values: ["0010", "0000", "1010", "1100"], hot: [0, 1, 2, 3], marks: { 0: "bits", 1: "", 2: "", 3: "" } } },
+  { say: "It falls in the three-byte range, so the pattern is 1110xxxx 10xxxxxx 10xxxxxx. That has room for 4 + 6 + 6 = 16 bits.", cells: { values: ["1110xxxx", "10xxxxxx", "10xxxxxx"], hot: [0, 1, 2], marks: { 0: "byte 1", 1: "byte 2", 2: "byte 3" } } },
+  { say: "Split the 16 bits as 4, 6 and 6: 0010, 000010, 101100. Drop each group into the x positions.", cells: { values: ["11100010", "10000010", "10101100"], hot: [0, 1, 2], marks: { 0: "byte 1", 1: "byte 2", 2: "byte 3" } } },
+  { say: "In hex the three bytes are E2 82 AC. That is how € is stored in a UTF-8 file.", cells: { values: ["E2", "82", "AC"], hot: [0, 1, 2], marks: { 0: "byte 1", 1: "byte 2", 2: "byte 3" } } },
+]} />
+
+Here is the string `Hé€😀` as stored. Four characters take ten bytes.
+
+<Cells title="Hé€😀 in UTF-8, byte by byte" values={["48", "C3", "A9", "E2", "82", "AC", "F0", "9F", "98", "80"]} hot={[0]} marks={{ 0: "H", 1: "é", 3: "€", 6: "😀" }} caption="Each mark sits under the first byte of its character. é takes two bytes, € three and the emoji four." />
+
+<Bars title="Bytes per character in UTF-8" bars={[{ label: "A", value: 1 }, { label: "é", value: 2 }, { label: "€", value: 3 }, { label: "😀", value: 4 }]} unit="bytes" hot={0} caption="English text costs one byte per character. Most other scripts cost more." />
+
+A byte that starts with `10` is always a continuation, so a program can find the start of a character from anywhere in the data. Another property: ASCII text is already valid UTF-8, which is a large part of why it won. Today the great majority of web pages use it.
+
+**Counting length.** What does "length" mean? It depends on the language, so be specific.
+
+<Table title="Four ways to count the same text" columns={["String", "Bytes in UTF-8", "Code points", "What a reader sees"]} rows={[["hello", 5, 5, "5 characters"], ["café", 5, 4, "4 characters"], ["e + combining accent", 3, 2, "1 character, é"], ["😀", 4, 1, "1 character"]]} hot={[2]} caption="The third row is the dangerous one: two code points that display as one letter." />
+
+That third row shows that a visible letter can be built from more than one code point. A <em>combining accent</em> is its own code point that attaches to the one before it. Many emoji work the same way, with a family emoji built from several people joined by invisible glue characters. What a reader calls one character is called a <em>grapheme cluster</em>.
+
+<Compare left={{ title: "Precomposed é", points: ["One code point: U+00E9", "Two bytes in UTF-8", "Usually what keyboards produce"] }} right={{ title: "Decomposed é", points: ["Two code points: e then U+0301", "Three bytes in UTF-8", "Looks the same on screen"] }} caption="Equal to the eye, different underneath. Normalisation converts one form into the other." />
+
+**Comparing and searching.** Two strings that look the same may not be equal, as the example shows. Before comparing text from different sources, convert both to the same form. The standard choice is called NFC, which uses the precomposed forms where they exist. Upper and lower case also vary by language: in German, `ß` becomes `SS` in capitals, so one character can turn into two. For case-insensitive comparison, use your language's case-folding function, not a lowercase conversion.
+
+**Strings in memory.** Many languages, including Python, Java and JavaScript, make strings <em>immutable</em>: you cannot change a string in place, only create a new one. Building a long string by adding to it in a loop copies the text each time, which gets slow. Collect the pieces in a list and join them once at the end. C strings are different: a sequence of bytes ending in a zero byte, a design that makes finding the length slow and running off the end easy.
+
+<Callout kind="warn" title="Text is never just bytes">Always know which encoding you are reading. Reading UTF-8 bytes as if they were an old 8-bit encoding is exactly what produces the garbled `Ã©`. When writing a file or sending data, say the encoding out loud.</Callout>
+
+## Common misconceptions
+**"A string is a list of characters."** It is a list of code points at best, and what you see as a character may be several. Indexing into the middle of a UTF-8 byte string can cut a character in half.
+
+**"Unicode is an encoding."** Unicode is the numbering. UTF-8, UTF-16 and UTF-32 are three encodings of it. Calling UTF-8 "Unicode" blurs the idea.
+
+**"ASCII and UTF-8 are different things."** Pure ASCII text is already valid UTF-8, byte for byte. That is why switching to it broke so little.
+
+**"Uppercasing and lowercasing are inverses."** Not always. Some characters change length or have no one-to-one partner, so the round trip may not give you the original.
+
+## Try it yourself
+About 25 minutes with Python 3. It is entirely safe.
+
+1. Save this as `text.py`:
+
+```python
+import unicodedata
+
+for s in ["A", "é", "€", "😀"]:
+    data = s.encode("utf-8")
+    print(s, "U+%04X" % ord(s), data.hex(" "), len(data), "bytes")
+
+print()
+a = "caf\u00e9"        # é as one code point
+b = "cafe\u0301"       # e plus a combining accent
+print(a, b, a == b)
+print(len(a), len(b))
+na = unicodedata.normalize("NFC", a)
+nb = unicodedata.normalize("NFC", b)
+print(na == nb)
+
+print()
+raw = "é".encode("utf-8")
+print(raw.decode("latin-1"))   # wrong decoding: mojibake
+print(raw.decode("utf-8"))     # right decoding
+```
+
+2. Run `python text.py`. You should see `€ U+20AC e2 82 ac 3 bytes` in the output, and then `False`, then `4 5`, then `True`. The two `café` lines look the same but compare unequal until they are normalised.
+3. Look at the last two lines. The first is the garbled version, `Ã©`, from reading UTF-8 bytes with the wrong encoding.
+4. Predict first: how many bytes is `"naïve"`? Check with `len("naïve".encode("utf-8"))`. It is 6.
+5. Reverse a string with a combining accent: `print("cafe\u0301"[::-1])`. The accent now attaches to the wrong letter or nothing at all. This is why naive reversing breaks on real text.
+6. Try `print("😀".encode("utf-16-le").hex(" "))`. It is four bytes, written as two 16-bit units called a surrogate pair. This is why JavaScript says `"😀".length` is 2.
+7. Challenge: write `utf8_len(first_byte)` that returns 1, 2, 3 or 4 from the leading bits of a byte, using the table above.
+
+## Going further
+(General background, not from our sources.) The Unicode standard also covers text direction for right-to-left scripts, sorting rules per language and the line-break rules that decide where a paragraph may wrap. UTF-16 is used inside Windows, Java and JavaScript, and it is why those languages count some characters as two. The standard way to count visible characters is the grapheme cluster rules in Unicode Annex 29, which most languages offer through a library rather than the built-in length. To go further, read "The Absolute Minimum Every Software Developer Must Know About Unicode" and inspect a file with `xxd` or `hexdump`.
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a code point?", options: ["A byte in a file", "The number Unicode assigns to a character", "A position in a string", "A kind of font"], answer: 1, why: "Unicode gives every character a number, written like U+20AC." },
+  { q: "What is the difference between Unicode and UTF-8?", options: ["They are the same", "Unicode numbers the characters and UTF-8 says how the numbers are written as bytes", "UTF-8 numbers them and Unicode stores them", "UTF-8 is only for emoji"], answer: 1, why: "Unicode is the list of characters and numbers. UTF-8 is one encoding of those numbers." },
+  { q: "How many bytes does € take in UTF-8?", options: ["1", "2", "3", "4"], answer: 2, why: "U+20AC falls in the three-byte range: E2 82 AC." },
+  { q: "Why is plain ASCII text already valid UTF-8?", options: ["The first 128 code points use one byte with the same values as ASCII", "UTF-8 ignores ASCII", "ASCII uses more bytes", "It needs conversion first"], answer: 0, why: "UTF-8 uses a single byte for code points 0 to 127, matching ASCII exactly." },
+  { q: "Two strings both look like café but are not equal. What is the likely reason?", options: ["One uses a precomposed é and the other uses e plus a combining accent", "The computer is broken", "One is uppercase", "They are different languages"], answer: 0, why: "They hold different code points that render identically. Normalising both makes them match." },
+  { q: "What produces text such as Ã© where é was meant?", options: ["The file is corrupt", "UTF-8 bytes were decoded as an old 8-bit encoding", "The font is missing", "The string is immutable"], answer: 1, why: "The bytes C3 A9 are read as two separate characters instead of one two-byte UTF-8 character." },
+]} />

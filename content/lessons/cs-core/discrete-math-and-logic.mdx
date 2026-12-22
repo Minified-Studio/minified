@@ -1,0 +1,115 @@
+## In one minute
+Discrete maths is the maths of things you can count one by one: statements, sets, whole numbers, graphs. Logic is its backbone. A <em>statement</em> is a claim that is either true or false. You combine statements with AND, OR and NOT, and with <em>implication</em>, the if-then. You use <em>quantifiers</em> to say "for every" or "there exists". And you convince yourself a claim is true with a <em>proof</em>, or show it false with a single counterexample. These are the same tools you use every time you write an `if`, a loop condition or a test.
+
+<Flow title="From claims to certainty" nodes={[{ label: "Statement", sub: "true or false" }, { label: "Connectives", sub: "and, or, not, if-then" }, { label: "Quantifiers", sub: "for all, there exists" }, { label: "Proof", sub: "why it must hold" }]} hot={3} caption="Each step builds on the one before it." />
+
+## Why you should care
+- **Correct conditions.** Most `if` bugs are logic slips: a wrong negation, a mixed-up AND and OR, a misread if-then.
+- **Tests and specifications.** "For every input, the output is sorted" is a quantified statement. Knowing how to read one tells you what a test must show.
+- **Reasoning about code.** Why a loop works, or why an algorithm is correct, is a proof.
+
+## How it works
+**Statements.** "7 is prime" is a statement. "x > 3" is not one yet, because its truth depends on x. Once x has a value it becomes true or false. "Close the door" is not a statement at all. In code, a Boolean expression is a statement about the program's values.
+
+**Connectives.** You met AND, OR and NOT as gates. The same operations join statements. A fourth, the <em>implication</em> p → q, reads "if p then q".
+
+<Table title="Truth table for implication" columns={["p", "q", "p → q", "Why"]} rows={[["true", "true", "true", "The promise was kept"], ["true", "false", "false", "The promise was broken"], ["false", "true", "true", "Nothing was promised"], ["false", "false", "true", "Nothing was promised"]]} hot={[1]} caption="p → q is false only when p is true and q is false. It is the same as (not p) or q." />
+
+The odd rows are the two with a false p. "If it rains, I will bring an umbrella" is not broken on a dry day, whether or not you carry one. When the condition is false, the promise is called <em>vacuously</em> true. This is why a claim such as "every element of an empty list is positive" is true.
+
+**Related statements.** From "if p then q" you can build three others. Only one is always equivalent to the original.
+
+<Table title="Four statements from one" columns={["Name", "Form", "Example: if it is a square, it is a rectangle", "Same as the original?"]} rows={[["Original", "p → q", "If a shape is a square, it is a rectangle", "yes"], ["Converse", "q → p", "If a shape is a rectangle, it is a square", "no"], ["Inverse", "not p → not q", "If a shape is not a square, it is not a rectangle", "no"], ["Contrapositive", "not q → not p", "If a shape is not a rectangle, it is not a square", "yes"]]} hot={[3]} caption="Confusing a statement with its converse is one of the most common reasoning mistakes." />
+
+The contrapositive is useful when the direct route is hard: prove "not q implies not p" instead and you have proved the original.
+
+**De Morgan's laws.** Negating a combination flips AND to OR and OR to AND, and negates each part. These laws matter every time you tidy a condition.
+
+<Compare left={{ title: "not (A and B)", points: ["is the same as (not A) or (not B)", "It fails if either one fails", "if not (age >= 18 and has_id)", "is the same as age < 18 or not has_id"] }} right={{ title: "not (A or B)", points: ["is the same as (not A) and (not B)", "It fails only if both fail", "if not (is_admin or is_owner)", "is the same as not is_admin and not is_owner"] }} caption="Break the bar, change the sign." />
+
+<Callout kind="warn" title="The most common bug">Negating `a and b` as `not a and not b` is wrong. That says both are false, but the real negation only needs one to be false. Apply De Morgan's laws, or write out the truth table.</Callout>
+
+**Quantifiers.** A statement about a whole collection uses a quantifier.
+
+<Table title="Quantifiers in maths and in code" columns={["Phrase", "Symbol", "Python", "Meaning"]} rows={[["for all x", "∀", "all(p(x) for x in xs)", "True for every item. True for an empty list"], ["there exists x", "∃", "any(p(x) for x in xs)", "True for at least one item. False for an empty list"], ["not for all", "¬∀", "not all(...)", "Some item fails"], ["none", "¬∃", "not any(...)", "No item satisfies it"]]} hot={[0, 1]} caption="Negating a quantifier swaps it: not-for-all means there exists a failure, and not-there-exists means for all it fails." />
+
+That swap gives a practical rule: "not every test passed" means "some test failed", which is why a single failing case is enough to refute a claim.
+
+**Proving a claim.** A proof is an argument that leaves no room for doubt. A few shapes cover most of what you will meet.
+
+<Steps items={[{ title: "Direct", body: "Start from what is given and reach the claim step by step." }, { title: "Contrapositive", body: "Prove not q implies not p, which is the same statement." }, { title: "Contradiction", body: "Assume the claim is false and show that leads to nonsense." }, { title: "Counterexample", body: "To disprove a for-all claim, one example where it fails is enough." }]} caption="Induction, which proves claims about every whole number, has its own lesson." />
+
+A famous contradiction: assume there is a largest prime. Multiply all primes up to it and add one. That number leaves remainder 1 when divided by any prime in the list, so it is either a new prime or has a prime factor not in the list. Either way the list was incomplete, so there is no largest prime.
+
+**One counterexample is enough.** The formula n² + n + 41 gives a prime for n = 0, 1, 2 and on up to 39. A tempting conclusion is that it always does. At n = 40 it gives 1681, which is 41 times 41. Forty successes prove nothing, and one failure proves the claim false.
+
+<Table title="n² + n + 41 for some values of n" columns={["n", "Result", "Prime?"]} rows={[[0, 41, "yes"], [1, 43, "yes"], [10, 151, "yes"], [39, 1601, "yes"], [40, 1681, "no, it is 41 × 41"]]} hot={[4]} caption="Every example agreed until the last one." />
+
+**Necessary and sufficient.** "p is sufficient for q" means p → q: having p guarantees q. "p is necessary for q" means q → p: you cannot have q without p. Having a key is necessary to open a lock, but it is not sufficient if the lock is jammed. "If and only if", written ↔, means both directions hold.
+
+## Common misconceptions
+**"If p then q means q causes p."** Implication is about truth, not cause. And it points one way: q → p is a different statement.
+
+**"A false condition makes the whole if-then false."** The opposite: it makes it true, vacuously. Only a true condition with a false conclusion breaks it.
+
+**"Testing many cases proves a claim."** It supports it. Only a proof covers every case. A single failing test, though, does settle that the claim is false.
+
+**"OR in English means exactly one."** Maths and code use inclusive OR, true when either or both hold. If you mean exactly one, that is XOR.
+
+## Try it yourself
+About 25 minutes with Python 3. It is entirely safe.
+
+1. Save this as `logic.py`:
+
+```python
+from itertools import product
+
+def implies(p, q):
+    return (not p) or q
+
+print("p      q      p->q")
+for p, q in product([True, False], repeat=2):
+    print(f"{str(p):6} {str(q):6} {implies(p, q)}")
+
+# De Morgan: check every combination
+for a, b in product([True, False], repeat=2):
+    assert (not (a and b)) == ((not a) or (not b))
+    assert (not (a or b)) == ((not a) and (not b))
+print("De Morgan holds in all 4 cases")
+
+# Contrapositive is equivalent, converse is not
+for p, q in product([True, False], repeat=2):
+    assert implies(p, q) == implies(not q, not p)
+converse_differs = [(p, q) for p, q in product([True, False], repeat=2)
+                    if implies(p, q) != implies(q, p)]
+print("converse differs at:", converse_differs)
+
+# Quantifiers on an empty list
+print(all(x > 0 for x in []), any(x > 0 for x in []))
+
+# Counterexample search
+def is_prime(n):
+    return n > 1 and all(n % d for d in range(2, int(n ** 0.5) + 1))
+
+bad = next(n for n in range(100) if not is_prime(n * n + n + 41))
+print("first n where n*n + n + 41 is not prime:", bad, "->", bad * bad + bad + 41)
+```
+
+2. Run `python logic.py`. You should see the four-row table, then `De Morgan holds in all 4 cases`, then `converse differs at: [(True, False), (False, True)]`, then `True False`, then `first n where n*n + n + 41 is not prime: 40 -> 1681`.
+3. Look at the `True False` line. All of nothing is true, and any of nothing is false. That is the vacuous truth from earlier.
+4. Predict, then check: write `not (a and b)` wrongly as `(not a) and (not b)` and run the assert. It fails for a = True, b = False.
+5. Add a function `xor(a, b)` and check that it equals `a != b` for all four cases.
+6. Challenge: use `itertools.product` to test whether `implies(p, implies(q, r))` is equal to `implies(p and q, r)` over all eight combinations. It is, and that fact is the basis of currying in functional programming.
+
+## Going further
+(General background, not from our sources.) Propositional logic, which covers statements joined by connectives, is the world of SAT solvers: programs that decide whether a big formula can be made true, and which are used in hardware verification and package managers. Predicate logic, with quantifiers, is the base of database query languages and formal specification tools. To go further, look up "truth table", "SAT solver", "proof by induction" and the Curry-Howard idea that proofs and programs are closely related.
+
+## Check yourself
+<Quiz questions={[
+  { q: "When is p → q false?", options: ["When p is false", "When p is true and q is false", "When q is true", "When both are false"], answer: 1, why: "The only way to break an if-then is a true condition with a false conclusion." },
+  { q: "Which statement is equivalent to p → q?", options: ["p and q", "q → p", "not p → not q", "not q → not p"], answer: 3, why: "The contrapositive always has the same truth value as the original. The converse and inverse do not." },
+  { q: "What is not (A or B) equal to?", options: ["A and B", "A or not B", "not A or not B", "not A and not B"], answer: 3, why: "De Morgan: negating an OR gives an AND of the negations." },
+  { q: "What does all(x > 0 for x in []) return?", options: ["True", "An error", "None", "False"], answer: 0, why: "A for-all claim over an empty collection is vacuously true." },
+  { q: "How do you disprove the claim every prime is odd?", options: ["Check many odd primes", "Give one counterexample: 2", "Prove it is hard", "You cannot disprove it"], answer: 1, why: "One case where the for-all claim fails is enough, and 2 is an even prime." },
+  { q: "Which is the right negation of every test passed?", options: ["all tests passed twice", "no test passed", "some test failed", "every test failed"], answer: 2, why: "Negating a for-all gives a there-exists: at least one test failed." },
+]} />

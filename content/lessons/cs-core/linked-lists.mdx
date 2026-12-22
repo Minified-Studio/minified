@@ -1,0 +1,200 @@
+## In one minute
+Imagine a scavenger hunt. Each clue tells you where the next clue is hidden, and you can only find clue 5 by following clues 1, 2, 3 and 4 in order. A <em>linked list</em> works the same way. Each item, called a <em>node</em>, holds a value and a pointer to the next node, and the nodes can be anywhere in memory. Because nodes are joined by pointers and not by sitting side by side, you can add or remove one by changing a pointer or two, with no shuffling of everything else. The price is that you cannot jump to the middle: to reach item 5 you must walk past items 1 to 4. It is the opposite trade to an array, and seeing both side by side is the point of this lesson.
+
+<LinkedList title="A linked list of four numbers" items={[12, 7, 30, 4]} marks={{ 0: "head" }} walk caption="Each box holds a value and a pointer, drawn as an arrow, to the next box. The marker walks from the head, following the arrows. The last pointer goes nowhere: null." />
+
+## Why you should care
+- **It is the cleanest way to learn pointers.** Everything about references, null and aliasing from the pointers lesson becomes concrete here.
+- **Other structures use it.** Hash table buckets, queues, stacks, graph adjacency lists and the undo history in many editors can be linked lists.
+- **It is a staple of interviews.** Reversing a list, finding a cycle and merging two lists test whether you really understand pointers.
+
+## How it works
+**A node and a head.** A node has two fields: the value, and a pointer called `next`. The list itself is only a pointer to the first node, called the <em>head</em>. Everything else is reached by following `next`. A pointer with nothing to point at holds <em>null</em> (`None` in Python), and marks the end.
+
+<Memory title="Nodes scattered in memory, joined by pointers" slots={[{ addr: "2040", name: "node A", value: "12" }, { addr: "2100", name: "node C", value: "30" }, { addr: "2160", name: "node B", value: "7" }, { addr: "2220", name: "node D", value: "4" }]} arrows={[[0, 2], [2, 1], [1, 3]]} hot={[0]} caption="The nodes are not next to each other. A at 2040 points to B at 2160, which points to C at 2100, which points to D. The order is set by the pointers, not by the addresses." />
+
+**Walking the list.** To visit every item, start at the head and keep moving to `next` until you reach null. There is no index and no arithmetic.
+
+<Stepper title="Walking the list, looking for 30" frames={[
+  { say: "Start with a pointer, here called current, at the head.", list: { items: [12, 7, 30, 4], hot: [0], marks: { 0: "current" } } },
+  { say: "Is 12 equal to 30? No. Move current to the next node.", list: { items: [12, 7, 30, 4], hot: [1], marks: { 1: "current" } } },
+  { say: "Is 7 equal to 30? No. Move on.", list: { items: [12, 7, 30, 4], hot: [2], marks: { 2: "current" } } },
+  { say: "Is 30 equal to 30? Yes. Found it after three looks. If we had run off the end, current would be null and we would know it is missing.", list: { items: [12, 7, 30, 4], hot: [2], marks: { 2: "found" } } },
+]} />
+
+That walk takes up to n steps, so searching and reading by position are O(n), where an array gave O(1).
+
+**Adding at the front.** To add a new node at the head, make it point at the old head, then make the head point at it. Two pointer changes, whatever the length of the list.
+
+<Stepper title="Add 5 at the front" frames={[
+  { say: "The list is 12, 7, 30. We want 5 at the front.", list: { items: [12, 7, 30], marks: { 0: "head" } } },
+  { say: "Create a new node holding 5. It is not linked in yet.", list: { items: [5, 12, 7, 30], hot: [0], marks: { 0: "new", 1: "head" } } },
+  { say: "Point the new node's next at the old head, 12. The new node now leads into the list.", list: { items: [5, 12, 7, 30], hot: [0, 1], marks: { 0: "new", 1: "old head" } } },
+  { say: "Finally, move head to the new node. Done: two pointer changes, no matter how long the list is.", list: { items: [5, 12, 7, 30], hot: [0], marks: { 0: "head" } } },
+]} />
+
+**Inserting and removing in the middle.** If you already hold a pointer to the node before the spot, inserting is just rewiring. Insert 9 after 7: point 9's next at what 7 pointed to, then point 7's next at 9. The order of the two steps matters.
+
+<Stepper title="Insert 9 after 7" frames={[
+  { say: "We hold a pointer to the node 7, and want 9 to go right after it.", list: { items: [12, 7, 30, 4], hot: [1], marks: { 0: "head", 1: "prev" } } },
+  { say: "Make the new node, 9. Point its next at 30, which 7 currently points to. Now both 7 and 9 point to 30, and nothing is lost.", list: { items: [12, 7, 9, 30, 4], hot: [2], marks: { 1: "prev", 2: "new" } } },
+  { say: "Now point 7's next at 9. The chain is 12, 7, 9, 30, 4, and no items moved.", list: { items: [12, 7, 9, 30, 4], hot: [1, 2], marks: { 1: "prev", 2: "new" } } },
+]} />
+
+<Callout kind="warn" title="Wire the new node first">If you first set 7's next to 9, you lose the only pointer to 30, and the rest of the list is gone. Always point the new node at the old next before changing the old pointer.</Callout>
+
+Removing is the reverse: point the node before at the node after, skipping the one you want gone. Once nothing points to it, it can be freed (or collected, in languages with a garbage collector).
+
+<Stepper title="Remove 7" frames={[
+  { say: "We hold a pointer to the node before 7, which is 12. We want to remove 7.", list: { items: [12, 7, 30, 4], hot: [0], marks: { 0: "prev", 1: "remove" } } },
+  { say: "Point 12's next past 7, straight at 30. The node 7 is now skipped.", list: { items: [12, 30, 4], hot: [0, 1], marks: { 0: "prev", 1: "30" } } },
+]} />
+
+Notice what these operations needed: a pointer to the node <em>before</em>. Finding that node means walking, which is O(n). Once you hold it, the change itself is O(1). A <em>doubly linked list</em>, where each node also points back to the previous one, lets you remove a node you already hold without walking.
+
+**Arrays and linked lists, side by side.**
+
+<Table title="Which is cheaper?" columns={["Operation", "Array", "Linked list"]} rows={[["Read item i", "O(1)", "O(n): walk i steps"], ["Search for a value", "O(n)", "O(n)"], ["Insert at the front", "O(n): shift all", "O(1)"], ["Insert at the end", "O(1) amortized", "O(n), or O(1) if you keep a tail pointer"], ["Insert after a node you hold", "O(n): shift the rest", "O(1)"], ["Remove a node you hold", "O(n): close the gap", "O(1) if doubly linked"], ["Memory per item", "just the value", "the value plus a pointer"], ["Cache friendliness", "excellent, neighbours together", "poor, nodes scattered"]]} hot={[2, 4]} caption="Linked lists win at changing the shape. Arrays win at reading and at everything the cache likes." />
+
+<Compare left={{ title: "Array", points: ["Items side by side", "Jump to any index at once", "Inserting means shifting", "Fast in real hardware because of the cache"] }} right={{ title: "Linked list", points: ["Items anywhere, joined by pointers", "Must walk to reach an item", "Inserting means rewiring", "Slower in practice because nodes are scattered"] }} caption="In real programs arrays win far more often than the textbook costs suggest, because of the cache." />
+
+That last row matters. On modern hardware, walking a linked list means chasing pointers to scattered places, and each hop can be a cache miss. An array of the same items is often many times faster to scan, even where the textbook says they cost the same. Reach for a linked list when you really need cheap rewiring, not by default.
+
+**A classic: reversing a list.** To reverse in place, walk once and flip each pointer to point backwards. You need three pointers: `prev`, `current` and `next`, because flipping a pointer would otherwise lose the rest of the list.
+
+<Stepper title="Reverse 1, 2, 3, 4" frames={[
+  { say: "Start with prev as null, and current at the head. Before flipping anything, remember the next node.", list: { items: [1, 2, 3, 4], hot: [0], marks: { 0: "current" } } },
+  { say: "Flip: make 1 point back at prev, which is null. Then move prev and current one step forward.", list: { items: [1, 2, 3, 4], hot: [0, 1], marks: { 0: "prev", 1: "current" } } },
+  { say: "Flip 2 to point back at 1. Move on. The reversed part grows behind us.", list: { items: [1, 2, 3, 4], hot: [1, 2], marks: { 1: "prev", 2: "current" } } },
+  { say: "Flip 3 to point at 2. One more to go.", list: { items: [1, 2, 3, 4], hot: [2, 3], marks: { 2: "prev", 3: "current" } } },
+  { say: "Flip 4 to point at 3. Current runs off the end, so prev, which is 4, is the new head. The list reads 4, 3, 2, 1.", list: { items: [4, 3, 2, 1], hot: [0], marks: { 0: "new head" } } },
+]} />
+
+It visits each node once and uses a few pointers, so it is O(n) time and O(1) extra space.
+
+**Finding a loop.** What if a bug makes the last node point back into the list? A walk would then never reach null and would run for ever. A clever trick finds it with two pointers: a slow one moving one step at a time and a fast one moving two. On a straight list the fast one falls off the end. On a looped list the fast one laps the slow one and they meet.
+
+<LinkedList title="A list that loops back" items={[3, 8, 5, 9, 2]} cycleTo={1} hot={[1, 2, 3, 4]} marks={{ 0: "head" }} caption="The last node points back to the second node. Walking forever never finds null. Two pointers at different speeds are guaranteed to meet inside the loop." />
+
+<Stepper title="Slow and fast pointers on a loop" frames={[
+  { say: "Both pointers start at the head. Slow moves one node a turn, fast moves two.", list: { items: [3, 8, 5, 9, 2], cycleTo: 1, hot: [0], marks: { 0: "slow, fast" } } },
+  { say: "After one turn: slow is on 8, fast is on 5.", list: { items: [3, 8, 5, 9, 2], cycleTo: 1, hot: [1, 2], marks: { 1: "slow", 2: "fast" } } },
+  { say: "After two turns: slow is on 5, fast went 9, then 2, and sits on 2.", list: { items: [3, 8, 5, 9, 2], cycleTo: 1, hot: [2, 4], marks: { 2: "slow", 4: "fast" } } },
+  { say: "After three turns: slow is on 9. Fast went from 2 back round to 8, then 5, and sits on 5.", list: { items: [3, 8, 5, 9, 2], cycleTo: 1, hot: [3, 2], marks: { 3: "slow", 2: "fast" } } },
+  { say: "After four turns: slow is on 2. Fast went 9, then 2, and meets slow. They are on the same node, so there is a loop. If fast ever hits null, there is none.", list: { items: [3, 8, 5, 9, 2], cycleTo: 1, hot: [4], marks: { 4: "meet" } } },
+]} />
+
+This is Floyd's tortoise and hare, and it uses only two pointers, so it needs O(1) extra memory.
+
+**Where linked lists are used.** They are rarer in everyday code than arrays, but they do real work.
+
+<Table title="Linked lists in real systems" columns={["Where", "Why a linked list"]} rows={[["Hash table buckets", "Items that land in the same bucket are chained together"], ["Queues and deques", "Add at one end and remove at the other without shifting"], ["Undo and browser history", "Each state links to the previous one"], ["Operating system memory and task lists", "Blocks and tasks are inserted and removed constantly"], ["Graph adjacency lists", "Each node keeps a list of its neighbours"], ["LRU caches", "A doubly linked list makes moving an item to the front cheap"]]} hot={[0]} caption="General background, not from our sources. Many of these use arrays in modern code, or a mix." />
+
+## Common misconceptions
+**"Linked lists are faster than arrays for insertion."** Only once you hold the right node. Finding it takes a walk, and scattered nodes are slow on real hardware. Arrays often win overall.
+
+**"Python's list is a linked list."** It is a dynamic array. Python has no built-in singly linked list. The `collections.deque` is built from linked blocks.
+
+**"Null is a node."** Null means there is no next node. Following it, as if it were a node, is the classic crash.
+
+**"Deleting a node frees its memory automatically in every language."** In C you must free it yourself. In Python or Java the collector does it when nothing points to the node.
+
+## Try it yourself
+About 35 minutes with Python 3. It is entirely safe.
+
+1. Save this as `linked.py`:
+
+```python
+class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+class LinkedList:
+    def __init__(self):
+        self.head = None
+
+    def push_front(self, value):
+        self.head = Node(value, self.head)       # new node points at the old head
+
+    def to_list(self):
+        out, current = [], self.head
+        while current is not None:
+            out.append(current.value)
+            current = current.next
+        return out
+
+    def find(self, value):
+        steps, current = 0, self.head
+        while current is not None:
+            steps += 1
+            if current.value == value:
+                return steps
+            current = current.next
+        return -1
+
+    def insert_after(self, node, value):
+        node.next = Node(value, node.next)       # wire the new node first
+
+    def remove_after(self, node):
+        if node.next is not None:
+            node.next = node.next.next           # skip the next node
+
+    def reverse(self):
+        prev, current = None, self.head
+        while current is not None:
+            following = current.next             # remember the rest
+            current.next = prev                  # flip the pointer
+            prev, current = current, following
+        self.head = prev
+
+def has_cycle(head):
+    slow = fast = head
+    while fast is not None and fast.next is not None:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            return True
+    return False
+
+items = LinkedList()
+for v in (4, 30, 7, 12):
+    items.push_front(v)
+print(items.to_list())
+print("steps to find 30:", items.find(30), "missing:", items.find(99))
+
+second = items.head.next                         # the node holding 7
+items.insert_after(second, 9)
+print(items.to_list())
+items.remove_after(second)
+print(items.to_list())
+
+items.reverse()
+print(items.to_list())
+
+print("cycle?", has_cycle(items.head))
+tail = items.head
+while tail.next is not None:
+    tail = tail.next
+tail.next = items.head.next                      # make a loop
+print("cycle?", has_cycle(items.head))
+```
+
+2. Run `python linked.py`. You should see `[12, 7, 30, 4]`, then `steps to find 30: 3 missing: -1`, then `[12, 7, 9, 30, 4]`, then `[12, 7, 30, 4]`, then `[4, 30, 7, 12]`, then `cycle? False` and `cycle? True`.
+3. In `insert_after`, swap the two halves: set `node.next` first, then try to use the old one. Notice the list is cut. That is the warning from the lesson, made real.
+4. Predict, then check: what happens if you call `items.to_list()` after making the loop? It never finishes, because it never reaches `None`. Stop it with Ctrl+C. This is why cycle detection matters.
+5. Add a `tail` pointer to the class so `push_back` is O(1) instead of walking the list. Remember to update it on removal.
+6. Challenge: write `merge(a, b)` that joins two sorted linked lists into one sorted list by relinking nodes, creating no new ones. It is the merge step of merge sort.
+
+## Going further
+(General background, not from our sources.) A doubly linked list adds a `prev` pointer, making removal of a known node O(1) and allowing walks in both directions. A circular list has no null and loops back, handy for round-robin scheduling. A skip list adds extra "express" pointers to give O(log n) searching on a linked structure. Lock-free linked lists let several threads change them without waiting, which is delicate to get right. Rust's ownership rules make linked lists famously tricky to write. To go further, look up "doubly linked list", "skip list" and "LRU cache".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a linked list node contain?", options: ["Two values", "Only a value", "A value and a pointer to the next node", "An index and a value"], answer: 2, why: "The pointer is what joins the nodes into a list." },
+  { q: "Why is reading item 500 of a linked list slow?", options: ["Nodes are encrypted", "You must walk past the 499 items before it", "Memory is scarce", "The pointer is null"], answer: 1, why: "There is no index arithmetic, so you follow pointers one by one." },
+  { q: "What is the cost of adding a node at the head?", options: ["O(log n)", "O(1)", "It depends on the values", "O(n)"], answer: 1, why: "Two pointer changes, whatever the length." },
+  { q: "When inserting a new node after node P, what must you do first?", options: ["Free P", "Walk to the end", "Point P at the new node", "Point the new node at what P currently points to"], answer: 3, why: "If you re-point P first, you lose the only link to the rest of the list." },
+  { q: "Why are arrays often faster than linked lists in real programs?", options: ["Arrays have no size limit", "Arrays use less code", "Array items sit together, so the CPU cache works well, while scattered nodes cause cache misses", "Linked lists cannot be searched"], answer: 2, why: "Scanning an array reuses fetched memory, while chasing pointers often means a fresh fetch each hop." },
+  { q: "How does the slow and fast pointer trick detect a loop?", options: ["It counts the nodes", "The fast pointer laps the slow one and they meet", "It marks nodes as visited", "It reverses the list"], answer: 1, why: "In a loop the faster pointer must catch up with the slower one. Without a loop, fast reaches null." },
+]} />

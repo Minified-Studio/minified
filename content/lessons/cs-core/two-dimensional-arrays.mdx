@@ -1,0 +1,187 @@
+## In one minute
+A chessboard, a cinema seating plan, a spreadsheet and the pixels on your screen are all grids: rows going across and columns going down, with one value in every square. A <em>two-dimensional array</em> is a grid you can use in code. You name a square with two numbers, its row and its column, such as `grid[2][1]`. Behind the scenes, though, computer memory is just one long line, so the grid is stored row after row. Knowing that one fact explains how to find a square, why walking along rows is faster than walking down columns, and where many classic grid bugs come from.
+
+<Grid title="A picture is a grid of numbers" rows={[[0, 1, 0, 1, 0], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [0, 1, 1, 1, 0], [0, 0, 1, 0, 0]]} hot={[[0, 1], [0, 3], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [3, 1], [3, 2], [3, 3], [4, 2]]} caption="Light the 1s and a heart appears. A black-and-white image is exactly this: a grid where each square is on or off. Colour images use three numbers per square." />
+
+## Why you should care
+- **Grids are everywhere.** Images, game boards, maps, tables of data, matrices in maths and machine learning are all 2D arrays.
+- **Many interview and real problems are grid problems.** Counting islands, finding paths through a maze and spreading paint all use the tools below.
+- **It explains real speed differences.** The same loop can run several times faster or slower depending on which way it walks.
+
+## How it works
+**Rows and columns.** Pick a square with two numbers. The first is the <em>row</em>, counting down from 0 at the top. The second is the <em>column</em>, counting across from 0 at the left. So `grid[1][2]` is the square in row 1, column 2.
+
+<Grid title="grid[1][2] is the lit square" colHeads={[0, 1, 2, 3]} rowHeads={[0, 1, 2]} rows={[["A", "B", "C", "D"], ["E", "F", "G", "H"], ["I", "J", "K", "L"]]} hot={[[1, 2]]} caption="This grid has 3 rows and 4 columns, so it is 3 by 4. Row 1 is E F G H, and column 2 within it holds G." />
+
+A common slip is mixing up the order. Remember the pair as "row, then column", the way you read a table, and not as x then y. A grid with R rows and C columns has valid rows 0 to R − 1 and valid columns 0 to C − 1.
+
+**Memory is a single line.** The computer has no such thing as a grid in memory. Memory is one long row of boxes. To store a grid, languages usually lay it out one row after another: the whole of row 0, then row 1, then row 2. This is <em>row-major order</em>. Watch a marker walk the grid row by row and see how it moves through memory.
+
+<GridWalk title="Walking a 3 by 4 grid row by row" rows={[["A", "B", "C", "D"], ["E", "F", "G", "H"], ["I", "J", "K", "L"]]} order="row" caption="The lit square in the grid, and the lit box in the memory strip below, move together. Row by row, the memory marker takes tiny steps, one box at a time." />
+
+**Finding a square in the line.** Where does `grid[r][c]` sit? Skip r whole rows of C squares each, then c more: index = r × C + c. For `grid[2][1]` in a grid with 4 columns: 2 × 4 + 1 = 9.
+
+<Stepper title="Where is grid[2][1] in memory?" frames={[
+  { say: "We have 3 rows and 4 columns. We want the square at row 2, column 1.", grid: { rows: [["A", "B", "C", "D"], ["E", "F", "G", "H"], ["I", "J", "K", "L"]], colHeads: [0, 1, 2, 3], rowHeads: [0, 1, 2], hot: [[2, 1]] } },
+  { say: "Skip the two full rows above it. Each has 4 squares, so that is 2 × 4 = 8 squares.", grid: { rows: [["A", "B", "C", "D"], ["E", "F", "G", "H"], ["I", "J", "K", "L"]], colHeads: [0, 1, 2, 3], rowHeads: [0, 1, 2], hot: [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 1], [1, 2], [1, 3]] } },
+  { say: "Then move 1 more along row 2. In all, 8 + 1 = 9. The square is box number 9 in memory, which holds J.", cells: { values: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"], hot: [9], dim: [0, 1, 2, 3, 4, 5, 6, 7], marks: { 8: "row 2 starts", 9: "here" } } },
+]} />
+
+Going the other way, from a memory index k back to row and column: row = k ÷ C (rounded down) and column = k mod C. That is the modular arithmetic from the earlier lesson, doing real work.
+
+**The other way round.** Visiting the same grid column by column is perfectly valid, but now the memory marker leaps. Moving down a column jumps by a whole row each step.
+
+<GridWalk title="Walking the same grid column by column" rows={[["A", "B", "C", "D"], ["E", "F", "G", "H"], ["I", "J", "K", "L"]]} order="col" caption="Same squares, different order. The memory marker now leaps 4 boxes at a time, then goes back to the start for the next column." />
+
+**Why the order matters.** The CPU fetches memory in chunks, so stepping to a neighbour is nearly free while a big leap often needs a fresh fetch. In a language like C, summing a big grid row by row can be several times faster than column by column.
+
+<Table title="Walking order and memory jumps" columns={["Walk", "Jump in memory between steps", "Cache behaviour"]} rows={[["Along a row", "1 box", "Friendly: the next item was already fetched"], ["Down a column", "C boxes (a whole row)", "Unfriendly: each step may need a new fetch"], ["Random squares", "Anywhere", "Worst: no pattern to help"]]} hot={[0]} caption="General background, not from our sources. The effect is large in C and Rust, and smaller in Python, where each item is a reference to an object elsewhere." />
+
+**Neighbours.** Many grid problems ask about the squares next to a square. There are two common meanings. The <em>four-way</em> neighbours are up, down, left and right. The <em>eight-way</em> neighbours add the four diagonals.
+
+<Stepper title="Neighbours of the middle square" frames={[
+  { say: "The square we care about is in row 2, column 2 of a 5 by 5 grid.", grid: { rows: [[".", ".", ".", ".", "."], [".", ".", ".", ".", "."], [".", ".", "X", ".", "."], [".", ".", ".", ".", "."], [".", ".", ".", ".", "."]], hot: [[2, 2]] } },
+  { say: "Four-way neighbours: up, down, left and right. That is row ±1 with the same column, and column ±1 with the same row.", grid: { rows: [[".", ".", ".", ".", "."], [".", ".", "N", ".", "."], [".", "N", "X", "N", "."], [".", ".", "N", ".", "."], [".", ".", ".", ".", "."]], hot: [[1, 2], [3, 2], [2, 1], [2, 3]] } },
+  { say: "Eight-way neighbours add the diagonals: both row and column change by one.", grid: { rows: [[".", ".", ".", ".", "."], [".", "N", "N", "N", "."], [".", "N", "X", "N", "."], [".", "N", "N", "N", "."], [".", ".", ".", ".", "."]], hot: [[1, 1], [1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2], [3, 3]] } },
+  { say: "At a corner, many neighbours do not exist. The square at row 0, column 0 has only two four-way neighbours. Always check the edges.", grid: { rows: [["X", "N", ".", ".", "."], ["N", ".", ".", ".", "."], [".", ".", ".", ".", "."], [".", ".", ".", ".", "."], [".", ".", ".", ".", "."]], hot: [[0, 1], [1, 0]] } },
+]} />
+
+A tidy way to write this in code is a list of direction steps, and a loop that adds each to the current position. The loop must skip any result outside the grid.
+
+<Compare left={{ title: "Four directions", points: ["(−1, 0) up, (1, 0) down", "(0, −1) left, (0, 1) right", "Moves like a rook, one step", "Used for mazes and flood fill"] }} right={{ title: "Eight directions", points: ["The four above, plus", "(−1, −1), (−1, 1), (1, −1), (1, 1)", "Moves like a king", "Used for Game of Life, minesweeper"] }} caption="Each pair is (change in row, change in column)." />
+
+**Spreading across a region: flood fill.** Imagine paint poured into one square of a drawing. It spreads to every connected square of the same kind. This is how the paint-bucket tool works, and how you count islands on a map. Watch the paint spread through the 1s, using four-way neighbours.
+
+<Stepper title="Flood fill from the top-left square" frames={[
+  { say: "A 4 by 4 map. 1 is land and 0 is water. We pour paint on the land at row 0, column 0.", grid: { rows: [[1, 1, 0, 0], [1, 0, 0, 1], [1, 1, 0, 1], [0, 0, 0, 1]], hot: [[0, 0]] } },
+  { say: "The paint spreads to the land next to it: the square to the right and the square below.", grid: { rows: [[1, 1, 0, 0], [1, 0, 0, 1], [1, 1, 0, 1], [0, 0, 0, 1]], hot: [[0, 0], [0, 1], [1, 0]] } },
+  { say: "From the square at row 1, column 0 it spreads down to row 2.", grid: { rows: [[1, 1, 0, 0], [1, 0, 0, 1], [1, 1, 0, 1], [0, 0, 0, 1]], hot: [[0, 0], [0, 1], [1, 0], [2, 0]] } },
+  { say: "Then to the right, at row 2, column 1. Nothing new is next to the painted squares, because the rest is water.", grid: { rows: [[1, 1, 0, 0], [1, 0, 0, 1], [1, 1, 0, 1], [0, 0, 0, 1]], hot: [[0, 0], [0, 1], [1, 0], [2, 0], [2, 1]] } },
+  { say: "Done: one island of 5 squares is painted. The land on the right, 3 squares, was never reached, so it is a different island. Counting how many times you must start a new flood gives you the number of islands: 2.", grid: { rows: [[1, 1, 0, 0], [1, 0, 0, 1], [1, 1, 0, 1], [0, 0, 0, 1]], hot: [[0, 0], [0, 1], [1, 0], [2, 0], [2, 1], [1, 3], [2, 3], [3, 3]] } },
+]} />
+
+**Flipping and turning.** Two classic changes to a grid. The <em>transpose</em> swaps rows and columns: the square at row r, column c moves to row c, column r. A 2 by 3 grid becomes 3 by 2. Rotating a grid by a quarter turn is a transpose followed by reversing each row.
+
+<Grid title="Before: 2 rows, 3 columns" rows={[[1, 2, 3], [4, 5, 6]]} hot={[[0, 1]]} caption="The square at row 0, column 1 holds 2." />
+
+<Grid title="After the transpose: 3 rows, 2 columns" rows={[[1, 4], [2, 5], [3, 6]]} hot={[[1, 0]]} caption="The 2 has moved to row 1, column 0. Every square r, c went to c, r. The rows of the old grid are the columns of the new." />
+
+**Ragged grids.** The rows of an array of arrays do not have to be the same length. Pascal's triangle is a natural example: row 0 has one item, row 1 has two, and so on. Languages where a 2D array is an array of rows, like Python and Java, allow this. In C, a true 2D array is a single block with equal rows.
+
+**Building one safely.** In Python, a grid is a list of lists, and there is a famous trap. Making rows with `[0] * 3` and repeating that three times gives three names for one row, as the pointers lesson showed. Build each row separately.
+
+<Compare left={{ title: "Wrong", points: ["grid = [[0] * 3] * 3", "Three references to the same row", "Changing one square changes a whole column"] }} right={{ title: "Right", points: ["grid = [[0] * 3 for _ in range(3)]", "A fresh row for each pass", "Each row is its own list"] }} caption="The difference only shows when you change a square. Test before you trust." />
+
+## Common misconceptions
+**"A 2D array is stored as a grid in memory."** Memory is one line. The grid shape is a convention built on top of it, usually row after row.
+
+**"grid[x][y] is x across, y down."** In code, the first index is the row, which is the vertical position. Mixing the order is the most common grid bug.
+
+**"Rows and columns are equally fast to walk."** Along the storage order is quick. Against it can be several times slower for big grids in languages like C.
+
+**"Every grid is a square."** Grids are R by C. Many bugs come from assuming R equals C, or from using the number of rows where the number of columns was meant.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `grids.py`:
+
+```python
+# 1. Build a grid and read squares
+rows, cols = 3, 4
+grid = [[chr(65 + r * cols + c) for c in range(cols)] for r in range(rows)]
+for row in grid:
+    print(" ".join(row))
+print("grid[1][2] =", grid[1][2])
+
+# 2. Row-major index and back
+def flat(r, c):
+    return r * cols + c
+
+def unflat(k):
+    return divmod(k, cols)         # (row, column)
+
+print("flat(2, 1) =", flat(2, 1), "and back:", unflat(9))
+
+# 3. Visit order: row by row versus column by column, as memory indexes
+row_order = [flat(r, c) for r in range(rows) for c in range(cols)]
+col_order = [flat(r, c) for c in range(cols) for r in range(rows)]
+print("by row:   ", row_order)
+print("by column:", col_order)
+
+# 4. Neighbours with bounds checking
+def neighbours(r, c, diagonal=False):
+    steps = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+    if diagonal:
+        steps += [(-1, -1), (-1, 1), (1, -1), (1, 1)]
+    found = []
+    for dr, dc in steps:
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < rows and 0 <= nc < cols:
+            found.append((nr, nc))
+    return found
+
+print("corner:", neighbours(0, 0))
+print("middle:", len(neighbours(1, 1)), len(neighbours(1, 1, diagonal=True)))
+
+# 5. Flood fill: count islands
+land = [[1, 1, 0, 0],
+        [1, 0, 0, 1],
+        [1, 1, 0, 1],
+        [0, 0, 0, 1]]
+
+def count_islands(g):
+    R, C = len(g), len(g[0])
+    seen = set()
+    count = 0
+    for r in range(R):
+        for c in range(C):
+            if g[r][c] == 1 and (r, c) not in seen:
+                count += 1
+                stack = [(r, c)]
+                seen.add((r, c))
+                while stack:
+                    cr, cc = stack.pop()
+                    for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                        nr, nc = cr + dr, cc + dc
+                        if 0 <= nr < R and 0 <= nc < C and g[nr][nc] == 1 and (nr, nc) not in seen:
+                            seen.add((nr, nc))
+                            stack.append((nr, nc))
+    return count
+
+print("islands:", count_islands(land))
+
+# 6. Transpose and rotate
+m = [[1, 2, 3], [4, 5, 6]]
+transposed = [list(col) for col in zip(*m)]
+print(transposed)
+rotated = [list(reversed(row)) for row in transposed]
+print(rotated)
+
+# 7. The trap
+bad = [[0] * 3] * 3
+bad[0][0] = 9
+print(bad)
+good = [[0] * 3 for _ in range(3)]
+good[0][0] = 9
+print(good)
+```
+
+2. Run `python grids.py`. You should see the letter grid, then `grid[1][2] = G`, then `flat(2, 1) = 9 and back: (2, 1)`, then the two visit orders: `[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]` by row and `[0, 4, 8, 1, 5, 9, 2, 6, 10, 3, 7, 11]` by column. Then `corner: [(1, 0), (0, 1)]`, `middle: 4 8`, `islands: 2`, the transpose `[[1, 4], [2, 5], [3, 6]]`, the rotation `[[4, 1], [5, 2], [6, 3]]`, and the two grids, the bad one with a 9 in every row.
+3. Look at the column order. The jumps of 4 are the row length, which is the leap in the memory strip from the animation.
+4. Predict, then check: in `neighbours`, what happens at row 2, column 3 (the bottom-right corner) with `diagonal=True`? Three neighbours: up, left and the up-left diagonal.
+5. Change `land` so the two islands touch at a corner only, and count again. With four-way neighbours they stay separate. Change the loop to eight-way neighbours and see the count change.
+6. Challenge: write `spiral(grid)` that returns the squares in clockwise spiral order. Keep four boundaries (top, bottom, left, right) and shrink them as you go.
+
+## Going further
+(General background, not from our sources.) Matrices in maths are 2D arrays with rules for adding and multiplying, and graphics, physics and machine learning run on them. Libraries like NumPy store a grid as one flat block and let you choose row-major or column-major order. Tiling or blocking splits a big grid into small tiles that fit in the cache, which is how fast matrix multiplication works. A grid is also a graph: each square is a node joined to its neighbours, so breadth-first search finds shortest paths through a maze. To go further, look up "dynamic programming on grids" and "NumPy strides".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does grid[2][1] refer to?", options: ["The square at x = 2, y = 1 on screen", "Column 2, row 1", "Row 2, column 1", "The 21st item"], answer: 2, why: "The first index is the row, the second is the column." },
+  { q: "In row-major order, what is the memory index of the square at row r, column c, in a grid with C columns?", options: ["r + c", "c × C + r", "r × C + c", "r × c"], answer: 2, why: "Skip r full rows of C squares, then move c more." },
+  { q: "Why is walking a big grid down its columns often slower than along its rows in C?", options: ["Each step jumps a whole row in memory, defeating the cache", "Rows are compressed", "The CPU dislikes columns", "Columns are longer"], answer: 0, why: "Neighbours along a row are next to each other in memory. Down a column they are a full row apart." },
+  { q: "How many four-way neighbours does a corner square have?", options: ["2", "1", "4", "3"], answer: 0, why: "Two of its four directions fall outside the grid." },
+  { q: "What does the transpose of a grid do?", options: ["Doubles its size", "Flips it upside down", "Swaps rows and columns, moving the square at r, c to c, r", "Sorts each row"], answer: 2, why: "Each square swaps its row and column, so a 2 by 3 grid becomes 3 by 2." },
+  { q: "What is wrong with grid = [[0] * 3] * 3 in Python?", options: ["Nothing", "All three rows are the same list, so changing one square changes every row", "It makes a 3 by 4 grid", "It is a syntax error"], answer: 1, why: "The multiplication repeats a reference to one row rather than making new rows." },
+]} />

@@ -36,7 +36,7 @@
               "title": "From gates to an adder",
               "summary": "How a few gates add two numbers, the first step toward a CPU.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "cpu-and-instruction-cycle",
@@ -50,7 +50,7 @@
               "title": "Assembly language basics",
               "summary": "Reading the human-friendly form of machine code.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "programming-basics",
@@ -78,28 +78,28 @@
               "title": "Strings and text",
               "summary": "Characters, encodings and why string handling bites.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "input-output-and-files",
               "title": "Input, output and files",
               "summary": "How programs read and write the outside world.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "errors-and-exceptions",
               "title": "Errors and exceptions",
               "summary": "Failing safely: return codes, exceptions, and clean-up.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "pointers-and-references",
               "title": "Pointers and references",
               "summary": "Names for memory locations, and what can go wrong.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },
@@ -112,49 +112,49 @@
               "title": "Logic and proofs",
               "summary": "Statements, implication and how to convince yourself something is true.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "sets-and-functions",
               "title": "Sets, relations and functions",
               "summary": "The vocabulary behind data structures and databases.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "modular-arithmetic",
               "title": "Modular arithmetic",
               "summary": "Clock maths, used by hashing, cryptography and cycles.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "combinatorics-and-counting",
               "title": "Counting and combinatorics",
               "summary": "Permutations, combinations and why some problems explode.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "probability-basics",
               "title": "Probability basics",
               "summary": "Chance, expectation and how randomness shows up in code.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "induction-and-recurrences",
               "title": "Induction and recurrences",
               "summary": "Proving loops and recursion correct, and solving their costs.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "graph-theory-basics",
               "title": "Graph theory basics",
               "summary": "Nodes, edges, paths and the language of graphs.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },
@@ -174,14 +174,14 @@
               "title": "Best, worst and average case",
               "summary": "Why the same algorithm can have several honest answers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "amortized-analysis",
               "title": "Amortized analysis",
               "summary": "Why a dynamic array append is cheap on average.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "recurrence-relations",
@@ -195,14 +195,14 @@
               "title": "Time and space trade-offs",
               "summary": "Spending memory to save time, and the other way round.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "profiling-and-benchmarking",
               "title": "Profiling and benchmarking",
               "summary": "Measuring real programs instead of guessing.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },
@@ -215,98 +215,98 @@
               "title": "Arrays and dynamic arrays",
               "summary": "The simplest structure, and why it is usually the right one.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "two-dimensional-arrays",
               "title": "Two-dimensional arrays and matrices",
               "summary": "Grids, row-major order and common traps.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "strings-as-arrays",
               "title": "Strings as arrays",
               "summary": "Treating text as data: scanning, comparing, building.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "linked-lists",
               "title": "Linked lists",
               "summary": "Data stitched together by pointers, and when that helps.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "stacks-and-queues",
               "title": "Stacks and queues",
               "summary": "Last in first out, first in first out.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "deques-and-circular-buffers",
               "title": "Deques and circular buffers",
               "summary": "Queues you can use from both ends, and fixed-size rings.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "monotonic-stack",
               "title": "Monotonic stacks",
               "summary": "A stack trick behind many next-greater-element problems.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "hash-tables",
               "title": "Hash tables",
               "summary": "Near-instant lookup by key, and what happens on a collision.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "hash-functions-and-collisions",
               "title": "Hash functions and collisions",
               "summary": "What makes a hash good and what happens when two keys clash.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "sets-and-maps",
               "title": "Sets and maps in practice",
               "summary": "Choosing between set, dict and counter for everyday problems.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "trees",
               "title": "Trees and binary trees",
               "summary": "Hierarchies, and how to walk them.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "binary-search-trees",
               "title": "Binary search trees",
               "summary": "Keeping data ordered so search stays fast.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "tree-traversals",
               "title": "Tree traversals",
               "summary": "In-order, pre-order, post-order and level-order.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "balanced-trees",
               "title": "Balanced trees (AVL, red-black)",
               "summary": "Keeping a tree short so lookups stay fast.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "b-trees",
@@ -320,14 +320,14 @@
               "title": "Heaps and priority queues",
               "summary": "Always having the biggest (or smallest) item at hand.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "priority-queues",
               "title": "Priority queues",
               "summary": "Always getting the most important item next.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "graphs",

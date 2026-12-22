@@ -1,0 +1,195 @@
+## In one minute
+A hash table is only as good as the hash function that feeds it. Think of sorting a pile of letters into 8 pigeonholes by the first letter of the street name. If most streets start with the same letter, one pigeonhole overflows while the rest sit empty, and you are back to searching a big pile. A <em>hash function</em> is a recipe that turns any key into a number, and a good one scatters keys across the pigeonholes as evenly as dice. This lesson looks at what makes a recipe good or bad, why collisions can never be eliminated and how often to expect them, two ways to cope with them, and a surprising cousin called the Bloom filter that uses hashing to answer "have I seen this?" in almost no memory.
+
+<Distribution title="40 keys that are multiples of 8, into 8 buckets: plain remainder" bars={[{ label: "b0", value: 40 }, { label: "b1", value: 0 }, { label: "b2", value: 0 }, { label: "b3", value: 0 }, { label: "b4", value: 0 }, { label: "b5", value: 0 }, { label: "b6", value: 0 }, { label: "b7", value: 0 }]} hot={[0]} caption="Every key is a multiple of 8, so key mod 8 is always 0. All 40 keys pile into bucket 0 and the other seven buckets sit empty." />
+
+<Distribution title="The same 40 keys after a mixing hash" bars={[{ label: "b0", value: 5 }, { label: "b1", value: 5 }, { label: "b2", value: 5 }, { label: "b3", value: 5 }, { label: "b4", value: 5 }, { label: "b5", value: 5 }, { label: "b6", value: 5 }, { label: "b7", value: 5 }]} hot={[0]} caption="Multiply by a large odd number and keep the high bits, and the pattern is scrambled away. Five keys in every bucket. Same table, very different speed." />
+
+## Why you should care
+- **A bad hash makes a fast table slow.** With every key in one bucket, a lookup is as slow as scanning a list.
+- **Collisions are guaranteed, not rare.** Knowing how often they happen tells you how big to make a table.
+- **Hashing is everywhere beyond tables.** Checksums, file deduplication, Git, password storage and the Bloom filter all use it.
+
+## How it works
+**What a good hash function does.** Four properties matter.
+
+<Table title="Properties of a good hash function" columns={["Property", "Meaning", "Why it matters"]} rows={[["Deterministic", "The same key always gives the same number", "Otherwise a lookup would go to the wrong bucket"], ["Uniform", "Keys spread evenly across the output range", "Short chains, fast lookups"], ["Fast", "Cheap to compute, usually a handful of operations", "It runs on every insert and lookup"], ["Sensitive to small changes", "Changing one letter of the key changes the hash a lot", "Similar keys must not bunch together"]]} hot={[1]} caption="The second is the one that decides performance." />
+
+**Bad hash functions.** Here are three common recipes, and what is wrong with each.
+
+<Table title="Recipes that look fine and are not" columns={["Recipe", "Example", "What goes wrong"]} rows={[["First letter only", "hash of cat is the code of c", "All words starting with the same letter collide"], ["Add up the letters", "hash of cat and act both 312", "Anagrams always collide, and sums bunch in a narrow range"], ["The key itself, mod the table size", "keys 0, 8, 16, 24 into 8 buckets", "All keys sharing a pattern, such as multiples of 8, land in the same bucket"]]} hot={[2]} caption="The last one is the most dangerous, because real data often has patterns: multiples of 10, ids that step by 100, and so on." />
+
+Look again at the bar chart at the top. Every key was a multiple of 8, so `key mod 8` is always 0 and one bucket carries all 40 keys. The fix is to <em>mix</em> the bits: multiply by a large odd number and keep the high bits, so that even keys that share a pattern end up in different places.
+
+**Better recipes.** A classic for strings multiplies as it goes: start at zero, and for each character set `hash = hash × 31 + code`. The multiplication carries information from earlier letters into later ones, so order matters and anagrams differ. For numbers, a multiplicative hash such as multiplying by 2,654,435,761 and taking the top bits scrambles patterns away.
+
+<Stepper title="A mixing hash for a short word" frames={[
+  { say: "Hash the word hi, using hash = hash × 31 + code. Start at 0. The code for h is 104 and for i is 105.", cells: { values: [0, "h=104", "i=105"], hot: [0], marks: { 0: "start" } } },
+  { say: "Add the first letter: 0 × 31 + 104 = 104.", cells: { values: [104, "h=104", "i=105"], hot: [0, 1], marks: { 0: "hash" } } },
+  { say: "Add the second letter: 104 × 31 + 105 = 3224 + 105 = 3329. The earlier letter was multiplied up, so swapping the letters gives a different answer.", cells: { values: [3329, "h=104", "i=105"], hot: [0, 2], marks: { 0: "hash" } } },
+  { say: "For ih the order is reversed: 105 × 31 + 104 = 3255 + 104 = 3359. Different from 3329, unlike a plain sum, which gives 209 both ways.", cells: { values: [3359, "i=105", "h=104"], hot: [0], marks: { 0: "hash" } } },
+]} />
+
+**Collisions are unavoidable.** There are far more possible keys than buckets, so some keys must share. How soon does the first clash happen? Sooner than you might expect. This is the birthday problem from the probability lesson in disguise: put keys into 365 buckets, and about 23 keys already give a 50% chance that two share a bucket.
+
+<LineChart title="Chance of at least one collision, 365 buckets" xLabel="number of keys" yLabel="chance (percent)" hot={0} series={[{ name: "collision", points: [[0, 0], [5, 2.7], [10, 11.7], [15, 25.3], [20, 41.1], [23, 50.7], [30, 70.6], [40, 89.1], [50, 97], [60, 99.4]] }]} caption="At 23 keys it is already a coin flip, and by 50 keys a clash is almost certain, even though 315 buckets are still empty." />
+
+For a table of a million buckets, the first collision turns up after only about a thousand keys: with 1,000 keys the chance is already near 39%, and with 2,000 keys about 86%. So never plan a table that expects no collisions. Plan for them.
+
+**Coping with collisions, way one: chaining.** Each bucket holds a list, and keys that clash share it. You met this in the hash table lesson. Lookups cost one hash plus a walk along a short chain.
+
+**Coping with collisions, way two: open addressing.** Keep everything inside the array. If the bucket is taken, try the next one, and the next, until you find a free slot. This is called <em>linear probing</em>. Watch it with a table of 7 slots and five keys that all start in slot 3.
+
+<Stepper title="Linear probing: inserting keys 10, 24, 17, 31, 3 into 7 slots" frames={[
+  { say: "A table with 7 empty slots. Every key will hash to slot 3, since 10, 24, 17, 31 and 3 all leave remainder 3 when divided by 7.", cells: { values: ["", "", "", "", "", "", ""], marks: { 3: "home" } } },
+  { say: "Insert 10. Slot 3 is free. It goes there.", cells: { values: ["", "", "", 10, "", "", ""], hot: [3] } },
+  { say: "Insert 24. Slot 3 is taken, so probe slot 4. Free. One extra probe.", cells: { values: ["", "", "", 10, 24, "", ""], hot: [4], marks: { 3: "taken" } } },
+  { say: "Insert 17. Slots 3 and 4 are taken, so it lands in slot 5.", cells: { values: ["", "", "", 10, 24, 17, ""], hot: [5] } },
+  { say: "Insert 31. Slots 3, 4 and 5 are taken, so slot 6.", cells: { values: ["", "", "", 10, 24, 17, 31], hot: [6] } },
+  { say: "Insert 3. Slots 3 to 6 are taken. The probe reaches the end of the array and wraps round to slot 0. Four extra probes.", cells: { values: [3, "", "", 10, 24, 17, 31], hot: [0], marks: { 0: "wrapped" } } },
+]} />
+
+The block of occupied slots is a <em>cluster</em>, and clusters are the weakness of linear probing: the bigger a cluster, the more likely the next key lands in it and makes it bigger still. To look up a key, you hash, then probe forward until you find it or hit an empty slot, which proves it is absent.
+
+<Compare left={{ title: "Chaining", points: ["Each bucket holds a list", "Deleting a key is easy", "Handles a load above 1", "Extra memory for list nodes"] }} right={{ title: "Open addressing", points: ["One array, probe on a clash", "Deleting needs a marker, not a hole", "Must keep the load below 1, usually under 0.7", "Cache friendly, no extra nodes"] }} caption="Python's dict uses a clever form of open addressing. Java's HashMap uses chaining." />
+
+<Callout kind="warn" title="Deleting in open addressing">If you empty a slot in the middle of a cluster, a later lookup that probes through it will stop too early and wrongly report a key missing. Instead, mark the slot as deleted, called a tombstone, and treat it as occupied when searching.</Callout>
+
+**Hash function families.** Not every hash has the same job.
+
+<Table title="Different hashes for different jobs" columns={["Kind", "Examples", "Goal", "Speed"]} rows={[["Table hashes", "SipHash (used by Python), FNV, MurmurHash", "Spread keys fast", "Very fast"], ["Checksums", "CRC32", "Detect accidental corruption", "Very fast"], ["Cryptographic hashes", "SHA-256", "Be infeasible to reverse or to find two inputs with one output", "Slower"], ["Password hashes", "bcrypt, scrypt, Argon2", "Be deliberately slow, to resist guessing", "Very slow, on purpose"]]} hot={[2]} caption="General background, not from our sources. Use the right kind: a table hash is not safe for passwords, and SHA-256 is overkill for a dictionary." />
+
+**The avalanche effect.** A good hash changes about half its output bits when you change a single input bit. A cryptographic hash does this so well that two nearly identical inputs give wildly different outputs.
+
+<Table title="SHA-256 of hello and hellp (first 16 hex digits)" columns={["Input", "Hash begins", "Difference"]} rows={[["hello", "2cf24dba5fb0a30e", ""], ["hellp", "fdd7585e08c4e2af", "131 of 256 bits differ"]]} hot={[1]} caption="One letter changed, and about half of the 256 output bits flipped. No pattern in the input survives." />
+
+**Attacks on hash tables.** If an attacker knows your hash function, they can send keys that all collide, turning every lookup into a walk of a long chain and slowing a server to a crawl. This is called <em>hash flooding</em>. Defences include using a keyed hash with a secret random seed, which Python does for strings, and switching a long chain to a balanced tree, which Java does.
+
+**A cousin: the Bloom filter.** Sometimes you only need to ask "have I seen this?" and can accept a small error. A Bloom filter is a row of bits, all zero at the start. To add an item, hash it with several functions and set the bits those hashes point to. To check an item, hash it the same way: if any of its bits is 0, it was certainly never added. If all are 1, it was probably added, but those bits might have been set by other items.
+
+<Stepper title="A Bloom filter with 12 bits and 3 hash functions" frames={[
+  { say: "Twelve bits, all zero. Each item will be hashed three ways, giving three bit positions.", cells: { values: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] } },
+  { say: "Add cat. Its three hashes point to positions 1, 5 and 9. Set those bits to 1.", cells: { values: [0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0], hot: [1, 5, 9], marks: { 1: "cat", 5: "cat", 9: "cat" } } },
+  { say: "Add dog. Its hashes point to 2, 5 and 10. Position 5 was already set, and that is fine.", cells: { values: [0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0], hot: [2, 5, 10], marks: { 2: "dog", 5: "dog", 10: "dog" } } },
+  { say: "Check owl, which hashes to 3, 5 and 11. Position 3 is 0, so owl was definitely never added. A clear no.", cells: { values: [0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0], hot: [3], marks: { 3: "0: no!" } } },
+  { say: "Check emu, which hashes to 1, 2 and 9. All three bits are 1, so the filter says maybe. But emu was never added: cat and dog set those bits. This is a false positive.", cells: { values: [0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0], hot: [1, 2, 9], marks: { 1: "set", 2: "set", 9: "set" } } },
+]} />
+
+A Bloom filter never gives a false "no", and only sometimes a false "yes". Its size is tiny: about 10 bits per item gives roughly a 1% false positive rate, however big the items are. Databases use it to skip a slow disk read when a key is certainly absent, and web browsers have used it to quickly rule out safe web addresses.
+
+<Callout kind="tip" title="Pick the table size with care">A prime number of buckets, or a power of two combined with a well-mixed hash, avoids the pattern problem from the top of this lesson. The simplest advice: use your language's built-in dict or set, whose designers have already done this work.</Callout>
+
+## Common misconceptions
+**"A good hash function avoids collisions."** No hash function can: there are more keys than outputs. A good one makes collisions rare and spreads them evenly.
+
+**"If two keys have the same hash, they are equal."** Equal keys must have equal hashes, but not the other way. After a hash match, the table still compares the actual keys.
+
+**"A table size that is a power of two is always fine."** Only with a hash that mixes its low bits well. With a weak hash, such as the key itself, it reintroduces the multiples-of-8 trap.
+
+**"SHA-256 is the best hash for a dictionary."** It is too slow for the job. A fast table hash does the same work in a fraction of the time.
+
+## Try it yourself
+About 35 minutes with Python 3. It is entirely safe.
+
+1. Save this as `hashing.py`:
+
+```python
+import hashlib
+
+# 1. Bad versus mixed hashing of keys that follow a pattern
+keys = list(range(0, 320, 8))            # 40 keys, all multiples of 8
+
+def spread(hash_fn, buckets):
+    counts = [0] * buckets
+    for k in keys:
+        counts[hash_fn(k) % buckets] += 1
+    return counts
+
+print("k mod 8:      ", spread(lambda k: k, 8))
+print("k mod 7:      ", spread(lambda k: k, 7))
+mix = lambda k: ((k * 2654435761) & 0xFFFFFFFF) >> 16
+print("mixed, 8:     ", spread(mix, 8))
+
+# 2. The string hash that multiplies by 31
+def poly(word):
+    h = 0
+    for ch in word:
+        h = h * 31 + ord(ch)
+    return h
+
+print(poly("hi"), poly("ih"), sum(map(ord, "hi")), sum(map(ord, "ih")))
+print(poly("cat") % 8, poly("act") % 8)
+
+# 3. Linear probing
+def insert_probing(table, key):
+    i = key % len(table)
+    probes = 0
+    while table[i] is not None:
+        i = (i + 1) % len(table)
+        probes += 1
+    table[i] = key
+    return probes
+
+table = [None] * 7
+for key in (10, 24, 17, 31, 3):
+    print(key, "needed", insert_probing(table, key), "extra probes")
+print(table)
+
+# 4. Birthday collisions
+def collision_chance(n, m):
+    p = 1.0
+    for k in range(n):
+        p *= (m - k) / m
+    return 1 - p
+
+print(round(collision_chance(23, 365), 3), round(collision_chance(1000, 10**6), 3))
+
+# 5. Avalanche
+a = int(hashlib.sha256(b"hello").hexdigest(), 16)
+b = int(hashlib.sha256(b"hellp").hexdigest(), 16)
+print(bin(a ^ b).count("1"), "of 256 bits differ")
+
+# 6. A tiny Bloom filter
+class Bloom:
+    def __init__(self, bits=256, hashes=3):
+        self.bits = [0] * bits
+        self.hashes = hashes
+
+    def _positions(self, item):
+        for seed in range(self.hashes):
+            digest = hashlib.sha256(f"{seed}:{item}".encode()).digest()
+            yield int.from_bytes(digest[:4], "big") % len(self.bits)
+
+    def add(self, item):
+        for p in self._positions(item):
+            self.bits[p] = 1
+
+    def might_contain(self, item):
+        return all(self.bits[p] for p in self._positions(item))
+
+bloom = Bloom()
+for word in ["cat", "dog", "bird", "fish"]:
+    bloom.add(word)
+print([bloom.might_contain(w) for w in ["cat", "dog", "emu", "owl"]])
+false_yes = sum(bloom.might_contain(f"never-added-{i}") for i in range(2000))
+print("false positives out of 2000:", false_yes)
+```
+
+2. Run `python hashing.py`. You should see `[40, 0, 0, 0, 0, 0, 0, 0]` for the mod 8 line, then a near-even spread for mod 7 (`[6, 6, 6, 6, 6, 5, 5]`), then `[5, 5, 5, 5, 5, 5, 5, 5]` for the mixed hash. Then `3329 3359 209 209`, then `6 2` (cat and act land in different buckets, unlike the plain letter sum), then the five probe counts `0 1 2 3 4` and `[3, None, None, 10, 24, 17, 31]`, then `0.507 0.393`, then `131 of 256 bits differ`, then `[True, True, False, False]` (very probably) and a false-positive count at or near zero for such a roomy filter.
+3. Shrink the filter: `Bloom(bits=32)` and add the four words, then count false positives again. See how quickly a crowded filter starts saying "maybe" to things it never saw.
+4. Predict, then check: do `poly("cat") % 8` and `poly("act") % 8` match, as the plain letter sums did? They differ, 6 and 2. Print both.
+5. Change the table size in the probing demo from 7 to 11, and see which keys still share a home slot (10 mod 11 is 10, 24 mod 11 is 2, and so on).
+6. Challenge: count the longest cluster in a linear probing table of 1,000 slots as you insert 500, 700 and 900 random keys. Watch the clusters grow sharply as the load approaches 1.
+
+## Going further
+(General background, not from our sources.) Universal hashing picks a hash function at random from a family, so no fixed input is bad for it, and gives provable O(1) expected time. Robin Hood hashing and Swiss tables reduce cluster costs in open addressing, and are used by modern libraries in Rust, Go and C++. Rolling hashes let you slide a window along a text updating the hash in constant time, which powers the Rabin-Karp search. Merkle trees hash blocks of data and then hash those hashes, letting Git and blockchains check huge data cheaply. To go further, look up "Swiss table", "Rabin-Karp" and "Merkle tree".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Why can no hash function avoid collisions?", options: ["Keys are too long", "Computers are slow", "There are more possible keys than outputs, so some keys must share an output", "Hash functions are random"], answer: 2, why: "Squeezing a huge key space into a small range forces some keys together." },
+  { q: "Why is key mod 8 a bad hash for keys that are all multiples of 8?", options: ["It is too slow", "Every key leaves remainder 0, so they all land in bucket 0", "It produces negative numbers", "8 is not prime"], answer: 1, why: "The pattern in the keys matches the table size, so the buckets are not used evenly." },
+  { q: "About how many keys give a 50% chance of a collision in 365 buckets?", options: ["About 180", "About 365", "About 730", "About 23"], answer: 3, why: "This is the birthday problem: clashes arrive far sooner than people expect." },
+  { q: "What is a cluster in linear probing?", options: ["A set of hash functions", "A resized table", "A group of equal keys", "A run of occupied slots that makes later inserts probe further"], answer: 3, why: "A key landing in a cluster has to probe to its end, and then joins it, making it longer." },
+  { q: "A Bloom filter says a key is present. What can you conclude?", options: ["The filter is full", "It is definitely present", "It is probably present, but could be a false positive", "It is definitely absent"], answer: 2, why: "All its bits were set, but other keys may have set them. A \"no\" is certain, a \"yes\" is only probable." },
+  { q: "Why use a deliberately slow hash for storing passwords?", options: ["It saves memory", "It makes each guess an attacker tries expensive", "It makes lookups faster", "It avoids collisions"], answer: 1, why: "Slow hashes such as bcrypt and Argon2 cost an attacker time on every guess." },
+]} />

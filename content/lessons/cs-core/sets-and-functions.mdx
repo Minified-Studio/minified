@@ -1,0 +1,123 @@
+## In one minute
+A <em>set</em> is a collection of distinct things with no order. A <em>function</em> is a rule that gives each item of one set exactly one item of another. These two ideas are the vocabulary behind a surprising amount of computing: a database table is a set of rows, a join is an operation on sets, a dictionary is a function, and a hash function is a function with a very particular job. Knowing the words, and the small set of operations, makes data structures and queries easier to talk and think about.
+
+<Venn title="Two sets overlapping" a="Python users" b="JavaScript users" aOnly={["Ana", "Raj"]} both={["Mei"]} bOnly={["Tom", "Lee"]} show="both" caption="The lit region is the intersection: people who are in both sets." />
+
+## Why you should care
+- **Everyday operations.** Removing duplicates, finding what two lists share, checking membership: all of it is set work, and a set type does it quickly.
+- **Databases.** A SQL query is built from union, intersection, difference and joins, which are set operations on tables.
+- **Data structures.** A dictionary and a hash table are functions from keys to values. Their rules, such as one answer per key, are the rules of a function.
+
+## How it works
+**What a set is.** A set is defined by what is in it. Two rules set it apart from a list: each element appears at most once, and order does not matter. \{1, 2, 3\} and \{3, 1, 2, 2\} are the same set. We write 3 ∈ S for "3 is in S", and |S| for the number of elements, called its size or cardinality. The set with nothing in it is the <em>empty set</em>, ∅.
+
+**Subsets.** A is a <em>subset</em> of B, written A ⊆ B, when every element of A is also in B. The empty set is a subset of every set, which is another vacuous truth, and every set is a subset of itself.
+
+**Building new sets.** Four operations cover most needs. Each picture below lights the region the result covers.
+
+<Venn title="Union: A ∪ B" a="A" b="B" aOnly={[1, 2]} both={[3]} bOnly={[4, 5]} show="either" caption="Everything that is in A, or in B, or in both. Result: {1, 2, 3, 4, 5}." />
+
+<Venn title="Intersection: A ∩ B" a="A" b="B" aOnly={[1, 2]} both={[3]} bOnly={[4, 5]} show="both" caption="Only what is in both. Result: {3}." />
+
+<Venn title="Difference: A − B" a="A" b="B" aOnly={[1, 2]} both={[3]} bOnly={[4, 5]} show="aOnly" caption="What is in A but not in B. Result: {1, 2}." />
+
+<Table title="The operations in Python" columns={["Operation", "Maths", "Python", "Example result"]} rows={[["Union", "A ∪ B", "a | b", "{1, 2, 3, 4, 5}"], ["Intersection", "A ∩ B", "a & b", "{3}"], ["Difference", "A − B", "a - b", "{1, 2}"], ["Symmetric difference", "A △ B", "a ^ b", "{1, 2, 4, 5}"], ["Subset", "A ⊆ B", "a <= b", "False"], ["Membership", "x ∈ A", "x in a", "True or False"]]} hot={[0, 1]} caption="With A = {1, 2, 3} and B = {3, 4, 5}. Symmetric difference means in one but not both." />
+
+The <em>complement</em> of A is everything in the universe that is not in A. It only makes sense when you say what the universe is: the complement of the even numbers is the odd numbers if you are talking about whole numbers.
+
+**Counting a union.** When you add the sizes of two sets, the shared elements are counted twice, so subtract them once. This is the inclusion-exclusion rule: |A ∪ B| = |A| + |B| − |A ∩ B|. If 30 students take maths, 25 take art and 10 take both, then 30 + 25 − 10 = 45 take at least one.
+
+<Bars title="Counting students with inclusion-exclusion" bars={[{ label: "Take maths", value: 30 }, { label: "Take art", value: 25 }, { label: "Take both", value: 10 }, { label: "Take at least one", value: 45 }]} hot={3} caption="30 + 25 counts the 10 twice, so take them off once." />
+
+**Pairs and products.** The <em>Cartesian product</em> A × B is the set of all pairs with the first item from A and the second from B. If A has 2 items and B has 3, the product has 6 pairs. A grid of coordinates is a product, and a database join starts as one, then keeps only the rows that match.
+
+<Table title="The product of {red, blue} and {S, M, L}" columns={["", "S", "M", "L"]} rows={[["red", "(red, S)", "(red, M)", "(red, L)"], ["blue", "(blue, S)", "(blue, M)", "(blue, L)"]]} hot={[0]} caption="Two colours times three sizes gives six pairs." />
+
+**How big can a set of subsets be?** A set with n items has 2ⁿ subsets, since each item is either in or out. This is called the <em>power set</em>, and it grows very fast.
+
+<Bars title="Subsets of a set with n items" bars={[{ label: "n = 0", value: 1 }, { label: "n = 1", value: 2 }, { label: "n = 2", value: 4 }, { label: "n = 3", value: 8 }, { label: "n = 4", value: 16 }, { label: "n = 5", value: 32 }, { label: "n = 6", value: 64 }]} hot={6} caption="Each new item doubles the count. By n = 30 there are over a billion." />
+
+**What a function is.** A function f from a set A, the <em>domain</em>, to a set B, the <em>codomain</em>, gives every element of A exactly one element of B. We write f: A → B. The elements actually produced form the <em>range</em> or image, which can be smaller than the codomain.
+
+<Flow title="A function as a machine" nodes={[{ label: "Input", sub: "from the domain" }, { label: "Rule f", sub: "exactly one answer" }, { label: "Output", sub: "in the codomain" }]} hot={1} caption="Same input, same output. A rule that sometimes gives different answers is not a function." />
+
+The two conditions are firm. Every input must have an answer, and no input can have two. The square root shows why: 4 has two roots, 2 and −2, so "the square root" is only a function once you agree to take the positive one, as programming languages do.
+
+**Kinds of function.** Functions are described by how they treat the output set.
+
+<Table title="One-to-one, onto and both" columns={["Kind", "Meaning", "Example", "Why it matters"]} rows={[["One-to-one (injective)", "Different inputs always give different outputs", "x → 2x on integers", "No information is lost, so you could undo it"], ["Onto (surjective)", "Every codomain element is produced by something", "x → x + 1 on integers", "Nothing in the target is left unused"], ["Both (bijective)", "Each output has exactly one input", "x → x + 1 on integers", "A perfect pairing, so an inverse exists"], ["Neither", "Collisions, and unused outputs", "x → x² on integers", "Cannot be reversed"]]} hot={[2]} caption="Encryption must be bijective on its messages. A hash function is not, by design." />
+
+**Functions in code.** A Python `dict` is a function from keys to values, defined only on the keys it holds. A mathematical function and a programming function are related but different: the maths kind just gives each input an answer, while code may also read the clock, print or change something. A function whose output depends only on its inputs, and does nothing else, is called pure. Pure functions are the easiest to test and reason about.
+
+**Hash functions.** A hash function maps any amount of data to a number in a small fixed range. It cannot be one-to-one, because there are far more possible inputs than outputs, so two inputs sometimes map to the same output. That clash is called a collision, and it is why a hash table needs a plan for them. The next data structures module returns to it.
+
+**Relations.** Where a function allows only one output per input, a <em>relation</em> allows any number. "Is a friend of", "is less than" and "is a parent of" are relations. A relation can be written as a set of pairs, which is how a database stores a table of links and how a graph's edges are stored.
+
+## Common misconceptions
+**"A set is just a list without duplicates."** It is also unordered, so there is no first element and no index. Python's `set` makes no promise about iteration order.
+
+**"A function must have a formula."** A function can be a lookup table with no pattern at all. A dictionary is one.
+
+**"A function cannot give the same output for two inputs."** It can. What it cannot do is give two outputs for one input. The first property is the one that makes it not one-to-one.
+
+**"An empty set and a set containing an empty set are the same."** ∅ has 0 elements. \{∅\} has one element, the empty set. Like an empty box versus a box that holds an empty box.
+
+## Try it yourself
+About 25 minutes with Python 3. It is entirely safe.
+
+1. Save this as `sets_demo.py`:
+
+```python
+a = {1, 2, 3}
+b = {3, 4, 5}
+
+print("union        ", a | b)
+print("intersection ", a & b)
+print("difference   ", a - b)
+print("symmetric    ", a ^ b)
+print("subset?      ", a <= b, {3} <= b)
+print("inclusion-exclusion:", len(a | b) == len(a) + len(b) - len(a & b))
+
+# Remove duplicates, but note that order is not promised
+words = ["to", "be", "or", "not", "to", "be"]
+print(sorted(set(words)))
+
+# Cartesian product and power set
+from itertools import product, combinations
+print(len(list(product(["red", "blue"], ["S", "M", "L"]))))
+
+def power_set(items):
+    items = list(items)
+    return [set(c) for r in range(len(items) + 1) for c in combinations(items, r)]
+
+print(len(power_set(range(5))))
+
+# Classifying a function on a small domain
+def classify(f, domain, codomain):
+    outputs = [f(x) for x in domain]
+    one_to_one = len(set(outputs)) == len(domain)
+    onto = set(outputs) == set(codomain)
+    return one_to_one, onto
+
+print(classify(lambda x: x + 1, range(5), range(1, 6)))
+print(classify(lambda x: x * x, range(-2, 3), range(5)))
+```
+
+2. Run `python sets_demo.py`. You should see the four set results, then `subset? False True`, `inclusion-exclusion: True`, then `['be', 'not', 'or', 'to']`, then `6`, then `32`, then `(True, True)` and `(False, False)`.
+3. Look at the last two lines. Adding one on 0 to 4 is both one-to-one and onto the values 1 to 5. Squaring from −2 to 2 is neither: −2 and 2 collide, and nothing hits 3.
+4. Predict, then check: what is `len(power_set(range(10)))`? It should be 1024.
+5. Find the people who have both a Python and a JavaScript skill by writing two sets and intersecting them, then find who has exactly one by using the symmetric difference.
+6. Challenge: write `is_function(pairs)` that takes a list of (input, output) pairs and returns False if any input appears with two different outputs.
+
+## Going further
+(General background, not from our sources.) Set theory was set up to give mathematics a firm base, and early versions led to paradoxes, such as the set of all sets that do not contain themselves. Modern databases follow relational algebra, which is set operations plus selection and projection on tables. Bloom filters and hash sets answer membership questions quickly, and bitsets store a set of small numbers as a row of bits, so union becomes OR and intersection becomes AND. To go further, try joining two tables in SQL and describe the result as a product and a filter.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Which of these is true of the set {1, 2, 2, 3}?", options: ["It has four elements", "It is the same as {3, 2, 1}", "Its first element is 1", "It cannot exist"], answer: 1, why: "A set ignores repeats and order, so it has three elements and equals {1, 2, 3}." },
+  { q: "If |A| = 6, |B| = 5 and |A ∩ B| = 2, what is |A ∪ B|?", options: ["7", "11", "9", "13"], answer: 2, why: "6 + 5 − 2 = 9. The shared elements were counted twice." },
+  { q: "How many subsets does a set of 4 items have?", options: ["16", "24", "4", "8"], answer: 0, why: "Each item is in or out, giving 2 × 2 × 2 × 2 = 16." },
+  { q: "What makes a rule a function?", options: ["Each input has exactly one output", "Each output has exactly one input", "It is written in code", "It has a formula"], answer: 0, why: "A function never gives two answers for one input. Two inputs sharing one output is allowed." },
+  { q: "Why can a hash function not be one-to-one?", options: ["Hashing is random", "There are far more possible inputs than outputs", "It always returns zero", "Computers cannot compare numbers"], answer: 1, why: "Squeezing a huge input space into a small range forces some inputs to share an output." },
+  { q: "What is a Python dict, in maths terms?", options: ["A power set", "A function from keys to values", "A relation with duplicates", "An ordered set"], answer: 1, why: "Each key maps to exactly one value, and the dict is defined only on the keys it holds." },
+]} />

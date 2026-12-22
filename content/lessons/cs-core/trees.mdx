@@ -1,0 +1,153 @@
+## In one minute
+A family tree, a company org chart, the folders on your computer, the headings of a book and the structure of a web page all have the same shape: one thing at the top, which has things below it, which have things below them, and so on, with no loops. That shape is a <em>tree</em>. In computing a tree is a collection of <em>nodes</em> joined by links, where one special node, the <em>root</em>, sits at the top and every other node hangs below exactly one parent. Trees are the natural way to hold anything with levels, and they are also the secret behind fast searching: because each step can throw away half of what is left, a well-shaped tree finds an item among a million in about 20 steps.
+
+<Tree title="A folder tree" root={{ v: "/", kids: [{ v: "etc" }, { v: "home", kids: [{ v: "ana", kids: [{ v: "notes.txt" }, { v: "pics" }] }, { v: "bo" }] }, { v: "usr", kids: [{ v: "bin" }] }] }} marks={{ "/": "root", "notes.txt": "leaf", bin: "leaf" }} walk={["/", "home", "ana", "notes.txt"]} hot={["/"]} caption="The root is the top folder. Each folder can hold others. The dot walks down from the root to one file, the only route there. Files and empty folders, which have nothing below them, are leaves." />
+
+## Why you should care
+- **Hierarchy is everywhere.** Folders, menus, comment threads, the document model of a web page and the structure of code itself are trees.
+- **Trees make searching fast.** Databases, file systems and many standard libraries use tree structures to keep data ordered and quick to find.
+- **Recursion fits them perfectly.** A tree is a node plus smaller trees, and code that mirrors that shape is short and clear.
+
+## How it works
+**The vocabulary.** A few words describe any tree.
+
+<Table title="The words of trees" columns={["Word", "Meaning", "In the folder tree above"]} rows={[["Node", "One item in the tree", "Each folder or file"], ["Root", "The single top node, with no parent", "/"], ["Parent and child", "A node and the nodes directly below it", "home is the parent of ana and bo"], ["Siblings", "Children of the same parent", "ana and bo"], ["Leaf", "A node with no children", "notes.txt, pics, bo, etc, bin"], ["Edge", "The link between a parent and a child", "The lines in the picture"], ["Depth of a node", "How many edges down from the root", "ana is at depth 2"], ["Height of the tree", "The longest path from the root to a leaf, in edges", "3, from / to notes.txt"], ["Subtree", "A node together with everything below it", "home and all it contains"]]} hot={[6, 7]} caption="Depth is measured from the top down, height from the longest branch. A tree with one node has height 0." />
+
+A tree is a special graph. It is connected, has no cycles, and has one clear top. With n nodes it always has exactly n − 1 edges, and there is exactly one path from the root to any node.
+
+**Seen the way a terminal shows it.** Folder trees are often printed with indentation, which is the same tree turned sideways.
+
+<Terminal title="The same tree as text" lines={[{ text: "tree /" }, { text: "/", kind: "out" }, { text: "├── etc", kind: "out" }, { text: "├── home", kind: "out" }, { text: "│   ├── ana", kind: "out" }, { text: "│   │   ├── notes.txt", kind: "out" }, { text: "│   │   └── pics", kind: "out" }, { text: "│   └── bo", kind: "out" }, { text: "└── usr", kind: "out" }, { text: "    └── bin", kind: "ok" }]} caption="Each level of indentation is one level of depth. Reading it, you can still see which node is whose child." />
+
+**A tree is a node with smaller trees below it.** This is the key idea. Take any node in a tree and look only at it and what hangs below: that is itself a smaller tree. So many questions about a tree can be answered by combining the answers about its subtrees. How many nodes? One for this node, plus the count of each child's subtree.
+
+<Stepper title="Counting nodes recursively" frames={[
+  { say: "Here is a small tree with six nodes. We count its nodes by asking each subtree.", tree: { root: { v: "A", kids: [{ v: "B", kids: [{ v: "D" }, { v: "E" }] }, { v: "C", kids: [{ v: "F" }] }] }, hot: ["A"] } },
+  { say: "Leaves are the easy case. D, E and F each have no children, so each subtree has size 1.", tree: { root: { v: "A", kids: [{ v: "B", kids: [{ v: "D" }, { v: "E" }] }, { v: "C", kids: [{ v: "F" }] }] }, hot: ["D", "E", "F"], marks: { D: "1", E: "1", F: "1" } } },
+  { say: "B is one node plus the subtrees of D and E: 1 + 1 + 1 = 3. C is one node plus F: 1 + 1 = 2.", tree: { root: { v: "A", kids: [{ v: "B", kids: [{ v: "D" }, { v: "E" }] }, { v: "C", kids: [{ v: "F" }] }] }, hot: ["B", "C"], marks: { D: "1", E: "1", F: "1", B: "3", C: "2" } } },
+  { say: "A is one node plus B and C: 1 + 3 + 2 = 6. The whole tree has six nodes, found by trusting the answer for each smaller tree.", tree: { root: { v: "A", kids: [{ v: "B", kids: [{ v: "D" }, { v: "E" }] }, { v: "C", kids: [{ v: "F" }] }] }, hot: ["A"], marks: { D: "1", E: "1", F: "1", B: "3", C: "2", A: "6" } } },
+]} />
+
+The same plan gives the height: it is one more than the tallest child's height, and a leaf has height 0. It gives the number of leaves, the sum of all values, and many more. This is recursion from the induction lesson, running on a tree.
+
+**Binary trees.** The most common kind lets each node have at most two children, called <em>left</em> and <em>right</em>. Many of the fast structures later in this module, search trees and heaps, are binary trees. Their shape matters a great deal.
+
+<Tree title="A perfect binary tree: every level full" root={{ v: 1, kids: [{ v: 2, kids: [{ v: 4 }, { v: 5 }] }, { v: 3, kids: [{ v: 6 }, { v: 7 }] }] }} hot={[1, 3, 7]} caption="Seven nodes in three levels. Reaching any node takes at most 2 steps from the root." />
+
+<Tree title="A degenerate tree: every node has one child" root={{ v: 1, kids: [null, { v: 2, kids: [null, { v: 3, kids: [null, { v: 4, kids: [null, { v: 5 }] }] }] }] }} hot={[5]} caption="Still a valid tree, but it has become a list. Reaching the last node takes 4 steps, and with n nodes it would take n − 1." />
+
+<Table title="Shapes of binary trees" columns={["Shape", "Meaning", "Height with n nodes"]} rows={[["Perfect", "Every level completely full", "about log₂ n"], ["Complete", "Every level full except possibly the last, filled left to right", "about log₂ n"], ["Balanced", "The two sides of every node differ in height by at most 1", "about log₂ n"], ["Degenerate", "Each node has just one child, so it is really a list", "n − 1"]]} hot={[3]} caption="Height decides how far you must travel to reach a node, and so how fast searching is." />
+
+**Why shape matters: how fast the levels fill.** On a perfect tree, each level has twice as many nodes as the one above: 1, 2, 4, 8, 16. So a short tree can hold a huge number of nodes.
+
+<Distribution title="Nodes on each level of a perfect tree" bars={[{ label: "level 0", value: 1 }, { label: "level 1", value: 2 }, { label: "level 2", value: 4 }, { label: "level 3", value: 8 }, { label: "level 4", value: 16 }, { label: "level 5", value: 32 }]} hot={[5]} caption="Six levels hold 1 + 2 + 4 + 8 + 16 + 32 = 63 nodes. Each new level doubles the total." />
+
+Flip that around: to hold n nodes, a balanced tree needs only about log₂ n levels. A million nodes fit in about 20 levels. The same million as a degenerate chain would need a million.
+
+<Race title="Steps from the top to the deepest node, with 1,000,000 nodes" runners={[{ label: "Balanced tree", value: 20, note: "about log₂ of a million" }, { label: "Degenerate tree", value: 999999, note: "a chain" }]} hot={0} unit="steps" caption="The difference between a tree and a list in disguise. Keeping a tree balanced is what the balanced trees lesson is about." />
+
+**How trees are stored.** Two common ways.
+
+<Compare left={{ title: "Nodes with pointers", points: ["Each node holds a value and links to its children", "Any shape, any number of children", "Used for search trees, file systems, parsers", "Nodes are scattered in memory"] }} right={{ title: "In an array", points: ["A complete binary tree packed level by level", "No pointers: children found by arithmetic", "Used for heaps", "Compact and cache friendly"] }} caption="The array layout works only for complete trees, since a gap would waste slots." />
+
+In the array layout, a node at index i has its left child at 2i + 1 and its right child at 2i + 2, and its parent at (i − 1) ÷ 2, rounded down.
+
+<Cells title="The perfect tree above, stored in an array" values={[1, 2, 3, 4, 5, 6, 7]} hot={[1, 3, 4]} marks={{ 0: "root", 1: "i = 1", 3: "left: 3", 4: "right: 4" }} caption="Node 2 sits at index 1. Its children are at 2 × 1 + 1 = 3 and 2 × 1 + 2 = 4, which hold 4 and 5, exactly as in the tree." />
+
+**Where trees live.**
+
+<Table title="Trees in real systems" columns={["Where", "What the tree holds"]} rows={[["The file system", "Folders and files"], ["A web page", "HTML elements nested in each other, called the DOM"], ["A compiler", "The structure of your code, an abstract syntax tree"], ["A database index", "Keys kept in order for fast search, often a B-tree"], ["A priority queue", "A heap, stored in an array"], ["Git", "Folders and files of each saved version"], ["Machine learning", "Decision trees that split data with yes/no questions"]]} hot={[3]} caption="General background, not from our sources." />
+
+## Common misconceptions
+**"A tree grows upwards, so the root is at the bottom."** In computing, trees are drawn upside down, with the root at the top. The root is where you start.
+
+**"A binary tree is always fast to search."** Only if it is balanced. A degenerate binary tree is a list and searches in O(n).
+
+**"A tree can have loops."** If it has a cycle, it is a general graph, not a tree.
+
+**"Every node can have any number of parents."** A tree node has exactly one parent, except the root, which has none.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `trees_demo.py`:
+
+```python
+class Node:
+    def __init__(self, value, children=None):
+        self.value = value
+        self.children = children or []
+
+def size(node):
+    return 1 + sum(size(child) for child in node.children)
+
+def height(node):
+    if not node.children:
+        return 0
+    return 1 + max(height(child) for child in node.children)
+
+def leaves(node):
+    if not node.children:
+        return [node.value]
+    return [leaf for child in node.children for leaf in leaves(child)]
+
+def show(node, depth=0):
+    print("    " * depth + str(node.value))
+    for child in node.children:
+        show(child, depth + 1)
+
+tree = Node("/", [
+    Node("etc"),
+    Node("home", [Node("ana", [Node("notes.txt"), Node("pics")]), Node("bo")]),
+    Node("usr", [Node("bin")]),
+])
+show(tree)
+print("size:", size(tree), "height:", height(tree))
+print("leaves:", leaves(tree))
+
+# Path from the root to a value
+def path_to(node, target, so_far=()):
+    so_far = so_far + (node.value,)
+    if node.value == target:
+        return so_far
+    for child in node.children:
+        found = path_to(child, target, so_far)
+        if found:
+            return found
+    return None
+
+print(path_to(tree, "notes.txt"))
+
+# Perfect tree capacity
+for h in range(6):
+    print("height", h, "holds", 2 ** (h + 1) - 1, "nodes")
+
+# Levels needed for a million nodes
+import math
+print(math.ceil(math.log2(1_000_001)), "levels for a million nodes if balanced")
+
+# Array layout of a complete binary tree
+heap = [1, 2, 3, 4, 5, 6, 7]
+i = 1
+print("left child of", heap[i], "is", heap[2 * i + 1], "; right child is", heap[2 * i + 2],
+      "; parent of", heap[4], "is", heap[(4 - 1) // 2])
+```
+
+2. Run `python trees_demo.py`. You should see the tree printed with indentation, then `size: 9 height: 3`, then `leaves: ['etc', 'notes.txt', 'pics', 'bo', 'bin']`, then `('/', 'home', 'ana', 'notes.txt')`, then heights 0 to 5 holding 1, 3, 7, 15, 31 and 63 nodes, then `20 levels for a million nodes if balanced`, and `left child of 2 is 4 ; right child is 5 ; parent of 5 is 2`.
+3. Check the height by hand: the longest path from `/` is `/`, `home`, `ana`, `notes.txt`, which is 3 edges.
+4. Predict, then check: what is the size of the subtree under `home`? 1 for home, 3 for ana's subtree and 1 for bo, 5 in all. Call `size(tree.children[1])`.
+5. Add a function `depth_of(tree, target)` that returns how many edges down a value is.
+6. Challenge: write `count_by_depth(tree)` that returns how many nodes sit at each depth, such as `[1, 3, 3, 2]`. You can do it by recursion with an extra argument, or level by level with a queue.
+
+## Going further
+(General background, not from our sources.) General trees with any number of children are often stored as a "first child, next sibling" binary tree. Tries are trees where each edge is a letter, used for autocomplete and spell checking. B-trees have many children per node, designed so that each node fills one disk block, which is how databases keep indexes. Segment trees and Fenwick trees answer range questions on arrays. The lowest common ancestor of two nodes is a classic problem with fast solutions. To go further, look up "trie", "B-tree" and "lowest common ancestor".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a leaf?", options: ["The deepest edge", "The root", "A node with no children", "A node with two children"], answer: 2, why: "Leaves are the nodes at the ends of branches, with nothing below them." },
+  { q: "A tree has 10 nodes. How many edges does it have?", options: ["8", "9", "10", "11"], answer: 1, why: "Every node except the root has exactly one edge to its parent, so n − 1." },
+  { q: "How would you count the nodes in a tree recursively?", options: ["1 for this node plus the sizes of its children's subtrees", "Count the leaves only", "Use the height", "Sort them first"], answer: 0, why: "A tree is a node plus smaller trees, so the size is the sum of the parts plus one." },
+  { q: "Roughly how many levels does a balanced binary tree need to hold a million nodes?", options: ["About 500,000", "About 1,000,000", "About 20", "About 1,000"], answer: 2, why: "Each level doubles the capacity, so log₂ of a million is about 20." },
+  { q: "What makes a degenerate binary tree slow?", options: ["It has loops", "It has no root", "Every node has one child, so it is really a list and its height is n − 1", "It is too wide"], answer: 2, why: "Reaching a deep node means walking through every node above it." },
+  { q: "In the array layout of a complete binary tree, where is the left child of the node at index i?", options: ["i + 1", "2i", "2i + 1", "i ÷ 2"], answer: 2, why: "The left child is at 2i + 1 and the right at 2i + 2, which needs no pointers." },
+]} />

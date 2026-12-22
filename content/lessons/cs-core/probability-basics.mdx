@@ -1,0 +1,136 @@
+## In one minute
+When a weather app says "30% chance of rain", it is giving you a number between 0 and 1 (or 0% and 100%) for how likely something is. Probability is that number. 0 means it cannot happen, 1 means it surely will, and a fair coin landing heads is 1/2. For simple games, you find it by counting: the number of outcomes you want, divided by the number of outcomes that are possible, when every outcome is equally likely. A few rules then let you combine chances, handle "and" and "or", update a guess when you learn something new, and work out what to expect on average. Code uses all of this: random numbers, hashing, load balancing, games, tests, and machine learning.
+
+<Dice title="Two dice, rolled" values={[3, 4]} caption="Each die has six equally likely faces, so two dice have 6 × 6 = 36 equally likely outcomes. This pair adds to 7." />
+
+## Why you should care
+- **Randomness is everywhere in software.** Shuffling, sampling, retry delays, random testing and games all rely on it, and mistakes in thinking about chance cause real bugs.
+- **It explains surprising facts.** Why a hash table with a few hundred keys gets collisions sooner than you expect, and why a positive medical test often means less than it sounds like, both come out of this lesson.
+- **It is the base of machine learning.** Models output probabilities, and measuring them takes the ideas below.
+
+## How it works
+**Outcomes and events.** Roll one die. The <em>sample space</em> is everything that can happen: 1, 2, 3, 4, 5, 6. An <em>event</em> is a set of outcomes you care about, such as "an even number", which is \{2, 4, 6\}. When every outcome is equally likely,
+
+probability of an event = the number of outcomes in it ÷ the number of outcomes in all.
+
+So P(even) = 3 ÷ 6 = 1/2. Here is the whole sample space for two dice, with the outcomes that add to 7 lit.
+
+<Grid title="All 36 outcomes of two dice: the sum" colHeads={[1, 2, 3, 4, 5, 6]} rowHeads={[1, 2, 3, 4, 5, 6]} rows={[[2, 3, 4, 5, 6, 7], [3, 4, 5, 6, 7, 8], [4, 5, 6, 7, 8, 9], [5, 6, 7, 8, 9, 10], [6, 7, 8, 9, 10, 11], [7, 8, 9, 10, 11, 12]]} hot={[[0, 5], [1, 4], [2, 3], [3, 2], [4, 1], [5, 0]]} caption="Rows are the first die and columns the second. Six cells show a 7, so P(sum is 7) = 6/36 = 1/6." />
+
+**The shape of a sum.** Count how many cells show each total and you get a tower with 7 in the middle. That is why 7 is the most common roll and 2 or 12 are rare.
+
+<Distribution title="Ways to make each sum with two dice" bars={[{ label: 2, value: 1 }, { label: 3, value: 2 }, { label: 4, value: 3 }, { label: 5, value: 4 }, { label: 6, value: 5 }, { label: 7, value: 6 }, { label: 8, value: 5 }, { label: 9, value: 4 }, { label: 10, value: 3 }, { label: 11, value: 2 }, { label: 12, value: 1 }]} hot={[5]} caption="Divide each bar by 36 to get its probability. A 7 happens 6 times out of 36." />
+
+**The basic rules.** A few simple rules cover most questions.
+
+<Table title="Rules for combining chances" columns={["Rule", "When", "Formula", "Example"]} rows={[["Complement", "the chance something does not happen", "P(not A) = 1 − P(A)", "P(no six on one die) = 1 − 1/6 = 5/6"], ["Or, exclusive", "events that cannot both happen", "P(A or B) = P(A) + P(B)", "P(1 or 2) = 1/6 + 1/6 = 1/3"], ["Or, in general", "events that may overlap", "P(A or B) = P(A) + P(B) − P(A and B)", "Subtract what you counted twice"], ["And, independent", "events that do not affect each other", "P(A and B) = P(A) × P(B)", "P(two sixes) = 1/6 × 1/6 = 1/36"]]} hot={[3]} caption="The first row is the most useful trick: it is often easier to count the opposite." />
+
+The third rule is the Venn diagram from the sets lesson in disguise.
+
+<Venn title="P(A or B) must not count the overlap twice" a="A: a 6 on the red die" b="B: a 6 on the blue die" aOnly={[5]} both={[1]} bOnly={[5]} show="either" caption="Of 36 outcomes, 6 have a 6 on red and 6 have a 6 on blue, but one outcome is in both. So 6 + 6 − 1 = 11 outcomes, and P(at least one six) = 11/36." />
+
+**Independent or not?** Two events are <em>independent</em> if knowing one tells you nothing about the other. Two separate coin flips are independent. Drawing two cards from a deck without putting the first back is not, because the first card changes what is left.
+
+<Compare left={{ title: "Independent", points: ["Coin, then coin", "A die, then another die", "The chance stays the same each time", "Multiply the chances"] }} right={{ title: "Dependent", points: ["Two cards drawn without replacement", "Two sockets from a drawer in the dark", "The first result changes the second chance", "Multiply, but use the updated chance"] }} caption="Ask: does knowing what happened first change my chance for the second?" />
+
+**Conditional probability.** The chance of B once you know A has happened is written P(B | A), "B given A". A bag holds 3 red balls and 2 blue ones. You draw two, keeping the first out. What is the chance that both are red? The tree below follows every possibility, and you multiply along the branches.
+
+<Graph title="Drawing two balls without putting the first back" nodes={[{ id: "s", x: 40, y: 130, label: "start" }, { id: "r", x: 190, y: 65, label: "red" }, { id: "b", x: 190, y: 195, label: "blue" }, { id: "rr", x: 380, y: 25, label: "RR" }, { id: "rb", x: 380, y: 95, label: "RB" }, { id: "br", x: 380, y: 165, label: "BR" }, { id: "bb", x: 380, y: 235, label: "BB" }]} edges={[{ from: "s", to: "r", label: "3/5" }, { from: "s", to: "b", label: "2/5" }, { from: "r", to: "rr", label: "2/4" }, { from: "r", to: "rb", label: "2/4" }, { from: "b", to: "br", label: "3/4" }, { from: "b", to: "bb", label: "1/4" }]} hot={["s", "r", "rr"]} hotEdges={[0, 2]} walk={["s", "r", "rr"]} caption="After a red is taken, 2 reds and 2 blues remain, so the second red is 2/4. P(both red) = 3/5 × 2/4 = 6/20 = 3/10." />
+
+The four endings add to 1: 3/10 + 3/10 + 3/10 + 1/10 = 1. Checking that is a quick way to catch a slip.
+
+**Expected value.** If you play a game many times, what do you get on average? Multiply each outcome by its chance and add. For one fair die: (1 + 2 + 3 + 4 + 5 + 6) ÷ 6 = 3.5. You never roll a 3.5, but over many rolls the average settles there. This <em>expected value</em> is how you judge a bet, the cost of a retry strategy or the running time of a randomised algorithm.
+
+<Cells title="One die: each face counts equally" values={[1, 2, 3, 4, 5, 6]} hot={[2, 3]} marks={{ 2: "3.5", 3: "is here" }} caption="The average of the faces sits between 3 and 4. Expectation is the balance point." />
+
+**The law of large numbers.** A few rolls can look odd. Many rolls settle down. Flip a fair coin 10 times and 7 heads is not surprising. Flip it 10,000 times and the share of heads will almost certainly be very close to a half. The coin has no memory, though: after five heads in a row, the next flip is still 1/2.
+
+<Callout kind="warn" title="The gambler's fallacy">Believing that a tails is "due" after a run of heads is wrong. Independent events do not remember. What the long run does is dilute a short streak, not cancel it.</Callout>
+
+**The birthday surprise.** In a room of 23 people, what is the chance that two share a birthday? Count the opposite: the second person avoids the first's birthday with chance 364/365, the third avoids both with 363/365, and so on. Multiply, then subtract from 1. The answer is just over a half.
+
+<Table title="Chance that at least two people share a birthday" columns={["People in the room", "Chance"]} rows={[[10, "about 12%"], [23, "about 51%"], [30, "about 71%"], [50, "about 97%"], [70, "about 99.9%"]]} hot={[1]} caption="Ignores leap days and assumes every day is equally likely. The same maths explains hash collisions." />
+
+This is the reason a hash table of a few hundred keys sees collisions long before it is full: it is the same counting of pairs from the last lesson.
+
+**Updating your beliefs: Bayes.** Imagine a disease that 1 person in 100 has. A test finds it 90% of the time when you have it, but also wrongly flags 9% of healthy people. You test positive. How worried should you be? Picture 1,000 people.
+
+<Flow title="Follow 1,000 people through the test" nodes={[{ label: "1,000 people", sub: "10 sick, 990 healthy" }, { label: "Sick: 10", sub: "9 test positive" }, { label: "Healthy: 990", sub: "about 89 test positive" }, { label: "Positives: about 98", sub: "only 9 are truly sick" }]} hot={3} caption="9 out of about 98 is roughly 9%, not 90%." />
+
+<Distribution title="Who tests positive (out of 1,000)" bars={[{ label: "truly sick", value: 9 }, { label: "healthy but flagged", value: 89 }]} hot={[0]} caption="The false alarms outnumber the real cases by about ten to one, because the disease is rare. Most positives are false alarms." />
+
+That is <em>Bayes' rule</em> done by counting. Its message matters in code too: a detector with a small false-positive rate still produces mostly false alarms if what it looks for is rare. Spam filters, fraud detection and security alerts all face this.
+
+**Random numbers in code.** Computers do not flip real coins. A <em>pseudo-random</em> generator runs a formula that gives numbers that look random, starting from a seed. The same seed gives the same sequence every time, which is useful for repeatable tests. For passwords and keys you need the secure generator your language provides, not the ordinary one.
+
+## Common misconceptions
+**"A 50% chance means it alternates."** It means that over many trials about half go each way. Any short run, including ten heads in a row, can happen.
+
+**"If it is unlikely it will not happen."** At 1 in a million per try, something will happen sooner or later if you try millions of times. That is how rare bugs show up in big systems.
+
+**"A positive test of 90% accuracy means a 90% chance I have it."** Not when the thing is rare, as the 1,000-person picture shows.
+
+**"Probabilities of separate events just add."** Only when the events cannot both happen. Otherwise you subtract the overlap.
+
+## Try it yourself
+About 25 minutes with Python 3. It is entirely safe.
+
+1. Save this as `chance.py`:
+
+```python
+import random
+from collections import Counter
+
+random.seed(42)          # remove this line to get different results each run
+
+# 1. Two dice: count each sum
+rolls = [random.randint(1, 6) + random.randint(1, 6) for _ in range(36000)]
+counts = Counter(rolls)
+for total in range(2, 13):
+    print(f"{total:2} {'#' * (counts[total] // 200)} {counts[total] / 36000:.3f}")
+
+# 2. Law of large numbers
+for n in (10, 100, 10000, 1000000):
+    avg = sum(random.randint(1, 6) for _ in range(n)) / n
+    print(n, "rolls: average", round(avg, 3))
+
+# 3. Without replacement: both red from 3 red + 2 blue
+bag = ["R", "R", "R", "B", "B"]
+trials = 100000
+both_red = sum(1 for _ in range(trials) if random.sample(bag, 2) == ["R", "R"])
+print("both red:", both_red / trials, "exact:", 3 / 10)
+
+# 4. The birthday problem
+def shared_birthday(people):
+    days = [random.randrange(365) for _ in range(people)]
+    return len(set(days)) < people
+
+for people in (10, 23, 50):
+    hits = sum(shared_birthday(people) for _ in range(20000))
+    print(people, "people:", round(hits / 20000, 3))
+
+# 5. Bayes with exact fractions
+sick, healthy = 0.01, 0.99
+true_positive = sick * 0.90
+false_positive = healthy * 0.09
+print("P(sick | positive) =", round(true_positive / (true_positive + false_positive), 4))
+```
+
+2. Run `python chance.py`. The dice bars should form a tower peaking at 7 with a frequency near 0.167. The averages should drift closer to 3.5 as the number of rolls grows. Both-red should be close to 0.3, and the birthday rates close to 0.117, 0.507 and 0.970. The last line is exactly `P(sick | positive) = 0.0917`.
+3. Run it again without the `seed` line. The numbers shift a little each time, but the pattern stays. That is the law of large numbers.
+4. Predict, then check: what is the chance of rolling at least one six in four rolls of a die? Use the complement rule: 1 − (5/6)⁴, about 0.518. Simulate it to see.
+5. Change the disease rate from 0.01 to 0.10 and rerun the last part. See how much more a positive test means when the thing is less rare.
+6. Challenge: simulate the 1,000-person flow in the picture, and check you get close to 9 true positives and 89 false ones on average.
+
+## Going further
+(General background, not from our sources.) Probability also describes continuous things, such as heights or waiting times, using curves such as the bell-shaped normal distribution. The central limit theorem says averages of many independent things tend towards that bell shape, which is why it is everywhere. Randomised algorithms, such as quicksort with a random pivot or a skip list, use chance to get good average speed. A Bloom filter trades a small false-positive rate for a lot of saved memory. To go further, look up "expected value of a geometric distribution" and "Monte Carlo method".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is the chance of rolling an even number on a fair die?", options: ["1/6", "1/3", "1/2", "2/3"], answer: 2, why: "Three of the six equally likely faces are even: 3/6 = 1/2." },
+  { q: "You roll two dice. What is P(sum is 7)?", options: ["1/12", "1/6", "7/36", "1/7"], answer: 1, why: "Six of the 36 outcomes add to 7, so 6/36 = 1/6." },
+  { q: "A coin has landed heads five times in a row. What is the chance of heads next?", options: ["Less than 1/2", "More than 1/2", "Exactly 1/2", "Zero"], answer: 2, why: "Flips are independent. The coin has no memory, and the next flip is still 1/2." },
+  { q: "Why is P(at least one six in four rolls) easier to find as 1 minus something?", options: ["It is always smaller", "Counting the opposite, no sixes at all, is one simple product", "Sixes are special", "It avoids fractions"], answer: 1, why: "P(no six in four rolls) = (5/6)⁴, so the answer is 1 minus that." },
+  { q: "A rare condition is tested for with a test that has a small false-positive rate. Why can most positives still be false alarms?", options: ["The test is secretly broken", "Few people have it, so even a small rate on the many healthy people gives many false positives", "Probability does not apply", "Healthy people test positive more often"], answer: 1, why: "In the picture, 89 healthy people are flagged against 9 truly sick ones, because the healthy group is huge." },
+  { q: "What does expected value mean?", options: ["The most likely single outcome", "The average result over many repeats, found by weighting each outcome by its chance", "The result you will get next time", "The largest possible result"], answer: 1, why: "For a fair die it is 3.5: a value you never roll, but the long-run average." },
+]} />

@@ -1,0 +1,157 @@
+## In one minute
+Think about paying for a gym. You do not pay each time you walk in. You pay once a year, a big bill, and the rest of the time entering costs nothing. If someone asks "what does one visit cost?", the fair answer is the yearly fee divided by the number of visits, not "a lot" and not "nothing". <em>Amortized analysis</em> asks that question about code. Some operations are usually cheap and occasionally expensive. Looking only at the expensive one makes the whole structure look slow, and looking only at the cheap ones hides the cost. The honest answer is the average cost per operation over a whole sequence of them, with a guarantee that holds no matter what order the operations come in.
+
+<Distribution title="Cost of each append to a growing list" bars={[{ label: "1", value: 1 }, { label: "2", value: 2 }, { label: "3", value: 3 }, { label: "4", value: 1 }, { label: "5", value: 5 }, { label: "6", value: 1 }, { label: "7", value: 1 }, { label: "8", value: 1 }, { label: "9", value: 9 }, { label: "10", value: 1 }, { label: "11", value: 1 }, { label: "12", value: 1 }, { label: "13", value: 1 }]} hot={[4, 8]} caption="Most appends cost 1. The rare spikes, at appends 2, 3, 5, 9, 17 and so on, are the times the list ran out of room and copied itself." />
+
+## Why you should care
+- **It explains why lists are fast.** Appending to a Python list or a JavaScript array is called "O(1)", yet sometimes it copies everything. Amortized analysis is how both are true.
+- **It guides design.** The choice of how much to grow by, and when to shrink, decides whether a structure is fast or hopeless.
+- **It is a common interview and real-world question.** Dynamic arrays, hash table resizing and counters all use it.
+
+## How it works
+**The problem.** A dynamic array stores items in one block of memory. When the block is full and you add another item, the array has to find a bigger block, copy everything across and then add the item. That one append costs about n steps. Yet we say appending is O(1). How can it be?
+
+**Watch the array grow.** Here is a list that starts with room for 4 items and doubles whenever it runs out.
+
+<Stepper title="Appending until the array is full" frames={[
+  { say: "The array has room for 4 items, and it holds 4. Every append so far cost 1 step. Now we append a fifth.", cells: { values: ["a", "b", "c", "d"], hot: [0, 1, 2, 3], marks: { 0: "full" } } },
+  { say: "There is no room. We allocate a new block with double the capacity, 8 slots.", cells: { values: ["", "", "", "", "", "", "", ""], dim: [0, 1, 2, 3, 4, 5, 6, 7], marks: { 0: "new block" } } },
+  { say: "Copy the four old items across. This is the expensive part: 4 copies.", cells: { values: ["a", "b", "c", "d", "", "", "", ""], hot: [0, 1, 2, 3], marks: { 0: "4 copies" } } },
+  { say: "Now append the new item. The fifth append cost 4 copies plus 1 write, 5 steps in all.", cells: { values: ["a", "b", "c", "d", "e", "", "", ""], hot: [4], marks: { 4: "new" } } },
+  { say: "The next three appends fit in the spare room. They cost 1 step each, until the array is full again at 8 items.", cells: { values: ["a", "b", "c", "d", "e", "f", "g", "h"], hot: [5, 6, 7], marks: { 5: "1", 6: "1", 7: "1" } } },
+]} />
+
+**Adding up the cost.** Doubling means the copies get rarer as the array grows. Over the first 8 appends, the total cost is 15 steps, and over 64 it is 127. The total never exceeds about 3 steps per append.
+
+<LineChart title="Total cost of n appends, doubling the capacity each time" xLabel="appends n" yLabel="total steps" hot={0} series={[{ name: "limit 3n", points: [[0, 0], [64, 192]] }, { name: "doubling", points: [[0, 0], [1, 1], [2, 3], [3, 6], [4, 7], [5, 12], [8, 15], [9, 24], [16, 31], [17, 48], [32, 63], [33, 96], [48, 111], [64, 127]] }]} caption="The actual total stays well under the straight 3n line. Each append costs a small constant on average, even though a few cost a lot." />
+
+**The averaging rule.** Total cost of n appends ÷ n appends = cost per append. That is the <em>amortized cost</em>. Here the copies add up to 1 + 2 + 4 + 8 + … , which is less than 2n, because each term is double the last. Add the n writes and the total is under 3n, so the amortized cost of an append is at most 3: a constant, O(1).
+
+<Table title="Adding up the copies for 17 appends" columns={["Resize happens at append", "Copies", "Running total of copies"]} rows={[[2, 1, 1], [3, 2, 3], [5, 4, 7], [9, 8, 15], [17, 16, 31]]} hot={[4]} caption="Each resize copies as many items as the array holds, which is double the last copy. The sum is always just under the next one, so it is less than 2n." />
+
+**Paying ahead: the coin picture.** Another way to see it is to charge every append a fixed price of 3 coins. One coin pays for the write. The other two are saved on the item. Right after a resize the array is only half full. The next half of the array fills up with appends that each save 2 coins, which is one coin for every item the array will hold. That is exactly enough to pay for copying all of them at the next resize, so the account never goes negative.
+
+<Steps items={[{ title: "Charge 3 coins", body: "Every append pays a flat 3 coins, whether or not it triggers a resize." }, { title: "Spend 1", body: "One coin pays for writing the new item." }, { title: "Save 2", body: "Two coins sit on the item, in a bank for the next resize." }, { title: "Resize is free", body: "When the array is full, the saved coins pay for every copy. Nothing extra is owed." }]} caption="This is called the accounting method. It proves the same bound as adding up the total." />
+
+**Why the growth rule matters.** Everything above relied on growing by a <em>multiple</em>. Grow by a fixed amount, say 4 slots at a time, and resizes stay frequent: you copy the whole array every 4 appends. The total then grows like n², not n.
+
+<LineChart title="Growing by doubling versus growing by 4 slots" xLabel="appends n" yLabel="total steps" hot={0} series={[{ name: "grow by 4", points: [[0, 0], [8, 14], [16, 44], [32, 152], [48, 324], [64, 560]] }, { name: "doubling", points: [[0, 0], [8, 15], [16, 31], [32, 63], [48, 111], [64, 127]] }]} caption="At 64 appends the fixed-step version has done 560 steps against 127. The gap keeps widening, because one is n² and the other is n." />
+
+Real libraries use a multiple, but not always 2. CPython grows by about an eighth, and Java's ArrayList by half. A smaller factor wastes less memory but resizes more often. That is a time and memory trade-off, which the next lesson covers.
+
+**Another example: a binary counter.** Add 1 to a binary number again and again. Most increments flip one bit. But 0111 to 1000 flips four. How many flips for n increments?
+
+<Stepper title="Counting up in binary, counting bit flips" frames={[
+  { say: "Start at 0000. Adding 1 flips the last bit: 1 flip.", cells: { values: [0, 0, 0, 1], hot: [3], marks: { 3: "1 flip" } } },
+  { say: "0001 + 1: the last bit carries into the next. 2 flips.", cells: { values: [0, 0, 1, 0], hot: [2, 3], marks: { 2: "2 flips" } } },
+  { say: "0010 + 1: just the last bit again. 1 flip.", cells: { values: [0, 0, 1, 1], hot: [3], marks: { 3: "1 flip" } } },
+  { say: "0011 + 1 carries two places. 3 flips.", cells: { values: [0, 1, 0, 0], hot: [1, 2, 3], marks: { 1: "3 flips" } } },
+  { say: "Across all 8 increments from 0000 to 1000 the flips were 1, 2, 1, 3, 1, 2, 1, 4. Total 15, which is under 2 × 8.", cells: { values: [1, 2, 1, 3, 1, 2, 1, 4], hot: [7], marks: { 7: "sum 15" } } },
+]} />
+
+The last bit flips every time, the next every second time, the next every fourth, and so on. The total over n increments is under 2n, so each increment costs 2 flips on average: O(1) amortized, even though one increment can flip every bit.
+
+**Amortized is not the same as average.** The two sound alike but make different promises.
+
+<Compare left={{ title: "Average case", points: ["Over random inputs", "Needs an assumption about how likely each is", "Can be badly wrong for odd input", "A statement about probability"] }} right={{ title: "Amortized", points: ["Over a worst-case sequence of operations", "No randomness, no assumptions", "Holds for every sequence", "A guarantee about the total"] }} caption="Amortized cost is a firm promise about any run of n operations." />
+
+<Callout kind="warn" title="Amortized does not bound a single operation">One append can still take n steps. In a system that cannot tolerate a pause, such as audio or a game frame, one long copy can be a real problem even though the average is fine.</Callout>
+
+**Where amortized analysis appears.** The same pattern turns up often.
+
+<Table title="Cheap on average, occasionally expensive" columns={["Structure or operation", "Usual cost", "Occasional cost", "Amortized"]} rows={[["Dynamic array append", "1 write", "copy n items", "O(1)"], ["Hash table insert", "1 insert", "rebuild the whole table when it gets full", "O(1)"], ["Binary counter increment", "flip 1 bit", "flip every bit", "O(1)"], ["Stack with multi-pop", "push or pop one", "pop everything", "O(1)"], ["Union-find with path compression", "near-constant", "a long walk, flattened afterwards", "nearly O(1)"]]} hot={[0]} caption="General background, not from our sources. In every row, a costly operation can only happen after many cheap ones have set it up." />
+
+## Common misconceptions
+**"Appending is slow because sometimes it copies."** The copies are rare and are paid for by the cheap appends. Over a long run, the cost per append is a small constant.
+
+**"Amortized means average."** It is a stronger statement: it holds for any sequence of operations, not just typical ones.
+
+**"Any growth rule works."** Adding a fixed amount each time makes the total quadratic. A multiple, like doubling, is what makes it work.
+
+**"Amortized O(1) means every operation is O(1)."** No. One operation may be linear. Only the sequence as a whole has the bound.
+
+## Try it yourself
+About 25 minutes with Python 3. It is entirely safe.
+
+1. Save this as `amortized.py`:
+
+```python
+import sys
+
+# 1. A hand-made dynamic array that counts its own work
+class Counted:
+    def __init__(self, grow):
+        self.capacity = 1
+        self.size = 0
+        self.steps = 0
+        self.grow = grow
+
+    def append(self):
+        if self.size == self.capacity:
+            self.steps += self.size            # copy every item
+            self.capacity = self.grow(self.capacity)
+        self.steps += 1                        # write the new item
+        self.size += 1
+
+for name, grow in (("doubling", lambda c: c * 2), ("plus 4", lambda c: c + 4)):
+    a = Counted(grow)
+    for _ in range(64):
+        a.append()
+    print(f"{name:9} 64 appends: {a.steps} steps")
+
+# 2. The cost of appends 1..17 when doubling
+a = Counted(lambda c: c * 2)
+costs = []
+for _ in range(17):
+    before = a.steps
+    a.append()
+    costs.append(a.steps - before)
+print(costs, sum(costs))
+
+# 3. A binary counter
+def increment(bits):
+    flips = 0
+    i = len(bits) - 1
+    while i >= 0 and bits[i] == 1:
+        bits[i] = 0
+        flips += 1
+        i -= 1
+    if i >= 0:
+        bits[i] = 1
+        flips += 1
+    return flips
+
+bits = [0] * 10
+total = sum(increment(bits) for _ in range(1000))
+print("1000 increments flipped", total, "bits in all")
+
+# 4. What Python's own list does
+items = []
+last = -1
+for i in range(80):
+    items.append(i)
+    size = sys.getsizeof(items)
+    if size != last:
+        print(f"append {i + 1}: {size} bytes", end="; ")
+        last = size
+print()
+```
+
+2. Run `python amortized.py`. You should see `doubling 64 appends: 127 steps` and `plus 4 64 appends: 560 steps`, then `[1, 2, 3, 1, 5, 1, 1, 1, 9, 1, 1, 1, 1, 1, 1, 1, 17] 48`, then a flip total under 2,000 (the exact figure is 1,994).
+3. The last line shows when Python's real list reallocated. The byte sizes depend on your Python version and machine, but they step up at a few points and the steps get further apart. Notice that growth is gentler than doubling.
+4. Predict, then check: for any number of increments n, the flip total should stay under 2n. Try 1,000,000 increments with a list of 25 bits, and compare the total with 2,000,000. It takes a few seconds.
+5. Change `lambda c: c * 2` to `lambda c: c * 3 // 2` (growing by half) and rerun part 1. The total should be higher than for doubling, but still a small multiple of 64.
+6. Challenge: add a `pop` that halves the array when it is only a quarter full. Why quarter, and not half? Try halving at half full, then alternate push and pop around the boundary and watch the cost.
+
+## Going further
+(General background, not from our sources.) The potential method is a third way to prove amortized bounds: define a "stored energy" function of the data structure and show that each operation's real cost plus the change in energy is small. Splay trees, Fibonacci heaps and union-find are analysed this way. The shrink rule matters too: if a structure halves when half empty, a push-pop-push pattern near the boundary can trigger a resize every time. Real-time systems often avoid amortized structures, or spread a resize over many operations. To go further, look up "potential method" and "incremental resizing".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does amortized cost mean?", options: ["The cost of the single worst operation", "The average cost per operation over a whole sequence, guaranteed for any sequence", "The cost on random input", "The cost of the best operation"], answer: 1, why: "It spreads the occasional big cost over all the operations in a run, with no assumption about their order." },
+  { q: "Why is appending to a dynamic array O(1) amortized, even though a resize copies every item?", options: ["Resizes never happen", "Resizes get rarer as the array grows, so their cost is spread thin", "Copying is free", "The array never gets full"], answer: 1, why: "Doubling means copies happen at sizes 1, 2, 4, 8 and so on, adding up to less than 2n over n appends." },
+  { q: "What goes wrong if an array grows by a fixed 4 slots each time?", options: ["Nothing", "It resizes so often that the total cost grows like n²", "It runs out of memory at once", "It stops accepting items"], answer: 1, why: "Copying the whole array every 4 appends adds up to a quadratic total." },
+  { q: "How many bit flips can a single increment of a binary counter cause?", options: ["Always one", "Up to every bit, but only after many cheap increments", "Always two", "None"], answer: 1, why: "0111 to 1000 flips four bits. Overall, n increments flip fewer than 2n bits." },
+  { q: "How does amortized analysis differ from average case?", options: ["They are the same thing", "Amortized holds for any sequence, with no assumption about input probabilities", "Amortized only applies to random input", "Average case is a guarantee"], answer: 1, why: "Amortized is a worst-case guarantee on the total over a sequence. Average case depends on an assumed distribution." },
+  { q: "In which setting might an amortized O(1) append still be a problem?", options: ["A batch job", "A real-time system that cannot tolerate one slow operation", "A script", "A spreadsheet"], answer: 1, why: "One append can still take a long time, which is a problem when each step has a deadline." },
+]} />

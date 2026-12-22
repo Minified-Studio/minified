@@ -1,0 +1,160 @@
+## In one minute
+Imagine standing in a queue of people of different heights, all facing right, and wanting to know: for each person, who is the first taller person somewhere ahead of them? You could check everyone ahead of each person, which is a lot of work. Or you could notice something: if a tall person stands ahead of a shorter one and both are waiting, the shorter one can never be the answer for anyone behind who is taller than them both. So you can forget the shorter one. A <em>monotonic stack</em> keeps only the candidates that could still matter, always in order from biggest to smallest (or the other way round), and throws away the rest the moment they become useless. The result is a neat trick that turns many "find the next bigger thing" problems from quadratic time into linear time.
+
+<Distribution title="Daily temperatures: for each day, how many days until a warmer one?" bars={[{ label: "Mon", value: 73 }, { label: "Tue", value: 74 }, { label: "Wed", value: 75 }, { label: "Thu", value: 71 }, { label: "Fri", value: 69 }, { label: "Sat", value: 72 }, { label: "Sun", value: 76 }, { label: "Mon", value: 73 }]} hot={[2]} caption="From Wednesday (75), the next warmer day is Sunday (76): 4 days later. From Thursday (71), it is Saturday (72): 2 days later. This lesson finds all eight answers in one pass." />
+
+## Why you should care
+- **It is a famous pattern.** Next greater element, daily temperatures, stock spans and the largest rectangle in a histogram are all solved this way, and they appear often in interviews.
+- **It shows a deep idea.** Throwing away what can never matter again is the key to many fast algorithms.
+- **It is a good use of the amortized idea.** Each item goes on once and comes off once, so the whole scan is linear, even with a loop inside a loop.
+
+## How it works
+**The slow way.** For each day, look ahead until you find a warmer one. In the worst case, such as temperatures that only fall, each day scans all the days after it. For n days that is about n² ÷ 2 looks. For 100,000 days that is five billion. We can do much better.
+
+**The stack way, in words.** Walk through the days once, left to right. Keep a stack of days that are still waiting for a warmer day. The stack holds them from the oldest at the bottom to the newest on top, and the temperatures in it always go down as you move up: this is why it is called <em>monotonic</em>. When a new day arrives, if it is warmer than the top of the stack, then the top day has just found its answer. Pop it, record the gap in days, and check the next one down. Keep going while the new day is warmer. Then push the new day.
+
+<Steps items={[{ title: "Read a new day", body: "Look at its temperature." }, { title: "Compare with the top", body: "While the new day is warmer than the day on top of the stack, pop that day and record how many days it waited." }, { title: "Push the new day", body: "It now waits for a warmer one. The stack stays in falling order." }, { title: "Repeat to the end", body: "Any days left in the stack never found a warmer day, so their answer is 0." }]} caption="No day is ever pushed twice or popped twice, so the whole pass is linear." />
+
+**Watch it work.** Temperatures: 73, 74, 75, 71, 69, 72, 76, 73. The stack shows the waiting days, newest on top, with their temperatures. The row of answers fills in as days find a warmer one.
+
+<Stepper title="Next warmer day, with a monotonic stack" frames={[
+  { say: "Day 0, 73. The stack is empty, so push it. It waits for a warmer day.", stack: [{ name: "73", detail: "day 0" }], cells: { values: [0, 0, 0, 0, 0, 0, 0, 0], marks: { 0: "73" } } },
+  { say: "Day 1, 74. It is warmer than the top, 73. Pop day 0: its answer is 1 − 0 = 1 day. The stack is empty, so push 74.", stack: [{ name: "74", detail: "day 1" }], cells: { values: [1, 0, 0, 0, 0, 0, 0, 0], hot: [0], marks: { 1: "74" } } },
+  { say: "Day 2, 75. Warmer than 74, so pop day 1: answer 1. Push 75.", stack: [{ name: "75", detail: "day 2" }], cells: { values: [1, 1, 0, 0, 0, 0, 0, 0], hot: [1], marks: { 2: "75" } } },
+  { say: "Day 3, 71. It is colder than 75, so nothing is popped. Push it. The stack still falls: 75, then 71.", stack: [{ name: "71", detail: "day 3" }, { name: "75", detail: "day 2" }], cells: { values: [1, 1, 0, 0, 0, 0, 0, 0], marks: { 3: "71" } } },
+  { say: "Day 4, 69. Colder than 71, so push. The stack is 75, 71, 69.", stack: [{ name: "69", detail: "day 4" }, { name: "71", detail: "day 3" }, { name: "75", detail: "day 2" }], cells: { values: [1, 1, 0, 0, 0, 0, 0, 0], marks: { 4: "69" } } },
+  { say: "Day 5, 72. Warmer than 69: pop day 4, answer 1. Warmer than 71: pop day 3, answer 2. Not warmer than 75, so stop and push 72.", stack: [{ name: "72", detail: "day 5" }, { name: "75", detail: "day 2" }], cells: { values: [1, 1, 0, 2, 1, 0, 0, 0], hot: [3, 4], marks: { 5: "72" } } },
+  { say: "Day 6, 76. Warmer than 72: pop day 5, answer 1. Warmer than 75: pop day 2, answer 6 − 2 = 4. The stack is empty, so push 76.", stack: [{ name: "76", detail: "day 6" }], cells: { values: [1, 1, 4, 2, 1, 1, 0, 0], hot: [2, 5], marks: { 6: "76" } } },
+  { say: "Day 7, 73. Colder than 76, so push it.", stack: [{ name: "73", detail: "day 7" }, { name: "76", detail: "day 6" }], cells: { values: [1, 1, 4, 2, 1, 1, 0, 0], marks: { 7: "73" } } },
+  { say: "The input is finished. Days 6 and 7 are still on the stack and never saw a warmer day, so their answers stay 0. The result is 1, 1, 4, 2, 1, 1, 0, 0.", stack: [{ name: "73", detail: "day 7" }, { name: "76", detail: "day 6" }], cells: { values: [1, 1, 4, 2, 1, 1, 0, 0], hot: [6, 7] } },
+]} />
+
+**Why it is fast.** The inner loop pops several items at once, so it looks quadratic. But count every push and every pop. Each day is pushed exactly once, and popped at most once. So over the whole pass there are at most n pushes and n pops, 2n steps in all. That is O(n), and the extra memory is at most n for the stack.
+
+<LineChart title="Looks needed to answer every day" xLabel="number of days n" yLabel="comparisons" hot={0} series={[{ name: "look ahead", points: [[0, 0], [20, 190], [40, 780], [60, 1770], [80, 3160], [100, 4950]] }, { name: "stack", points: [[0, 0], [20, 40], [40, 80], [60, 120], [80, 160], [100, 200]] }]} caption="The worst case for the slow way, and a bound of 2n pushes and pops for the stack. The gap grows the longer the list." />
+
+**Why can we throw things away?** Once a day is popped, every day behind it already knows its answer is at least that day or later, because the popper was warmer. And while a colder day sits on top of a warmer one, the warmer one will not be needed until something warmer than it arrives, at which point the colder days above it are answered first. So the stack always holds exactly the days whose answer is still unknown, and no day has to be looked at twice.
+
+<Compare left={{ title: "Look ahead each time", points: ["For every day, scan forward", "About n² ÷ 2 comparisons", "Simple, but slow for long lists", "Repeats work it has already done"] }} right={{ title: "Monotonic stack", points: ["One pass, with a stack of waiting days", "At most 2n steps", "Slightly trickier to see", "Each day is handled once"] }} caption="The stack remembers what the scan has already learned." />
+
+**The family of problems.** Change the question, and the same idea answers it. The stack can hold falling values or rising values, and you can scan from the left or the right.
+
+<Table title="Problems a monotonic stack solves" columns={["Problem", "What the stack keeps", "What triggers a pop"]} rows={[["Next greater element", "values waiting for a bigger one, falling", "a bigger new value"], ["Previous smaller element", "values that could still be the answer, rising", "a new value that is smaller or equal"], ["Stock span: days of lower prices behind today", "past prices, falling", "a price at least as high as the top"], ["Largest rectangle in a histogram", "bars with rising heights", "a bar lower than the top: close the rectangle"], ["Rain trapped between bars", "bars with falling heights", "a bar taller than the top: a pocket is filled"], ["Remove k digits to make the smallest number", "digits, rising", "a smaller new digit: drop the bigger one before it"]]} hot={[0]} caption="All of them follow the same shape: scan once, pop while the new item beats the top, then push." />
+
+**A relative: the monotonic deque.** The sliding window maximum, asked in the deque lesson, keeps a monotonic deque of indexes: it pops from the back as a stack does, and also drops from the front when an index slides out of the window. For a window of 3 over 1, 3, −1, −3, 5, 3, 6, 7, the answers are 3, 3, 5, 5, 6, 7, found in one pass.
+
+<Table title="Sliding window maximum, window of 3" columns={["Window", "1 3 -1", "3 -1 -3", "-1 -3 5", "-3 5 3", "5 3 6", "3 6 7"]} rows={[["Largest", 3, 3, 5, 5, 6, 7]]} hot={[0]} caption="A monotonic deque keeps the front as the current maximum, so reading it is O(1)." />
+
+**Strictness matters.** Whether the new value must be strictly larger than the top, or just at least as large, decides how ties behave. For "next warmer day", a tied temperature is not warmer, so a tie does not pop. In other problems, a tie does pop. When your answers are off by one on repeated values, check the comparison.
+
+<Callout kind="warn" title="Store indexes, not just values">The stack usually holds the position of each item as well as, or instead of, the value, because the answer is often a distance or a position. Looking up the value from its index is cheap, and the index is what you record.</Callout>
+
+## Common misconceptions
+**"A loop inside a loop is always quadratic."** Here the inner loop can pop many items on one turn, but those items were pushed earlier, and each can be popped only once. The total work is linear.
+
+**"The stack has to be sorted."** It is sorted by construction, in falling or rising order, because you pop everything that would break the order before pushing.
+
+**"It only works for temperatures."** It is a pattern for any question of the form "nearest item to the left or right that is bigger or smaller".
+
+**"I can use a regular stack and sort it."** Sorting would cost more than the whole scan and would lose the order of the days.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `monotonic.py`:
+
+```python
+from collections import deque
+
+# 1. Next warmer day: slow versus stack, counting steps
+def slow(temps):
+    answer = [0] * len(temps)
+    steps = 0
+    for i in range(len(temps)):
+        for j in range(i + 1, len(temps)):
+            steps += 1
+            if temps[j] > temps[i]:
+                answer[i] = j - i
+                break
+    return answer, steps
+
+def fast(temps):
+    answer = [0] * len(temps)
+    stack = []                      # indexes of days still waiting
+    steps = 0
+    for i, t in enumerate(temps):
+        while stack and temps[stack[-1]] < t:
+            j = stack.pop()
+            answer[j] = i - j
+            steps += 1
+        stack.append(i)
+        steps += 1
+    return answer, steps
+
+temps = [73, 74, 75, 71, 69, 72, 76, 73]
+print(slow(temps))
+print(fast(temps))
+
+falling = list(range(2000, 0, -1))       # the worst case for the slow way
+print("slow steps:", slow(falling)[1], "fast steps:", fast(falling)[1])
+
+# 2. Next greater element
+def next_greater(nums):
+    answer = [-1] * len(nums)
+    stack = []
+    for i, x in enumerate(nums):
+        while stack and nums[stack[-1]] < x:
+            answer[stack.pop()] = x
+        stack.append(i)
+    return answer
+
+print(next_greater([2, 1, 2, 4, 3]))
+
+# 3. Largest rectangle in a histogram
+def largest_rectangle(heights):
+    stack = []                      # indexes of bars with rising heights
+    best = 0
+    for i, h in enumerate(heights + [0]):    # a final zero bar closes everything
+        while stack and heights[stack[-1]] >= h:
+            height = heights[stack.pop()]
+            left = stack[-1] + 1 if stack else 0
+            best = max(best, height * (i - left))
+        stack.append(i)
+    return best
+
+print(largest_rectangle([2, 1, 5, 6, 2, 3]))
+
+# 4. Sliding window maximum with a monotonic deque
+def window_max(nums, k):
+    d, out = deque(), []
+    for i, x in enumerate(nums):
+        while d and nums[d[-1]] <= x:
+            d.pop()
+        d.append(i)
+        if d[0] <= i - k:
+            d.popleft()
+        if i >= k - 1:
+            out.append(nums[d[0]])
+    return out
+
+print(window_max([1, 3, -1, -3, 5, 3, 6, 7], 3))
+```
+
+2. Run `python monotonic.py`. You should see `([1, 1, 4, 2, 1, 1, 0, 0], 11)` for the slow way and `([1, 1, 4, 2, 1, 1, 0, 0], 14)` for the stack, then the big comparison `slow steps: 1999000 fast steps: 2000`, then `[4, 2, 4, -1, -1]`, then `10`, and finally `[3, 3, 5, 5, 6, 7]`.
+3. Look at the step counts for the 2,000 falling temperatures: about two million for the slow way, and 2,000 for the stack. The stack never pops here, because nothing is ever warmer.
+4. Predict, then check: for temperatures that rise forever, such as `list(range(2000))`, which way is slower? The slow way is quick there, since each day finds its answer at once, about 2,000 steps. The stack pushes and pops every day, giving about 4,000. The stack is never worse than 2n, but on friendly input the simple way can win by a small factor. What matters is that the stack has no bad input.
+5. Change `fast` so a tie also counts as warmer (use `<=`). What changes in the answers when a temperature repeats?
+6. Challenge: solve "trapping rain water". Given bar heights, how much water sits between them after rain? Keep a stack of bars with falling heights. When a taller bar arrives, pop the bottom of a pocket and add the water between the two walls.
+
+## Going further
+(General background, not from our sources.) The same pattern gives the all nearest smaller values problem in linear time, which feeds into data structures for range queries. A Cartesian tree, built with a monotonic stack in linear time, links to range-minimum queries. In competitive programming it is one of the most-used tricks. Understanding why the pops are paid for by earlier pushes is a good practice in amortized thinking. To go further, look up "Cartesian tree", "all nearest smaller values" and "trapping rain water".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does monotonic mean for this stack?", options: ["It is sorted by index", "It has one item", "It never changes size", "Its values stay in one direction, always rising or always falling"], answer: 3, why: "Before each push, the stack pops everything that would break the order, so the values go one way from bottom to top." },
+  { q: "Why is the monotonic stack solution O(n) even with a loop inside a loop?", options: ["It uses sorting", "The inner loop is short", "Each item is pushed once and popped at most once, so the total work is at most 2n", "It skips items"], answer: 2, why: "Counting every push and pop over the whole scan gives a linear total." },
+  { q: "In the next warmer day problem, what happens when the new day is warmer than the top of the stack?", options: ["Push it on top", "Pop the top day and record how long it waited", "Clear the stack", "Stop the loop"], answer: 1, why: "The new day is the answer for the day on top, so that day is finished." },
+  { q: "What is left on the stack when the scan ends?", options: ["Days that never found a warmer day, with answer 0", "Nothing", "The warmest days only", "Days that found a warmer day"], answer: 0, why: "Every day still waiting never saw something bigger later on." },
+  { q: "Which problem is NOT a natural fit for a monotonic stack?", options: ["Finding the middle item of a sorted list", "Stock span", "Next greater element", "Largest rectangle in a histogram"], answer: 0, why: "The middle of a sorted list is found by index, with no need to track nearest bigger or smaller items." },
+  { q: "Why does the stack usually store indexes?", options: ["To save time sorting", "Indexes are smaller", "The answer is often a distance or a position, and the value can be looked up from the index", "Values cannot be stored"], answer: 2, why: "An index gives you both: the value is temps[index], and the position is what you need to measure distances." },
+]} />

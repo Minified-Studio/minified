@@ -2,17 +2,29 @@
 
 import { useState } from "react";
 import { Cells, Flow, Stack } from "./visuals";
+import { Memory } from "./memory";
+import { Graph, Grid, Hanoi } from "./graphs";
+import { HashTable, LinkedList, Ring, Tree, Tube } from "./structures";
 
 type Frame = {
   say: string;
   cells?: { values: (string | number)[]; hot?: number[]; dim?: number[]; marks?: Record<number, string> };
   stack?: { name: string; detail?: string }[];
+  memory?: React.ComponentProps<typeof Memory>;
+  graph?: React.ComponentProps<typeof Graph>;
+  grid?: React.ComponentProps<typeof Grid>;
+  hanoi?: React.ComponentProps<typeof Hanoi>;
+  list?: React.ComponentProps<typeof LinkedList>;
+  tube?: React.ComponentProps<typeof Tube>;
+  ring?: React.ComponentProps<typeof Ring>;
+  table?: React.ComponentProps<typeof HashTable>;
+  tree?: React.ComponentProps<typeof Tree>;
   flow?: { nodes: { label: string; sub?: string; arrow?: string }[]; hot?: number };
 };
 
 /**
  * Walk through a process one frame at a time. Each frame has a sentence (say) and optionally
- * one picture: cells, stack or flow. Use it where order matters, like a search or a call.
+ * one picture: cells, stack, flow, memory, graph or grid. Use it where order matters, like a search or a call.
  * Nothing is stored or sent.
  */
 export function Stepper({ frames, title }: { frames: Frame[]; title?: string }) {
@@ -28,6 +40,15 @@ export function Stepper({ frames, title }: { frames: Frame[]; title?: string }) 
         {f.cells && <Cells {...f.cells} />}
         {f.stack && <Stack frames={f.stack} title=" " />}
         {f.flow && <Flow {...f.flow} />}
+        {f.memory && <Memory {...f.memory} />}
+        {f.graph && <Graph {...f.graph} />}
+        {f.grid && <Grid {...f.grid} />}
+        {f.hanoi && <Hanoi {...f.hanoi} />}
+        {f.list && <LinkedList {...f.list} />}
+        {f.tube && <Tube {...f.tube} />}
+        {f.ring && <Ring {...f.ring} />}
+        {f.table && <HashTable {...f.table} />}
+        {f.tree && <Tree {...f.tree} />}
       </div>
       <div className="mt-4 flex gap-3">
         <button

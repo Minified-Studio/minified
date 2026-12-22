@@ -1,0 +1,223 @@
+## In one minute
+Picture exploring a building with many rooms off many corridors. You could walk to the end of one corridor, search every room, then come back and try the next. Or you could check every room on the first floor, then every room on the second. Both visit every room once, but in a different order, and which is better depends on what you are looking for. A <em>tree traversal</em> is a rule for visiting every node of a tree exactly once. There are two families. <em>Depth-first</em> dives down one branch as far as it goes before backing up. <em>Breadth-first</em> sweeps across level by level. Depth-first has three flavours, pre-order, in-order and post-order, which differ only in when you handle the node compared with its children.
+
+<Tree title="One tree, many orders" root={{ v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }} walk={[8, 3, 1, 3, 6, 4, 6, 7, 6, 3, 8, 10, 14, 13]} hot={[8]} caption="The dot shows a depth-first tour: it dives left, backs up when it hits a leaf, and tries the next branch. Where in this tour you write a node down decides the order." />
+
+## Why you should care
+- **Almost every tree job is a traversal.** Printing, searching, copying, counting, saving and deleting a tree all visit its nodes.
+- **The order changes the answer.** In-order on a search tree gives sorted output, post-order is the safe order for deleting, and pre-order is the way to copy a tree.
+- **They preview graph search.** Depth-first and breadth-first search on graphs are these same two ideas.
+
+## How it works
+**Three depth-first orders.** At each node you do three things: handle the node itself, walk the left subtree, walk the right subtree. The orders differ only in where "handle the node" goes.
+
+<Table title="Three ways to run the same three steps" columns={["Order", "Do this at each node", "Result on our tree", "Typical use"]} rows={[["Pre-order", "node, left, right", "8 3 1 6 4 7 10 14 13", "Copy a tree, print a folder listing"], ["In-order", "left, node, right", "1 3 4 6 7 8 10 13 14", "Sorted output of a search tree"], ["Post-order", "left, right, node", "1 4 7 6 3 13 14 10 8", "Delete a tree, add up sizes"]]} hot={[1]} caption="Pre means the node comes before its subtrees, in means between, post means after." />
+
+**Pre-order.** Handle the node the moment you arrive, before going down. Every parent appears before its children, so the first value is always the root.
+
+<Stepper title="Pre-order walk" frames={[
+  { say: "Pre-order: visit the node first, then its left subtree, then its right. Nothing visited yet.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [], marks: {} } },
+  { say: "Visit 8, the root, straight away. Then go left.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [8], marks: {"8": "1"} } },
+  { say: "Visit 3. Then its left subtree.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [3], marks: {"8": "1", "3": "2"} } },
+  { say: "Visit 1. It is a leaf, so go back up and into 3's right subtree.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [1], marks: {"8": "1", "3": "2", "1": "3"} } },
+  { say: "Visit 6.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [6], marks: {"8": "1", "3": "2", "1": "3", "6": "4"} } },
+  { say: "Visit 4, 6's left child.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [4], marks: {"8": "1", "3": "2", "1": "3", "6": "4", "4": "5"} } },
+  { say: "Visit 7. 3's whole subtree is done, so go back to 8 and into its right side.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [7], marks: {"8": "1", "3": "2", "1": "3", "6": "4", "4": "5", "7": "6"} } },
+  { say: "Visit 10.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [10], marks: {"8": "1", "3": "2", "1": "3", "6": "4", "4": "5", "7": "6", "10": "7"} } },
+  { say: "Visit 14. 10 has no left child, so go down to 14's left.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [14], marks: {"8": "1", "3": "2", "1": "3", "6": "4", "4": "5", "7": "6", "10": "7", "14": "8"} } },
+  { say: "Visit 13. Done: 8 3 1 6 4 7 10 14 13. Each parent comes before its children.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [13], marks: {"8": "1", "3": "2", "1": "3", "6": "4", "4": "5", "7": "6", "10": "7", "14": "8", "13": "9"} } },
+]} />
+
+**In-order.** Walk the whole left subtree first, then handle the node, then the right. On a search tree this visits values from smallest to largest.
+
+<Stepper title="In-order walk" frames={[
+  { say: "In-order: left subtree first, then the node, then the right subtree. Nothing visited yet.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [], marks: {} } },
+  { say: "Keep going left from 8 to 3 to 1. 1 has no left side, so visit 1 first.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [1], marks: {"1": "1"} } },
+  { say: "Back up to 3. Its left is done, so visit 3.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [3], marks: {"1": "1", "3": "2"} } },
+  { say: "Go into 3's right subtree, and left as far as possible: 4 comes first.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [4], marks: {"1": "1", "3": "2", "4": "3"} } },
+  { say: "Visit 4's parent, 6.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [6], marks: {"1": "1", "3": "2", "4": "3", "6": "4"} } },
+  { say: "Visit 7, the last of 3's subtree.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [7], marks: {"1": "1", "3": "2", "4": "3", "6": "4", "7": "5"} } },
+  { say: "Back at the root. Left side done, so visit 8.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [8], marks: {"1": "1", "3": "2", "4": "3", "6": "4", "7": "5", "8": "6"} } },
+  { say: "Go into the right side. 10 has no left child, so visit 10.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [10], marks: {"1": "1", "3": "2", "4": "3", "6": "4", "7": "5", "8": "6", "10": "7"} } },
+  { say: "Down to 14, then left to 13. Visit 13.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [13], marks: {"1": "1", "3": "2", "4": "3", "6": "4", "7": "5", "8": "6", "10": "7", "13": "8"} } },
+  { say: "Visit 14. Done: 1 3 4 6 7 8 10 13 14, sorted. In-order on a search tree gives sorted order.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [14], marks: {"1": "1", "3": "2", "4": "3", "6": "4", "7": "5", "8": "6", "10": "7", "13": "8", "14": "9"} } },
+]} />
+
+**Post-order.** Handle the node only after both subtrees are done. Every node appears after all of its descendants, and the root comes last.
+
+<Stepper title="Post-order walk" frames={[
+  { say: "Post-order: left subtree, right subtree, then the node itself. Nothing visited yet.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [], marks: {} } },
+  { say: "Go left to 1. A leaf, so visit it.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [1], marks: {"1": "1"} } },
+  { say: "Go to 3's right subtree: 6, then its left child 4. Visit 4.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [4], marks: {"1": "1", "4": "2"} } },
+  { say: "Visit 7, 6's right child.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [7], marks: {"1": "1", "4": "2", "7": "3"} } },
+  { say: "Both children of 6 are done, so visit 6.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [6], marks: {"1": "1", "4": "2", "7": "3", "6": "4"} } },
+  { say: "Both children of 3 are done, so visit 3.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [3], marks: {"1": "1", "4": "2", "7": "3", "6": "4", "3": "5"} } },
+  { say: "Cross to the right side. Go to 14, then its left child 13. Visit 13.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [13], marks: {"1": "1", "4": "2", "7": "3", "6": "4", "3": "5", "13": "6"} } },
+  { say: "14's children are done, so visit 14.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [14], marks: {"1": "1", "4": "2", "7": "3", "6": "4", "3": "5", "13": "6", "14": "7"} } },
+  { say: "10's children are done, so visit 10.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [10], marks: {"1": "1", "4": "2", "7": "3", "6": "4", "3": "5", "13": "6", "14": "7", "10": "8"} } },
+  { say: "Last, visit the root 8. Done: 1 4 7 6 3 13 14 10 8. Every node comes after its children.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [8], marks: {"1": "1", "4": "2", "7": "3", "6": "4", "3": "5", "13": "6", "14": "7", "10": "8", "8": "9"} } },
+]} />
+
+**The code is three lines apart.** All three are the same recursive function, with the "visit" line in a different place.
+
+<Compare left={{ title: "Recursive shape", points: ["If the node is empty, stop", "Pre-order: visit here", "Walk the left subtree", "In-order: visit here", "Walk the right subtree", "Post-order: visit here"] }} right={{ title: "What the computer does", points: ["Each call waits on the call stack", "Going down pushes a call", "Reaching a leaf and returning pops it", "The stack is always as deep as the current path", "So memory used equals the tree's height"] }} caption="The stack from the functions lesson is doing the remembering. This is why a very deep tree can overflow it." />
+
+**Breadth-first, or level-order.** Visit the root, then all its children, then all their children, level by level. To remember what is waiting, use a queue: take a node from the front, visit it, and add its children at the back. Children always join behind everything already waiting, which forces row-by-row order.
+
+<Stepper title="Level-order walk" frames={[
+  { say: "Level-order: visit row by row, left to right. Uses a queue. Nothing visited yet.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [], marks: {} } },
+  { say: "Level 0: visit 8. Queue up its children, 3 and 10.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [8], marks: {"8": "1"} } },
+  { say: "Level 1: dequeue 3, visit it, queue 1 and 6.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [3], marks: {"8": "1", "3": "2"} } },
+  { say: "Dequeue 10, visit it, queue its child 14.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [10], marks: {"8": "1", "3": "2", "10": "3"} } },
+  { say: "Level 2: dequeue 1. A leaf, nothing to add.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [1], marks: {"8": "1", "3": "2", "10": "3", "1": "4"} } },
+  { say: "Dequeue 6, visit it, queue 4 and 7.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [6], marks: {"8": "1", "3": "2", "10": "3", "1": "4", "6": "5"} } },
+  { say: "Dequeue 14, visit it, queue 13.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [14], marks: {"8": "1", "3": "2", "10": "3", "1": "4", "6": "5", "14": "6"} } },
+  { say: "Level 3: dequeue 4.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [4], marks: {"8": "1", "3": "2", "10": "3", "1": "4", "6": "5", "14": "6", "4": "7"} } },
+  { say: "Dequeue 7.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [7], marks: {"8": "1", "3": "2", "10": "3", "1": "4", "6": "5", "14": "6", "4": "7", "7": "8"} } },
+  { say: "Dequeue 13. Queue empty. Done: 8 3 10 1 6 14 4 7 13.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [13], marks: {"8": "1", "3": "2", "10": "3", "1": "4", "6": "5", "14": "6", "4": "7", "7": "8", "13": "9"} } },
+]} />
+
+<Tube title="The queue part-way through" kind="queue" items={[14, 4, 7]} hot={[0]} caption="After visiting 6, the nodes 14, 4 and 7 wait their turn in the order they were added. 14 was added first, so it leaves first." />
+
+**Depth-first or breadth-first?** The big difference is what you need to remember while you walk.
+
+<Compare left={{ title: "Depth-first", points: ["Remembers one path: a stack", "Memory is about the height", "Finds deep nodes quickly", "Natural for recursion"] }} right={{ title: "Breadth-first", points: ["Remembers a whole level: a queue", "Memory is about the widest level", "Finds the nearest nodes first", "Needs a loop and a queue"] }} caption="On a wide, shallow tree, breadth-first needs far more memory. On a tall thin one, depth-first does." />
+
+**Getting the levels.** A small change to level-order gives the nodes grouped by level. Process exactly as many nodes as are in the queue when the level starts.
+
+<Table title="Our tree, level by level" columns={["Level", "Nodes", "How many"]} rows={[[0, "8", 1], [1, "3, 10", 2], [2, "1, 6, 14", 3], [3, "4, 7, 13", 3]]} hot={[2]} caption="Useful for printing a tree row by row, or finding its width." />
+
+**Which traversal for which job?**
+
+<Table title="Choosing a traversal" columns={["Job", "Use", "Why"]} rows={[["List a search tree in sorted order", "In-order", "Smaller values always come first"], ["Copy or save a tree so it can be rebuilt", "Pre-order", "Parents come before children, so you can recreate them"], ["Delete a tree, or total up subtree sizes", "Post-order", "Children are finished before the parent needs them"], ["Print a tree row by row, or find the nearest match", "Level-order", "Closest nodes first"], ["Evaluate an expression tree", "Post-order", "Operands are known before the operator"]]} hot={[0, 4]} caption="General background, not from our sources." />
+
+**Rebuilding a tree from its walks.** One walk is usually not enough to rebuild a tree. Pre-order alone is ambiguous: 8 3 10 could be either of two shapes. But pre-order together with in-order identifies the tree uniquely: pre-order tells you the root, and in-order tells you which values are to its left and right.
+
+<Table title="Rebuilding from pre-order and in-order" columns={["Step", "Pre-order list", "In-order list", "What you learn"]} rows={[["1", "8 3 1 6 4 7 10 14 13", "1 3 4 6 7 8 10 13 14", "First of pre-order is the root: 8"], ["2", "", "1 3 4 6 7 | 8 | 10 13 14", "Left of 8 in the in-order list is the left subtree (5 nodes), right is the right subtree (3 nodes)"], ["3", "3 1 6 4 7 | 10 14 13", "", "Split pre-order the same way. The next root is 3, and 10 is the root of the right side"]]} hot={[1]} caption="Then repeat on each half. It is recursion again." />
+
+**Iterating without recursion.** Recursion can overflow on a very deep tree. You can keep your own stack instead. For in-order: walk left as far as you can, pushing each node. Pop one and visit it, then move to its right child and repeat.
+
+<Stepper title="In-order with a stack, on the left spine" frames={[
+  { say: "Start at 8. Push it, and go left to 3. Push it, go left to 1. Push it. 1 has no left child.", tube: { kind: "stack", items: [8, 3, 1], hot: [2] } },
+  { say: "Pop 1 and visit it. Its right child is empty.", tube: { kind: "stack", items: [8, 3], hot: [1] } },
+  { say: "Pop 3 and visit it. Move to its right child, 6, and push it, then go left: push 4.", tube: { kind: "stack", items: [8, 6, 4], hot: [2] } },
+  { say: "Pop 4 and visit it. Pop 6 and visit it. Its right child is 7: push it, then pop and visit it. The same order as recursion, with a visible stack.", tube: { kind: "stack", items: [8], hot: [0] } },
+]} />
+
+**Cost.** Every traversal visits each node once and does a fixed amount of work, so all of them take O(n) time. Space is O(h) for depth-first, where h is the height, and O(w) for breadth-first, where w is the widest level.
+
+<Table title="What a traversal costs" columns={["Traversal", "Time", "Extra space", "Worst case for space"]} rows={[["Pre, in, post-order", "O(n)", "O(h): the call stack", "A chain: h = n"], ["Level-order", "O(n)", "O(w): the queue", "A wide tree: w is about n / 2"]]} hot={[0]} caption="A balanced tree has h about log n, so depth-first is cheap there." />
+
+## Common misconceptions
+**"In-order always gives sorted output."** Only on a binary search tree. On an ordinary tree it gives some order, but not sorted.
+
+**"Pre-order and level-order are the same."** Both start with the root, but pre-order dives down one branch while level-order goes row by row. Our tree shows it: pre-order starts 8 3 1, level-order starts 8 3 10.
+
+**"Depth-first needs recursion."** Recursion is only the easy way to write it. A stack does the same job.
+
+**"One traversal is enough to rebuild a tree."** Not by itself. You need two, such as pre-order with in-order.
+
+## Try it yourself
+About 35 minutes with Python 3. It is entirely safe.
+
+1. Save this as `traversals.py`:
+
+```python
+from collections import deque
+
+class Node:
+    def __init__(self, value, left=None, right=None):
+        self.value, self.left, self.right = value, left, right
+
+tree = Node(8,
+    Node(3, Node(1), Node(6, Node(4), Node(7))),
+    Node(10, None, Node(14, Node(13))))
+
+def pre_order(n):
+    return [] if n is None else [n.value] + pre_order(n.left) + pre_order(n.right)
+
+def in_order(n):
+    return [] if n is None else in_order(n.left) + [n.value] + in_order(n.right)
+
+def post_order(n):
+    return [] if n is None else post_order(n.left) + post_order(n.right) + [n.value]
+
+def level_order(root):
+    out, queue = [], deque([root])
+    while queue:
+        node = queue.popleft()
+        out.append(node.value)
+        for child in (node.left, node.right):
+            if child:
+                queue.append(child)
+    return out
+
+def levels(root):
+    out, row = [], [root]
+    while row:
+        out.append([n.value for n in row])
+        row = [c for n in row for c in (n.left, n.right) if c]
+    return out
+
+def in_order_iterative(root):
+    out, stack, node = [], [], root
+    while stack or node:
+        while node:
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        out.append(node.value)
+        node = node.right
+    return out
+
+print("pre:  ", pre_order(tree))
+print("in:   ", in_order(tree))
+print("post: ", post_order(tree))
+print("level:", level_order(tree))
+print("rows: ", levels(tree))
+print("same as recursive:", in_order_iterative(tree) == in_order(tree))
+
+# Rebuild a tree from pre-order and in-order
+def rebuild(pre, inn):
+    if not pre:
+        return None
+    root = pre[0]
+    k = inn.index(root)
+    return Node(root,
+                rebuild(pre[1:1 + k], inn[:k]),
+                rebuild(pre[1 + k:], inn[k + 1:]))
+
+copy = rebuild(pre_order(tree), in_order(tree))
+print("rebuilt matches:", level_order(copy) == level_order(tree))
+
+# A deep tree: recursion versus a loop
+deep = Node(0)
+node = deep
+for i in range(1, 5000):
+    node.right = Node(i)
+    node = node.right
+try:
+    in_order(deep)
+except RecursionError:
+    print("recursive walk of a 5000-deep chain: RecursionError")
+print("iterative walk of the same chain:", len(in_order_iterative(deep)), "nodes")
+```
+
+2. Run `python traversals.py`. You should see `pre:   [8, 3, 1, 6, 4, 7, 10, 14, 13]`, `in:    [1, 3, 4, 6, 7, 8, 10, 13, 14]`, `post:  [1, 4, 7, 6, 3, 13, 14, 10, 8]`, `level: [8, 3, 10, 1, 6, 14, 4, 7, 13]`, `rows:  [[8], [3, 10], [1, 6, 14], [4, 7, 13]]`, then `same as recursive: True`, `rebuilt matches: True`, then the RecursionError line and `iterative walk of the same chain: 5000 nodes`.
+3. Replace `deque` with a plain list and `pop()` in `level_order`. It now takes from the back, and the result is no longer level-order. Which order do you get? It dives deep, like a depth-first walk.
+4. Predict, then check: what does pre-order give for the tree 1 with children 2 and 3, where 2 has a child 4? It is 1 2 4 3.
+5. Write `height(root)` as a traversal, and `max_width(root)` using `levels`.
+6. Challenge: write a post-order function that deletes a tree by printing "deleting X" after the children. Then write one that prints the tree sideways with indentation for depth.
+
+## Going further
+(General background, not from our sources.) Morris traversal walks a tree in order using no stack and no recursion, by temporarily rewiring leaf pointers. Zigzag level-order alternates direction on each row. Euler tours record a node each time you pass it, on the way down and the way up, and power fast ancestor queries. Parsers build a syntax tree and then walk it post-order to evaluate or compile it. To go further, look up "Morris traversal", "Euler tour" and "expression tree".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does in-order traversal of a binary search tree produce?", options: ["Values in random order", "Values in increasing order", "Values in level order", "Only the leaves"], answer: 1, why: "Left subtree, node, right subtree puts smaller values before larger ones at every node." },
+  { q: "Which traversal visits a node only after both of its subtrees?", options: ["In-order", "Post-order", "Level-order", "Pre-order"], answer: 1, why: "Post-order is left, right, then the node, so the root comes last." },
+  { q: "Which data structure does level-order traversal use to remember what is waiting?", options: ["A hash table", "A set", "A stack", "A queue"], answer: 3, why: "A queue gives first in, first out, so children join behind everything already waiting and rows stay in order." },
+  { q: "How long does any full traversal of a tree with n nodes take?", options: ["O(n squared)", "O(1)", "O(log n)", "O(n)"], answer: 3, why: "Each node is visited once, doing a fixed amount of work." },
+  { q: "Why can recursive depth-first traversal fail on a very deep tree?", options: ["It visits nodes twice", "Each level adds a call to the call stack, which can overflow", "It needs a queue", "Trees cannot be deep"], answer: 1, why: "The recursion depth equals the tree's height, and a chain of thousands of nodes can exceed the stack." },
+  { q: "To rebuild a binary tree uniquely, which pair of walks works?", options: ["Pre-order and in-order", "Post-order alone", "Level-order alone", "Pre-order alone"], answer: 0, why: "Pre-order gives each root, and in-order shows which values lie to its left and right." },
+]} />

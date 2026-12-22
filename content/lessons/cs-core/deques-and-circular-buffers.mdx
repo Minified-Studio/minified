@@ -1,0 +1,149 @@
+## In one minute
+A stack works at one end and a queue adds at one end and removes at the other. A <em>deque</em> (said "deck", short for double-ended queue) is the generous version: you can add or remove at either end, all in constant time. Think of a train where you can couple or uncouple a carriage at the front or the back. A <em>circular buffer</em> is a clever way to build a queue on a fixed-size array: instead of shuffling items along, you let the start and the end chase each other round the array like runners on a track, wrapping back to the beginning when they reach the end. It uses a fixed amount of memory, never shifts anything, and is the structure behind keyboards, audio, network cards and logging.
+
+<Tube kind="deque" items={["A", "B", "C", "D"]} hot={[0, 3]} flow title="A deque: both ends work" caption="You can add or take away at the front or at the back, and every one of those moves costs the same small amount." />
+
+## Why you should care
+- **It is what you reach for when a queue is not quite enough.** Undo and redo, sliding windows, "recent items" lists and work-stealing schedulers all need both ends.
+- **Circular buffers move data between fast and slow things.** Audio playback, keyboard input and network packets all pass through one, because it never allocates and never shifts.
+- **It teaches the wrap-around trick.** The modular arithmetic from the earlier lesson shows up in a very practical place.
+
+## How it works
+**Four operations, all cheap.** A deque has a front and a back, and lets you push and pop at both.
+
+<Table title="Deque operations" columns={["Operation", "What it does", "Cost"]} rows={[["push_back (append)", "Add at the back", "O(1)"], ["pop_back", "Remove from the back", "O(1)"], ["push_front (appendleft)", "Add at the front", "O(1)"], ["pop_front (popleft)", "Remove from the front", "O(1)"]]} hot={[2]} caption="A plain array can do the first two quickly, but adding at the front shifts everything, so it is O(n)." />
+
+A deque can behave as a stack (use one end only), as a queue (add at one end, remove at the other), or as something new. That makes it the Swiss army knife of the family.
+
+**Why not just use an array?** An array adds and removes at the back in O(1), but the front is the problem. Every item shifts one place to make room or to close the gap.
+
+<Compare left={{ title: "Plain array", points: ["Back: add and remove in O(1)", "Front: add and remove in O(n)", "One block, items shifted by hand"] }} right={{ title: "Deque", points: ["Back: O(1)", "Front: O(1)", "Built so neither end ever shifts"] }} caption="A deque gives the front what an array only gives the back." />
+
+**Some uses.**
+
+<Table title="Where a deque fits" columns={["Use", "How both ends help"]} rows={[["Palindrome check", "Compare the front and the back, then drop both and repeat"], ["Undo with a limit", "Push new actions at the back, and drop the oldest from the front when full"], ["Recent items, last N lines", "Add at the back, and drop from the front once it holds N"], ["Sliding window maximum", "Keep candidate items in order, trimming either end as the window moves"], ["Work stealing", "A worker takes from one end of its own queue, and others steal from the other"]]} hot={[2]} caption="Python's deque can also cap its size, with maxlen." />
+
+**The idea of a circular buffer.** Suppose you need a queue with room for 6 items, built on an array of 6 slots. Two numbers track it: <em>head</em>, the position of the oldest item, which is where you read, and <em>tail</em>, the next free position, which is where you write. When you read, head moves forward. When you write, tail moves forward. Neither item ever moves. And when a marker reaches the end of the array, it wraps round to the start.
+
+<Stepper title="A ring of six slots" frames={[
+  { say: "An empty ring with six slots. Head and tail both point at slot 0, since there is nothing to read and the next write goes there.", ring: { slots: ["", "", "", "", "", ""], head: 0, tail: 0 } },
+  { say: "Write A, B and C. Each goes at the tail, and the tail moves on. Now the tail is at slot 3.", ring: { slots: ["A", "B", "C", "", "", ""], head: 0, tail: 3 } },
+  { say: "Read one item. The oldest is at the head, which is A. The head moves on to slot 1. Slot 0 is free again, but nothing was shifted.", ring: { slots: ["", "B", "C", "", "", ""], head: 1, tail: 3 } },
+  { say: "Write D, E and F. The tail passes slot 5 and wraps round to slot 0. This is the circle at work. Slot 0 is reused.", ring: { slots: ["", "B", "C", "D", "E", "F"], head: 1, tail: 0 } },
+  { say: "Write G. It lands in slot 0, and the tail moves to 1. Now head and tail are both at 1, and the ring is full. The same state looked like empty before. We need a way to tell them apart.", ring: { slots: ["G", "B", "C", "D", "E", "F"], head: 1, tail: 1 } },
+]} />
+
+**The wrap-around.** How does a marker go from slot 5 back to slot 0? With the remainder operator. The next position after i in a ring of size N is `(i + 1) % N`. If i is 5 and N is 6, then 6 % 6 is 0.
+
+<Clock title="A ring of six slots is a clock of six" n={6} at={0} hot={[5]} caption="Slot 5 plus one is 6, and 6 mod 6 is 0. Moving forward one step from 5 lands on 0, just as the hour hand goes from 11 to 0 on a 12-hour clock." />
+
+**Empty or full?** When head equals tail, the buffer could be empty or full, as the last frame showed. There are two standard ways out.
+
+<Compare left={{ title: "Keep a count", points: ["Store how many items are in the buffer", "Empty means count is 0", "Full means count equals the size", "Uses all the slots"] }} right={{ title: "Leave one slot empty", points: ["Never let the tail catch the head", "Empty means head equals tail", "Full means tail + 1 equals head, wrapping", "Wastes one slot, needs no count"] }} caption="Either works. A count is simpler to read." />
+
+**When it is full.** Some programs refuse a write and tell the writer to wait. Others overwrite the oldest item, so the buffer always holds the latest N. A log that keeps the last 1,000 lines uses the second policy.
+
+<Steps items={[{ title: "Reject", body: "A full buffer says no. The writer waits or drops the new item. Good for reliable delivery." }, { title: "Overwrite", body: "The new item replaces the oldest. Good for logs, live audio and sensor readings, where only recent data matters." }, { title: "Grow", body: "Allocate a bigger array and copy across. Costly and rare, like a dynamic array resize." }]} caption="Which to pick depends on what is worse: losing new data, losing old data, or using more memory." />
+
+**Why circular buffers are loved.** The array never moves, never resizes, and never allocates after it is built. That means a steady, predictable speed, which matters for audio (no gaps) and for code that runs inside an operating system. It is also friendly to the CPU cache, since the items sit together.
+
+<Table title="Three ways to build a queue" columns={["Design", "Add", "Remove", "Memory", "Note"]} rows={[["Array, remove from the front", "O(1)", "O(n)", "grows", "Items shift. Avoid"], ["Linked list", "O(1)", "O(1)", "one pointer per item", "Nodes are scattered, so slower on real hardware"], ["Circular buffer", "O(1)", "O(1)", "fixed array", "Fastest in practice, but size is fixed or must be resized"]]} hot={[2]} caption="Python's deque is built from linked blocks of items. A circular buffer is the tool when you want a fixed size and no allocation." />
+
+**Producer and consumer.** A circular buffer sits naturally between a part that makes data and a part that uses it, running at different speeds. The producer writes at the tail, the consumer reads at the head, and the buffer smooths out the bursts. If the producer gets too far ahead the buffer fills, and if the consumer gets ahead the buffer is empty.
+
+<Flow title="A buffer between two parts" nodes={[{ label: "Producer", sub: "writes at the tail" }, { label: "Circular buffer", sub: "fixed ring of slots" }, { label: "Consumer", sub: "reads at the head" }]} hot={1} caption="Used between a keyboard and a program, a microphone and a speaker, a network card and the operating system." />
+
+## Common misconceptions
+**"A deque is just a queue."** A queue works at two ends with fixed roles. A deque lets you use either end for either job.
+
+**"A circular buffer wastes time wrapping."** The wrap is one remainder operation, cheaper than shifting items.
+
+**"A circular buffer can never run out."** It is fixed in size. Full is a real condition, and you must choose what to do when it happens.
+
+**"Head equals tail means empty."** It can also mean full. Keep a count or leave a slot empty.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `ring.py`:
+
+```python
+from collections import deque
+
+# 1. A deque works at both ends
+d = deque([2, 3, 4])
+d.appendleft(1)
+d.append(5)
+print(d)
+print(d.popleft(), d.pop(), d)
+
+# 2. A deque with a size limit keeps only the latest items
+recent = deque(maxlen=3)
+for line in ["a", "b", "c", "d", "e"]:
+    recent.append(line)
+print(list(recent))
+
+# 3. A circular buffer on a fixed list
+class RingBuffer:
+    def __init__(self, size):
+        self.slots = [None] * size
+        self.head = 0        # where to read the oldest item
+        self.tail = 0        # where to write the next item
+        self.count = 0
+
+    def write(self, value):
+        if self.count == len(self.slots):
+            return False                         # full: reject
+        self.slots[self.tail] = value
+        self.tail = (self.tail + 1) % len(self.slots)
+        self.count += 1
+        return True
+
+    def read(self):
+        if self.count == 0:
+            return None                          # empty
+        value = self.slots[self.head]
+        self.slots[self.head] = None
+        self.head = (self.head + 1) % len(self.slots)
+        self.count -= 1
+        return value
+
+ring = RingBuffer(6)
+for ch in "ABC":
+    ring.write(ch)
+print(ring.read(), ring.slots, "head", ring.head, "tail", ring.tail)
+for ch in "DEF":
+    ring.write(ch)
+print(ring.slots, "head", ring.head, "tail", ring.tail)
+print("write G:", ring.write("G"), ring.slots, "head", ring.head, "tail", ring.tail)
+print("write H:", ring.write("H"))
+
+# 4. Palindrome with a deque
+def palindrome(text):
+    d = deque(text)
+    while len(d) > 1:
+        if d.popleft() != d.pop():
+            return False
+    return True
+
+print(palindrome("racecar"), palindrome("hello"))
+```
+
+2. Run `python ring.py`. You should see `deque([1, 2, 3, 4, 5])`, then `1 5 deque([2, 3, 4])`, then `['c', 'd', 'e']`, then `A [None, 'B', 'C', None, None, None] head 1 tail 3`, then `[None, 'B', 'C', 'D', 'E', 'F'] head 1 tail 0`, then `write G: True ['G', 'B', 'C', 'D', 'E', 'F'] head 1 tail 1`, then `write H: False`, and `True False`.
+3. Compare the `ring.slots` lines with the stepper frames. They are the same states.
+4. Predict, then check: after the full write of G, read three items. They should come out B, C, D, in the order they were written, even though G sits at slot 0.
+5. Change the policy to overwrite: when full, move `head` forward as well, so the oldest item is dropped. Test that a size-3 buffer written with 1 to 5 holds 3, 4 and 5.
+6. Challenge: use a deque to find the largest item in every window of 3 across a list, in one pass. Keep indexes in a deque, drop from the back anything smaller than the new item, and drop from the front any index that has left the window.
+
+## Going further
+(General background, not from our sources.) Lock-free ring buffers let one thread write while another reads without any lock, by having each thread own one of the two markers. They are used in audio software, in network drivers and in the Linux kernel. Python's deque is a doubly linked list of fixed-size blocks, which balances the costs of the designs above. Ring buffers also make "the last N" statistics, such as a moving average, cheap to keep. To go further, look up "lock-free queue", "ring buffer in the Linux kernel" and "moving average".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What can a deque do that a plain stack or queue cannot?", options: ["Sort itself", "Hold different types", "Store more items", "Add and remove at both ends in O(1)"], answer: 3, why: "A deque is double ended: both the front and the back accept pushes and pops." },
+  { q: "In a circular buffer, what happens to the tail marker after the last slot?", options: ["It deletes the oldest item", "The buffer stops", "It wraps round to slot 0, using the remainder operator", "It doubles the array"], answer: 2, why: "The next position is (i + 1) % size, which brings it back to the start." },
+  { q: "Why is head equal to tail ambiguous?", options: ["The buffer could be empty or full", "It means an error", "It means the buffer has one item", "It never happens"], answer: 0, why: "Both an empty and a full ring have the markers in the same place, so you need a count or a spare slot." },
+  { q: "Why are circular buffers popular for audio and network data?", options: ["They never shift items or allocate memory, so their speed is steady", "They compress the data", "They are the only structure that can hold bytes", "They sort the data"], answer: 0, why: "Fixed size and no moving gives predictable timing." },
+  { q: "A log should always keep the latest 1,000 lines. Which full-buffer policy fits?", options: ["Grow forever", "Stop the program", "Reject new lines", "Overwrite the oldest"], answer: 3, why: "Overwriting means the buffer always holds the newest data." },
+  { q: "Why is list.insert(0, x) a poor way to add at the front of a big list?", options: ["It copies to disk", "It deletes the list", "It shifts every item, which is O(n)", "It sorts the list"], answer: 2, why: "Every existing item must move one place to the right." },
+]} />

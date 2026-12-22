@@ -1,0 +1,209 @@
+## In one minute
+Remember the number-guessing game: "I am thinking of a number from 1 to 100." You guess 50, and I say "higher". Now you know to ignore everything from 1 to 50. Each guess throws away half of what is left. A <em>binary search tree</em>, or BST, builds that game into a data structure. Every node holds a value, everything in its left subtree is smaller, and everything in its right subtree is larger. To find a value you start at the root and at each node make one comparison, "smaller or bigger?", which tells you to go left or right and discards a whole branch. Searching, adding and removing all follow a single path from the top down, so they cost about the height of the tree. When the tree is well shaped, that is about log₂ n, which is why a million items need only about twenty steps.
+
+<Tree title="A binary search tree" root={{ v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }} hot={[8, 3, 6]} walk={[8, 3, 6]} caption="At every node, the left side holds smaller values and the right side holds larger ones. Searching for 6 goes 8, then left to 3, then right to 6: three steps, and whole branches never visited." />
+
+## Why you should care
+- **It keeps data sorted and searchable at the same time.** A hash table is fast but unordered, and a sorted array is searchable but slow to insert into. A BST gives both.
+- **It answers ordered questions.** Smallest, largest, next bigger than X, everything between A and B: all are quick on a search tree and awkward on a hash table.
+- **Its ideas power real systems.** Databases, language libraries and file systems use balanced search trees every day.
+
+## How it works
+**The rule.** A binary search tree is a binary tree with one extra rule. For every node, all values in its left subtree are less than the node's value, and all values in its right subtree are greater. (We assume no repeats; real versions have a policy for ties.) The rule applies at every node, not only at the root.
+
+<Compare left={{ title: "Obeys the rule", points: ["3 sits left of 8, since 3 is less than 8", "6 sits right of 3, since 6 is greater than 3", "Every value in 3's subtree is less than 8", "Checking one node is not enough: the rule holds for whole subtrees"] }} right={{ title: "Breaks the rule", points: ["A 9 hidden deep in the left subtree of 8", "Each local parent-child pair may look fine", "But 9 is greater than 8, so it cannot be to the left of 8", "A search for 9 would go right and miss it"] }} caption="The rule is about whole subtrees, which is the common slip when checking a tree." />
+
+**Searching.** Start at the root. If the target equals the node, you have found it. If it is smaller, go left. If larger, go right. If you fall off the tree, it is not there. Step through a search for 6.
+
+<Stepper title="Search for 6" frames={[
+  { say: "Start at the root, 8. Is 6 equal to 8? No. 6 is smaller, so go left. The whole right side, 10 and below, is ruled out.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [8], dim: [10, 14, 13] } },
+  { say: "Now at 3. 6 is larger than 3, so go right. The left side, 1, is ruled out.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [8, 3], dim: [10, 14, 13, 1] } },
+  { say: "Now at 6. Equal. Found it, after three comparisons in a tree of nine nodes.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [8, 3, 6], dim: [10, 14, 13, 1], marks: { 6: "found" } } },
+]} />
+
+If you search for something that is missing, such as 5, the path is 8, left to 3, right to 6, left to 4, right to nothing. Falling off the bottom tells you it is absent.
+
+**Inserting.** Insertion is a search that ends by attaching a new leaf where the search fell off. Insert 5.
+
+<Stepper title="Insert 5" frames={[
+  { say: "Search for where 5 belongs. 5 is less than 8, so left. 5 is greater than 3, so right. 5 is less than 6, so left, to 4.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [8, 3, 6, 4] } },
+  { say: "5 is greater than 4, so go right. There is nothing there. That empty place is where 5 belongs.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [4], marks: { 4: "5 goes right" } } },
+  { say: "Attach a new leaf, 5, as the right child of 4. No other node moved, and the rule still holds everywhere.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4, kids: [null, { v: 5 }] }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [5, 4] } },
+]} />
+
+**Sorted order for free.** If you visit the left subtree, then the node, then the right subtree, at every node, you see the values in increasing order. This is called an <em>in-order walk</em>. For the tree above it gives 1, 3, 4, 6, 7, 8, 10, 13, 14. A search tree is a sorted collection that you can also insert into cheaply.
+
+<Cells title="In-order walk of the tree" values={[1, 3, 4, 6, 7, 8, 10, 13, 14]} hot={[0, 1, 2, 3, 4, 5, 6, 7, 8]} caption="Left, node, right. The next lesson covers this and the other ways to walk a tree." />
+
+**Smallest and largest.** The smallest value is found by going left until you cannot. The largest is found by going right as far as possible. For the tree above, the smallest is 1 and the largest is 14, each reached in a few steps.
+
+**Deleting.** Removing a node is the trickiest operation, because the tree must keep its rule. There are three cases.
+
+<Table title="Three cases for deleting a node" columns={["Case", "What to do", "Example"]} rows={[["A leaf (no children)", "Just remove it", "Delete 7: it simply disappears"], ["One child", "Replace the node with its only child", "Delete 10: its child 14 moves up"], ["Two children", "Replace its value with the next larger value, the smallest in its right subtree, then delete that node", "Delete 3: use 4, the smallest value on its right"]]} hot={[2]} caption="The 'next larger' value is called the in-order successor. It always has no left child, so removing it is one of the two easy cases." />
+
+<Stepper title="Delete 3, which has two children" frames={[
+  { say: "3 has two children, 1 and 6. We cannot just remove it. We need a stand-in that keeps the rule.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [3] } },
+  { say: "Find the successor, the smallest value in 3's right subtree. Go right to 6, then left as far as possible, to 4. 4 is the next value up from 3.", tree: { root: { v: 8, kids: [{ v: 3, kids: [{ v: 1 }, { v: 6, kids: [{ v: 4 }, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [3, 6, 4] } },
+  { say: "Copy 4 into the node where 3 was. Now remove the old 4, a leaf, the easy case.", tree: { root: { v: 8, kids: [{ v: 4, kids: [{ v: 1 }, { v: 6, kids: [null, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [4] } },
+  { say: "Everything left of the new 4 is smaller (just 1), and everything on its right is larger (6 and 7). The rule holds, and 3 is gone.", tree: { root: { v: 8, kids: [{ v: 4, kids: [{ v: 1 }, { v: 6, kids: [null, { v: 7 }] }] }, { v: 10, kids: [null, { v: 14, kids: [{ v: 13 }, null] }] }] }, hot: [1, 4, 6, 7] } },
+]} />
+
+**How fast is it?** Every operation follows one path from the root, so the cost is at most the <em>height</em> of the tree. If the tree is balanced, the height is about log₂ n. But the shape depends on the order the values arrive.
+
+<Tree title="Insert 1, 2, 3, 4, 5 in order" root={{ v: 1, kids: [null, { v: 2, kids: [null, { v: 3, kids: [null, { v: 4, kids: [null, { v: 5 }] }] }] }] }} hot={[5]} caption="Each new value is bigger than all before it, so it goes to the far right. The tree becomes a list, and searching it costs O(n)." />
+
+<Tree title="Insert 3, 1, 5, 2, 4 instead" root={{ v: 3, kids: [{ v: 1, kids: [null, { v: 2 }] }, { v: 5, kids: [{ v: 4 }, null] }] }} hot={[4]} caption="The same five numbers in a different order give a short, bushy tree. Height 2, not 4." />
+
+Inserting values in random order tends to give a reasonably short tree, but sorted or nearly sorted input, which is common in real data, gives the worst case. The fix is a tree that rebalances itself, such as an AVL tree or a red-black tree, covered in the balanced trees lesson.
+
+<Race title="Height after inserting 1,000 values" runners={[{ label: "In sorted order", value: 1000, note: "a chain" }, { label: "In random order", value: 22, note: "typical, varies" }, { label: "Perfectly balanced", value: 10, note: "the best possible" }]} hot={1} unit="levels" caption="The numbers for random order come from running the code below. Sorted order is the worst case, and self-balancing trees guarantee something close to the best." />
+
+**Compared with other ways to store data.**
+
+<Table title="Search tree, hash table, sorted array" columns={["Operation", "Balanced BST", "Hash table", "Sorted array"]} rows={[["Find a value", "O(log n)", "O(1) average", "O(log n)"], ["Insert", "O(log n)", "O(1) average", "O(n): shift items"], ["Delete", "O(log n)", "O(1) average", "O(n): shift items"], ["Smallest or largest", "O(log n)", "O(n)", "O(1)"], ["Next larger than x", "O(log n)", "O(n)", "O(log n)"], ["All values between a and b", "O(log n + k)", "O(n)", "O(log n + k)"], ["Everything in sorted order", "O(n)", "O(n log n): sort first", "O(n)"]]} hot={[3, 4, 5]} caption="General background, not from our sources. k is how many results come back. The tree wins when order matters and the data keeps changing." />
+
+<Callout kind="tip" title="Choosing between them">Use a hash table when you only ask 'is it there?' or 'what goes with this key?'. Use a search tree when you also need order: ranges, nearest value, minimum, maximum. Use a sorted array when the data hardly ever changes.</Callout>
+
+## Common misconceptions
+**"A BST is always O(log n)."** Only when balanced. Built from sorted input it is a list, with O(n) operations.
+
+**"If every node is bigger than its left child and smaller than its right child, it is a valid BST."** Not enough: the rule must hold for whole subtrees. A node deep on the left may not exceed the root.
+
+**"A BST stores duplicates automatically."** The basic rule has no equal case. Implementations decide: ignore repeats, store a count, or send them to one side.
+
+**"Deleting just removes the node."** A node with two children needs a successor or predecessor to take its place, or the tree breaks.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `bst.py`:
+
+```python
+import random
+import sys
+
+sys.setrecursionlimit(5000)
+
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+class BST:
+    def __init__(self):
+        self.root = None
+
+    def insert(self, value):
+        self.root = self._insert(self.root, value)
+
+    def _insert(self, node, value):
+        if node is None:
+            return Node(value)
+        if value < node.value:
+            node.left = self._insert(node.left, value)
+        elif value > node.value:
+            node.right = self._insert(node.right, value)
+        return node                          # equal values are ignored
+
+    def search(self, value):
+        node, steps = self.root, 0
+        while node is not None:
+            steps += 1
+            if value == node.value:
+                return True, steps
+            node = node.left if value < node.value else node.right
+        return False, steps
+
+    def smallest(self):
+        node = self.root
+        while node.left:
+            node = node.left
+        return node.value
+
+    def largest(self):
+        node = self.root
+        while node.right:
+            node = node.right
+        return node.value
+
+    def delete(self, value):
+        self.root = self._delete(self.root, value)
+
+    def _delete(self, node, value):
+        if node is None:
+            return None
+        if value < node.value:
+            node.left = self._delete(node.left, value)
+        elif value > node.value:
+            node.right = self._delete(node.right, value)
+        else:
+            if node.left is None:
+                return node.right            # leaf or only a right child
+            if node.right is None:
+                return node.left             # only a left child
+            successor = node.right
+            while successor.left:
+                successor = successor.left
+            node.value = successor.value     # copy the stand-in value
+            node.right = self._delete(node.right, successor.value)
+        return node
+
+    def in_order(self):
+        out = []
+        def walk(node):
+            if node:
+                walk(node.left)
+                out.append(node.value)
+                walk(node.right)
+        walk(self.root)
+        return out
+
+    def height(self):
+        def h(node):
+            return -1 if node is None else 1 + max(h(node.left), h(node.right))
+        return h(self.root)
+
+tree = BST()
+for v in (8, 3, 10, 1, 6, 14, 4, 7, 13):
+    tree.insert(v)
+print(tree.in_order())
+print("search 6:", tree.search(6), "search 5:", tree.search(5))
+print("smallest:", tree.smallest(), "largest:", tree.largest(), "height:", tree.height())
+
+tree.insert(5)
+print(tree.in_order())
+tree.delete(3)
+print(tree.in_order(), "root:", tree.root.value, "left child:", tree.root.left.value)
+
+# Shape depends on insertion order
+sorted_tree, random_tree = BST(), BST()
+values = list(range(1000))
+for v in values:
+    sorted_tree.insert(v)
+random.shuffle(values)
+for v in values:
+    random_tree.insert(v)
+print("height, sorted input:", sorted_tree.height())
+print("height, random input:", random_tree.height())
+print("steps to find 999 in each:", sorted_tree.search(999)[1], random_tree.search(999)[1])
+```
+
+2. Run `python bst.py`. You should see `[1, 3, 4, 6, 7, 8, 10, 13, 14]`, then `search 6: (True, 3) search 5: (False, 4)`, then `smallest: 1 largest: 14 height: 3`, then the list again with 5 added, then the list with 3 removed and `root: 8 left child: 4`, then `height, sorted input: 999`, then a random-input height of roughly 20 to 26, and a final line `steps to find 999 in each: 1000` followed by a much smaller number.
+3. Step through the delete of 3 by hand and compare with the stepper. The successor 4 replaces the 3, and 5, the new leaf, is below.
+4. Predict, then check: what is the height if you insert 4, 2, 6, 1, 3, 5, 7? It is 2, a perfect tree. Try other orders of the same seven numbers to see the height change.
+5. Add a method `range_count(low, high)` that counts the values between low and high inclusive, skipping whole subtrees that cannot contain any.
+6. Challenge: write `is_valid_bst(root)` that passes down a lower and an upper bound to every node, to catch the "deep node breaks the rule" mistake.
+
+## Going further
+(General background, not from our sources.) AVL trees and red-black trees keep the height near log₂ n by rotating nodes after inserts and deletes. Treaps use random priorities to stay balanced on average. B-trees pack many keys in each node, to make each node one disk block, and are the standard index in databases and file systems. Python has no built-in search tree, but the `bisect` module keeps a plain list sorted, and the `sortedcontainers` library gives a fast ordered map. To go further, look up "AVL tree", "red-black tree" and "tree rotation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is the rule of a binary search tree?", options: ["All leaves are at the same depth", "Every node has two children", "For each node, smaller values are in its left subtree and larger values in its right subtree", "The root is the smallest value"], answer: 2, why: "That ordering rule is what lets each comparison discard a whole branch." },
+  { q: "How do you find the smallest value in a BST?", options: ["Check every node", "Start at the root and keep going left until you cannot", "Go right", "Search for zero"], answer: 1, why: "Everything smaller than a node is to its left, so the leftmost node is the smallest." },
+  { q: "What does an in-order walk (left, node, right) of a BST produce?", options: ["The values in increasing order", "The values in decreasing order", "The leaves only", "The values in random order"], answer: 0, why: "At every node, smaller values come first, then the node, then larger values." },
+  { q: "How do you delete a node with two children?", options: ["Remove its left subtree", "Rebuild the tree", "Remove it and leave a gap", "Replace its value with its in-order successor, then delete the successor"], answer: 3, why: "The successor, the smallest value on the right, keeps the ordering rule intact, and has no left child so it is easy to remove." },
+  { q: "You insert 1, 2, 3, 4, 5, ... in order into a plain BST. What shape results?", options: ["Nothing: it is rejected", "A perfect tree", "A chain, with O(n) operations", "A tree with height log n"], answer: 2, why: "Each new value is larger than all previous values, so it always goes to the right." },
+  { q: "When would you pick a BST over a hash table?", options: ["When you only need a yes or no lookup", "When you also need order, such as the smallest value or a range", "When there are no keys", "When memory is tiny"], answer: 1, why: "A search tree keeps keys in order, which a hash table cannot do." },
+]} />

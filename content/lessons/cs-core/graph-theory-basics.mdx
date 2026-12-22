@@ -1,0 +1,169 @@
+## In one minute
+Look at a subway map. It is not a drawing of the city: it shows stations as dots and the lines between them, and it ignores everything else. That is a <em>graph</em>. A graph is a set of things, called <em>nodes</em> or vertices, and the links between them, called <em>edges</em>. Friends in a social network, web pages that link to each other, cities joined by roads, tasks that depend on tasks: all graphs. A handful of ideas, path, cycle, connected, tree and degree, let you ask and answer questions about any of them, such as "is there a route from here to there?" and "what is the shortest one?".
+
+<Graph title="A small map, with someone walking from A to F" nodes={[{ id: "A", x: 60, y: 130 }, { id: "B", x: 180, y: 55 }, { id: "C", x: 180, y: 205 }, { id: "D", x: 320, y: 55 }, { id: "E", x: 320, y: 205 }, { id: "F", x: 440, y: 130 }]} edges={[{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "E" }, { from: "D", to: "F" }, { from: "E", to: "F" }]} hot={["A", "F"]} hotEdges={[0, 2, 4]} walk={["A", "B", "D", "F"]} caption="Six nodes and six edges. The lit route, A, B, D, F, is one path from A to F. There is another through C and E." />
+
+## Why you should care
+- **Many problems are graphs in disguise.** Routing, scheduling, dependencies, recommendations and maps all become "find a path" or "find a cluster" once you see the graph.
+- **It is the language of the internet.** Web links, networks, social connections and version history are graphs.
+- **Interviews and real code use it constantly.** Breadth-first and depth-first search are the core tools, and you will meet them in a later module.
+
+## How it works
+**The vocabulary.** A few words cover nearly everything.
+
+<Table title="The words of graph theory" columns={["Word", "Meaning", "In the picture above"]} rows={[["Node (vertex)", "A thing", "A, B, C, D, E, F"], ["Edge", "A link between two nodes", "A to B is one edge"], ["Neighbours", "Nodes joined by an edge", "A has neighbours B and C"], ["Degree", "How many edges touch a node", "A has degree 2"], ["Path", "A route through edges", "A, B, D, F"], ["Cycle", "A path that returns to its start", "A, B, D, F, E, C, A"], ["Connected", "Every node can reach every other", "Yes, here"]]} hot={[3]} caption="Most graph questions are about these seven words." />
+
+**Directed and undirected.** An undirected edge is a two-way street: a friendship, a road. A directed edge has a direction, like a one-way street, a web link or "depends on". Directed edges are drawn with arrowheads.
+
+<Graph title="A directed graph: who follows whom" directed nodes={[{ id: "Ana", x: 90, y: 60 }, { id: "Bo", x: 250, y: 60 }, { id: "Cy", x: 410, y: 60 }, { id: "Di", x: 250, y: 200 }]} edges={[{ from: "Ana", to: "Bo" }, { from: "Bo", to: "Cy" }, { from: "Cy", to: "Di" }, { from: "Di", to: "Bo" }, { from: "Ana", to: "Di" }]} hot={["Bo", "Cy", "Di"]} hotEdges={[1, 2, 3]} walk={["Bo", "Cy", "Di", "Bo"]} caption="Ana follows Bo, but Bo does not follow Ana. The lit loop, Bo, Cy, Di, back to Bo, is a directed cycle." />
+
+**Weighted graphs.** Sometimes each edge carries a number: a distance, a cost, a time. This is a <em>weighted</em> graph, and the shortest path no longer means the fewest edges. It means the smallest total weight.
+
+<Graph title="The cheapest route from S to T" nodes={[{ id: "S", x: 50, y: 130 }, { id: "A", x: 200, y: 50 }, { id: "B", x: 200, y: 210 }, { id: "T", x: 450, y: 130 }]} edges={[{ from: "S", to: "A", label: 2 }, { from: "S", to: "B", label: 5 }, { from: "A", to: "B", label: 1 }, { from: "A", to: "T", label: 7 }, { from: "B", to: "T", label: 3 }]} hot={["S", "A", "B", "T"]} hotEdges={[0, 2, 4]} walk={["S", "A", "B", "T"]} caption="S, A, B, T costs 2 + 1 + 3 = 6. The two-edge route S, B, T costs 8 and S, A, T costs 9. Fewer edges is not always cheaper." />
+
+**Degrees and the handshake rule.** Add up the degrees of all nodes and you count every edge twice, once at each end. So the total is always twice the number of edges, which means it is always even. In the map above: degrees 2, 2, 2, 2, 2, 2 add to 12, and there are 6 edges.
+
+<Graph title="Degree of each node" nodes={[{ id: "P", x: 100, y: 130 }, { id: "Q", x: 250, y: 50 }, { id: "R", x: 250, y: 210 }, { id: "S", x: 400, y: 130 }]} edges={[{ from: "P", to: "Q" }, { from: "P", to: "R" }, { from: "Q", to: "R" }, { from: "Q", to: "S" }]} marks={{ P: "degree 2", Q: "degree 3", R: "degree 2", S: "degree 1" }} caption="2 + 3 + 2 + 1 = 8, and there are 4 edges. 8 = 2 × 4." />
+
+**Trees: graphs with no cycles.** A <em>tree</em> is a connected graph with no cycles. Family trees, folders on a disk and the structure of a web page are trees. A tree with n nodes has exactly n − 1 edges, and there is exactly one path between any two nodes. If you add one more edge to a tree, you create exactly one cycle.
+
+<Graph title="A tree: 7 nodes, 6 edges, no cycles" nodes={[{ id: "root", x: 250, y: 30, label: "root" }, { id: "l", x: 130, y: 110, label: "L" }, { id: "r", x: 370, y: 110, label: "R" }, { id: "ll", x: 70, y: 200, label: "LL" }, { id: "lr", x: 190, y: 200, label: "LR" }, { id: "rl", x: 310, y: 200, label: "RL" }, { id: "rr", x: 430, y: 200, label: "RR" }]} edges={[{ from: "root", to: "l" }, { from: "root", to: "r" }, { from: "l", to: "ll" }, { from: "l", to: "lr" }, { from: "r", to: "rl" }, { from: "r", to: "rr" }]} hot={["root"]} walk={["root", "l", "lr"]} caption="One path between any two nodes. The dot walks from the root to LR." />
+
+**Directed graphs with no cycles.** A directed graph with no directed cycle is a DAG. It is perfect for dependencies: "wake up before breakfast, breakfast before leaving". Any order that respects every arrow is called a <em>topological order</em>. A cycle would mean something depends on itself, so no valid order exists, which is exactly what a build tool reports as a circular dependency.
+
+<Graph title="Getting ready: a DAG of tasks" directed nodes={[{ id: "wake", x: 60, y: 130, label: "wake" }, { id: "wash", x: 200, y: 60, label: "wash" }, { id: "eat", x: 200, y: 200, label: "eat" }, { id: "dress", x: 340, y: 60, label: "dress" }, { id: "go", x: 450, y: 130, label: "go" }]} edges={[{ from: "wake", to: "wash" }, { from: "wake", to: "eat" }, { from: "wash", to: "dress" }, { from: "dress", to: "go" }, { from: "eat", to: "go" }]} hot={["wake"]} walk={["wake", "wash", "dress", "go"]} caption="One valid order is wake, wash, dress, eat, go. Another is wake, eat, wash, dress, go. Both respect every arrow." />
+
+**How to store a graph.** The drawing is for people. A program needs the nodes and edges as data. Two layouts cover almost everything.
+
+<Compare left={{ title: "Adjacency list", points: ["For each node, a list of its neighbours", "A: B, C   B: A, D   C: A, E ...", "Uses space for the edges that exist", "Best for most real graphs, which have few edges"] }} right={{ title: "Adjacency matrix", points: ["A grid with a 1 where an edge exists", "Row A, column B is 1 if A and B connect", "Uses space for every possible pair", "Quick to check one edge, wasteful for sparse graphs"] }} caption="n nodes need n × n cells in a matrix, but only as many entries as there are edges in a list." />
+
+Here is the matrix for four nodes P, Q, R, S from the degree picture.
+
+<Grid title="Adjacency matrix" colHeads={["P", "Q", "R", "S"]} rowHeads={["P", "Q", "R", "S"]} rows={[[0, 1, 1, 0], [1, 0, 1, 1], [1, 1, 0, 0], [0, 1, 0, 0]]} hot={[[0, 1], [1, 0]]} caption="The two lit cells are the same edge, P to Q, seen from each end. For an undirected graph the matrix mirrors across its diagonal. Row sums are the degrees: 2, 3, 2, 1." />
+
+**Exploring a graph: breadth first.** To find the shortest route in an unweighted graph, explore outward in rings: first all neighbours, then their neighbours, and so on. A <em>queue</em> keeps the order. Watch it from A: each node's tag shows its distance from A.
+
+<Stepper title="Breadth-first search from A" frames={[
+  { say: "Start at A. Its distance is 0. The queue holds A. Everything else is unseen (dimmed).", graph: { nodes: [{ id: "A", x: 60, y: 130 }, { id: "B", x: 180, y: 55 }, { id: "C", x: 180, y: 205 }, { id: "D", x: 320, y: 55 }, { id: "E", x: 320, y: 205 }, { id: "F", x: 440, y: 130 }], edges: [{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "E" }, { from: "D", to: "F" }, { from: "E", to: "F" }], hot: ["A"], dim: ["B", "C", "D", "E", "F"], marks: { A: 0 } } },
+  { say: "Take A off the queue. Its neighbours B and C are one step away. Queue: B, C.", graph: { nodes: [{ id: "A", x: 60, y: 130 }, { id: "B", x: 180, y: 55 }, { id: "C", x: 180, y: 205 }, { id: "D", x: 320, y: 55 }, { id: "E", x: 320, y: 205 }, { id: "F", x: 440, y: 130 }], edges: [{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "E" }, { from: "D", to: "F" }, { from: "E", to: "F" }], hot: ["B", "C"], hotEdges: [0, 1], dim: ["D", "E", "F"], marks: { A: 0, B: 1, C: 1 } } },
+  { say: "Take B. Its new neighbour D is two steps away. Queue: C, D.", graph: { nodes: [{ id: "A", x: 60, y: 130 }, { id: "B", x: 180, y: 55 }, { id: "C", x: 180, y: 205 }, { id: "D", x: 320, y: 55 }, { id: "E", x: 320, y: 205 }, { id: "F", x: 440, y: 130 }], edges: [{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "E" }, { from: "D", to: "F" }, { from: "E", to: "F" }], hot: ["B", "D"], hotEdges: [2], dim: ["E", "F"], marks: { A: 0, B: 1, C: 1, D: 2 } } },
+  { say: "Take C. Its new neighbour E is two steps away. Queue: D, E.", graph: { nodes: [{ id: "A", x: 60, y: 130 }, { id: "B", x: 180, y: 55 }, { id: "C", x: 180, y: 205 }, { id: "D", x: 320, y: 55 }, { id: "E", x: 320, y: 205 }, { id: "F", x: 440, y: 130 }], edges: [{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "E" }, { from: "D", to: "F" }, { from: "E", to: "F" }], hot: ["C", "E"], hotEdges: [3], dim: ["F"], marks: { A: 0, B: 1, C: 1, D: 2, E: 2 } } },
+  { say: "Take D. Its new neighbour F is three steps away. Queue: E, F.", graph: { nodes: [{ id: "A", x: 60, y: 130 }, { id: "B", x: 180, y: 55 }, { id: "C", x: 180, y: 205 }, { id: "D", x: 320, y: 55 }, { id: "E", x: 320, y: 205 }, { id: "F", x: 440, y: 130 }], edges: [{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "E" }, { from: "D", to: "F" }, { from: "E", to: "F" }], hot: ["D", "F"], hotEdges: [4], marks: { A: 0, B: 1, C: 1, D: 2, E: 2, F: 3 } } },
+  { say: "Take E: F is already seen, so nothing changes. Then take F. The queue is empty. Every node has its shortest distance from A.", graph: { nodes: [{ id: "A", x: 60, y: 130 }, { id: "B", x: 180, y: 55 }, { id: "C", x: 180, y: 205 }, { id: "D", x: 320, y: 55 }, { id: "E", x: 320, y: 205 }, { id: "F", x: 440, y: 130 }], edges: [{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "E" }, { from: "D", to: "F" }, { from: "E", to: "F" }], hot: ["A", "B", "C", "D", "E", "F"], marks: { A: 0, B: 1, C: 1, D: 2, E: 2, F: 3 } } },
+]} />
+
+**Depth first.** The other way to explore is to go as deep as you can down one path, and back up only when stuck, like walking through a maze with one hand on the wall. It uses a stack, or recursion, which is the call stack from the earlier lesson.
+
+<Compare left={{ title: "Breadth first (queue)", points: ["Explores ring by ring", "Visits A, B, C, D, E, F", "Finds the fewest-edge path", "Good for shortest routes"] }} right={{ title: "Depth first (stack)", points: ["Dives down one path first", "Visits A, B, D, F, E, C", "Uses little memory on deep graphs", "Good for cycles, ordering, mazes"] }} caption="Both visit every reachable node once. They differ in the order." />
+
+**Where graphs hide.** Once you see the pattern, it is everywhere.
+
+<Table title="Real things that are graphs" columns={["Thing", "Nodes", "Edges", "Question it answers"]} rows={[["A road map", "Junctions", "Roads, weighted by distance", "Shortest route"], ["A social network", "People", "Friendships or follows", "Who do we both know?"], ["The web", "Pages", "Links, directed", "Which pages matter most?"], ["A build system", "Tasks", "Depends-on, directed", "In what order do I run them?"], ["A network of computers", "Machines", "Connections", "Is anything cut off?"], ["Git history", "Commits", "Parent links, directed", "What is the common ancestor?"]]} hot={[3]} caption="Same tools, very different subjects." />
+
+**A bit of history.** Graph theory began with a puzzle. In 1736 Leonhard Euler considered the seven bridges of Königsberg and asked whether one could cross each exactly once. He replaced the land with nodes and the bridges with edges, and showed it was impossible, because a node with an odd number of edges can only be where such a walk starts or ends, so at most two are allowed, and all four land areas in that city had an odd number.
+
+<Timeline title="How graphs grew" events={[{ when: "1736", what: "Euler solves the Königsberg bridge puzzle and starts graph theory" }, { when: "1950s", what: "Shortest-path algorithms appear, including Dijkstra's in 1956" }, { when: "Today", what: "Graphs power maps, search engines, networks and recommendations" }]} caption="Dates are general background, not from our sources." />
+
+## Common misconceptions
+**"A graph is a chart."** A bar chart or line chart plots numbers. A graph in this sense is nodes and edges. Where it is drawn is irrelevant: only the connections matter.
+
+**"The drawing matters."** The same graph can be drawn many ways. The positions and the length of edges are not part of the graph, unless the weights say so.
+
+**"Shortest path means fewest edges."** Only when edges are unweighted. With weights, the cheapest route may use more edges.
+
+**"A tree is a different thing from a graph."** A tree is a special graph: connected, with no cycles.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `graphs.py`:
+
+```python
+from collections import deque
+import heapq
+
+graph = {
+    "A": ["B", "C"],
+    "B": ["A", "D"],
+    "C": ["A", "E"],
+    "D": ["B", "F"],
+    "E": ["C", "F"],
+    "F": ["D", "E"],
+}
+
+# Handshake rule: the degrees add up to twice the edges
+degrees = {node: len(neighbours) for node, neighbours in graph.items()}
+print(degrees, sum(degrees.values()) // 2, "edges")
+
+# Breadth-first search: distances from a start node
+def bfs(start):
+    dist = {start: 0}
+    queue = deque([start])
+    while queue:
+        node = queue.popleft()
+        for nxt in graph[node]:
+            if nxt not in dist:
+                dist[nxt] = dist[node] + 1
+                queue.append(nxt)
+    return dist
+
+print(bfs("A"))
+
+# Depth-first search: the order of visits
+def dfs(node, seen=None):
+    seen = [] if seen is None else seen
+    seen.append(node)
+    for nxt in graph[node]:
+        if nxt not in seen:
+            dfs(nxt, seen)
+    return seen
+
+print(dfs("A"))
+
+# Weighted graph: cheapest route with Dijkstra's algorithm
+weighted = {
+    "S": [("A", 2), ("B", 5)],
+    "A": [("S", 2), ("B", 1), ("T", 7)],
+    "B": [("S", 5), ("A", 1), ("T", 3)],
+    "T": [("A", 7), ("B", 3)],
+}
+
+def cheapest(start, goal):
+    best = {start: 0}
+    heap = [(0, start)]
+    while heap:
+        cost, node = heapq.heappop(heap)
+        if node == goal:
+            return cost
+        if cost > best.get(node, float("inf")):
+            continue
+        for nxt, w in weighted[node]:
+            new = cost + w
+            if new < best.get(nxt, float("inf")):
+                best[nxt] = new
+                heapq.heappush(heap, (new, nxt))
+
+print("cheapest S to T:", cheapest("S", "T"))
+
+# Is the graph connected?
+print("connected:", len(bfs("A")) == len(graph))
+```
+
+2. Run `python graphs.py`. You should see the degrees (all 2) and `6 edges`, then `{'A': 0, 'B': 1, 'C': 1, 'D': 2, 'E': 2, 'F': 3}`, then `['A', 'B', 'D', 'F', 'E', 'C']`, then `cheapest S to T: 6`, and `connected: True`.
+3. Compare the distances with the numbers on the stepper's final frame. They should match.
+4. Predict, then check: add the line `"G": []` to `graph` and rerun the last check. The graph now has an isolated node, so `connected` becomes `False`.
+5. Predict, then check: add an edge between B and C (in both lists) and rerun. Do any distances change? None should, because B and C were already one step from A. The edge adds a cycle, A, B, C, but no shortcut.
+6. Challenge: write `has_cycle()` for an undirected graph. Hint: during a depth-first search, meeting a visited node that is not the one you just came from means there is a cycle.
+
+## Going further
+(General background, not from our sources.) Graph colouring assigns colours so that no neighbours match, and solves timetabling and register allocation. A minimum spanning tree connects all nodes with the least total weight. Network flow finds how much can pass through a system of pipes. Whether a graph can be drawn without crossing edges is called planarity. Page rank, which helped build early web search, is a probability walk on a graph. To go further, look up "topological sort", "Dijkstra's algorithm" and "minimum spanning tree".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What are the two basic parts of a graph?", options: ["Rows and columns", "Nodes and edges", "Keys and values", "Inputs and outputs"], answer: 1, why: "Nodes are the things and edges are the links between them." },
+  { q: "A graph has 5 edges. What do all the node degrees add up to?", options: ["5", "10", "25", "It depends"], answer: 1, why: "Each edge adds 1 to the degree at each of its two ends, so the total is 2 × 5 = 10." },
+  { q: "What is a tree, in graph terms?", options: ["Any graph with many nodes", "A connected graph with no cycles", "A directed graph", "A graph with weights"], answer: 1, why: "A tree is connected and has no cycles. With n nodes it has exactly n − 1 edges." },
+  { q: "Which search finds the path with the fewest edges?", options: ["Depth first", "Breadth first", "Neither", "Both always do"], answer: 1, why: "Breadth first explores in rings of equal distance, so the first time it reaches a node is by a shortest route." },
+  { q: "In a weighted graph, which path is shortest?", options: ["The one with the fewest edges", "The one with the smallest total weight", "The first one found", "The one through the most nodes"], answer: 1, why: "Shortest means cheapest total weight, which may use more edges." },
+  { q: "Why does an adjacency list usually beat a matrix for real networks?", options: ["It is easier to draw", "Most real graphs have few edges, and the list stores only those", "It supports directed edges only", "It is faster for every operation"], answer: 1, why: "A matrix needs a cell for every possible pair, while a list needs one entry per real edge." },
+]} />

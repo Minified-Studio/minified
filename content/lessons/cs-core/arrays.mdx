@@ -1,0 +1,150 @@
+## In one minute
+Picture a row of numbered lockers in a corridor, all the same size, with no gaps. If you know where locker 0 is, you can walk straight to locker 7 without opening the ones between. An <em>array</em> is exactly that in memory: a row of equal-sized boxes, side by side, numbered from 0. Because the boxes are the same size and touch each other, the computer can jump to any one by simple arithmetic, in a single step. That one fact makes arrays the fastest, simplest and most used data structure there is. The price is that the row is rigid: squeezing a new item into the middle means shifting all the ones after it.
+
+<Memory title="An array of five numbers in memory" slots={[{ addr: "1000", name: "a[0]", value: 7 }, { addr: "1004", name: "a[1]", value: 3 }, { addr: "1008", name: "a[2]", value: 9 }, { addr: "1012", name: "a[3]", value: 4 }, { addr: "1016", name: "a[4]", value: 1 }]} hot={[3]} caption="Each number takes 4 bytes, so the addresses go up in steps of 4. To reach a[3], skip three boxes from the start: 1000 + 3 × 4 = 1012." />
+
+## Why you should care
+- **Almost everything is built on it.** Lists, strings, stacks, queues, hash tables and heaps are usually arrays underneath.
+- **It is as fast as memory gets.** Reading or writing item i takes the same short time whether the array has ten items or ten million.
+- **It shapes how you think about cost.** Knowing why reading is cheap and inserting in the middle is dear is the first step to choosing the right structure.
+
+## How it works
+**Contiguous and equal-sized.** An array stores its items one after another with no gaps, and every item takes the same number of bytes. The address of item i is a formula: start address + i × item size. No searching, no following links. Step through it.
+
+<Stepper title="Finding a[3]" frames={[
+  { say: "The array starts at address 1000, and each item is 4 bytes. We want the item at index 3.", memory: { slots: [{ addr: "1000", name: "a[0]", value: 7 }, { addr: "1004", name: "a[1]", value: 3 }, { addr: "1008", name: "a[2]", value: 9 }, { addr: "1012", name: "a[3]", value: 4 }, { addr: "1016", name: "a[4]", value: 1 }] } },
+  { say: "Multiply the index by the item size: 3 × 4 = 12. That is how far from the start.", memory: { slots: [{ addr: "1000", name: "start", value: 7 }, { addr: "1004", name: "+4", value: 3 }, { addr: "1008", name: "+8", value: 9 }, { addr: "1012", name: "+12", value: 4 }, { addr: "1016", name: "+16", value: 1 }], hot: [3] } },
+  { say: "Add that to the start address: 1000 + 12 = 1012. The computer reads from there directly. It never looked at a[0], a[1] or a[2].", memory: { slots: [{ addr: "1000", name: "a[0]", value: 7 }, { addr: "1004", name: "a[1]", value: 3 }, { addr: "1008", name: "a[2]", value: 9 }, { addr: "1012", name: "a[3]", value: 4 }, { addr: "1016", name: "a[4]", value: 1 }], hot: [3] } },
+]} />
+
+This is why indexes start at 0 in most languages: the index is the <em>distance from the start</em> measured in items, and the first item is at distance zero.
+
+**Reading is instant. Searching is not.** Reading by index is one calculation, written O(1). Finding where a value is, if you do not know its index, means looking at items one at a time, up to n of them.
+
+<Cells title="Search for 9, one box at a time" values={[7, 3, 9, 4, 1]} hot={[2]} dim={[0, 1]} marks={{ 0: "no", 1: "no", 2: "found" }} caption="Reading a[2] is one step. Finding where the 9 is took three looks, because nothing tells you in advance." />
+
+**Putting something in the middle.** Items must stay side by side with no gaps, so to insert a new item at index 2, everything from index 2 onward has to shuffle one place to the right to make room.
+
+<Stepper title="Insert 25 at index 2" frames={[
+  { say: "We have four items and one spare slot at the end. We want 25 to go at index 2, between 20 and 30.", cells: { values: [10, 20, 30, 40, "_"], hot: [2], marks: { 2: "insert here", 4: "spare" } } },
+  { say: "Move the last item first, 40, one place right. If we moved 30 first it would overwrite 40.", cells: { values: [10, 20, 30, 40, 40], hot: [4], dim: [3], marks: { 3: "copied", 4: "40" } } },
+  { say: "Then move 30 one place right.", cells: { values: [10, 20, 30, 30, 40], hot: [3], dim: [2], marks: { 2: "copied", 3: "30" } } },
+  { say: "The gap is open. Write 25 into index 2.", cells: { values: [10, 20, 25, 30, 40], hot: [2], marks: { 2: "25" } } },
+  { say: "Two items had to move. Inserting at the very front would have moved all four.", cells: { values: [10, 20, 25, 30, 40], hot: [3, 4] } },
+]} />
+
+Deleting is the mirror image: the items after the gap shift left to close it. That shifting is why inserting or deleting in the middle costs up to n steps, while reading costs 1.
+
+<Race title="Work for different operations on 1,000 items" runners={[{ label: "Read a[500]", value: 1, note: "one calculation" }, { label: "Append at the end", value: 1, note: "amortized" }, { label: "Search for a value", value: 1000, note: "worst case" }, { label: "Insert in the middle", value: 500, note: "shift half" }, { label: "Insert at the front", value: 1000, note: "shift all" }]} hot={0} unit="steps" caption="Arrays reward what they are built for: reading and adding at the end." />
+
+**Adding at the end.** If there is spare room, appending is a single write. When the room runs out, a dynamic array allocates a bigger block and copies across, as the amortized lesson showed. Over many appends the cost averages out to a constant.
+
+<Table title="Array operations and what they cost" columns={["Operation", "Cost", "Why"]} rows={[["Read or write a[i]", "O(1)", "Address arithmetic"], ["Append at the end", "O(1) amortized", "Usually a write, sometimes a resize"], ["Insert or delete in the middle", "O(n)", "Shift the items after it"], ["Insert or delete at the front", "O(n)", "Shift everything"], ["Search for a value", "O(n)", "Look at each in turn"], ["Search a sorted array", "O(log n)", "Binary search, halving each time"], ["Delete the last item", "O(1)", "Just forget the last slot"]]} hot={[0]} caption="Learn this table. Nearly every structure is compared against it." />
+
+**A neat trick.** If the order of the items does not matter, delete from the middle in O(1): overwrite the unwanted item with the last one, then forget the last slot. Nothing needs to shift.
+
+<Stepper title="Delete index 1 without shifting everything" frames={[
+  { say: "Remove the 3 from this array. We do not care about the order of the rest.", cells: { values: [7, 3, 9, 4, 1], hot: [1], marks: { 1: "remove" } } },
+  { say: "Copy the last item, 1, over the 3.", cells: { values: [7, 1, 9, 4, 1], hot: [1, 4], marks: { 1: "from the end" } } },
+  { say: "Shrink the array by one. Done in two steps, however long the array is.", cells: { values: [7, 1, 9, 4], hot: [1] } },
+]} />
+
+**Why arrays are quick in practice too.** Memory is fetched in chunks. When the CPU reads one item, it brings the neighbouring items into its cache at the same time. Because an array keeps neighbours together, walking through it uses what was already fetched. Structures that scatter their items across memory pay for a fresh trip each time.
+
+<Cells title="A cache fetch grabs a chunk of neighbours" values={[7, 3, 9, 4, 1, 8, 2, 6]} hot={[0, 1, 2, 3, 4, 5, 6, 7]} marks={{ 0: "asked for", 1: "free", 2: "free", 3: "free" }} caption="General background, not from our sources. A typical cache line is 64 bytes, which holds sixteen 4-byte numbers. Asking for a[0] brings in its neighbours too." />
+
+**The same array in different languages.** Some languages, like C, give you a fixed-size array: you choose the size once. Others, like Python, JavaScript and Java's ArrayList, give you a resizable one and handle the growing for you. Python's list is a resizable array of references, so the items themselves can be different kinds of thing. Typed arrays, such as Python's `array` module, store raw values tightly, which saves memory.
+
+**Mistakes arrays invite.**
+
+<Table title="Common array mistakes" columns={["Mistake", "What happens", "Fix"]} rows={[["Off by one", "Using index n on an array of n items. Valid indexes are 0 to n − 1", "Loop with i from 0 up to but not including n"], ["Reading out of range", "Python raises IndexError. C reads whatever memory is there, which is a serious bug", "Check the index, or loop over the items"], ["Changing a list while looping over it", "Items are skipped or repeated as they shift", "Build a new list, or loop over a copy"], ["Assuming a copy", "b = a gives a second name for the same array", "Use a slice or copy to get a real copy"], ["Inserting at the front in a loop", "Each insert shifts everything, so the loop is quadratic", "Append and reverse at the end, or use a deque"]]} hot={[0]} caption="The first is so common it has a name: the fence post error." />
+
+<Callout kind="warn" title="Fence posts">A fence with 10 sections has 11 posts. In the same way, indexes 0 to 9 are ten items, and index 10 does not exist. When your loop is off by one, count posts and gaps.</Callout>
+
+**Two pointers.** A common technique on arrays is to keep two indexes, one at each end, moving towards each other. Reversing in place is the simplest example.
+
+<Stepper title="Reverse an array in place with two pointers" frames={[
+  { say: "Put one pointer, left, at the first item, and one, right, at the last.", cells: { values: [1, 2, 3, 4, 5], hot: [0, 4], marks: { 0: "left", 4: "right" } } },
+  { say: "Swap the two items they point at.", cells: { values: [5, 2, 3, 4, 1], hot: [0, 4], marks: { 0: "left", 4: "right" } } },
+  { say: "Move left one step right, and right one step left. Swap again.", cells: { values: [5, 4, 3, 2, 1], hot: [1, 3], marks: { 1: "left", 3: "right" } } },
+  { say: "The pointers meet in the middle at 3, which stays where it is. Done in n ÷ 2 swaps, with no second array.", cells: { values: [5, 4, 3, 2, 1], hot: [2], marks: { 2: "meet" } } },
+]} />
+
+## Common misconceptions
+**"An array and a list are the same."** In Python, a list is a resizable array. In other languages, a list can mean a linked list, which behaves very differently, as the lesson on linked lists shows.
+
+**"Arrays are always O(1)."** Reading by index is. Searching and inserting in the middle are not.
+
+**"b = a copies the array."** It copies the reference. Both names point at one array, as in the pointers lesson.
+
+**"Arrays start at 1 in real code."** A few languages do, but nearly all use 0, because the index is a distance from the start.
+
+## Try it yourself
+About 25 minutes with Python 3. It is entirely safe.
+
+1. Save this as `arrays_demo.py`:
+
+```python
+from array import array
+
+# 1. A typed array stores values side by side
+a = array("i", [7, 3, 9, 4, 1])
+print("item size:", a.itemsize, "bytes; total:", a.itemsize * len(a), "bytes")
+start, length = a.buffer_info()
+print("address of a[3] is start + 3 *", a.itemsize, "=", start + 3 * a.itemsize)
+
+# 2. Count the moves for inserts
+def insert_moves(n, index):
+    return n - index              # items after the insertion point shift right
+
+print("insert at the end of 1000:", insert_moves(1000, 1000), "moves")
+print("insert in the middle:    ", insert_moves(1000, 500), "moves")
+print("insert at the front:     ", insert_moves(1000, 0), "moves")
+
+# 3. Delete without keeping order: swap with the last
+items = [7, 3, 9, 4, 1]
+items[1] = items[-1]
+items.pop()
+print(items)
+
+# 4. Two pointers: reverse in place
+values = [1, 2, 3, 4, 5]
+left, right = 0, len(values) - 1
+while left < right:
+    values[left], values[right] = values[right], values[left]
+    left += 1
+    right -= 1
+print(values)
+
+# 5. Negative indexes and slices
+data = [10, 20, 30, 40, 50]
+print(data[-1], data[-2], data[1:4])
+copy = data[:]
+copy[0] = 99
+print(data[0], copy[0])
+
+# 6. Off by one
+try:
+    print(data[len(data)])
+except IndexError as error:
+    print("IndexError:", error)
+```
+
+2. Run `python arrays_demo.py`. You should see `item size: 4 bytes; total: 20 bytes`, then an address (it changes every run) equal to the start plus 12, then `0`, `500` and `1000` moves, then `[7, 1, 9, 4]`, then `[5, 4, 3, 2, 1]`, then `50 40 [20, 30, 40]`, then `10 99`, and last `IndexError: list index out of range`.
+3. In step 5, `data[-1]` counts from the end. It is not magic, it is `len(data) - 1`. Check by printing `data[len(data) - 1]`.
+4. Predict, then check: what does `data[1:4]` return, and does it include index 4? It returns `[20, 30, 40]` and stops before 4.
+5. Time the difference between inserting at the front and the end: use `timeit` on `lst.insert(0, 0)` and `lst.append(0)` for a list of 100,000 items. The front is far slower, and the gap widens with size.
+6. Challenge: write `rotate(values, k)` that moves every item k places to the right, wrapping around, using only reversal with two pointers. Hint: reverse the whole list, then reverse the first k and the rest separately.
+
+## Going further
+(General background, not from our sources.) Arrays are the base of many fast tricks: prefix sums, sliding windows, binary search and sorting all work on them. SIMD instructions let one CPU instruction work on several array items at once, which is why numeric libraries such as NumPy are fast. Sparse arrays store only the non-zero entries when most are zero. Memory alignment and cache lines explain why a structure of arrays can beat an array of structures. To go further, look up "sliding window", "SIMD" and "cache line".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Why can an array read item i in one step?", options: ["The CPU guesses", "It searches very fast", "The address is the start plus i times the item size", "It keeps a table of every index"], answer: 2, why: "Items are equal-sized and contiguous, so the position is simple arithmetic." },
+  { q: "Why do most languages start indexes at 0?", options: ["Tradition only", "The index is the distance from the start, and the first item is zero away", "Zero is faster", "It saves memory"], answer: 1, why: "The address formula uses the index as an offset, so the first item has offset 0." },
+  { q: "What does inserting at index 0 of a 1,000-item array cost?", options: ["About 10 steps", "About 1,000 moves, since every item shifts", "Nothing", "1 step"], answer: 1, why: "Every item must move one place right to make room." },
+  { q: "You need to delete an item and do not care about the order. What is a constant-time way?", options: ["Sort the array first", "Make a new array", "Shift everything left", "Copy the last item over it and remove the last slot"], answer: 3, why: "Overwriting with the last item and shrinking by one needs no shifting." },
+  { q: "What is the last valid index of an array with 10 items?", options: ["0", "10", "9", "11"], answer: 2, why: "Indexes run from 0 to n − 1." },
+  { q: "Why are arrays friendly to the CPU cache?", options: ["They are small", "Neighbouring items sit together, so one fetch brings in many", "They avoid memory", "They use no addresses"], answer: 1, why: "A cache fetches a chunk of memory, and an array's neighbours are in that chunk." },
+]} />

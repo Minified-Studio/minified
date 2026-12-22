@@ -1,0 +1,243 @@
+/*
+ * Charts and measurement illustrations for lessons. Plain SVG, no scripts, server-rendered.
+ * Anything that moves is drawn twice: animated (.mn-anim) and still (.mn-still), so people who ask
+ * for reduced motion see the finished picture. Colours: lime = look here, ice = secondary, slate = quiet.
+ */
+import { Figure } from "./visuals";
+
+const T = "font-mono";
+const COLORS = ["stroke-lime", "stroke-ice", "stroke-paper", "stroke-slate"];
+const FILLS = ["fill-lime", "fill-ice", "fill-paper", "fill-slate"];
+
+function Animated({ still, children }: { still: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <>
+      <g className="mn-anim">{children}</g>
+      <g className="mn-still">{still}</g>
+    </>
+  );
+}
+
+/* ---------- LineChart ---------- */
+
+/**
+ * Lines on axes: how a cost grows with the input size. series are { name, points: [x, y][] }.
+ * hot lights one series (by index). The lines draw themselves, hold, and repeat.
+ * xLabel and yLabel name the axes. Keep to four series. Values start at zero.
+ */
+export function LineChart({
+  series,
+  hot = 0,
+  xLabel,
+  yLabel,
+  title,
+  caption,
+}: {
+  series: { name: string; points: [number, number][] }[];
+  hot?: number;
+  xLabel?: string;
+  yLabel?: string;
+  title?: string;
+  caption?: string;
+}) {
+  const L = 52;
+  const R = 90;
+  const Tp = 16;
+  const B = 40;
+  const W = 500;
+  const H = 260;
+  const maxX = Math.max(...series.flatMap((s) => s.points.map((p) => p[0])), 1);
+  const maxY = Math.max(...series.flatMap((s) => s.points.map((p) => p[1])), 1);
+  const x = (v: number) => L + (v / maxX) * (W - L - R);
+  const y = (v: number) => H - B - (v / maxY) * (H - B - Tp);
+  const d = (pts: [number, number][]) => pts.map(([a, b], i) => `${i ? "L" : "M"}${x(a).toFixed(1)} ${y(b).toFixed(1)}`).join(" ");
+  const line = (s: (typeof series)[number], i: number, animate: boolean) => (
+    <path
+      key={i}
+      d={d(s.points)}
+      pathLength={1}
+      className={`fill-none ${COLORS[i % 4]}`}
+      strokeWidth={i === hot ? 3.5 : 2}
+      strokeDasharray={animate ? "1 1" : undefined}
+      strokeLinecap="round"
+    >
+      {animate && <animate attributeName="stroke-dashoffset" values="1;0;0;1" keyTimes="0;0.35;0.92;1" dur="7s" repeatCount="indefinite" />}
+    </path>
+  );
+  return (
+    <Figure title={title} caption={caption}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto w-full max-w-2xl" role="img" aria-label="A line chart of cost against input size">
+        <line x1={L} y1={H - B} x2={W - R + 10} y2={H - B} className="stroke-graphite" strokeWidth="2" />
+        <line x1={L} y1={Tp} x2={L} y2={H - B} className="stroke-graphite" strokeWidth="2" />
+        {xLabel && (
+          <text x={(L + W - R) / 2} y={H - 8} textAnchor="middle" fontSize="12" className={`${T} fill-slate`}>
+            {xLabel}
+          </text>
+        )}
+        {yLabel && (
+          <text x="12" y={(Tp + H - B) / 2} textAnchor="middle" fontSize="12" className={`${T} fill-slate`} transform={`rotate(-90 12 ${(Tp + H - B) / 2})`}>
+            {yLabel}
+          </text>
+        )}
+        <Animated still={series.map((s, i) => line(s, i, false))}>{series.map((s, i) => line(s, i, true))}</Animated>
+        {series.map((s, i) => {
+          const [lx, ly] = s.points[s.points.length - 1];
+          return (
+            <text key={s.name} x={x(lx) + 6} y={y(ly) + 4} fontSize="12" className={`${T} ${FILLS[i % 4]}`}>
+              {s.name}
+            </text>
+          );
+        })}
+      </svg>
+    </Figure>
+  );
+}
+
+/* ---------- Race ---------- */
+
+/**
+ * Horizontal bars that fill up one after another, like runners: how much work each case does.
+ * runners are { label, value, note? }. hot lights one. All bars share one scale (the largest value, or max).
+ */
+export function Race({
+  runners,
+  hot,
+  max,
+  unit,
+  title,
+  caption,
+}: {
+  runners: { label: string; value: number; note?: string }[];
+  hot?: number;
+  max?: number;
+  unit?: string;
+  title?: string;
+  caption?: string;
+}) {
+  const top = max ?? Math.max(...runners.map((r) => r.value), 1);
+  const lw = 130;
+  const bw = 300;
+  const rowH = 36;
+  const H = runners.length * rowH + 8;
+  const total = runners.length * 0.6 + 3;
+  const bar = (r: (typeof runners)[number], i: number, animate: boolean) => {
+    const w = Math.max((r.value / top) * bw, 2);
+    const on = i === hot;
+    const s = (i * 0.6) / total;
+    const e = Math.min(s + 1.2 / total, 0.85);
+    return (
+      <g key={i}>
+        <text x={lw - 8} y={i * rowH + 24} textAnchor="end" fontSize="12" className={`${T} ${on ? "fill-lime" : "fill-slate"}`}>
+          {r.label}
+        </text>
+        <rect x={lw} y={i * rowH + 10} width={w} height="18" className={on ? "fill-lime" : "fill-ice"}>
+          {animate && <animate attributeName="width" values={`0;0;${w};${w};0`} keyTimes={`0;${s};${e};0.94;1`} dur={`${total}s`} repeatCount="indefinite" />}
+        </rect>
+        <text x={lw + w + 8} y={i * rowH + 24} fontSize="12" className={`${T} fill-paper`}>
+          {r.value}
+          {unit ? ` ${unit}` : ""}
+          {r.note ? ` · ${r.note}` : ""}
+        </text>
+      </g>
+    );
+  };
+  return (
+    <Figure title={title} caption={caption}>
+      <svg viewBox={`0 0 ${lw + bw + 140} ${H}`} className="mx-auto w-full max-w-2xl" role="img" aria-label="Bars showing the work done in each case">
+        <Animated still={runners.map((r, i) => bar(r, i, false))}>{runners.map((r, i) => bar(r, i, true))}</Animated>
+      </svg>
+    </Figure>
+  );
+}
+
+/* ---------- Flame ---------- */
+
+/**
+ * A flame graph: where a program spent its time. Each frame is a function. start and end are percentages
+ * of total time (0 to 100). depth 0 is the bottom (the entry point), and callees stack above their callers.
+ * A wide frame means a lot of time. hot lights one frame by index.
+ */
+export function Flame({
+  frames,
+  hot,
+  title,
+  caption,
+}: {
+  frames: { name: string; start: number; end: number; depth: number }[];
+  hot?: number;
+  title?: string;
+  caption?: string;
+}) {
+  const maxDepth = Math.max(...frames.map((f) => f.depth));
+  const rowH = 30;
+  const H = (maxDepth + 1) * rowH + 20;
+  return (
+    <Figure title={title} caption={caption}>
+      <svg viewBox={`0 0 500 ${H}`} className="mx-auto w-full max-w-2xl" role="img" aria-label="A flame graph of where time was spent">
+        {frames.map((f, i) => {
+          const x = 4 + (f.start / 100) * 492;
+          const w = ((f.end - f.start) / 100) * 492 - 2;
+          const y = (maxDepth - f.depth) * rowH + 4;
+          const on = i === hot;
+          return (
+            <g key={i}>
+              <rect x={x} y={y} width={w} height={rowH - 4} className={`${on ? "fill-lime" : "fill-carbon stroke-ice"}`} strokeWidth="1.5" />
+              {w > 46 && (
+                <text x={x + 6} y={y + 17} fontSize="12" className={`${T} ${on ? "fill-ink" : "fill-paper"}`}>
+                  {f.name} {Math.round(f.end - f.start)}%
+                </text>
+              )}
+            </g>
+          );
+        })}
+        <line x1="4" y1={H - 12} x2="496" y2={H - 12} className="stroke-graphite" strokeWidth="2" />
+        <text x="250" y={H - 1} textAnchor="middle" fontSize="11" className={`${T} fill-slate`}>
+          width = share of total time
+        </text>
+      </svg>
+    </Figure>
+  );
+}
+
+/* ---------- Seesaw ---------- */
+
+/**
+ * A balance for a trade-off. left and right name the two sides. tilt is in degrees: positive sinks the
+ * right side. The beam rocks gently around the tilt, then repeats.
+ */
+export function Seesaw({
+  left,
+  right,
+  tilt = 0,
+  title,
+  caption,
+}: {
+  left: string;
+  right: string;
+  tilt?: number;
+  title?: string;
+  caption?: string;
+}) {
+  const beam = (_: number, animate: boolean) => (
+    <g transform={animate ? undefined : `rotate(${tilt} 250 110)`}>
+      {animate && <animateTransform attributeName="transform" type="rotate" values={`${tilt - 4} 250 110;${tilt + 4} 250 110;${tilt - 4} 250 110`} dur="4s" repeatCount="indefinite" />}
+      <rect x="60" y="104" width="380" height="12" rx="4" className="fill-slate" />
+      <rect x="60" y="64" width="110" height="40" className="fill-carbon stroke-ice" strokeWidth="2" />
+      <text x="115" y="89" textAnchor="middle" fontSize="13" className={`${T} fill-paper`}>
+        {left}
+      </text>
+      <rect x="330" y="64" width="110" height="40" className="fill-carbon stroke-lime" strokeWidth="2" />
+      <text x="385" y="89" textAnchor="middle" fontSize="13" className={`${T} fill-paper`}>
+        {right}
+      </text>
+    </g>
+  );
+  return (
+    <Figure title={title} caption={caption}>
+      <svg viewBox="0 0 500 170" className="mx-auto w-full max-w-xl" role="img" aria-label={`A balance between ${left} and ${right}`}>
+        <polygon points="250,116 220,160 280,160" className="fill-graphite" />
+        <Animated still={beam(0, false)}>{beam(0, true)}</Animated>
+      </svg>
+    </Figure>
+  );
+}

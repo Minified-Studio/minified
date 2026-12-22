@@ -47,3 +47,9 @@
 @media (prefers-reduced-motion: reduce) {
   .mn-anim { display: none; }
 }
+
+/* Static stand-in shown only for people who ask for reduced motion (pairs with .mn-anim above). */
+.mn-still { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mn-still { display: block; }
+}

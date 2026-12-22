@@ -1,0 +1,172 @@
+## In one minute
+Two everyday objects explain this whole lesson. A <em>guest list</em> answers one question: is this person on it? That is a <em>set</em>: a bag of distinct things where you ask "is it in there?" and add or remove things. A <em>phone book</em> answers a different question: what is the number for this name? That is a <em>map</em>, also called a dictionary: it links each key to a value. Both are built on the hash table from the last two lessons, so both answer in roughly one step however big they are. Choosing between a list, a set and a dictionary is one of the most valuable small decisions in everyday programming, and this lesson gives you a way to make it quickly.
+
+<HashTable title="A map: names to phone numbers" buckets={[["Ana: 555-0101"], [], ["Bo: 555-0142", "Cy: 555-0199"], ["Di: 555-0123"]]} hot={2} fly={{ label: "Bo", to: 2 }} caption="Ask for Bo and the table goes straight to its bucket. A set is the same machine with the numbers removed: it keeps only the names." />
+
+## Why you should care
+- **They turn slow loops into fast ones.** Almost every "I keep searching a list" slowdown is fixed by a set or a dictionary.
+- **They are the natural tool for counting, grouping and deduplicating.** Three of the most common data jobs.
+- **Picking the right one is a mark of experience.** It is the first thing many reviewers look for.
+
+## How it works
+**Set: is it in there?** A set stores distinct items with no order. Adding an item that is already there changes nothing. The key operation is membership: `x in s`, which takes one hash and one comparison on average. In a list, the same question means scanning every item.
+
+<Race title="Checking whether a number is in a collection of 100,000" runners={[{ label: "In a list", value: 100000, note: "worst case: scan all" }, { label: "In a set", value: 1, note: "one hash, one look" }]} hot={1} unit="steps" caption="The set pays with extra memory for its hash table, and buys a lookup that does not slow down as the collection grows." />
+
+**Set operations.** Sets support the maths operations from the sets and functions lesson, and each is quick to write.
+
+<Venn title="Two teams: who is in both?" a="Python team" b="Web team" aOnly={["Ana", "Raj"]} both={["Mei"]} bOnly={["Tom", "Lee"]} show="both" caption="py & web gives the people in both teams: {Mei}. py | web is everyone. py - web is Ana and Raj, in Python only. py ^ web is everyone in exactly one team." />
+
+<Table title="Set operations in Python" columns={["You want", "Write", "Result for py = Ana, Raj, Mei and web = Mei, Tom, Lee"]} rows={[["Everyone in either", "py | web", "Ana, Raj, Mei, Tom, Lee"], ["Only in both", "py & web", "Mei"], ["In py but not web", "py - web", "Ana, Raj"], ["In exactly one", "py ^ web", "Ana, Raj, Tom, Lee"], ["Is py inside web?", "py <= web", "False"]]} hot={[1]} caption="Each operation walks the smaller set and looks items up in the other, so it costs about the size of the smaller set." />
+
+**Map: what goes with this key?** A map stores key and value pairs. Each key appears once. Looking up a key, adding a pair and removing one are all about one step. Values can be anything, and can repeat. Keys must be hashable and unchangeable.
+
+<Table title="The four moves on a dictionary" columns={["You want to", "Write", "If the key is missing"]} rows={[["Read a value", "d[key]", "raises KeyError"], ["Read, with a fallback", "d.get(key, fallback)", "returns the fallback"], ["Add or replace", "d[key] = value", "creates it"], ["Remove", "del d[key] or d.pop(key)", "raises KeyError unless you give a default"], ["Ask if a key exists", "key in d", "returns False"]]} hot={[1]} caption="Prefer get when a missing key is normal, and plain d[key] when a missing key is a bug you want to hear about." />
+
+**Counting.** One of the commonest jobs: how many times does each thing appear? A dictionary from item to count does it in one pass. Python's `Counter` is a dictionary built for this.
+
+<Distribution title="Word counts in: the cat and the dog and the bird" bars={[{ label: "the", value: 3 }, { label: "and", value: 2 }, { label: "cat", value: 1 }, { label: "dog", value: 1 }, { label: "bird", value: 1 }]} hot={[0]} caption="Read each word once. If it is in the dictionary, add one to its count. If not, start it at 1. The whole job is one pass, so it takes time proportional to the length of the text." />
+
+**Grouping.** Another common job: sort items into piles by some property. A dictionary whose values are lists does it: the key names the pile, and the value holds its members. For example, group words that are anagrams of each other by using their letters in sorted order as the key.
+
+<Stepper title="Grouping anagrams by sorted letters" frames={[
+  { say: "Words: eat, tea, tan, ate, nat, bat. The key for a word is its letters in alphabetical order. eat becomes aet. Anagrams get the same key.", table: { buckets: [[], [], []] } },
+  { say: "eat has key aet. No pile for aet yet, so start one (bucket 0).", table: { buckets: [["eat"], [], []], hot: 0 } },
+  { say: "tea also has key aet. Same pile.", table: { buckets: [["eat", "tea"], [], []], hot: 0 } },
+  { say: "tan has key ant. A new pile (bucket 1).", table: { buckets: [["eat", "tea"], ["tan"], []], hot: 1 } },
+  { say: "ate has key aet, and joins the first pile. nat has key ant, and joins the second.", table: { buckets: [["eat", "tea", "ate"], ["tan", "nat"], []], hot: 1 } },
+  { say: "bat has key abt. A third pile. The three piles are the anagram groups.", table: { buckets: [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]], hot: 2 } },
+]} />
+
+**Choosing the right container.** Ask what you need to do most.
+
+<Table title="Which container?" columns={["You need", "Use", "Why"]} rows={[["Items in order, or by position", "list", "Index in one step, keeps order, allows repeats"], ["Fixed group that must not change", "tuple", "Unchangeable, and usable as a key"], ["To ask 'is it in there?' quickly, or to remove duplicates", "set", "One hash per lookup, no repeats"], ["To look up a value by a key", "dict", "One hash per lookup"], ["To count occurrences", "Counter", "A dict made for counting, with most_common"], ["To group items under keys", "defaultdict(list)", "Creates the list the first time a key is seen"], ["Items in sorted order, or the smallest or largest fast", "sorted list or a tree", "A hash table has no order"]]} hot={[2, 3]} caption="If you keep searching a list, you probably want a set or a dictionary." />
+
+<Compare left={{ title: "Use a list when", points: ["Order or position matters", "You mostly walk through all of it", "Repeats are meaningful", "The collection is small"] }} right={{ title: "Use a set or dict when", points: ["You keep asking 'is it there?'", "You look things up by a key", "Repeats must be ignored", "The collection is large"] }} caption="The switch from list to set is often the single biggest speed-up in a program." />
+
+**Patterns worth knowing.**
+
+<Table title="Four patterns that use a hash table" columns={["Pattern", "Idea", "Cost"]} rows={[["Remove duplicates", "Put items in a set. To keep order, remember what you have seen in a set while you walk the list", "O(n)"], ["Is there a repeat?", "Walk once, and stop when an item is already in the set", "O(n)"], ["Two-sum", "For each number, ask a dict whether target minus it has been seen", "O(n)"], ["Intersect two lists", "Turn one into a set, then keep items of the other that are in it", "O(n + m)"]]} hot={[2]} caption="Each replaces a double loop, which costs n squared, with one pass and a hash table." />
+
+**Graphs as dictionaries.** The adjacency list from the graph lesson is a dictionary: each node is a key, and its value is the list of neighbours. This is how most graph code is written.
+
+**Things that trip people up.**
+
+<Table title="Common set and dictionary gotchas" columns={["Gotcha", "What happens", "Remedy"]} rows={[["Empty braces", "{} makes an empty dict, not an empty set", "Write set() for an empty set"], ["Changing while looping", "Adding or removing keys during a loop over the same dict raises an error", "Loop over a copy, such as list(d), or build a new one"], ["Unhashable keys", "Lists and dicts cannot be keys or set members", "Use a tuple or frozenset"], ["Order of a set", "A set has no order you can rely on", "Sort it if you need an order"], ["Missing key", "d[key] raises KeyError", "Use get, or check with in"], ["Floats as keys", "0.1 + 0.2 is not equal to 0.3, so they are different keys", "Round, or avoid floats as keys"]]} hot={[0]} caption="The first one catches nearly everybody once." />
+
+<Callout kind="tip" title="Dictionaries remember order in Python">Since Python 3.7, a dict keeps keys in the order they were added. That is a language promise, handy for output. But it is not sorted order, and other languages may not promise it.</Callout>
+
+**Cost summary.**
+
+<Table title="What each operation costs" columns={["Operation", "list", "set", "dict"]} rows={[["Is it there?", "O(n)", "O(1)", "O(1) by key"], ["Add one", "O(1) at the end", "O(1)", "O(1)"], ["Remove one", "O(n)", "O(1)", "O(1)"], ["Read by position", "O(1)", "not possible", "not possible"], ["Smallest item", "O(n), or O(1) if kept sorted", "O(n)", "O(n)"], ["Walk through all", "O(n)", "O(n)", "O(n)"]]} hot={[0]} caption="Averages. A hash table's worst case is O(n), as the last lesson explained." />
+
+## Common misconceptions
+**"A set is just a list without duplicates."** It is also unordered, has no positions, and is far faster for membership.
+
+**"Dictionaries are slower than lists."** For lookup by key they are vastly faster. For walking in order, they are similar.
+
+**"I should always use a dictionary."** Not if you only need positions or order. A list is simpler and uses less memory.
+
+**"Keys can be anything."** They must be hashable. Mutable containers cannot be keys.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `sets_maps.py`:
+
+```python
+from collections import Counter, defaultdict
+import time
+
+# 1. Set operations
+py = {"Ana", "Raj", "Mei"}
+web = {"Mei", "Tom", "Lee"}
+print(sorted(py & web), sorted(py | web), sorted(py - web), sorted(py ^ web))
+print(py <= web, {"Mei"} <= py)
+
+# 2. Dictionary basics
+phone = {"Ana": "555-0101", "Bo": "555-0142"}
+phone["Cy"] = "555-0199"
+print(phone["Bo"], phone.get("Zed", "unknown"), "Ana" in phone)
+try:
+    phone["Zed"]
+except KeyError as error:
+    print("KeyError:", error)
+
+# 3. Counting
+text = "the cat and the dog and the bird"
+counts = Counter(text.split())
+print(counts.most_common(2))
+
+# 4. Grouping anagrams
+words = ["eat", "tea", "tan", "ate", "nat", "bat"]
+groups = defaultdict(list)
+for word in words:
+    groups["".join(sorted(word))].append(word)
+print(dict(groups))
+
+# 5. Remove duplicates, keeping order
+def dedupe(items):
+    seen, out = set(), []
+    for x in items:
+        if x not in seen:
+            seen.add(x)
+            out.append(x)
+    return out
+
+print(dedupe([3, 1, 3, 2, 1, 4]))
+
+# 6. Two-sum with a dict
+def two_sum(nums, target):
+    seen = {}
+    for i, x in enumerate(nums):
+        if target - x in seen:
+            return seen[target - x], i
+        seen[x] = i
+
+print(two_sum([2, 7, 11, 15], 9))
+
+# 7. List versus set membership
+n = 50000
+as_list = list(range(n))
+as_set = set(as_list)
+queries = range(n - 1000, n)
+start = time.perf_counter()
+for q in queries:
+    q in as_list
+list_time = time.perf_counter() - start
+start = time.perf_counter()
+for q in queries:
+    q in as_set
+set_time = time.perf_counter() - start
+print("list is about", round(list_time / set_time), "times slower")
+
+# 8. Gotchas
+print(type({}), type(set()))
+d = {"a": 1, "b": 2}
+try:
+    for key in d:
+        d["c"] = 3
+except RuntimeError as error:
+    print("RuntimeError:", error)
+print(0.1 + 0.2 == 0.3, len({0.1 + 0.2, 0.3}))
+```
+
+2. Run `python sets_maps.py`. You should see `['Mei'] ['Ana', 'Lee', 'Mei', 'Raj', 'Tom'] ['Ana', 'Raj'] ['Ana', 'Lee', 'Raj', 'Tom']`, then `False True`, then `555-0142 unknown True`, then `KeyError: 'Zed'`, then `[('the', 3), ('and', 2)]`, then `{'aet': ['eat', 'tea', 'ate'], 'ant': ['tan', 'nat'], 'abt': ['bat']}`, then `[3, 1, 2, 4]`, then `(0, 1)`, then a list-versus-set ratio in the hundreds or thousands, then `<class 'dict'> <class 'set'>`, then `RuntimeError: dictionary changed size during iteration`, and `False 2`.
+3. In the last line, `0.1 + 0.2` is not exactly `0.3`, so a set holds two separate numbers. This is why floats make poor keys.
+4. Predict, then check: how do you make `dedupe` skip case differences, so Apple and apple count as one? Use `x.lower()` as the key in the `seen` set, and keep the original in the output.
+5. Use `Counter` to find the three most common letters in a paragraph of your own writing, ignoring spaces.
+6. Challenge: given two long lists of user ids, find the ids in both lists, the ids in only the first, and the ids in exactly one, using set operations, and time it against the nested-loop version.
+
+## Going further
+(General background, not from our sources.) Ordered maps, backed by balanced trees, keep keys in sorted order and answer "smallest key above X" quickly. Multisets, such as Counter, allow repeats with counts. Bitsets store a set of small whole numbers as bits, making union and intersection single machine operations. Persistent and immutable maps let you keep old versions cheaply, which functional languages rely on. Probabilistic sets such as the Bloom filter trade a little accuracy for a lot of memory. To go further, look up "ordered map", "bitset" and "multiset".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What question is a set best at answering?", options: ["What came first?", "What is the third item?", "Is this item in the collection?", "What is the largest item?"], answer: 2, why: "A set answers membership in about one step, thanks to hashing." },
+  { q: "What does d.get('zed', 'none') do if zed is missing?", options: ["Raises KeyError", "Returns 'none'", "Adds zed", "Returns None always"], answer: 1, why: "get returns the fallback instead of raising an error." },
+  { q: "How do you count how often each word appears in one pass?", options: ["A dictionary from word to count, such as Counter", "Sort and compare", "A matrix", "A list of words"], answer: 0, why: "Each word looks up its count in one step, so the pass is linear." },
+  { q: "What does {} create in Python?", options: ["An empty list", "An error", "An empty set", "An empty dictionary"], answer: 3, why: "Use set() to make an empty set." },
+  { q: "Why is a list a poor choice for repeatedly asking whether a value is present?", options: ["Lists use hashing", "Lists cannot hold numbers", "Each check scans the list, costing O(n)", "Lists have no order"], answer: 2, why: "A set or dict answers the same question in about one step." },
+  { q: "Which container suits grouping anagrams under their sorted letters?", options: ["A dictionary from sorted letters to a list of words", "A single set", "A tuple", "A queue"], answer: 0, why: "The sorted letters are the key, and each key keeps a list of the words that share it." },
+]} />

@@ -1,0 +1,167 @@
+## In one minute
+Think of a long row of dominoes. If you can be sure of two things, that the first one falls and that any domino that falls knocks over the next, then you can be sure that every domino falls, however long the row. That is <em>induction</em>, a way to prove something is true for every whole number without checking them all. It pairs naturally with <em>recurrences</em>, which describe something in terms of a smaller version of itself, such as "the work to sort n items is the work to sort half of them, twice, plus a bit". Together they let you prove that loops and recursive functions are correct, and work out how long they take.
+
+<Dominoes n={8} labels={["1", "2", "3", "4", "5", "6", "7", "n"]} title="The domino idea" caption="Domino 1 falls (the base case). Each falling domino knocks over the next (the step). So all of them fall." />
+
+## Why you should care
+- **It is how you know code is right.** Testing shows a function works for the inputs you tried. An induction argument shows it for every input.
+- **Recursion is induction in code.** A recursive function has a base case and a step that trusts a smaller call, exactly the two parts of a proof.
+- **It gives running times.** The cost of merge sort, binary search and Towers of Hanoi all come from solving recurrences.
+
+## How it works
+**A first example.** What is 1 + 2 + 3 + … + n? Try n = 4 by pairing the ends: 1 + 4, 2 + 3. Each pair makes 5, and there are 2 pairs, so the total is 10. Gauss is said to have spotted this trick as a child. In general the answer looks like n × (n + 1) ÷ 2. But a pattern in a few cases is not a proof. Induction can prove it for every n.
+
+<Stepper title="Adding 1 to 4 by pairing" frames={[
+  { say: "Write the numbers 1 to 4 in a row.", cells: { values: [1, 2, 3, 4] } },
+  { say: "Pair the two ends: 1 and 4 make 5.", cells: { values: [1, 2, 3, 4], hot: [0, 3], marks: { 0: "5", 3: "5" } } },
+  { say: "Pair the next two inward: 2 and 3 also make 5.", cells: { values: [1, 2, 3, 4], hot: [1, 2], marks: { 1: "5", 2: "5" } } },
+  { say: "Two pairs of 5 give 10. In general there are n ÷ 2 pairs of n + 1, which is n × (n + 1) ÷ 2.", cells: { values: [5, "+", 5, "=", 10], hot: [4] } },
+]} />
+
+**The two parts of a proof by induction.** Every induction proof has the same shape.
+
+<Steps items={[{ title: "Base case", body: "Show the claim is true for the first value, such as n = 1." }, { title: "Assume", body: "Suppose it is true for some number k. This is called the inductive hypothesis." }, { title: "Step", body: "Using that, show it must be true for k + 1." }, { title: "Conclude", body: "True for 1, and each true case gives the next, so true for every n." }]} caption="The assumption in step 2 is not circular. It is the 'domino k has fallen' part." />
+
+**The proof, in full.** We claim 1 + 2 + … + n = n(n + 1) ÷ 2.
+
+<Table title="Proof by induction for the sum 1 + 2 + … + n" columns={["Part", "What we say"]} rows={[["Base case, n = 1", "The left side is 1. The right side is 1 × 2 ÷ 2 = 1. They match."], ["Assume it holds for n = k", "1 + 2 + … + k = k(k + 1) ÷ 2"], ["Step: add k + 1 to both sides", "1 + … + k + (k + 1) = k(k + 1) ÷ 2 + (k + 1)"], ["Tidy the right side", "= (k + 1)(k ÷ 2 + 1) = (k + 1)(k + 2) ÷ 2"], ["Compare with the claim for n = k + 1", "That is exactly (k + 1)((k + 1) + 1) ÷ 2. So the claim holds for k + 1."]]} hot={[2, 3, 4]} caption="Each step is plain algebra. The idea is the pattern: base case, assume, step." />
+
+<Callout kind="warn" title="Do not skip the base case">Without it, you have shown only that if one domino falls the next will. Nothing has pushed the first. A famous false 'proof' that all horses are the same colour fails exactly at one step where the base case is not enough.</Callout>
+
+**Induction in a loop.** A loop that adds up a list is the same idea. The claim, called a <em>loop invariant</em>, is "after i steps, total holds the sum of the first i items". Before the loop it is true (total is 0, no items). Each step keeps it true. When the loop ends, the invariant gives the answer.
+
+<Stepper title="A loop invariant" frames={[
+  { say: "We sum the list 3, 1, 4, 1. The invariant: after i steps, total is the sum of the first i items. At the start, i = 0 and total = 0.", cells: { values: [3, 1, 4, 1], dim: [0, 1, 2, 3], marks: { 0: "total = 0" } } },
+  { say: "Step 1: add 3. The first 1 item sum to 3, and total = 3. The invariant holds.", cells: { values: [3, 1, 4, 1], hot: [0], dim: [1, 2, 3], marks: { 0: "total = 3" } } },
+  { say: "Step 2: add 1. The first 2 items sum to 4, and total = 4.", cells: { values: [3, 1, 4, 1], hot: [0, 1], dim: [2, 3], marks: { 1: "total = 4" } } },
+  { say: "Step 3: add 4. Total is 8.", cells: { values: [3, 1, 4, 1], hot: [0, 1, 2], dim: [3], marks: { 2: "total = 8" } } },
+  { say: "Step 4: add 1. The loop ends with i = 4, so the invariant says total is the sum of all four items: 9.", cells: { values: [3, 1, 4, 1], hot: [0, 1, 2, 3], marks: { 3: "total = 9" } } },
+]} />
+
+**Recurrences.** A <em>recurrence</em> defines a value using earlier values. The factorial is the simplest: 0! = 1 and n! = n × (n − 1)!. The Fibonacci numbers add the previous two: F(0) = 0, F(1) = 1 and F(n) = F(n − 1) + F(n − 2), giving 0, 1, 1, 2, 3, 5, 8, 13. A recursive function mirrors its recurrence line by line.
+
+**The cost of recursion.** Try computing F(4) with the recurrence as a program. Each call makes two more, and the calls pile up. Look at the tree, and spot the repeats.
+
+<Graph title="Every call made by fib(4)" nodes={[{ id: "a", x: 250, y: 25, label: "f4" }, { id: "b", x: 150, y: 85, label: "f3" }, { id: "c", x: 350, y: 85, label: "f2" }, { id: "d", x: 90, y: 150, label: "f2" }, { id: "e", x: 210, y: 150, label: "f1" }, { id: "f", x: 310, y: 150, label: "f1" }, { id: "g", x: 390, y: 150, label: "f0" }, { id: "h", x: 50, y: 215, label: "f1" }, { id: "i", x: 130, y: 215, label: "f0" }]} edges={[{ from: "a", to: "b" }, { from: "a", to: "c" }, { from: "b", to: "d" }, { from: "b", to: "e" }, { from: "c", to: "f" }, { from: "c", to: "g" }, { from: "d", to: "h" }, { from: "d", to: "i" }]} hot={["c", "d"]} walk={["a", "b", "d", "h"]} caption="Nine calls for n = 4. The two lit f2 nodes are the same work done twice. For n = 30 the naive version makes over 2.6 million calls." />
+
+The repeats are the problem, and also the fix. If you save each answer the first time (memoisation), each F(k) is computed once, and the cost falls from exponential to about n steps.
+
+<Compare left={{ title: "Naive recursion", points: ["Repeats the same subproblems", "fib(30) makes 2,692,537 calls", "Time grows like 1.6 to the n"] }} right={{ title: "Remember the answers", points: ["Each value computed once", "fib(30) stores just 29 values", "Time grows like n"] }} caption="Same recurrence, very different cost." />
+
+**Hanoi: a recurrence you can watch.** The Towers of Hanoi has three pegs and a stack of disks. Move the whole stack from peg A to peg C, one disk at a time, never putting a larger disk on a smaller one. The recursive idea: to move n disks, move the top n − 1 out of the way, move the big one, then move the n − 1 back on top. Watch it with 3 disks.
+
+<Stepper title="Towers of Hanoi with 3 disks: 7 moves" frames={[
+  { say: "Start: all three disks on peg A. The goal is peg C.", hanoi: { pegs: [[3, 2, 1], [], []] } },
+  { say: "Move 1: the smallest disk goes to C.", hanoi: { pegs: [[3, 2], [], [1]], moved: 1 } },
+  { say: "Move 2: disk 2 goes to B.", hanoi: { pegs: [[3], [2], [1]], moved: 2 } },
+  { say: "Move 3: disk 1 goes onto disk 2 on B. The top two are now out of the way.", hanoi: { pegs: [[3], [2, 1], []], moved: 1 } },
+  { say: "Move 4: the biggest disk finally goes to C.", hanoi: { pegs: [[], [2, 1], [3]], moved: 3 } },
+  { say: "Move 5: disk 1 goes back to A.", hanoi: { pegs: [[1], [2], [3]], moved: 1 } },
+  { say: "Move 6: disk 2 goes onto disk 3 on C.", hanoi: { pegs: [[1], [], [3, 2]], moved: 2 } },
+  { say: "Move 7: disk 1 goes on top. Done in 7 moves.", hanoi: { pegs: [[], [], [3, 2, 1]], moved: 1 } },
+]} />
+
+**Turning the idea into a recurrence.** Let M(n) be the number of moves for n disks. Moving n − 1 disks takes M(n − 1), then one move for the big disk, then M(n − 1) again. So M(n) = 2 × M(n − 1) + 1, with M(1) = 1.
+
+<Distribution title="Moves needed for n disks" bars={[{ label: "1", value: 1 }, { label: "2", value: 3 }, { label: "3", value: 7 }, { label: "4", value: 15 }, { label: "5", value: 31 }, { label: "6", value: 63 }, { label: "7", value: 127 }, { label: "8", value: 255 }]} hot={[2]} caption="Each extra disk doubles the work and adds one: 1, 3, 7, 15, 31 … The pattern is 2ⁿ − 1." />
+
+A pattern is not a proof, so prove it by induction. Base case: 2¹ − 1 = 1. Assume M(k) = 2ᵏ − 1. Then M(k + 1) = 2 × (2ᵏ − 1) + 1 = 2ᵏ⁺¹ − 1, as the formula says. The legend that monks are moving 64 disks is safe: that needs 2⁶⁴ − 1, about 1.8 × 10¹⁹ moves.
+
+**Solving a recurrence by unrolling.** Many costs can be found by writing the recurrence out a few times and watching the pattern. Take T(n) = T(n − 1) + 1, with T(0) = 0, the cost of a loop that does one step per item.
+
+<Stepper title="Unrolling T(n) = T(n − 1) + 1" frames={[
+  { say: "Start with the rule: T(n) = T(n − 1) + 1.", cells: { values: ["T(n)", "=", "T(n−1)", "+", "1"], hot: [0] } },
+  { say: "Replace T(n − 1) by its own rule. The right side now has two 1s.", cells: { values: ["T(n)", "=", "T(n−2)", "+", "1", "+", "1"], hot: [2] } },
+  { say: "Again: three 1s. Each unrolling adds one more 1 and lowers the argument by one.", cells: { values: ["T(n)", "=", "T(n−3)", "+", "1", "+", "1", "+", "1"], hot: [2] } },
+  { say: "After n unrollings the argument reaches 0, and T(0) = 0. So T(n) = n. A single loop is linear.", cells: { values: ["T(n)", "=", "T(0)", "+", "n", "=", "n"], hot: [6] } },
+]} />
+
+<Table title="Recurrences you will meet" columns={["Recurrence", "Where it comes from", "Solution", "Name"]} rows={[["T(n) = T(n/2) + 1", "Binary search: halve, then one comparison", "about log₂ n", "logarithmic"], ["T(n) = T(n−1) + 1", "A loop, or a recursion that peels one item", "n", "linear"], ["T(n) = 2T(n/2) + n", "Merge sort: split in two, merge in a pass", "about n log₂ n", "n log n"], ["T(n) = T(n−1) + n", "Insertion sort's worst case", "about n²÷2", "quadratic"], ["T(n) = 2T(n−1) + 1", "Towers of Hanoi", "2ⁿ − 1", "exponential"], ["T(n) = T(n−1) + T(n−2)", "Naive Fibonacci", "about 1.6ⁿ", "exponential"]]} hot={[2]} caption="General background, not from our sources. Learn the first four by heart. They cover most of the code you will meet." />
+
+**Strong induction.** Sometimes the step needs more than just the previous case. Strong induction assumes the claim for all values up to k, not only k itself. It proves, for example, that every whole number above 1 is a product of primes: either k + 1 is prime, or it splits into two smaller numbers, each of which is already known to be a product of primes.
+
+## Common misconceptions
+**"Induction assumes what it is trying to prove."** It assumes the claim for k only to prove it for k + 1. The base case then starts the chain.
+
+**"If it works for the first hundred cases, it is proved."** Not even close. Only a step that covers every case proves it, as the counterexample from the logic lesson showed.
+
+**"Recursion is always slow."** The naive Fibonacci is slow because of repeated work. Merge sort and binary search are recursive and fast.
+
+**"A recurrence is code."** It is a statement about the cost or value. Code that follows it has the same shape, but the formula is what you solve.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `induct.py`:
+
+```python
+# 1. Check the sum formula (a test, not a proof)
+for n in range(1, 11):
+    assert sum(range(1, n + 1)) == n * (n + 1) // 2
+print("sum formula holds for n = 1..10")
+
+# 2. A loop invariant, checked at every step
+data = [3, 1, 4, 1]
+total = 0
+for i, x in enumerate(data):
+    total += x
+    assert total == sum(data[:i + 1])     # the invariant
+print("sum:", total)
+
+# 3. Fibonacci: naive vs remembered
+calls = 0
+def fib(n):
+    global calls
+    calls += 1
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(4), calls)
+calls = 0
+print(fib(25), calls)
+
+memo = {}
+def fast(n):
+    if n < 2:
+        return n
+    if n not in memo:
+        memo[n] = fast(n - 1) + fast(n - 2)
+    return memo[n]
+
+print(fast(30), len(memo))
+
+# 4. Hanoi: print the moves and check the count
+moves = []
+def hanoi(n, src, dst, spare):
+    if n == 0:
+        return
+    hanoi(n - 1, src, spare, dst)
+    moves.append((n, src, dst))
+    hanoi(n - 1, spare, dst, src)
+
+hanoi(3, "A", "C", "B")
+print(moves)
+for n in range(1, 11):
+    moves.clear()
+    hanoi(n, "A", "C", "B")
+    assert len(moves) == 2 ** n - 1
+print("hanoi count is 2**n - 1 for n = 1..10")
+```
+
+2. Run `python induct.py`. You should see `sum formula holds for n = 1..10`, then `sum: 9`, then `3 9` (the value and call count for `fib(4)`), then `75025 242785`, then `832040 29`, then the seven Hanoi moves ending `(1, 'A', 'C')`, and finally the last confirmation line.
+3. Compare `fib(4)` using 9 calls with the picture above. Count the nodes in the tree.
+4. Predict, then check: how many calls will `fib(30)` need? Run it. It should be 2,692,537, and it will take a noticeable moment.
+5. Break the invariant on purpose: change `total += x` to `total += x + 1` and watch the assertion fail on step one. A failing invariant pinpoints the bug.
+6. Challenge: write the recurrence for the number of ways to climb n stairs taking 1 or 2 at a time, then code it with memoisation. Compare with the Fibonacci numbers.
+
+## Going further
+(General background, not from our sources.) The master theorem solves recurrences of the form T(n) = a·T(n/b) + f(n) in one go, and is the standard tool for divide-and-conquer algorithms. Structural induction proves facts about trees and lists by taking the base case to be the empty one. Dynamic programming is memoisation done systematically. To go further, prove by induction that a binary tree with n leaves has n − 1 internal nodes, and look up "master theorem".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What are the two parts of a proof by induction?", options: ["A guess and a test", "A base case and an inductive step", "A counterexample and a proof", "A loop and a function"], answer: 1, why: "Show it is true for the first case, then show that each case gives the next." },
+  { q: "Why is the base case essential?", options: ["It is the hardest part", "Without it, the chain of 'if one then the next' never starts", "It makes the proof shorter", "It is optional"], answer: 1, why: "The step only says that falling dominoes knock over the next. The base case pushes the first." },
+  { q: "What is the Fibonacci number F(6), if F(0) = 0 and F(1) = 1?", options: ["5", "8", "13", "21"], answer: 1, why: "0, 1, 1, 2, 3, 5, 8: F(6) = 8." },
+  { q: "Why is naive recursive Fibonacci slow?", options: ["Recursion is always slow", "It repeats the same subproblems many times", "Python is slow", "It uses too many variables"], answer: 1, why: "fib(2) and others are recomputed over and over. Remembering answers fixes it." },
+  { q: "How many moves does the Towers of Hanoi need for 5 disks?", options: ["10", "25", "31", "32"], answer: 2, why: "2⁵ − 1 = 31, from M(n) = 2 × M(n − 1) + 1." },
+  { q: "What is a loop invariant?", options: ["A variable that never changes", "A statement that is true before every pass of the loop", "The loop's last value", "A loop with no end"], answer: 1, why: "It is the induction claim for a loop: true at the start, kept true by each pass, and useful at the end." },
+]} />

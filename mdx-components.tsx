@@ -1,6 +1,11 @@
 import type { MDXComponents } from "mdx/types";
 import { Quiz } from "@/components/learn/quiz";
 import { Cpu, Gpu, Machine, NetworkPath, Ram, Ssd, Terminal } from "@/components/learn/hardware";
+import { GridWalk, HashTable, LinkedList, Ring, Tree, Tube } from "@/components/learn/structures";
+import { Flame, LineChart, Race, Seesaw } from "@/components/learn/charts";
+import { Clock, Venn } from "@/components/learn/maths";
+import { Dice, Distribution, Dominoes, Graph, Grid, Hanoi, Pascal } from "@/components/learn/graphs";
+import { Memory } from "@/components/learn/memory";
 import { Stepper } from "@/components/learn/stepper";
 import { Term } from "@/components/learn/term";
 import {
@@ -38,6 +43,26 @@ const components: MDXComponents = {
   Machine,
   NetworkPath,
   Terminal,
+  Memory,
+  Clock,
+  Venn,
+  Graph,
+  Dominoes,
+  Dice,
+  Distribution,
+  Pascal,
+  Grid,
+  Hanoi,
+  LineChart,
+  Race,
+  Flame,
+  Seesaw,
+  LinkedList,
+  GridWalk,
+  Tube,
+  Ring,
+  HashTable,
+  Tree,
   h2: (props) => <h2 className="mt-10 text-2xl" {...props} />,
   h3: (props) => <h3 className="mt-8 text-xl" {...props} />,
   p: (props) => <p className="mt-4 leading-7" {...props} />,

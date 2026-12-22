@@ -1,0 +1,209 @@
+## In one minute
+You are inside a big building with many rooms joined by doors, and you want to be sure you have looked in every room. There are two sensible plans. Plan one: search in rings. Check every room one door away from the start, then every room two doors away, then three, and so on, spreading outwards like ripples in a pond. Plan two: follow a corridor as far as it goes, and when you hit a dead end, back up to the last junction and try the next door. Both plans visit every reachable room exactly once, and both need a note of which rooms you have already seen, so that you never go round in circles. They are <em>breadth-first search</em> (BFS), the ripples, and <em>depth-first search</em> (DFS), the long corridor. Almost every graph problem starts with one of them: finding a route, checking whether two places are connected, counting separate groups, solving a maze.
+
+<Graph title="A small graph to explore" nodes={[{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}]} edges={[{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}]} hot={["A"]} walk={["A", "B", "D", "B", "E", "F", "C", "A"]} caption="Six places, six links. The dot shows one way to wander round them. We will visit them all from A, in two different orders." />
+
+## Why you should care
+- **They are the basic tools for graphs.** Routes, networks, dependencies, puzzles and games all reduce to walking a graph.
+- **Each has its own strength.** BFS finds the fewest-step route. DFS explores deeply, which suits exhaustive searches and ordering tasks.
+- **They differ by one data structure.** Swap a queue for a stack, and one becomes the other.
+
+## How it works
+**The shared recipe.** Keep a to-do collection of places to visit, and a record of places already seen. Start by putting the start place in both. Then repeat: take a place from the to-do collection, visit it, and for each neighbour that is not yet seen, mark it seen and add it to the to-do collection. Stop when the collection is empty.
+
+<Table title="One recipe, two flavours" columns={["Step", "Breadth-first", "Depth-first"]} rows={[["The to-do collection is a", "Queue (first in, first out)", "Stack (last in, first out), or recursion"], ["Next place to visit", "The one waiting longest", "The one added most recently"], ["The visit order looks like", "Rings spreading from the start", "One long dive, then back up"], ["It finds", "Fewest-step routes", "Any route, and deep structure"], ["Memory held", "Up to a whole 'ring' of places", "Up to one path from the start"]]} hot={[0, 1]} caption="The only change in the code is which end of the to-do collection you take from." />
+
+**Breadth-first search, step by step.** Watch the queue and the order of visits. The numbers are the order in which places were visited.
+
+<Stepper title="Breadth-first search from A" frames={[
+  { say: "Nothing visited. We start at A, and use a queue: a line of nodes waiting their turn.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: [], hotEdges: [], dim: ["A", "B", "C", "D", "E", "F"], marks: {} } },
+  { say: "Visit A (1st). Put its neighbours B and C in the queue. Queue: B, C.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: ["A"], hotEdges: [], dim: ["B", "C", "D", "E", "F"], marks: {"A": "1"} } },
+  { say: "Take B from the front, visit it (2nd). Add its unseen neighbours, D and E. Queue: C, D, E.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: ["B"], hotEdges: [0], dim: ["C", "D", "E", "F"], marks: {"A": "1", "B": "2"} } },
+  { say: "Take C, visit it (3rd). Its neighbours A and F: A is seen, F is new. Queue: D, E, F.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: ["C"], hotEdges: [0, 1], dim: ["D", "E", "F"], marks: {"A": "1", "B": "2", "C": "3"} } },
+  { say: "Take D (4th). Its only neighbour, B, is seen. Queue: E, F.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: ["D"], hotEdges: [0, 1, 2], dim: ["E", "F"], marks: {"A": "1", "B": "2", "C": "3", "D": "4"} } },
+  { say: "Take E (5th). Its neighbours B and F are already seen or queued. Queue: F.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: ["E"], hotEdges: [0, 1, 2, 3], dim: ["F"], marks: {"A": "1", "B": "2", "C": "3", "D": "4", "E": "5"} } },
+  { say: "Take F (6th). Everything is visited. Order: A, B, C, D, E, F: nearest first, in rings.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: ["F"], hotEdges: [0, 1, 2, 3, 4], dim: [], marks: {"A": "1", "B": "2", "C": "3", "D": "4", "E": "5", "F": "6"} } },
+]} />
+
+**Depth-first search, step by step.** The same graph, with a stack. Notice how it goes deep and then backs up.
+
+<Stepper title="Depth-first search from A" frames={[
+  { say: "Nothing visited. We start at A, and use a stack (or recursion): always go deeper first.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: [], hotEdges: [], dim: ["A", "B", "C", "D", "E", "F"], marks: {} } },
+  { say: "Visit A (1st). Go to its first unvisited neighbour, B.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: ["A"], hotEdges: [], dim: ["B", "C", "D", "E", "F"], marks: {"A": "1"} } },
+  { say: "Visit B (2nd). Go deeper, to its first unvisited neighbour, D.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: ["B"], hotEdges: [0], dim: ["C", "D", "E", "F"], marks: {"A": "1", "B": "2"} } },
+  { say: "Visit D (3rd). D has no unvisited neighbours: a dead end. Back up to B, and try its next neighbour, E.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: ["D"], hotEdges: [0, 2], dim: ["C", "E", "F"], marks: {"A": "1", "B": "2", "D": "3"} } },
+  { say: "Visit E (4th). Go deeper, to its unvisited neighbour F.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: ["E"], hotEdges: [0, 2, 3], dim: ["C", "F"], marks: {"A": "1", "B": "2", "D": "3", "E": "4"} } },
+  { say: "Visit F (5th). Its neighbours are E (already seen) and C (new). Go deeper to C.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: ["F"], hotEdges: [0, 2, 3, 5], dim: ["C"], marks: {"A": "1", "B": "2", "D": "3", "E": "4", "F": "5"} } },
+  { say: "Visit C (6th). All neighbours are seen. Back out all the way. Order: A, B, D, E, F, C: one long dive before the side branches.", graph: { nodes: [{"id": "A", "x": 60, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 310, "y": 30}, {"id": "E", "x": 310, "y": 120}, {"id": "F", "x": 440, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "A", "to": "C"}, {"from": "B", "to": "D"}, {"from": "B", "to": "E"}, {"from": "C", "to": "F"}, {"from": "E", "to": "F"}], hot: ["C"], hotEdges: [0, 2, 3, 5, 4], dim: [], marks: {"A": "1", "B": "2", "D": "3", "E": "4", "F": "5", "C": "6"} } },
+]} />
+
+<Compare left={{ title: "Breadth-first order: A B C D E F", points: ["Visits all places one step away, then two, then three", "First arrival at any place is by the shortest route in steps", "Waits in a queue", "Good for the nearest, the fewest, the shortest"] }} right={{ title: "Depth-first order: A B D E F C", points: ["Dives to the end of a path before trying alternatives", "First arrival is by some route, not necessarily the shortest", "Remembers a stack, or uses recursion", "Good for 'does a path exist?', cycles, ordering, mazes"] }} caption="Both visit all six places, each once. The orders differ." />
+
+**Why you need the 'seen' record.** In a graph with loops, a search without a record would walk round a loop for ever. Marking a place as seen the moment you add it to the to-do collection, not when you take it out, also stops the same place being queued twice.
+
+**Finding the route, not just the order.** Record, for each place, which place you came from. Once you reach the target, follow those links backwards to the start, then reverse the list.
+
+<Table title="Parents recorded by BFS from A" columns={["Place", "Reached from", "Steps from A"]} rows={[["A", "start", 0], ["B", "A", 1], ["C", "A", 1], ["D", "B", 2], ["E", "B", 2], ["F", "C", 2]]} hot={[5]} caption="To get from A to F: F came from C, and C from A. The route is A, C, F. Because BFS spreads outwards in rings, this is a route with the fewest steps." />
+
+**A maze is a graph.** Each open square is a place, and its up, down, left and right neighbours are its doors. BFS from the start finds the shortest way out.
+
+<Grid title="A maze: S is the start, E the exit, # are walls" rows={[["S", ".", "#", ".", ".", ".", "."], [".", ".", "#", ".", "#", "#", "."], [".", "#", "#", ".", ".", "#", "."], [".", ".", ".", ".", "#", ".", "."], ["#", "#", ".", "#", ".", ".", "E"]]} hot={[[0, 0], [4, 6]]} caption="Running BFS from S reaches E in 16 steps, after visiting 22 of the open squares. DFS would also find a way out, but not necessarily the shortest." />
+
+**Counting groups.** Start a search at any unvisited place, and mark everything it reaches. That is one group. Look for another unvisited place, and start again. The number of fresh starts is the number of groups. This counts the islands in a grid of land and water, the friend circles in a network, or the separate pieces of any graph.
+
+<Grid title="Land (1) and water (0)" rows={[[1, 1, 0, 0, 0], [1, 1, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 0, 1, 1]]} hot={[[0, 0], [0, 1], [1, 0], [1, 1]]} caption="A search from the top-left land square reaches the whole 2 by 2 block (lit). Two more fresh starts find the single square and the pair, so 3 islands. Union-find gave the same answer in the earlier lesson." />
+
+**Checking if two places are connected.** Run a search from one, and see whether it reaches the other. If it does not, they are in different groups.
+
+**What each search costs.** Each place is visited once, and each link is looked at once or twice. So both searches cost about the number of places plus the number of links: O(n + m). With a matrix instead of lists of neighbours, finding neighbours takes longer, and the cost rises to O(n × n).
+
+<Table title="Time and memory" columns={["", "Time", "Extra memory (worst case)"]} rows={[["Breadth-first", "O(n + m)", "The widest ring, up to about n"], ["Depth-first", "O(n + m)", "The deepest path, up to n"], ["Either, on a grid of r by c", "O(r × c)", "Up to r × c"]]} hot={[0]} caption="n is the number of places, and m the number of links. For a long thin graph, BFS uses little memory and DFS a lot. For a bushy one, the reverse." />
+
+<Table title="Measured on a random graph of 1,000 places and 1,500 links" columns={["Measure", "Value"]} rows={[["Places reached by BFS from place 0", "1,000 (all connected)"], ["Farthest place, in steps", 9], ["Most places waiting in the BFS queue at once", 310], ["Most places waiting in the DFS stack at once", 627]]} hot={[2, 3]} caption="Measured by running a short script on one random graph, so numbers vary. The graph is short and bushy, so the queue is smaller than the stack here." />
+
+**When to use which.**
+
+<Table title="Choosing between them" columns={["Problem", "Use", "Why"]} rows={[["Shortest path with equal-cost steps", "BFS", "Rings reach the nearest places first"], ["Is there any path?", "Either", "Both find one if it exists"], ["Count groups or islands", "Either", "Mark everything one search reaches"], ["Detect a loop", "DFS", "A link back to a place on the current path is a loop"], ["Put tasks in a valid order", "DFS (or counting incoming links)", "Finish all prerequisites first: see the next lesson"], ["Try all possibilities, with undo", "DFS", "Go deep, then back out: backtracking"], ["Nearest item of some kind", "BFS", "Stop at the first one found"]]} hot={[0, 3]} caption="General background, not from our sources: weighted routes need a different method, covered in the shortest paths lesson." />
+
+**Weights change things.** BFS counts steps, not distance. If links have different lengths, the route with the fewest steps may not be the shortest. For that, you need Dijkstra's method, which is BFS with a priority queue instead of a plain one, and appears in the shortest paths lesson.
+
+## Common misconceptions
+**"BFS and DFS find different things."** They visit the same places. They differ in order, and so in which paths they find first.
+
+**"DFS finds the shortest path."** Not in general. It finds a path, perhaps a long and winding one.
+
+**"You can skip the seen record in a tree."** In a true tree, with no loops, yes, apart from not returning to the parent. In a general graph, never skip it.
+
+**"Recursion and a stack are different searches."** Recursion is a stack, kept by the language. Both give the same order.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `traversal.py`:
+
+```python
+from collections import deque
+
+graph = {
+    "A": ["B", "C"], "B": ["A", "D", "E"], "C": ["A", "F"],
+    "D": ["B"], "E": ["B", "F"], "F": ["C", "E"],
+}
+
+def bfs(start):
+    seen, queue = {start}, deque([start])
+    order, steps, parent = [], {start: 0}, {start: None}
+    while queue:
+        place = queue.popleft()
+        order.append(place)
+        for neighbour in graph[place]:
+            if neighbour not in seen:
+                seen.add(neighbour)
+                steps[neighbour] = steps[place] + 1
+                parent[neighbour] = place
+                queue.append(neighbour)
+    return order, steps, parent
+
+order, steps, parent = bfs("A")
+print(order, steps)
+
+def route(parent, target):
+    path = []
+    while target:
+        path.append(target)
+        target = parent[target]
+    return path[::-1]
+
+print("route A to F:", route(parent, "F"))
+
+def dfs(place, seen=None, order=None):
+    seen = set() if seen is None else seen
+    order = [] if order is None else order
+    seen.add(place)
+    order.append(place)
+    for neighbour in graph[place]:
+        if neighbour not in seen:
+            dfs(neighbour, seen, order)
+    return order
+
+print("depth-first:", dfs("A"))
+
+def dfs_with_stack(start):
+    seen, stack, order = set(), [start], []
+    while stack:
+        place = stack.pop()
+        if place in seen:
+            continue
+        seen.add(place)
+        order.append(place)
+        for neighbour in reversed(graph[place]):        # reversed, so the first neighbour is taken first
+            if neighbour not in seen:
+                stack.append(neighbour)
+    return order
+
+print("with a stack:", dfs_with_stack("A"))
+
+# A maze
+maze = ["S.#....", "..#.##.", ".##..#.", "....#..", "##.#..E"]
+rows, cols = len(maze), len(maze[0])
+for r in range(rows):
+    for c in range(cols):
+        if maze[r][c] == "S":
+            start = (r, c)
+        if maze[r][c] == "E":
+            end = (r, c)
+
+def solve_maze():
+    queue, steps = deque([start]), {start: 0}
+    while queue:
+        r, c = queue.popleft()
+        if (r, c) == end:
+            break
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < rows and 0 <= nc < cols and maze[nr][nc] != "#" and (nr, nc) not in steps:
+                steps[(nr, nc)] = steps[(r, c)] + 1
+                queue.append((nr, nc))
+    return steps.get(end), len(steps)
+
+print("maze: shortest way out and squares visited:", solve_maze())
+
+# Counting islands
+def count_islands(grid):
+    seen, count = set(), 0
+    for r in range(len(grid)):
+        for c in range(len(grid[0])):
+            if grid[r][c] == "1" and (r, c) not in seen:
+                count += 1
+                stack = [(r, c)]
+                while stack:
+                    x, y = stack.pop()
+                    if (x, y) in seen:
+                        continue
+                    seen.add((x, y))
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        a, b = x + dx, y + dy
+                        if 0 <= a < len(grid) and 0 <= b < len(grid[0]) and grid[a][b] == "1" and (a, b) not in seen:
+                            stack.append((a, b))
+    return count
+
+print("islands:", count_islands(["11000", "11000", "00100", "00011"]))
+```
+
+2. Run `python traversal.py`. You should see `['A', 'B', 'C', 'D', 'E', 'F'] {'A': 0, 'B': 1, 'C': 1, 'D': 2, 'E': 2, 'F': 2}`, then `route A to F: ['A', 'C', 'F']`, then `depth-first: ['A', 'B', 'D', 'E', 'F', 'C']`, then `with a stack: ['A', 'B', 'D', 'E', 'F', 'C']`, then `maze: shortest way out and squares visited: (16, 22)`, and last `islands: 3`.
+3. In `bfs`, change `queue.popleft()` to `queue.pop()`, so the queue behaves as a stack. The visit order changes to a depth-first style, though the recorded step counts are then not shortest. That one change is the whole difference between the two searches.
+4. Predict, then check: how long is the shortest route from A to D? Two steps (A, B, D). Check it in the output.
+5. Change the maze by knocking out a wall, and see how the shortest route changes.
+6. Challenge: write `connected(graph, a, b)` that returns whether two places are joined, then test it on a graph with two separate pieces.
+
+## Going further
+(General background, not from our sources.) Bidirectional BFS searches from both ends at once, and meets in the middle, which cuts the work enormously on large graphs. Iterative deepening DFS gets BFS's shortest-path guarantee with DFS's small memory, by running depth-limited DFS with a growing limit. A* search adds a guess of the distance still to go, to head towards the goal first. Web crawlers use BFS to follow links, and game engines use it for movement on grids. To go further, look up "bidirectional search", "iterative deepening" and "A* search".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What data structure does breadth-first search use to hold places waiting?", options: ["A stack", "A queue", "A hash table", "A sorted list"], answer: 1, why: "A queue serves the longest-waiting place first, which spreads the search outwards in rings." },
+  { q: "Which search is guaranteed to find a fewest-step route in an unweighted graph?", options: ["Breadth-first search", "Neither", "Both always", "Depth-first search"], answer: 0, why: "BFS reaches every place by the fewest steps first, since it explores nearest places before farther ones." },
+  { q: "Why keep a record of seen places?", options: ["To sort the graph", "To count the links", "To save memory", "To avoid visiting the same place again and going round loops forever"], answer: 3, why: "Without it, any loop in the graph would trap the search." },
+  { q: "What does a search cost on a graph with n places and m links, stored as lists of neighbours?", options: ["O(m squared)", "O(n)", "O(n + m)", "O(n squared)"], answer: 2, why: "Each place is visited once, and each link is looked at once or twice." },
+  { q: "How do you count the separate groups in a graph?", options: ["Sort the places", "Start a fresh search at each unvisited place, counting the starts", "Count the links", "Use binary search"], answer: 1, why: "Each fresh start finds a whole new group, since the earlier searches marked their own groups." },
+  { q: "What single change turns BFS into DFS?", options: ["Taking the next place from the other end: a stack in place of a queue", "Skipping the seen record", "Sorting the neighbours", "Using recursion"], answer: 0, why: "A stack takes the most recently added place, so the search dives deeper before backing up." },
+]} />

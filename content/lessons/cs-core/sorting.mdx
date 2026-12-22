@@ -1,0 +1,198 @@
+## In one minute
+Think of sorting a hand of playing cards. You pick up the cards one at a time and slide each into its place among the cards you already hold, so your hand is always in order. That is a real sorting method, called insertion sort, and you have used it without thinking. <em>Sorting</em> means putting items in order, such as numbers from small to large or names from A to Z. It matters far beyond tidiness. A sorted list can be searched by halving, duplicates sit side by side, the middle value is one step away, and two sorted lists can be merged in one pass. So much else gets easier after a sort that it is among the most common first steps in a program. This lesson meets the simple methods, shows why they are slow on big data, and sets up the faster methods in the lessons that follow.
+
+<Cells title="Insertion sort: the sorted part grows from the left" values={[2, 4, 5, 6, 1, 3]} hot={[0, 1, 2, 3]} marks={{ 0: "sorted", 3: "sorted ends", 4: "next to place" }} caption="The first four cards are already in order. The next card, 1, will slide left past 6, 5, 4 and 2 until it fits at the front." />
+
+## Why you should care
+- **Sorted data unlocks fast tools.** Binary search, finding duplicates, merging, ranges and 'the top k' all become easy.
+- **It is the standard example of how algorithms differ.** Several correct methods can differ by a factor of hundreds in speed.
+- **You will use it every week.** Even if you never write a sort yourself, you need to know what the built-in one promises.
+
+## How it works
+**What a sort promises.** It takes a list and gives back the same items in order. Two ideas matter. The order is defined by a comparison: is this item before that one? And a sort may or may not be <em>stable</em>, meaning that items that compare equal keep the order they had before.
+
+**Method one: insertion sort.** Keep the left part sorted. Take the next item, and slide it left past every larger item until it fits.
+
+<Stepper title="Insertion sort on 5, 2, 4, 6, 1, 3" frames={[
+  { say: "Start with the whole list. The first item, 5, is a sorted part of one. Take the next item, 2.", cells: { values: [5, 2, 4, 6, 1, 3], hot: [0], marks: { 0: "sorted", 1: "next" } } },
+  { say: "2 is smaller than 5, so 5 shifts right and 2 drops in at the front. Sorted: 2, 5.", cells: { values: [2, 5, 4, 6, 1, 3], hot: [0, 1], marks: { 2: "next" } } },
+  { say: "Take 4. It is smaller than 5 but bigger than 2. Shift 5 right, drop 4 in. Sorted: 2, 4, 5.", cells: { values: [2, 4, 5, 6, 1, 3], hot: [0, 1, 2], marks: { 3: "next" } } },
+  { say: "Take 6. It is bigger than 5, already in place. Nothing moves. Sorted: 2, 4, 5, 6.", cells: { values: [2, 4, 5, 6, 1, 3], hot: [0, 1, 2, 3], marks: { 4: "next" } } },
+  { say: "Take 1. It is smaller than everything, so 6, 5, 4 and 2 all shift right and 1 lands at the front. Sorted: 1, 2, 4, 5, 6.", cells: { values: [1, 2, 4, 5, 6, 3], hot: [0, 1, 2, 3, 4], marks: { 5: "next" } } },
+  { say: "Take 3. It slides left past 6, 5 and 4, and stops after 2. The list is sorted: 1, 2, 3, 4, 5, 6. Twelve comparisons in all.", cells: { values: [1, 2, 3, 4, 5, 6], hot: [0, 1, 2, 3, 4, 5] } },
+]} />
+
+**Method two: selection sort.** Find the smallest item in the whole list and swap it to the front. Then the smallest of the rest, and swap it into second place. Repeat.
+
+<Stepper title="Selection sort on 5, 2, 4, 6, 1, 3" frames={[
+  { say: "Scan all six items for the smallest: it is 1, at position 4.", cells: { values: [5, 2, 4, 6, 1, 3], hot: [4], marks: { 4: "smallest" } } },
+  { say: "Swap it with the item at the front. Position 0 is now final: 1.", cells: { values: [1, 2, 4, 6, 5, 3], hot: [0] } },
+  { say: "Scan the remaining five for the smallest: 2, already in place. Position 1 is final.", cells: { values: [1, 2, 4, 6, 5, 3], hot: [0, 1] } },
+  { say: "Scan the rest: the smallest is 3, at position 5. Swap it with position 2.", cells: { values: [1, 2, 3, 6, 5, 4], hot: [0, 1, 2], marks: { 2: "swapped in" } } },
+  { say: "The smallest of 6, 5, 4 is 4. Swap it with position 3.", cells: { values: [1, 2, 3, 4, 5, 6], hot: [0, 1, 2, 3], marks: { 3: "swapped in" } } },
+  { say: "The last two, 5 and 6, are already in order. Sorted. Fifteen comparisons, whatever the starting order.", cells: { values: [1, 2, 3, 4, 5, 6], hot: [0, 1, 2, 3, 4, 5] } },
+]} />
+
+**Method three: bubble sort.** Sweep along the list, swapping any neighbours that are in the wrong order. The biggest item bubbles to the end on the first sweep. Repeat with a shorter sweep each time, and stop early if a sweep makes no swaps. It is famous mostly as a warning: it is simple and slow.
+
+<Table title="The three simple sorts" columns={["Method", "Idea", "Comparisons on 6 items (5, 2, 4, 6, 1, 3)", "Stable?"]} rows={[["Insertion", "Slide each item into the sorted part", 12, "Yes"], ["Selection", "Pick the smallest, swap to the front", 15, "No (swaps can jump over equals)"], ["Bubble", "Swap out-of-order neighbours, repeat", 15, "Yes"]]} hot={[0]} caption="Counted by running the code below." />
+
+**Why the simple ones are slow.** All three do work proportional to n × n: for each of n items, they look at up to n others. For 10 items, that is fine. For a million, a trillion steps.
+
+<Race title="Comparisons to sort 1,000 random numbers" runners={[{ label: "Selection sort", value: 499500, note: "always n(n−1)/2" }, { label: "Bubble sort", value: 498972, note: "measured" }, { label: "Insertion sort", value: 248522, note: "measured, about half" }, { label: "Merge sort", value: 8693, note: "measured" }]} hot={[3]} unit="comparisons" caption="Merge sort, in the next lessons, needs about 57 times fewer comparisons here, and the gap widens as the list grows." />
+
+<LineChart title="Comparisons against list size (random data)" xLabel="items" yLabel="comparisons" hot={1} series={[{ name: "simple sorts", points: [[100, 4884], [1000, 498972], [2000, 1996225]] }, { name: "merge sort", points: [[100, 525], [1000, 8693], [2000, 19446]] }]} caption="Measured. Doubling the list roughly quadruples the simple sorts' work, but only slightly more than doubles merge sort's." />
+
+**It also depends on how mixed up the input is.** Insertion sort is quick on lists that are already nearly in order, because each item only slides a short way. Selection sort does not care.
+
+<Table title="Comparisons for 1,000 items in three starting orders" columns={["Starting order", "Insertion", "Selection", "Bubble (stops early)", "Merge"]} rows={[["Already sorted", 999, 499500, 999, 4932], ["Random", 248522, 499500, 498972, 8693], ["Reversed", 499500, 499500, 499500, 5044]]} hot={[0]} caption="Measured. The best case for insertion and bubble is a single pass. The worst case for all three simple sorts is reversed order." />
+
+**Can we do better than n log n?** For sorting by comparison, no. Here is the argument in short. With n items there are n × (n−1) × ... × 1 possible orderings. Each comparison gives a yes or a no, so it can at best halve the number of orderings still possible. To tell which of the orderings you have, you need at least log₂ of that many comparisons.
+
+<Table title="The unbeatable minimum number of comparisons" columns={["Items", "Possible orderings", "At least this many comparisons"]} rows={[[3, 6, 3], [10, "3,628,800", 22], [1000, "a number with 2,568 digits", 8530]]} hot={[2]} caption="log₂ of n factorial, rounded up. Merge sort used 8,693 comparisons on 1,000 items: within 2% of the minimum." />
+
+**Beating the limit by not comparing.** The limit applies to methods that only compare items. If the items are small whole numbers, you can do something quite different: counting sort. Make a tally for each possible value, run through the list once adding to tallies, then read out the tallies in order.
+
+<Stepper title="Counting sort on 3, 1, 4, 1, 5, 2, 0, 2 (values 0 to 5)" frames={[
+  { say: "Make a counter for each value from 0 to 5, all starting at zero.", cells: { values: [0, 0, 0, 0, 0, 0], marks: { 0: "value 0", 5: "value 5" } } },
+  { say: "Run through the list once. Add one to the counter for each item. After all 8 items, the counters are: one 0, two 1s, two 2s, one 3, one 4, one 5.", cells: { values: [1, 2, 2, 1, 1, 1], hot: [1, 2], marks: { 1: "two 1s", 2: "two 2s" } } },
+  { say: "Read the counters in order, writing each value out as many times as its count: 0, 1, 1, 2, 2, 3, 4, 5. Sorted, with no comparisons between items.", cells: { values: [0, 1, 1, 2, 2, 3, 4, 5], hot: [0, 1, 2, 3, 4, 5, 6, 7] } },
+]} />
+
+Counting sort takes about n plus the range of values. It is brilliant for ages, exam marks or letters, and hopeless for huge ranges, such as sorting arbitrary 64-bit numbers.
+
+**Stability matters.** Suppose people are sorted by name, and then you sort them by age. With a stable sort, people of the same age stay in name order. With an unstable one, they might not.
+
+<Table title="A stable sort by age" columns={["Before (in name order)", "After sorting by age, stable"]} rows={[["Ana 30", "Bo 25"], ["Bo 25", "Di 25"], ["Cy 30", "Ana 30"], ["Di 25", "Cy 30"]]} hot={[0, 1]} caption="Bo stays before Di, and Ana stays before Cy, as in the original. Python's sorted is stable." />
+
+**What to use in practice.** Use the built-in sort. Python's `sorted` and `list.sort` use a method called Timsort, which is stable, takes advantage of any runs already in order, and takes O(n log n) in the worst case. You give it a `key` function to say what to sort by.
+
+<Table title="Sorting in Python" columns={["You want", "Write"]} rows={[["Smallest to largest", "sorted(items)"], ["Largest to smallest", "sorted(items, reverse=True)"], ["By length, then alphabetical (stable)", "sorted(words, key=len)"], ["Ignore capital letters", "sorted(words, key=str.lower)"], ["Sort the list itself, no copy", "items.sort()"], ["By age, then name", "sorted(people, key=lambda p: (p.age, p.name))"]]} hot={[2]} caption="Capital letters sort before small ones by default, so 'Zebra' comes before 'apple'." />
+
+<Callout kind="tip" title="Do not write your own for real work">Writing the simple sorts teaches how sorting works. In real programs, use the library sort: it is faster, tested, and stable. Reach for your own only in a learning exercise or a very unusual case.</Callout>
+
+**Where sorting hides.** Many problems become easy once the data is sorted.
+
+<Table title="Sort first, then..." columns={["Problem", "After sorting"]} rows={[["Find duplicates", "Equal items are next to each other: one pass"], ["Find a pair that adds to a target", "Two pointers closing in"], ["Merge overlapping time ranges", "Sort by start, then sweep"], ["Find the median", "Take the middle item"], ["Find an item many times", "Binary search"], ["Group equal items", "They are already adjacent"]]} hot={[2]} caption="General background, not from our sources." />
+
+## Common misconceptions
+**"Bubble sort is a good sort."** It is taught because it is simple. It is among the slowest in practice.
+
+**"All sorts take the same time."** Over a thousand items, there can be a 50-fold difference in work, and over a million, a 50,000-fold difference.
+
+**"n log n is the limit for every sort."** Only for sorts that work by comparing. Counting sort and radix sort do not compare and can be faster for the right data.
+
+**"A sort that is not stable is wrong."** It is correct, but equal items may be reordered. That matters only when equal items differ in other ways.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `sorting.py`:
+
+```python
+import math
+import random
+
+def bubble(items):
+    items, comparisons = items[:], 0
+    for i in range(len(items) - 1):
+        swapped = False
+        for j in range(len(items) - 1 - i):
+            comparisons += 1
+            if items[j] > items[j + 1]:
+                items[j], items[j + 1] = items[j + 1], items[j]
+                swapped = True
+        if not swapped:
+            break
+    return items, comparisons
+
+def selection(items):
+    items, comparisons = items[:], 0
+    for i in range(len(items) - 1):
+        smallest = i
+        for j in range(i + 1, len(items)):
+            comparisons += 1
+            if items[j] < items[smallest]:
+                smallest = j
+        items[i], items[smallest] = items[smallest], items[i]
+    return items, comparisons
+
+def insertion(items):
+    items, comparisons = items[:], 0
+    for i in range(1, len(items)):
+        value, j = items[i], i - 1
+        while j >= 0:
+            comparisons += 1
+            if items[j] > value:
+                items[j + 1] = items[j]
+                j -= 1
+            else:
+                break
+        items[j + 1] = value
+    return items, comparisons
+
+def merge_sort(items):
+    comparisons = [0]
+    def sort(part):
+        if len(part) <= 1:
+            return part
+        middle = len(part) // 2
+        left, right = sort(part[:middle]), sort(part[middle:])
+        out, i, j = [], 0, 0
+        while i < len(left) and j < len(right):
+            comparisons[0] += 1
+            if left[i] <= right[j]:
+                out.append(left[i]); i += 1
+            else:
+                out.append(right[j]); j += 1
+        return out + left[i:] + right[j:]
+    return sort(items), comparisons[0]
+
+small = [5, 2, 4, 6, 1, 3]
+print("insertion:", insertion(small), " selection:", selection(small), " bubble:", bubble(small))
+
+random.seed(4)
+for n in (100, 1000, 2000):
+    data = random.sample(range(n * 10), n)
+    counts = {f.__name__: f(data)[1] for f in (bubble, selection, insertion, merge_sort)}
+    assert all(f(data)[0] == sorted(data) for f in (bubble, selection, insertion, merge_sort))
+    print(n, counts, " n log2 n is", round(n * math.log2(n)))
+
+ordered = list(range(1000))
+backwards = list(range(1000, 0, -1))
+print("already sorted:", {f.__name__: f(ordered)[1] for f in (bubble, selection, insertion, merge_sort)})
+print("reversed:      ", {f.__name__: f(backwards)[1] for f in (bubble, selection, insertion, merge_sort)})
+
+people = [("Ana", 30), ("Bo", 25), ("Cy", 30), ("Di", 25)]
+print(sorted(people, key=lambda p: p[1]))
+
+def counting_sort(items, biggest):
+    tally = [0] * (biggest + 1)
+    for x in items:
+        tally[x] += 1
+    return [value for value, count in enumerate(tally) for _ in range(count)]
+
+print(counting_sort([3, 1, 4, 1, 5, 2, 0, 2], 5))
+print(sorted(["banana", "Apple", "cherry"]), sorted(["banana", "Apple", "cherry"], key=str.lower))
+print("minimum comparisons, 10 items:", math.ceil(math.log2(math.factorial(10))),
+      " 1000 items:", math.ceil(math.log2(math.factorial(1000))))
+```
+
+2. Run `python sorting.py`. You should see `insertion: ([1, 2, 3, 4, 5, 6], 12)  selection: ([1, 2, 3, 4, 5, 6], 15)  bubble: ([1, 2, 3, 4, 5, 6], 15)`. Then three lines for 100, 1,000 and 2,000 items. For 1,000 items the line is `1000 {'bubble': 498972, 'selection': 499500, 'insertion': 248522, 'merge_sort': 8693}  n log2 n is 9966`. Then `already sorted: {'bubble': 999, 'selection': 499500, 'insertion': 999, 'merge_sort': 4932}` and `reversed:       {'bubble': 499500, 'selection': 499500, 'insertion': 499500, 'merge_sort': 5044}`. Then `[('Bo', 25), ('Di', 25), ('Ana', 30), ('Cy', 30)]`, then `[0, 1, 1, 2, 2, 3, 4, 5]`, then `['Apple', 'banana', 'cherry'] ['Apple', 'banana', 'cherry']`, and last `minimum comparisons, 10 items: 22  1000 items: 8530`.
+3. Notice the sorted-input line: insertion and bubble need only 999 comparisons, the best case.
+4. Predict, then check: what does `sorted(["banana", "Zebra", "apple"])` give? Capital letters sort first, so `['Zebra', 'apple', 'banana']`. Then try it with `key=str.lower`, which gives `['apple', 'banana', 'Zebra']`.
+5. Add a count of swaps to `bubble` and `selection` and compare. Selection does at most n − 1 swaps, which matters when swaps are costly.
+6. Challenge: sort the people by age, then by name, in two steps using stability: sort by name first, then by age. Check it matches a single sort with a tuple key.
+
+## Going further
+(General background, not from our sources.) Shell sort improves insertion sort by moving items long distances first. Heapsort uses a heap and sorts in place with a guaranteed O(n log n). Radix sort sorts numbers digit by digit using stable counting sorts, and can handle millions of items in linear time. External sorting handles data bigger than memory by sorting chunks and merging them from disk. Sorting networks sort with a fixed pattern of comparisons, which suits hardware and graphics cards. To go further, look up "Timsort", "radix sort" and "external merge sort".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Which simple sort slides each item left into a sorted part?", options: ["Selection sort", "Insertion sort", "Counting sort", "Merge sort"], answer: 1, why: "Insertion sort keeps the left part sorted and inserts the next item into its place, like cards in a hand." },
+  { q: "Why are bubble, selection and insertion sort slow on big lists?", options: ["Their work grows like n × n, so doubling the list roughly quadruples it", "They are not stable", "They compare strings", "They use too much memory"], answer: 0, why: "Each of the n items may be compared with up to n others." },
+  { q: "What does it mean for a sort to be stable?", options: ["It sorts in place", "It is fastest", "It never crashes", "Items that compare equal keep their original order"], answer: 3, why: "That matters when you sort by one thing, then by another." },
+  { q: "Why can no comparison sort beat about n log n?", options: ["Python is slow", "Computers are slow", "n items have n! possible orderings, and each comparison at best halves them, so you need about log₂ of n! comparisons", "Memory is limited"], answer: 2, why: "log₂ of n factorial is about n log₂ n, which is the minimum number of yes/no answers." },
+  { q: "How can counting sort beat n log n?", options: ["It uses a faster computer", "It never compares items: it tallies values in a small known range", "It sorts in parallel", "It skips items"], answer: 1, why: "The limit only applies to sorts that compare items, and counting sort does something else." },
+  { q: "What should you use to sort in everyday Python code?", options: ["The built-in sorted or list.sort", "A hash table", "Binary search", "Your own bubble sort"], answer: 0, why: "The built-in Timsort is fast, stable and well tested." },
+]} />

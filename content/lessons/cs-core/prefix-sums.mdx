@@ -1,0 +1,182 @@
+## In one minute
+Think of a bus route with a running tally of the miles travelled so far, written on a board at every stop. Stop 1: 3 miles. Stop 2: 4 miles. Stop 3: 8 miles. If someone asks "how far is it from stop 2 to stop 5?", you do not add up the legs one by one. You read the tally at stop 5, read the tally at stop 2, and subtract. Two lookups and one subtraction, however far apart the stops are. A <em>prefix sum</em> array is exactly that board. You do one pass over the data, writing the running total at each position. Afterwards, the total of any stretch costs just a subtraction. It is one of the simplest tricks in programming, and one of the most used.
+
+<Cells title="The running totals of 3, 1, 4, 1, 5, 9, 2, 6" values={[0, 3, 4, 8, 9, 14, 23, 25, 31]} hot={[2, 6]} marks={{ 0: "empty", 2: "after 2 items", 6: "after 6 items" }} caption="Each cell is the total of everything before that point. The total of items 2 to 5 (4 + 1 + 5 + 9) is the tally after 6 items, 23, minus the tally after 2 items, 4: 23 − 4 = 19." />
+
+## Why you should care
+- **It makes repeated range questions instant.** Spend n steps once, then answer any number of questions in one step each.
+- **It is the building block of other tricks.** Counting subarrays, finding balance points, 2D regions and range updates all start here.
+- **It is easy to get right.** A short loop and one subtraction, with a single trick to remember: start with a zero.
+
+## How it works
+**Building it.** Make a list that starts with 0, meaning the total of nothing. Then each new entry is the previous entry plus the next item.
+
+<Stepper title="Building the running totals" frames={[
+  { say: "Start with the total of no items: 0.", cells: { values: [0], hot: [0] } },
+  { say: "Add the first item, 3: 0 + 3 = 3.", cells: { values: [0, 3], hot: [1], marks: { 1: "+3" } } },
+  { say: "Add the second, 1: 3 + 1 = 4.", cells: { values: [0, 3, 4], hot: [2], marks: { 2: "+1" } } },
+  { say: "Add 4: 4 + 4 = 8. Then 1: 9. Then 5: 14.", cells: { values: [0, 3, 4, 8, 9, 14], hot: [5], marks: { 5: "+5" } } },
+  { say: "Add 9: 23. Then 2: 25. Then 6: 31. The last entry is the total of everything.", cells: { values: [0, 3, 4, 8, 9, 14, 23, 25, 31], hot: [8], marks: { 8: "total" } } },
+]} />
+
+**Why start with a zero?** The extra 0 at the front lets one rule work everywhere. The total of items from position i up to position j is `prefix[j + 1] − prefix[i]`. With no leading 0, a stretch that starts at the very first item would need a special case.
+
+**Answering a range question.** To total items 2 to 5: take the prefix at one past the end, 6, which is 23. Subtract the prefix at the start, 2, which is 4. The answer is 19. It does not matter whether the stretch is 4 items long or 4 million.
+
+<Stepper title="Total of positions 2 to 5" frames={[
+  { say: "We want 4 + 1 + 5 + 9 with the items numbered from 0: 3, 1, 4, 1, 5, 9, 2, 6. Look at the running totals.", cells: { values: [0, 3, 4, 8, 9, 14, 23, 25, 31], marks: { 0: "none" } } },
+  { say: "The tally after the first six items (positions 0 to 5) is 23.", cells: { values: [0, 3, 4, 8, 9, 14, 23, 25, 31], hot: [6], marks: { 6: "23" } } },
+  { say: "The tally after the first two items (positions 0 and 1) is 4. That part is not wanted.", cells: { values: [0, 3, 4, 8, 9, 14, 23, 25, 31], hot: [2, 6], marks: { 2: "4", 6: "23" } } },
+  { say: "23 − 4 = 19. The unwanted start is cancelled out. Two reads and a subtraction.", cells: { values: [0, 3, 4, 8, 9, 14, 23, 25, 31], hot: [2, 3, 4, 5, 6], marks: { 2: "start", 6: "= 19" } } },
+]} />
+
+<Race title="Work to total 2,000 stretches of up to 20,000 numbers" runners={[{ label: "Add each stretch up each time", value: 20000000, note: "about 10,000 numbers on average, per question" }, { label: "Prefix sums", value: 22000, note: "20,000 to build, then 2 per question" }]} hot={[1]} unit="additions" caption="General background, not from our sources: figures rounded. Timing both in Python made prefix sums several hundred times faster on a test run." />
+
+<Table title="Choosing between the options" columns={["Method", "Build", "One range question", "Good when"]} rows={[["Add the stretch each time", "None", "O(length)", "Only a few questions"], ["Prefix sums", "O(n)", "O(1)", "Many questions, data never changes"], ["Segment or Fenwick tree", "O(n)", "O(log n)", "Questions and changes are mixed"]]} hot={[1]} caption="If the data changes between questions, a single change rewrites many running totals, so use a tree instead." />
+
+**Counting stretches with a given total.** How many stretches of 1, 2, 3, −3, 1, 1, 1, 4, 2, −3 add up to 3? A stretch from i to j has total k exactly when `prefix[j + 1] − prefix[i] = k`, which means `prefix[i] = prefix[j + 1] − k`. So as you walk along, keep a dictionary of how many times each running total has been seen. At each step, look up how many earlier totals equal "the current total minus k". Each such earlier total marks the start of a matching stretch.
+
+<Stepper title="Stretches with total 2 in 1, 1, 1" frames={[
+  { say: "We keep a tally of running totals seen so far. At the start, we have seen 0 once (the empty prefix).", cells: { values: [1, 1, 1], marks: { 0: "seen: 0" } } },
+  { say: "After the first 1, the running total is 1. We need an earlier total of 1 − 2 = −1. Not seen. No stretch ends here. Record 1.", cells: { values: [1, 1, 1], hot: [0], marks: { 0: "total 1" } } },
+  { say: "After the second 1, the total is 2. We need an earlier total of 2 − 2 = 0. Seen once: one stretch (the first two items). Record 2.", cells: { values: [1, 1, 1], hot: [0, 1], marks: { 1: "total 2: 1 found" } } },
+  { say: "After the third, the total is 3. We need 3 − 2 = 1: seen once. One more stretch (the last two items). Total: 2 stretches.", cells: { values: [1, 1, 1], hot: [1, 2], marks: { 2: "total 3: 1 found" } } },
+]} />
+
+Each step is a dictionary lookup, so the whole count is O(n). Without it, you would test every start and end: O(n × n). Unlike the sliding window, this works with negative numbers.
+
+<Compare left={{ title: "Sliding window", points: ["Needs a steady direction when growing", "Breaks with negative numbers", "Memory: just the window's summary", "Finds longest or shortest stretch"] }} right={{ title: "Prefix sums with a dictionary", points: ["Works with negative numbers", "Counts or finds stretches with an exact total", "Memory: one entry per distinct total", "Answers 'how many' as well as 'which'"] }} caption="The two are partners. Windows for steady rules, prefix sums for exact totals." />
+
+**Updating a whole range: the difference array.** The reverse problem: instead of asking for totals, you are given many orders like "add 5 to every item from position 1 to 4", and you want the final array. Doing each order item by item costs the stretch length every time. Instead, record only the edges: add 5 at position 1, and subtract 5 at position 5 (one past the end). When you take running totals of those edges at the end, the 5 appears on exactly positions 1 to 4, and the subtraction cancels it after.
+
+<Stepper title="Three orders on 8 zeros" frames={[
+  { say: "Eight items, all zero. Order one: add 5 to positions 1 to 4. Mark +5 at position 1 and −5 at position 5.", cells: { values: [0, 5, 0, 0, 0, -5, 0, 0], hot: [1, 5], marks: { 1: "+5", 5: "−5" } } },
+  { say: "Order two: add 2 to positions 3 to 6. Mark +2 at position 3 and −2 at position 7.", cells: { values: [0, 5, 0, 2, 0, -5, 0, -2], hot: [3, 7], marks: { 3: "+2", 7: "−2" } } },
+  { say: "Order three: add −1 to positions 0 to 2. Mark −1 at position 0 and +1 at position 3, which joins the +2 already there.", cells: { values: [-1, 5, 0, 3, 0, -5, 0, -2], hot: [0, 3], marks: { 0: "−1", 3: "+2 +1" } } },
+  { say: "Now take running totals of the marks, left to right: −1, 4, 4, 7, 7, 2, 2, 0. That is the final array, after only six edge marks, however long the stretches were.", cells: { values: [-1, 4, 4, 7, 7, 2, 2, 0], hot: [0, 1, 2, 3, 4, 5, 6, 7] } },
+]} />
+
+**Two dimensions.** The same trick works on a grid. Let `P[i][j]` be the total of the rectangle from the top-left corner to just before row i and column j. The total of any rectangle is then four lookups: the big rectangle, minus the strip above, minus the strip to the left, plus the corner you subtracted twice.
+
+<Grid title="A 3 by 3 grid" rows={[[1, 2, 3], [4, 5, 6], [7, 8, 9]]} hot={[[1, 1], [1, 2], [2, 1], [2, 2]]} caption="The lit 2 by 2 block, in the bottom right: 5 + 6 + 8 + 9 = 28. With running totals, the total of the whole grid is 45, minus the top row (6), minus the left column (12), plus the top-left cell that was removed twice (1): 45 − 6 − 12 + 1 = 28." />
+
+<Table title="The four lookups for a rectangle" columns={["Part", "Sign", "Why"]} rows={[["Everything up to the bottom right corner", "+", "Start with a big rectangle that includes the target"], ["The strip above the target", "−", "Not wanted"], ["The strip to the left of the target", "−", "Not wanted"], ["The corner above and to the left", "+", "It was subtracted twice, so give it back once"]]} hot={[3]} caption="Think of cutting a piece out of a cake: you remove two strips, and the overlap was removed twice." />
+
+**A balance point.** The pivot of a list is a position where the sum on its left equals the sum on its right. Using the total and a running left sum, you can find it in one pass: the right sum is the total minus the left sum minus the item itself. For 1, 7, 3, 6, 5, 6, the pivot is position 3 (left: 1 + 7 + 3 = 11, right: 5 + 6 = 11).
+
+<Table title="Prefix tricks at a glance" columns={["Problem", "What you keep", "Cost"]} rows={[["Total of any stretch", "Running totals", "O(n) build, O(1) per question"], ["Stretches with an exact total", "Running totals plus a dictionary of counts", "O(n)"], ["Many range additions, then read the result", "A difference array", "O(1) per order, O(n) to finish"], ["Total of any rectangle in a grid", "A grid of running totals", "O(rows × columns) build, O(1) per question"], ["A balance point", "The total and a running left sum", "O(n)"]]} hot={[1]} caption="General background, not from our sources." />
+
+**Other things you can accumulate.** Running totals are the easiest case, but the idea is wider. Running counts answer "how many of this kind in a stretch?". Running exclusive-or answers questions about bits. Running products need care with zeros. Anything that can be undone, like addition by subtraction, works. Running minimum does not, since you cannot undo a minimum.
+
+## Common misconceptions
+**"Prefix sums need the data to be sorted or positive."** Neither. They work for any numbers, including negatives.
+
+**"Prefix sums handle changes well."** They do not: one change forces every later running total to change, which costs O(n). For frequent changes, use a Fenwick tree.
+
+**"The leading zero is optional."** Technically, but leaving it out creates a special case for stretches starting at position 0, and many off-by-one bugs.
+
+**"Subtraction gives the wrong end."** The rule is `prefix[end + 1] − prefix[start]`. The + 1 is the part people forget.
+
+## Try it yourself
+About 35 minutes with Python 3. It is entirely safe.
+
+1. Save this as `prefix.py`:
+
+```python
+import random
+import time
+from itertools import accumulate
+
+numbers = [3, 1, 4, 1, 5, 9, 2, 6]
+prefix = [0]
+for x in numbers:
+    prefix.append(prefix[-1] + x)
+print(prefix)
+print("positions 2 to 5:", prefix[6] - prefix[2], " everything:", prefix[8] - prefix[0])
+print("same as itertools:", list(accumulate(numbers)) == prefix[1:])
+
+def range_total(prefix, start, end):          # items start..end, both included
+    return prefix[end + 1] - prefix[start]
+
+def count_stretches(items, goal):
+    seen = {0: 1}                              # the empty prefix has total 0
+    total = found = 0
+    for x in items:
+        total += x
+        found += seen.get(total - goal, 0)
+        seen[total] = seen.get(total, 0) + 1
+    return found
+
+print(count_stretches([1, 2, 3, -3, 1, 1, 1, 4, 2, -3], 3), count_stretches([1, 1, 1], 2))
+
+# Difference array: three range additions
+size = 8
+edges = [0] * (size + 1)
+orders = [(1, 4, 5), (3, 6, 2), (0, 2, -1)]
+for left, right, amount in orders:
+    edges[left] += amount
+    edges[right + 1] -= amount
+result = list(accumulate(edges[:size]))
+slow = [0] * size
+for left, right, amount in orders:
+    for i in range(left, right + 1):
+        slow[i] += amount
+print(result, result == slow)
+
+# Two dimensions
+grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+rows, cols = len(grid), len(grid[0])
+P = [[0] * (cols + 1) for _ in range(rows + 1)]
+for i in range(rows):
+    for j in range(cols):
+        P[i + 1][j + 1] = grid[i][j] + P[i][j + 1] + P[i + 1][j] - P[i][j]
+print(P)
+
+def rectangle(r1, c1, r2, c2):
+    return P[r2 + 1][c2 + 1] - P[r1][c2 + 1] - P[r2 + 1][c1] + P[r1][c1]
+
+print("bottom right 2x2:", rectangle(1, 1, 2, 2), " whole grid:", rectangle(0, 0, 2, 2))
+
+def pivot(items):
+    total, left = sum(items), 0
+    for i, x in enumerate(items):
+        if left == total - left - x:
+            return i
+        left += x
+    return -1
+
+print("pivot:", pivot([1, 7, 3, 6, 5, 6]), pivot([1, 2, 3]))
+
+# Speed: 2,000 stretches over 20,000 numbers
+big = [random.randint(0, 9) for _ in range(20000)]
+questions = [(random.randrange(10000), random.randrange(10000, 20000)) for _ in range(2000)]
+start = time.perf_counter()
+for a, b in questions:
+    sum(big[a:b + 1])
+slow_time = time.perf_counter() - start
+running = [0] + list(accumulate(big))
+start = time.perf_counter()
+for a, b in questions:
+    running[b + 1] - running[a]
+fast_time = time.perf_counter() - start
+print("prefix sums were faster by a factor of about", round(slow_time / fast_time))
+```
+
+2. Run `python prefix.py`. You should see `[0, 3, 4, 8, 9, 14, 23, 25, 31]`, then `positions 2 to 5: 19  everything: 31`, then `same as itertools: True`, then `8 2`, then `[-1, 4, 4, 7, 7, 2, 2, 0] True`, then the grid `[[0, 0, 0, 0], [0, 1, 3, 6], [0, 5, 12, 21], [0, 12, 27, 45]]`, then `bottom right 2x2: 28  whole grid: 45`, then `pivot: 3 -1`, and a final speed-up that depends on your machine (784 on a test run).
+3. Check `8 2` by hand for the small case: in 1, 1, 1 the stretches adding to 2 are positions 0 to 1 and positions 1 to 2, so 2.
+4. Predict, then check: what are `prefix[3] - prefix[3]` and what does it mean? It is 0, the total of an empty stretch.
+5. Use the two-dimensional version to answer, for a grid of your own, "what is the total of the rectangle with corners (0, 1) and (1, 2)?" and check it by adding the four cells.
+6. Challenge: given a list of 0s and 1s, find the longest stretch with equally many 0s and 1s. Hint: turn each 0 into −1, then you want the longest stretch with total 0, so remember the first position each running total appeared.
+
+## Going further
+(General background, not from our sources.) Sparse tables answer range minimum in O(1) for data that never changes, using precomputed answers for stretches whose lengths are powers of two. Prefix sums are the heart of the "scan" operation in parallel computing, where thousands of processors build the running totals together. Image processing uses a two-dimensional prefix sum called an integral image, which makes box filters and face detection fast. Prefix sums modulo a number solve questions like "how many stretches have a total divisible by k". To go further, look up "sparse table", "integral image" and "parallel prefix scan".
+
+## Check yourself
+<Quiz questions={[
+  { q: "How do you total items from position i to position j using prefix sums?", options: ["prefix[j] + prefix[i]", "prefix[j + 1] − prefix[i]", "prefix[j] × prefix[i]", "Add them one by one"], answer: 1, why: "The running total after item j, minus the running total before item i, leaves exactly items i to j." },
+  { q: "Why start the prefix list with a 0?", options: ["So a stretch starting at position 0 follows the same rule, with no special case", "To store the length", "To hold the largest item", "To make it longer"], answer: 0, why: "The zero stands for the total of nothing, so prefix[start] always exists." },
+  { q: "What is the main weakness of prefix sums?", options: ["They need sorted data", "They use too much time to build", "They only work for positive numbers", "A change to one item forces many later totals to change"], answer: 3, why: "Every running total after the changed item is now wrong, which costs O(n) to repair." },
+  { q: "What does a difference array let you do quickly?", options: ["Remove duplicates", "Sort", "Apply many 'add to a whole range' orders, then recover the final array", "Find the maximum"], answer: 2, why: "Each order marks only its two edges, and a single pass of running totals spreads the amounts out." },
+  { q: "To count stretches with total k, what do you look up at each step?", options: ["The current total plus k", "How many earlier running totals equal the current total minus k", "The largest earlier total", "Nothing"], answer: 1, why: "An earlier total equal to current − k marks the start of a stretch that adds up to k." },
+  { q: "How many lookups does a prefix sum on a grid need to total one rectangle?", options: ["Four, with the overlap added back", "As many as the cells", "Two", "One"], answer: 0, why: "Big rectangle, minus the strip above, minus the strip to the left, plus the corner subtracted twice." },
+]} />

@@ -1,0 +1,175 @@
+## In one minute
+A graph is just things and the links between them. Cities and roads. People and friendships. Web pages and the links between them. You met the idea in the graph theory lesson, as a picture of dots and lines. This lesson asks the practical question: how do you store a graph in a program? A computer cannot look at a drawing, so you must choose a layout, and the choice decides how fast common questions are. Is there a road from A to B? Who are A's neighbours? How many links are there in all? Two layouts do almost all the work. An <em>adjacency list</em> is like a contacts app: each person has a list of their friends. An <em>adjacency matrix</em> is like a big table of yes and no, with one row and one column for every person. Picking between them is the main skill.
+
+<Graph title="A small graph to store" nodes={[{ id: "A", x: 70, y: 130 }, { id: "B", x: 190, y: 50 }, { id: "C", x: 190, y: 210 }, { id: "D", x: 320, y: 130 }, { id: "E", x: 440, y: 130 }]} edges={[{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "D" }, { from: "D", to: "E" }]} hot={["A"]} caption="Five nodes and five edges. Every layout in this lesson stores exactly this picture." />
+
+## Why you should care
+- **Many problems are graphs in disguise.** Routes, dependencies, networks, social links, game boards and even puzzles can be solved by walking a graph.
+- **The layout sets the speed.** The same search can be quick or slow depending on how the graph is stored.
+- **It is the starting point for the Algorithms module.** Searching a graph, finding shortest paths and ordering tasks all assume you can store one.
+
+## How it works
+**The words.** A graph has <em>nodes</em>, also called vertices, and <em>edges</em> between them. Edges can be undirected (a friendship works both ways) or directed (a follow works one way). They can carry a number, a <em>weight</em>, such as a distance. The <em>degree</em> of a node is how many edges touch it.
+
+<Table title="Graph words, for the graph above" columns={["Word", "Meaning", "In our graph"]} rows={[["Node (vertex)", "A thing", "A, B, C, D, E"], ["Edge", "A link between two nodes", "A–B, A–C, B–D, C–D, D–E"], ["Neighbours", "Nodes joined by an edge", "D's neighbours: B, C, E"], ["Degree", "Number of edges at a node", "D has degree 3; E has degree 1"], ["Path", "A walk along edges", "A, B, D, E"], ["Connected", "Every node can reach every other", "Yes"], ["Sparse and dense", "Few edges, or nearly all possible edges", "Sparse: 5 of a possible 10"]]} hot={[6]} caption="Sparse versus dense decides which layout wins." />
+
+**Layout one: the adjacency list.** Keep, for each node, a list of its neighbours. In Python that is a dictionary of lists.
+
+<Table title="Adjacency list for the graph" columns={["Node", "Neighbours"]} rows={[["A", "B, C"], ["B", "A, D"], ["C", "A, D"], ["D", "B, C, E"], ["E", "D"]]} hot={[3]} caption="An undirected edge appears twice, once in each node's list. Read D's neighbours straight off its row." />
+
+**Layout two: the adjacency matrix.** Make a square table with a row and a column for every node. Put 1 in row u, column v if there is an edge from u to v, and 0 if not.
+
+<Grid title="Adjacency matrix" colHeads={["A", "B", "C", "D", "E"]} rowHeads={["A", "B", "C", "D", "E"]} rows={[[0, 1, 1, 0, 0], [1, 0, 0, 1, 0], [1, 0, 0, 1, 0], [0, 1, 1, 0, 1], [0, 0, 0, 1, 0]]} hot={[[3, 1], [3, 2], [3, 4]]} caption="Row D has 1s in columns B, C and E: D's neighbours. The table is symmetric, since an undirected edge shows up on both sides of the diagonal." />
+
+**A third way: the edge list.** Just keep a list of the edges as pairs: (A, B), (A, C), and so on. It is the simplest, and good for sorting edges, but poor for asking about one node's neighbours.
+
+**The same graph three ways.** Which question is fast?
+
+<Table title="Cost of common questions, n nodes, m edges" columns={["Question", "Adjacency list", "Adjacency matrix", "Edge list"]} rows={[["Is there an edge from u to v?", "O(degree of u)", "O(1)", "O(m)"], ["List the neighbours of u", "O(degree of u)", "O(n)", "O(m)"], ["Add an edge", "O(1)", "O(1)", "O(1)"], ["Remove an edge", "O(degree)", "O(1)", "O(m)"], ["Walk the whole graph", "O(n + m)", "O(n squared)", "Awkward"], ["Memory used", "O(n + m)", "O(n squared)", "O(m)"]]} hot={[1, 4, 5]} caption="The matrix is quick for 'is there an edge?', and costly everywhere else. The list does well on neighbour questions, which is what most algorithms ask." />
+
+**Sparse or dense?** Real graphs are mostly sparse: each person has a few hundred friends out of billions of people, each road meets a few others. A matrix wastes a cell for every pair that has no edge.
+
+<Race title="Cells needed to store 1,000 nodes and 3,000 edges" runners={[{ label: "Adjacency matrix", value: 1000000, note: "1,000 x 1,000" }, { label: "Adjacency list", value: 7000, note: "1,000 nodes plus 6,000 neighbour entries" }]} hot={1} unit="cells" caption="The matrix needs about 140 times as many cells here. Most of them hold zero." />
+
+<Compare left={{ title: "Choose a list when", points: ["The graph is sparse", "You walk through neighbours", "n is large", "This is nearly always"] }} right={{ title: "Choose a matrix when", points: ["The graph is small or dense", "You ask 'is there an edge?' constantly", "Weights are looked up by pair", "You want matrix maths on it"] }} caption="The list is the default. The matrix is the exception." />
+
+**Directed graphs.** A directed edge goes one way, so you store it only once, in the source's list. A node now has two degrees: <em>out-degree</em>, edges leaving, and <em>in-degree</em>, edges arriving.
+
+<Graph title="A directed graph" directed nodes={[{ id: "A", x: 70, y: 130 }, { id: "B", x: 200, y: 50 }, { id: "C", x: 200, y: 210 }, { id: "D", x: 340, y: 130 }, { id: "E", x: 450, y: 50 }]} edges={[{ from: "E", to: "A" }, { from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "D" }]} hot={["D"]} hotEdges={[3, 4]} caption="D has in-degree 2 (from B and C) and out-degree 0. A has in-degree 1 (from E) and out-degree 2. Direction matters for tasks and follows." />
+
+**Weighted graphs.** When an edge has a cost, store it next to the neighbour: a dictionary of dictionaries, so that `w[u][v]` is the weight. Looking up a weight is one step, and its absence tells you there is no edge.
+
+<Graph title="A weighted graph: road lengths in km" nodes={[{ id: "A", x: 70, y: 130 }, { id: "B", x: 220, y: 50 }, { id: "C", x: 220, y: 210 }, { id: "D", x: 400, y: 130 }]} edges={[{ from: "A", to: "B", label: 4 }, { from: "A", to: "C", label: 1 }, { from: "C", to: "B", label: 2 }, { from: "B", to: "D", label: 1 }, { from: "C", to: "D", label: 7 }]} hot={["A", "C", "B", "D"]} hotEdges={[1, 2, 3]} walk={["A", "C", "B", "D"]} caption="Going A, C, B, D costs 1 + 2 + 1 = 4 km, shorter than the direct-looking A, B, D at 4 + 1 = 5 km. Finding such routes is the shortest-paths lesson." />
+
+**Graphs you never store.** Some graphs are too big or too regular to keep in memory. A grid of squares is one: each cell is a node, and its neighbours are the cells above, below, left and right. You compute them on demand.
+
+<Grid title="A grid is a graph: the neighbours of the middle cell" rows={[["", "up", ""], ["left", "me", "right"], ["", "down", ""]]} hot={[[0, 1], [1, 0], [1, 2], [2, 1]]} caption="Four neighbours, found by adding or subtracting one from the row or column. No list needed." />
+
+**Walking a graph.** The most basic job is to visit everything reachable from a start. Breadth-first search uses a queue, and explores in rings: first the start, then its neighbours, then theirs. It also gives the fewest-edge distance to each node.
+
+<Stepper title="Breadth-first search from A" frames={[
+  { say: "Start at A, at distance 0. Queue: A.", graph: { nodes: [{ id: "A", x: 70, y: 130 }, { id: "B", x: 190, y: 50 }, { id: "C", x: 190, y: 210 }, { id: "D", x: 320, y: 130 }, { id: "E", x: 440, y: 130 }], edges: [{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "D" }, { from: "D", to: "E" }], hot: ["A"], marks: { A: "0" }, dim: ["B", "C", "D", "E"] } },
+  { say: "Visit A's neighbours, B and C. Both are one step away. Queue: B, C.", graph: { nodes: [{ id: "A", x: 70, y: 130 }, { id: "B", x: 190, y: 50 }, { id: "C", x: 190, y: 210 }, { id: "D", x: 320, y: 130 }, { id: "E", x: 440, y: 130 }], edges: [{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "D" }, { from: "D", to: "E" }], hot: ["A", "B", "C"], hotEdges: [0, 1], marks: { A: "0", B: "1", C: "1" }, dim: ["D", "E"] } },
+  { say: "From B we reach D, at distance 2. C also reaches D, but D is already found, so we skip it. Queue: D.", graph: { nodes: [{ id: "A", x: 70, y: 130 }, { id: "B", x: 190, y: 50 }, { id: "C", x: 190, y: 210 }, { id: "D", x: 320, y: 130 }, { id: "E", x: 440, y: 130 }], edges: [{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "D" }, { from: "D", to: "E" }], hot: ["A", "B", "C", "D"], hotEdges: [0, 1, 2], marks: { A: "0", B: "1", C: "1", D: "2" }, dim: ["E"] } },
+  { say: "From D we reach E, at distance 3. Every node has been seen. Distances: A 0, B 1, C 1, D 2, E 3.", graph: { nodes: [{ id: "A", x: 70, y: 130 }, { id: "B", x: 190, y: 50 }, { id: "C", x: 190, y: 210 }, { id: "D", x: 320, y: 130 }, { id: "E", x: 440, y: 130 }], edges: [{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "D" }, { from: "D", to: "E" }], hot: ["A", "B", "C", "D", "E"], hotEdges: [0, 1, 2, 4], marks: { A: "0", B: "1", C: "1", D: "2", E: "3" } } },
+]} />
+
+The cost is O(n + m): each node is queued once and each edge looked at once or twice. With an adjacency matrix, finding the neighbours of each node takes O(n), so the same search costs O(n squared). This is the biggest reason the list is the default. The graph traversal lesson in the Algorithms module goes deeper.
+
+**Counting separate islands.** A graph that is not all one piece splits into <em>connected components</em>. Start a walk at any unvisited node, and mark everything it reaches. Each fresh start is a new component.
+
+<Graph title="Three components" nodes={[{ id: "A", x: 70, y: 70 }, { id: "B", x: 190, y: 70 }, { id: "C", x: 130, y: 190 }, { id: "X", x: 320, y: 70 }, { id: "Y", x: 430, y: 70 }, { id: "Z", x: 380, y: 200 }]} edges={[{ from: "A", to: "B" }, { from: "B", to: "C" }, { from: "A", to: "C" }, { from: "X", to: "Y" }]} hot={["A", "B", "C"]} caption="A, B and C form one component. X and Y form another. Z is alone, a component of one. Counting them is how you find separate friend groups, islands or networks." />
+
+## Common misconceptions
+**"A matrix is always the simplest and so the best."** It is simple, but wastes memory and slows walks on sparse graphs, which is nearly all real graphs.
+
+**"An undirected edge is stored once."** In a list, it appears in both end nodes' lists. In a matrix, it fills two cells.
+
+**"A graph needs to be connected."** Not at all. A graph can be in many pieces, and detecting that is a common task.
+
+**"A tree is a different thing."** A tree is a graph: connected, with no cycles. Every tree lesson idea is a special case.
+
+## Try it yourself
+About 35 minutes with Python 3. It is entirely safe.
+
+1. Save this as `graphs_demo.py`:
+
+```python
+from collections import deque
+
+edges = [("A", "B"), ("A", "C"), ("B", "D"), ("C", "D"), ("D", "E")]
+nodes = sorted({n for edge in edges for n in edge})
+position = {name: i for i, name in enumerate(nodes)}
+
+# Adjacency list
+adjacency = {n: [] for n in nodes}
+for u, v in edges:
+    adjacency[u].append(v)
+    adjacency[v].append(u)
+print(adjacency)
+
+# Adjacency matrix
+matrix = [[0] * len(nodes) for _ in nodes]
+for u, v in edges:
+    matrix[position[u]][position[v]] = 1
+    matrix[position[v]][position[u]] = 1
+print(matrix)
+
+print("degrees:", {n: len(adjacency[n]) for n in nodes})
+
+# Breadth-first search: fewest edges from a start
+def distances(start):
+    dist = {start: 0}
+    queue = deque([start])
+    while queue:
+        u = queue.popleft()
+        for v in adjacency[u]:
+            if v not in dist:
+                dist[v] = dist[u] + 1
+                queue.append(v)
+    return dist
+
+print("from A:", distances("A"))
+
+# Connected components
+def components(graph):
+    seen, count = set(), 0
+    for start in graph:
+        if start in seen:
+            continue
+        count += 1
+        stack = [start]
+        while stack:
+            u = stack.pop()
+            if u not in seen:
+                seen.add(u)
+                stack.extend(graph[u])
+    return count
+
+bigger = dict(adjacency)
+bigger["X"], bigger["Y"], bigger["Z"] = ["Y"], ["X"], []
+print("components:", components(adjacency), "then", components(bigger))
+
+# Size comparison for a sparse graph
+n, m = 1000, 3000
+print("matrix cells:", n * n, " list entries:", 2 * m + n)
+
+# A directed graph, with in-degrees
+directed = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": [], "E": ["A"]}
+in_degree = {n: 0 for n in directed}
+for u in directed:
+    for v in directed[u]:
+        in_degree[v] += 1
+print("in-degrees:", in_degree)
+
+# A weighted graph: dictionary of dictionaries
+road = {"A": {"B": 4, "C": 1}, "B": {"D": 1}, "C": {"B": 2, "D": 7}, "D": {}}
+print("C to B:", road["C"]["B"], " edge B->D?", "D" in road["B"], " edge B->C?", "C" in road["B"])
+
+# A grid is a graph you never store
+def grid_neighbours(r, c, rows, cols):
+    steps = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+    return [(r + dr, c + dc) for dr, dc in steps
+            if 0 <= r + dr < rows and 0 <= c + dc < cols]
+
+print("corner:", grid_neighbours(0, 0, 3, 3), " middle count:", len(grid_neighbours(1, 1, 3, 3)))
+```
+
+2. Run `python graphs_demo.py`. You should see the dictionary `{'A': ['B', 'C'], 'B': ['A', 'D'], 'C': ['A', 'D'], 'D': ['B', 'C', 'E'], 'E': ['D']}`, then the 5 by 5 matrix as a list of lists, `degrees: {'A': 2, 'B': 2, 'C': 2, 'D': 3, 'E': 1}`, `from A: {'A': 0, 'B': 1, 'C': 1, 'D': 2, 'E': 3}`, `components: 1 then 3`, `matrix cells: 1000000  list entries: 7000`, `in-degrees: {'A': 1, 'B': 1, 'C': 1, 'D': 2, 'E': 0}`, then `C to B: 2  edge B->D? True  edge B->C? False`, and `corner: [(1, 0), (0, 1)]  middle count: 4`.
+3. Predict, then check: how many components does the graph have after you add a node `"W"` with no edges? One more.
+4. Make the graph directed: add the edge only to `adjacency[u]`. Which of the five nodes can still reach all the others from A?
+5. Print the number of edges using only the adjacency list (the sum of degrees, divided by two). It should be 5.
+6. Challenge: write `has_path(graph, a, b)` using a search, and test it on the two-island graph.
+
+## Going further
+(General background, not from our sources.) Compressed sparse row stores a graph in two flat arrays, which is compact and quick for huge graphs, and is what graph analytics libraries use. Multigraphs allow several edges between the same two nodes, and hypergraphs let one edge join many. Graph databases store nodes and edges directly and answer queries by walking links. Bipartite graphs split their nodes into two sides with edges only across, as in people and the jobs they can do. To go further, look up "compressed sparse row", "bipartite graph" and "graph database".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does an adjacency list store?", options: ["The number of nodes", "Every pair of nodes", "For each node, the list of its neighbours", "Only the edge weights"], answer: 2, why: "A dictionary from node to its neighbours, taking space in proportion to nodes plus edges." },
+  { q: "When is an adjacency matrix a reasonable choice?", options: ["For small or dense graphs, or when you often ask 'is there an edge?'", "Never", "When there are no edges", "For huge sparse graphs"], answer: 0, why: "A matrix answers edge questions in one step, but wastes space on sparse graphs." },
+  { q: "Roughly how many cells does a matrix need for 1,000 nodes?", options: ["1,000,000,000", "1,000", "About 7,000", "1,000,000"], answer: 3, why: "n times n cells, whatever the number of edges." },
+  { q: "What is the in-degree of a node in a directed graph?", options: ["Edges leaving it", "Edges arriving at it", "All its edges", "Its weight"], answer: 1, why: "In-degree counts incoming edges, and out-degree counts outgoing ones." },
+  { q: "What does breadth-first search from a node give you, in an unweighted graph?", options: ["The fewest-edge distance to every reachable node", "The cheapest weighted path", "A sorted list of nodes", "The number of edges"], answer: 0, why: "It explores in rings, so the first time it reaches a node is by the shortest route in edges." },
+  { q: "A graph has two groups of nodes with no edges between the groups. What are the groups called?", options: ["Degrees", "Cycles", "Connected components", "Leaves"], answer: 2, why: "Each separate piece of a graph is a connected component." },
+]} />

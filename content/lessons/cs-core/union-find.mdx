@@ -1,0 +1,207 @@
+## In one minute
+Imagine a party where people keep discovering they know each other. "You went to school with my cousin? Then you are in our circle." Over the night, small circles of friends merge into bigger ones. At any moment someone may ask, "Are these two people in the same circle?", and you want to answer instantly. A <em>union-find</em> structure, also called a <em>disjoint set</em>, does exactly this. It keeps a collection of separate groups and supports two moves: <em>union</em>, merge two groups into one, and <em>find</em>, name the group an item belongs to. Two items are in the same group exactly when find gives the same answer for both. With two small tricks, both moves run in almost constant time, so fast that it is hard to measure the difference from a single step.
+
+<Stepper title="Joining groups, step by step" frames={[
+  { say: "Eight people, eight separate groups. Each points to itself: it is its own root.", graph: { nodes: [{"id": "0", "x": 49, "y": 100}, {"id": "1", "x": 106, "y": 100}, {"id": "2", "x": 164, "y": 100}, {"id": "3", "x": 221, "y": 100}, {"id": "4", "x": 279, "y": 100}, {"id": "5", "x": 336, "y": 100}, {"id": "6", "x": 394, "y": 100}, {"id": "7", "x": 451, "y": 100}], edges: [], directed: true, hot: [], marks: {} } },
+  { say: "union(0, 1): the root of 1 now points at 0.", graph: { nodes: [{"id": "0", "x": 53, "y": 30}, {"id": "1", "x": 53, "y": 210}, {"id": "2", "x": 119, "y": 30}, {"id": "3", "x": 184, "y": 30}, {"id": "4", "x": 250, "y": 30}, {"id": "5", "x": 316, "y": 30}, {"id": "6", "x": 381, "y": 30}, {"id": "7", "x": 447, "y": 30}], edges: [{"from": "1", "to": "0"}], directed: true, hot: ["0", "1"], marks: {"0": "root"} } },
+  { say: "union(2, 3): 3 joins 2's group.", graph: { nodes: [{"id": "0", "x": 58, "y": 30}, {"id": "1", "x": 58, "y": 210}, {"id": "2", "x": 135, "y": 30}, {"id": "3", "x": 135, "y": 210}, {"id": "4", "x": 212, "y": 30}, {"id": "5", "x": 288, "y": 30}, {"id": "6", "x": 365, "y": 30}, {"id": "7", "x": 442, "y": 30}], edges: [{"from": "1", "to": "0"}, {"from": "3", "to": "2"}], directed: true, hot: ["2", "3"], marks: {"0": "root", "2": "root"} } },
+  { say: "union(1, 3): find(1) is 0 and find(3) is 2, two different roots. The roots are the same size, so 2 hangs under 0. Now 0, 1, 2, 3 are one group.", graph: { nodes: [{"id": "0", "x": 97, "y": 30}, {"id": "1", "x": 58, "y": 120}, {"id": "2", "x": 135, "y": 120}, {"id": "3", "x": 135, "y": 210}, {"id": "4", "x": 212, "y": 30}, {"id": "5", "x": 288, "y": 30}, {"id": "6", "x": 365, "y": 30}, {"id": "7", "x": 442, "y": 30}], edges: [{"from": "1", "to": "0"}, {"from": "2", "to": "0"}, {"from": "3", "to": "2"}], directed: true, hot: ["0", "2"], marks: {"0": "root"} } },
+  { say: "union(4, 5) and union(6, 7): two more pairs.", graph: { nodes: [{"id": "0", "x": 135, "y": 30}, {"id": "1", "x": 78, "y": 120}, {"id": "2", "x": 192, "y": 120}, {"id": "3", "x": 192, "y": 210}, {"id": "4", "x": 308, "y": 30}, {"id": "5", "x": 308, "y": 120}, {"id": "6", "x": 422, "y": 30}, {"id": "7", "x": 422, "y": 120}], edges: [{"from": "1", "to": "0"}, {"from": "2", "to": "0"}, {"from": "3", "to": "2"}, {"from": "5", "to": "4"}, {"from": "7", "to": "6"}], directed: true, hot: ["4", "6"], marks: {"0": "root", "4": "root", "6": "root"} } },
+  { say: "union(5, 7): the roots are 4 and 6. 6 hangs under 4. Two groups remain: {0,1,2,3} and {4,5,6,7}.", graph: { nodes: [{"id": "0", "x": 135, "y": 30}, {"id": "1", "x": 78, "y": 120}, {"id": "2", "x": 192, "y": 120}, {"id": "3", "x": 192, "y": 210}, {"id": "4", "x": 365, "y": 30}, {"id": "5", "x": 308, "y": 120}, {"id": "6", "x": 422, "y": 120}, {"id": "7", "x": 422, "y": 210}], edges: [{"from": "1", "to": "0"}, {"from": "2", "to": "0"}, {"from": "3", "to": "2"}, {"from": "5", "to": "4"}, {"from": "6", "to": "4"}, {"from": "7", "to": "6"}], directed: true, hot: ["4", "6"], marks: {"0": "root", "4": "root"} } },
+]} />
+
+## Why you should care
+- **It answers "are these connected?" while the connections keep changing.** Networks, friend circles, islands on a map and pixels in an image are all groups that merge.
+- **It powers a classic algorithm.** Kruskal's method for the cheapest way to connect everything needs it.
+- **It is a gem of an idea.** A short array, two tiny tricks, and a near-constant running time.
+
+## How it works
+**Groups as trees.** Give every item a parent. A group is a tree, and the root of the tree is the group's name. A root points to itself. To find which group an item is in, follow parents until you reach a root.
+
+<Table title="Eight items, each starting alone" columns={["Item", "0", "1", "2", "3", "4", "5", "6", "7"]} rows={[["parent", 0, 1, 2, 3, 4, 5, 6, 7]]} hot={[0]} caption="Every item is its own parent, so there are eight groups of one. The array is the whole data structure." />
+
+**Find: follow parents to the root.** To find where item 3 belongs, look at its parent, then that parent's parent, and so on, until you reach an item that is its own parent.
+
+**Union: hang one root under another.** To merge the groups of a and b, find both roots. If they are different, make one root the parent of the other. If they are the same, the two were already together and nothing changes. Watch the groups form.
+
+<Cells title="The parent array after all six unions" values={[0, 0, 0, 2, 4, 4, 4, 6]} hot={[0, 4]} marks={{ 0: "root", 4: "root", 3: "3 → 2 → 0", 7: "7 → 6 → 4" }} caption="Index is the item, value is its parent. Items 0 and 4 point to themselves, so they are the two roots: two groups. To find 3: go to 2, then to 0. To find 7: go to 6, then to 4." />
+
+**The first danger: tall trees.** If you always hang the first root under the second, a run of unions can build a long chain, and find has to walk the whole chain.
+
+<Graph title="A chain of six: finding 5 walks five links" directed nodes={[{"id": "0", "x": 250, "y": 30}, {"id": "1", "x": 250, "y": 66}, {"id": "2", "x": 250, "y": 102}, {"id": "3", "x": 250, "y": 138}, {"id": "4", "x": 250, "y": 174}, {"id": "5", "x": 250, "y": 210}]} edges={[{"from": "1", "to": "0"}, {"from": "2", "to": "1"}, {"from": "3", "to": "2"}, {"from": "4", "to": "3"}, {"from": "5", "to": "4"}]} hot={["5"]} caption="Item 5 points to 4, then 3, 2, 1 and 0. Every find from the bottom pays for the whole length." />
+
+**Trick one: union by size.** Always hang the smaller tree under the bigger one. A tree only gets taller when it is merged with one of equal size, so its height can double at most log₂ n times. Heights stay small, and find costs O(log n) at worst.
+
+<Compare left={{ title: "Without the trick", points: ["Hang the first root under the second", "Can build one long chain", "A find may walk n steps", "The structure degrades to a list"] }} right={{ title: "With union by size", points: ["Hang the smaller tree under the larger", "Trees stay bushy", "A find walks at most about log₂ n steps", "Small and predictable"] }} caption="You need to store each root's size, which is one extra array." />
+
+**Trick two: path compression.** While finding the root, remember every item you passed through, and repoint each directly to the root afterwards. The next find from any of them takes one step. The work you did to find the answer also tidies the tree for next time.
+
+<Stepper title="Path compression on a chain" frames={[
+  { say: "A chain: 4 points to 3, 3 to 2, 2 to 1, 1 to 0. Finding 4 walks four steps.", cells: { values: [0, 0, 1, 2, 3], hot: [4], marks: { 4: "start", 0: "root" } } },
+  { say: "find(4) walks 4, 3, 2, 1, 0 and learns the root is 0.", cells: { values: [0, 0, 1, 2, 3], hot: [4, 3, 2, 1, 0], marks: { 0: "root" } } },
+  { say: "Now repoint everything it passed straight at the root: 4, 3 and 2 all get parent 0.", cells: { values: [0, 0, 0, 0, 0], hot: [2, 3, 4], marks: { 0: "root" } } },
+  { say: "The chain is flat. The next find on any of them takes one step.", cells: { values: [0, 0, 0, 0, 0], hot: [4], marks: { 0: "root" } } },
+]} />
+
+**What the two tricks buy.** Together they make each operation cost O(α(n)), where α is the inverse Ackermann function. It grows so slowly that it is at most 4 for any number of items that could ever fit in a computer. For practical purposes it is a constant.
+
+<Race title="Steps for 2,000 finds after joining 2,000 items one after another" runners={[{ label: "No tricks", value: 1999000, note: "walks a long chain every time" }, { label: "Union by size and compression", value: 1999, note: "about one step each" }]} hot={1} unit="parent hops" caption="Counted by running the code below. The tricks turn a quadratic pile of work into a straight line." />
+
+**Counting groups.** Keep a counter, start it at n, and subtract one every time a union really merges two different groups. At any moment it holds the number of groups.
+
+**What it cannot do.** Union-find only merges. It does not support splitting a group apart, and it cannot list a group's members quickly. If you need to remove connections, you need a different tool.
+
+<Table title="Union-find operations" columns={["Operation", "Cost", "Notes"]} rows={[["find(x)", "about O(1)", "Follow parents, compress the path"], ["union(a, b)", "about O(1)", "Two finds and one link"], ["connected(a, b)", "about O(1)", "Compare two finds"], ["Count groups", "O(1)", "Keep a counter"], ["Split a group", "Not supported", "Needs another structure"], ["List a group's members", "O(n)", "Scan everything"]]} hot={[0, 1]} caption="'About O(1)' means O(α(n)), which is at most 4 in practice." />
+
+**Counting islands.** On a grid of land and water, each patch of connected land is an island. Treat each land square as an item, and union it with the land square to its right and below. Afterwards, the number of different roots among land squares is the number of islands.
+
+<Grid title="Land (1) and water (0): how many islands?" rows={[[1, 1, 0, 0, 0], [1, 1, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 0, 1, 1]]} hot={[[0, 0], [0, 1], [1, 0], [1, 1]]} caption="Three islands: the 2 by 2 block (lit), the single square in the middle, and the pair at the bottom right. Diagonals do not join islands here." />
+
+**Kruskal's cheapest network.** Suppose you must connect five towns with cables at least cost. Sort the possible cables from cheapest to dearest. Take each cable if it joins two towns that are not yet connected, and skip it if they are already connected, since it would only form a loop. Union-find answers "already connected?" in a step.
+
+<Graph title="Towns and cable costs" nodes={[{ id: "A", x: 60, y: 60 }, { id: "B", x: 230, y: 60 }, { id: "C", x: 60, y: 200 }, { id: "D", x: 230, y: 200 }, { id: "E", x: 420, y: 130 }]} edges={[{ from: "A", to: "B", label: 4 }, { from: "A", to: "C", label: 1 }, { from: "C", to: "B", label: 2 }, { from: "B", to: "D", label: 1 }, { from: "C", to: "D", label: 7 }, { from: "D", to: "E", label: 3 }]} hot={["A", "B", "C", "D", "E"]} hotEdges={[1, 3, 2, 5]} caption="The lit cables are the cheapest way to connect everything: A to C (1), B to D (1), C to B (2) and D to E (3), costing 7 in all. A to B (4) was skipped, since A and B were already connected by then." />
+
+<Table title="Kruskal's method on that map" columns={["Cable", "Cost", "Already connected?", "Decision"]} rows={[["A–C", 1, "No", "Take it"], ["B–D", 1, "No", "Take it"], ["C–B", 2, "No: C's group has A and C, B's has B and D", "Take it, merging the groups"], ["D–E", 3, "No", "Take it"], ["A–B", 4, "Yes: both are in the big group", "Skip"], ["C–D", 7, "Yes", "Skip"]]} hot={[4, 5]} caption="Total cost: 1 + 1 + 2 + 3 = 7. Four cables join five towns, which is the minimum." />
+
+**Finding a loop.** Add edges one at a time. If an edge joins two items that are already in the same group, you have found a cycle.
+
+**Merging by shared details.** Another everyday use is merging records: if two accounts share an email, they belong to the same person. Union the accounts that share an email, and the final groups are the people.
+
+## Common misconceptions
+**"Union-find stores the members of each group."** It stores only parents. The group is implicit: everyone who reaches the same root.
+
+**"After a union, only the two items change."** Only one root's parent changes. Everyone else in that tree is untouched, and they all follow the new link.
+
+**"Union-find can undo a merge."** Not in the basic version. It is built for groups that only grow.
+
+**"The tricks are optional polish."** Without them, a bad sequence can make finds take n steps. With them, the cost is almost nothing.
+
+## Try it yourself
+About 35 minutes with Python 3. It is entirely safe.
+
+1. Save this as `union_find.py`:
+
+```python
+class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.size = [1] * n
+        self.groups = n
+        self.hops = 0
+
+    def find(self, x):
+        root = x
+        while self.parent[root] != root:
+            root = self.parent[root]
+            self.hops += 1
+        while self.parent[x] != root:                      # path compression
+            self.parent[x], x = root, self.parent[x]
+        return root
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return False
+        if self.size[ra] < self.size[rb]:                  # union by size
+            ra, rb = rb, ra
+        self.parent[rb] = ra
+        self.size[ra] += self.size[rb]
+        self.groups -= 1
+        return True
+
+uf = UnionFind(8)
+print(uf.parent)
+for a, b in [(0, 1), (2, 3), (1, 3), (4, 5), (6, 7), (5, 7)]:
+    uf.union(a, b)
+    print("union", a, b, "->", uf.parent, "groups:", uf.groups)
+print("3 and 0 together:", uf.find(3) == uf.find(0), " 4 and 0 together:", uf.find(4) == uf.find(0))
+
+# Without the tricks, and with them: 2,000 items joined in a line
+class Naive:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.hops = 0
+    def find(self, x):
+        while self.parent[x] != x:
+            x = self.parent[x]
+            self.hops += 1
+        return x
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra != rb:
+            self.parent[ra] = rb
+
+n = 2000
+naive, fast = Naive(n), UnionFind(n)
+for i in range(n - 1):
+    naive.union(i, i + 1)
+    fast.union(i, i + 1)
+naive.hops = fast.hops = 0
+for i in range(n):
+    naive.find(i)
+    fast.find(i)
+print("hops for", n, "finds, no tricks:", naive.hops, " with tricks:", fast.hops)
+
+# Counting islands
+grid = ["11000", "11000", "00100", "00011"]
+rows, cols = len(grid), len(grid[0])
+land = UnionFind(rows * cols)
+for r in range(rows):
+    for c in range(cols):
+        if grid[r][c] == "1":
+            for dr, dc in ((1, 0), (0, 1)):
+                rr, cc = r + dr, c + dc
+                if rr < rows and cc < cols and grid[rr][cc] == "1":
+                    land.union(r * cols + c, rr * cols + cc)
+islands = {land.find(r * cols + c) for r in range(rows) for c in range(cols) if grid[r][c] == "1"}
+print("islands:", len(islands))
+
+# Kruskal's cheapest network
+cables = [(4, "A", "B"), (1, "A", "C"), (2, "C", "B"), (1, "B", "D"), (7, "C", "D"), (3, "D", "E")]
+town = {name: i for i, name in enumerate("ABCDE")}
+net = UnionFind(5)
+chosen, total = [], 0
+for cost, a, b in sorted(cables):
+    if net.union(town[a], town[b]):
+        chosen.append((a, b, cost))
+        total += cost
+print("cables:", chosen, "total:", total)
+
+# Finding a loop
+loop_check = UnionFind(5)
+for a, b in [(0, 1), (1, 2), (2, 3), (1, 3), (3, 4)]:
+    if not loop_check.union(a, b):
+        print("loop closed by edge", (a, b))
+        break
+
+# Merging accounts that share an email
+people = {"ana": ["a@x", "b@x"], "bo": ["b@x", "c@x"], "cy": ["d@x"]}
+merge = UnionFind(len(people))
+owner = {}
+for i, emails in enumerate(people.values()):
+    for email in emails:
+        if email in owner:
+            merge.union(i, owner[email])
+        else:
+            owner[email] = i
+print("distinct people:", merge.groups)
+```
+
+2. Run `python union_find.py`. You should see `[0, 1, 2, 3, 4, 5, 6, 7]`, then six lines ending with `union 5 7 -> [0, 0, 0, 2, 4, 4, 4, 6] groups: 2`, then `3 and 0 together: True  4 and 0 together: False`, then `hops for 2000 finds, no tricks: 1999000  with tricks: 1999`, then `islands: 3`, then `cables: [('A', 'C', 1), ('B', 'D', 1), ('C', 'B', 2), ('D', 'E', 3)] total: 7`, then `loop closed by edge (1, 3)`, and `distinct people: 2`.
+3. Remove the path compression loop (the second `while` in `find`) and rerun. Count the hops again: on this line of items they are still 1999, since union by size alone keeps the tree flat.
+4. Predict, then check: remove union by size instead, keeping compression. Rerun the 2,000-item test. Compression alone fixes the repeated finds, but a single first find on a long chain can still be slow.
+5. Add a method `group_size(x)` that returns how many items are in x's group, using the size array.
+6. Challenge: solve "number of provinces" from a matrix of which cities are directly linked, and compare with a breadth-first search.
+
+## Going further
+(General background, not from our sources.) The inverse Ackermann bound was proved by Tarjan in the 1970s, and is known to be the best possible for this problem. Union-find with rollback keeps a history so merges can be undone in reverse order, which suits offline graph problems. Weighted union-find stores a number along each link, so it can answer questions like "how far apart are these two items?". Image segmentation and percolation models use it to merge pixels or cells. To go further, look up "Kruskal's algorithm", "disjoint set rollback" and "percolation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does find(x) return?", options: ["The size of x's group", "The root of the tree x is in, which names its group", "The parent of x only", "A list of the group's members"], answer: 1, why: "Follow parents until an item that is its own parent: that root is the group's name." },
+  { q: "What does union(a, b) do when a and b already share a root?", options: ["Nothing, they were already together", "Raises an error", "Splits them", "Merges them again"], answer: 0, why: "Same root means same group, so there is nothing to merge." },
+  { q: "What does union by size do?", options: ["Deletes small groups", "Counts the items", "Sorts the groups", "Hangs the smaller tree under the larger, keeping trees short"], answer: 3, why: "A tree grows taller only when merged with an equal one, so heights stay near log n." },
+  { q: "What does path compression do?", options: ["Merges all groups", "Shortens the item names", "Repoints items on the path to the root so later finds are quicker", "Removes roots"], answer: 2, why: "Every item passed on the way to the root gets pointed at it directly." },
+  { q: "Which job is union-find good at?", options: ["Splitting a group in two", "Telling whether two items are connected while groups keep merging", "Sorting items", "Finding the largest item"], answer: 1, why: "It only merges, and answers connectedness in nearly constant time." },
+  { q: "In Kruskal's method, how does union-find help?", options: ["It tells instantly whether an edge would join two already-connected towns", "It computes costs", "It draws the map", "It sorts the edges"], answer: 0, why: "An edge between two items with the same root would only close a loop, so it is skipped." },
+]} />

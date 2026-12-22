@@ -1,0 +1,178 @@
+## In one minute
+Getting dressed has an order. You cannot put your shoes on before your socks, or your jacket on before your shirt. But there is plenty of freedom: you can put on your watch whenever you like. Some things must come before others, and the rest can go in any order. A <em>topological sort</em> takes a list of "this must come before that" rules and lines everything up in a single order that obeys every rule. It is how a build tool decides which files to compile first, how a course planner orders subjects, how a spreadsheet decides which cell to calculate first, and how a package manager decides what to install first. It only makes sense when the rules are consistent. If A must come before B, B before C and C before A, nothing can go first, and no valid order exists. That situation is called a <em>cycle</em>, and noticing it is part of the job.
+
+<Graph title="Course prerequisites: an arrow means 'must come before'" directed nodes={[{"id": "Intro", "x": 60, "y": 130}, {"id": "Data", "x": 190, "y": 55}, {"id": "Logic", "x": 190, "y": 205}, {"id": "DB", "x": 330, "y": 45}, {"id": "Algo", "x": 330, "y": 150}, {"id": "AI", "x": 450, "y": 100}]} edges={[{"from": "Intro", "to": "Data"}, {"from": "Intro", "to": "Logic"}, {"from": "Logic", "to": "Algo"}, {"from": "Data", "to": "Algo"}, {"from": "Data", "to": "DB"}, {"from": "Algo", "to": "AI"}, {"from": "DB", "to": "AI"}]} hot={["Intro"]} caption="Intro comes first. Data and Logic both need Intro. Algo needs both Data and Logic. DB needs Data. AI needs Algo and DB. We want a schedule where every course follows all its prerequisites." />
+
+## Why you should care
+- **Dependencies are everywhere.** Builds, installs, spreadsheets, course plans, recipes, project tasks and database migrations.
+- **It tells you when the plan is impossible.** A circular dependency is a bug you want to find early, and a topological sort finds it.
+- **It reveals what can happen at the same time.** Tasks with nothing between them can run in parallel.
+
+## How it works
+**The setting.** The rules form a <em>directed graph</em>: each item is a node, and each "A before B" is an arrow from A to B. A valid order places every arrow's tail before its head. The graph must have no cycles, which is why it is called a DAG, a directed acyclic graph.
+
+<Table title="The words" columns={["Word", "Meaning", "In the course picture"]} rows={[["Directed edge", "An arrow from A to B: A must come first", "Intro to Data"], ["Prerequisite", "Something that must come before", "Intro is a prerequisite of Data"], ["In-degree", "How many arrows point into a node (unfinished prerequisites)", "Algo has 2 (from Data and Logic)"], ["Source", "A node with in-degree 0: nothing must come before it", "Intro"], ["DAG", "A directed graph with no cycles", "The whole course map"], ["Topological order", "A line-up where every arrow points forward", "Intro, Data, Logic, DB, Algo, AI"]]} hot={[2, 3]} caption="The in-degree is the key number: a node can go next exactly when its in-degree has dropped to zero." />
+
+**Method one: peel off the ready ones (Kahn's method).** Count the in-degree of every node. Any node with in-degree 0 is ready: put it in a queue. Take one from the queue and write it in the output. Then pretend it is done: for each arrow leaving it, reduce the in-degree of the node it points to by one. If a node's in-degree reaches 0, it is now ready, so queue it. Repeat until the queue is empty.
+
+<Stepper title="Scheduling courses, one ready course at a time" frames={[
+  { say: "Each course shows how many prerequisites are still waiting ('needs 2' means two unfinished prerequisites). Only Intro has none, so it is ready. A queue holds the ready courses: Intro.", graph: { nodes: [{"id": "Intro", "x": 60, "y": 130}, {"id": "Data", "x": 190, "y": 55}, {"id": "Logic", "x": 190, "y": 205}, {"id": "DB", "x": 330, "y": 45}, {"id": "Algo", "x": 330, "y": 150}, {"id": "AI", "x": 450, "y": 100}], edges: [{"from": "Intro", "to": "Data"}, {"from": "Intro", "to": "Logic"}, {"from": "Logic", "to": "Algo"}, {"from": "Data", "to": "Algo"}, {"from": "Data", "to": "DB"}, {"from": "Algo", "to": "AI"}, {"from": "DB", "to": "AI"}], directed: true, hot: ["Intro"], hotEdges: [], dim: [], marks: {"Intro": "ready", "Data": "needs 1", "Logic": "needs 1", "DB": "needs 1", "Algo": "needs 2", "AI": "needs 2"} } },
+  { say: "Take Intro: schedule it first. Its outgoing arrows now count as done: Data and Logic each lose one prerequisite, and both drop to zero. Queue: Data, Logic.", graph: { nodes: [{"id": "Intro", "x": 60, "y": 130}, {"id": "Data", "x": 190, "y": 55}, {"id": "Logic", "x": 190, "y": 205}, {"id": "DB", "x": 330, "y": 45}, {"id": "Algo", "x": 330, "y": 150}, {"id": "AI", "x": 450, "y": 100}], edges: [{"from": "Intro", "to": "Data"}, {"from": "Intro", "to": "Logic"}, {"from": "Logic", "to": "Algo"}, {"from": "Data", "to": "Algo"}, {"from": "Data", "to": "DB"}, {"from": "Algo", "to": "AI"}, {"from": "DB", "to": "AI"}], directed: true, hot: ["Intro"], hotEdges: [0, 1], dim: [], marks: {"Data": "ready", "Logic": "ready", "DB": "needs 1", "Algo": "needs 2", "AI": "needs 2"} } },
+  { say: "Take Data: schedule it second. Algo drops from 2 to 1, and DB from 1 to 0. DB joins the queue. Queue: Logic, DB.", graph: { nodes: [{"id": "Intro", "x": 60, "y": 130}, {"id": "Data", "x": 190, "y": 55}, {"id": "Logic", "x": 190, "y": 205}, {"id": "DB", "x": 330, "y": 45}, {"id": "Algo", "x": 330, "y": 150}, {"id": "AI", "x": 450, "y": 100}], edges: [{"from": "Intro", "to": "Data"}, {"from": "Intro", "to": "Logic"}, {"from": "Logic", "to": "Algo"}, {"from": "Data", "to": "Algo"}, {"from": "Data", "to": "DB"}, {"from": "Algo", "to": "AI"}, {"from": "DB", "to": "AI"}], directed: true, hot: ["Data"], hotEdges: [3, 4], dim: ["Intro"], marks: {"Logic": "ready", "DB": "ready", "Algo": "needs 1", "AI": "needs 2"} } },
+  { say: "Take Logic: schedule it third. Algo drops from 1 to 0 and joins the queue. Queue: DB, Algo.", graph: { nodes: [{"id": "Intro", "x": 60, "y": 130}, {"id": "Data", "x": 190, "y": 55}, {"id": "Logic", "x": 190, "y": 205}, {"id": "DB", "x": 330, "y": 45}, {"id": "Algo", "x": 330, "y": 150}, {"id": "AI", "x": 450, "y": 100}], edges: [{"from": "Intro", "to": "Data"}, {"from": "Intro", "to": "Logic"}, {"from": "Logic", "to": "Algo"}, {"from": "Data", "to": "Algo"}, {"from": "Data", "to": "DB"}, {"from": "Algo", "to": "AI"}, {"from": "DB", "to": "AI"}], directed: true, hot: ["Logic"], hotEdges: [2], dim: ["Intro", "Data"], marks: {"DB": "ready", "Algo": "ready", "AI": "needs 2"} } },
+  { say: "Take DB: schedule it fourth. AI drops from 2 to 1. Queue: Algo.", graph: { nodes: [{"id": "Intro", "x": 60, "y": 130}, {"id": "Data", "x": 190, "y": 55}, {"id": "Logic", "x": 190, "y": 205}, {"id": "DB", "x": 330, "y": 45}, {"id": "Algo", "x": 330, "y": 150}, {"id": "AI", "x": 450, "y": 100}], edges: [{"from": "Intro", "to": "Data"}, {"from": "Intro", "to": "Logic"}, {"from": "Logic", "to": "Algo"}, {"from": "Data", "to": "Algo"}, {"from": "Data", "to": "DB"}, {"from": "Algo", "to": "AI"}, {"from": "DB", "to": "AI"}], directed: true, hot: ["DB"], hotEdges: [6], dim: ["Intro", "Data", "Logic"], marks: {"Algo": "ready", "AI": "needs 1"} } },
+  { say: "Take Algo: schedule it fifth. AI drops from 1 to 0 and joins the queue. Queue: AI.", graph: { nodes: [{"id": "Intro", "x": 60, "y": 130}, {"id": "Data", "x": 190, "y": 55}, {"id": "Logic", "x": 190, "y": 205}, {"id": "DB", "x": 330, "y": 45}, {"id": "Algo", "x": 330, "y": 150}, {"id": "AI", "x": 450, "y": 100}], edges: [{"from": "Intro", "to": "Data"}, {"from": "Intro", "to": "Logic"}, {"from": "Logic", "to": "Algo"}, {"from": "Data", "to": "Algo"}, {"from": "Data", "to": "DB"}, {"from": "Algo", "to": "AI"}, {"from": "DB", "to": "AI"}], directed: true, hot: ["Algo"], hotEdges: [5], dim: ["Intro", "Data", "Logic", "DB"], marks: {"AI": "ready"} } },
+  { say: "Take AI: schedule it last. Every course is scheduled: Intro, Data, Logic, DB, Algo, AI. Each course comes after all of its prerequisites.", graph: { nodes: [{"id": "Intro", "x": 60, "y": 130}, {"id": "Data", "x": 190, "y": 55}, {"id": "Logic", "x": 190, "y": 205}, {"id": "DB", "x": 330, "y": 45}, {"id": "Algo", "x": 330, "y": 150}, {"id": "AI", "x": 450, "y": 100}], edges: [{"from": "Intro", "to": "Data"}, {"from": "Intro", "to": "Logic"}, {"from": "Logic", "to": "Algo"}, {"from": "Data", "to": "Algo"}, {"from": "Data", "to": "DB"}, {"from": "Algo", "to": "AI"}, {"from": "DB", "to": "AI"}], directed: true, hot: ["AI"], hotEdges: [], dim: ["Intro", "Data", "Logic", "DB", "Algo"], marks: {} } },
+]} />
+
+**What if the output is short?** If you finish with fewer nodes in the output than in the graph, some nodes never became ready. They are stuck behind a cycle.
+
+<Graph title="A cycle: no valid order exists" directed nodes={[{"id": "A", "x": 120, "y": 60}, {"id": "B", "x": 300, "y": 60}, {"id": "C", "x": 300, "y": 200}, {"id": "D", "x": 60, "y": 200}]} edges={[{"from": "A", "to": "B"}, {"from": "B", "to": "C"}, {"from": "C", "to": "A"}, {"from": "D", "to": "A"}]} hot={["A","B","C"]} hotEdges={[0,1,2]} walk={["A","B","C","A"]} caption="A must come before B, B before C, and C before A. Round and round. D is fine, but A, B and C can never all be first." />
+
+<Table title="Kahn's method on a cycle" columns={["Node", "In-degree at the start", "Becomes ready?"]} rows={[["A", "2 (from C and D)", "No: C never finishes"], ["B", "1 (from A)", "No"], ["C", "1 (from B)", "No"], ["D", "0", "Yes: scheduled, then A drops to 1, not 0"]]} hot={[3]} caption="Only D comes out. The output has 1 node out of 4, so the method reports a cycle. The code below prints None." />
+
+**Method two: depth-first search.** Walk the graph depth-first. When a node has no unvisited arrows leaving it, finish it, and add it to the front of a list. The list, read from the front, is a valid order. The reasoning: a node is finished only after everything it points to is finished, so the node lands before them in the list.
+
+<Table title="Depth-first topological sort on the course map" columns={["Event", "Action", "Finished list (front first)"]} rows={[["Visit Intro, then Data, then Algo, then AI", "AI has nothing after it: finish AI", "AI"], ["Back at Algo", "Everything after Algo is done: finish Algo", "Algo, AI"], ["Back at Data, then DB", "DB's only arrow goes to AI, finished: finish DB", "DB, Algo, AI"], ["Back at Data", "Done: finish Data", "Data, DB, Algo, AI"], ["Back at Intro, then Logic", "Logic's arrow goes to Algo, finished: finish Logic", "Logic, Data, DB, Algo, AI"], ["Back at Intro", "Done: finish Intro", "Intro, Logic, Data, DB, Algo, AI"]]} hot={[5]} caption="The result is a different order from Kahn's, and also valid. Many valid orders usually exist. The code below starts its walks in alphabetical order, and ends with the same list." />
+
+**More than one right answer.** Whenever two nodes are not linked, either can come first. For the course map there are exactly 5 valid orders in all.
+
+<Table title="Two valid orders of the same courses" columns={["Kahn's method", "Depth-first method"]} rows={[["Intro", "Intro"], ["Data", "Logic"], ["Logic", "Data"], ["DB", "DB"], ["Algo", "Algo"], ["AI", "AI"]]} hot={[1, 2]} caption="They differ only in whether Data or Logic comes second. Both obey every rule. Counted by trying all 720 orderings of 6 courses." />
+
+**What can happen at the same time?** Kahn's method has a handy variant. Instead of taking one ready node at a time, take all the ready nodes together as a layer. Everything in a layer can happen in parallel, and the layers give the shortest possible schedule.
+
+<Table title="Courses in layers (semesters)" columns={["Layer", "Courses", "Why together"]} rows={[[1, "Intro", "No prerequisites"], [2, "Data, Logic", "Both need only Intro"], [3, "Algo, DB", "Algo needs Data and Logic. DB needs Data"], [4, "AI", "Needs Algo and DB"]]} hot={[1, 2]} caption="Four semesters, not six, because two pairs of courses can run side by side. The number of layers is the length of the longest chain of prerequisites." />
+
+<Race title="Time to finish all courses, one per semester or in layers" runners={[{ label: "One course at a time", value: 6, note: "6 semesters" }, { label: "In layers", value: 4, note: "4 semesters" }]} hot={[1]} unit="semesters" caption="The longest chain, Intro, Data, Algo, AI, has 4 courses, so no plan can finish sooner than 4 semesters." />
+
+**The same idea, a build.** A build tool has tasks, with dependencies: tests need compiled code and checked style, packaging needs compiled code, and deployment needs both tests and packaging.
+
+<Table title="A build, in layers" columns={["Layer", "Tasks", "Can run at once"]} rows={[[1, "compile, lint", "Yes"], [2, "package, test", "Yes (test waits for both compile and lint)"], [3, "deploy", "Alone"]]} hot={[1]} caption="Real build tools do exactly this: they run each layer's tasks on different processor cores." />
+
+**Cost.** Both methods visit each node and each arrow once, so they cost about O(n + m): the number of nodes plus the number of arrows.
+
+<Table title="Comparing the two methods" columns={["", "Kahn's method", "Depth-first method"]} rows={[["Idea", "Peel off nodes with no waiting prerequisites", "Finish a node after everything it leads to"], ["Time", "O(n + m)", "O(n + m)"], ["Detects a cycle by", "Output is shorter than the graph", "Meeting a node still on the current path"], ["Gives layers easily", "Yes", "Not directly"], ["Uses", "A queue and in-degree counts", "Recursion or a stack"]]} hot={[2]} caption="General background, not from our sources." />
+
+**Where you meet it.**
+
+<Table title="Dependencies in the wild" columns={["System", "Items", "An arrow means"]} rows={[["Build tools (make, bazel, npm scripts)", "Files and tasks", "Must be built before"], ["Package managers", "Libraries", "Must be installed before"], ["Spreadsheets", "Cells", "Must be calculated before (a formula uses it)"], ["Course planning", "Subjects", "Is a prerequisite of"], ["Database migrations", "Changes", "Must be applied before"], ["Compilers", "Declarations, modules", "Must be processed before"]]} hot={[2]} caption="General background, not from our sources. A spreadsheet reporting a circular reference is detecting a cycle." />
+
+<Callout kind="tip" title="The cycle message you have seen">When a spreadsheet says "circular reference", a package manager says "circular dependency", or a build says "cycle detected", it has just failed to topologically sort your rules. The fix is always to break one of the arrows.</Callout>
+
+## Common misconceptions
+**"There is one correct order."** Usually there are many. The method gives one of them, and which depends on how ties are broken.
+
+**"It works on any graph."** Only on graphs with no cycles. With a cycle, there is no valid order.
+
+**"It sorts the items by value."** It orders by dependency, not by size or name. It is quite a different kind of sorting.
+
+**"Undirected edges can be sorted too."** The arrows must have a direction, since 'before' is one-way.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `topo.py`:
+
+```python
+import itertools
+from collections import deque
+
+courses = {
+    "Intro": ["Data", "Logic"],
+    "Logic": ["Algo"],
+    "Data": ["Algo", "DB"],
+    "Algo": ["AI"],
+    "DB": ["AI"],
+    "AI": [],
+}
+
+def in_degrees(graph):
+    degree = {node: 0 for node in graph}
+    for node in graph:
+        for later in graph[node]:
+            degree[later] += 1
+    return degree
+
+def kahn(graph):
+    degree = in_degrees(graph)
+    ready = deque(sorted(n for n in graph if degree[n] == 0))
+    order = []
+    while ready:
+        node = ready.popleft()
+        order.append(node)
+        for later in graph[node]:
+            degree[later] -= 1
+            if degree[later] == 0:
+                ready.append(later)
+    return order if len(order) == len(graph) else None      # None means there is a cycle
+
+print(in_degrees(courses))
+print(kahn(courses))
+
+def dfs_order(graph):
+    seen, finished = set(), []
+    def visit(node):
+        seen.add(node)
+        for later in graph[node]:
+            if later not in seen:
+                visit(later)
+        finished.append(node)
+    for node in sorted(graph):
+        if node not in seen:
+            visit(node)
+    return finished[::-1]
+
+order = dfs_order(courses)
+position = {name: i for i, name in enumerate(order)}
+print(order, all(position[a] < position[b] for a in courses for b in courses[a]))
+
+cycle = {"A": ["B"], "B": ["C"], "C": ["A"], "D": ["A"]}
+print("with a cycle:", kahn(cycle))
+
+# Count every valid order by brute force
+valid = 0
+for attempt in itertools.permutations(courses):
+    place = {name: i for i, name in enumerate(attempt)}
+    if all(place[a] < place[b] for a in courses for b in courses[a]):
+        valid += 1
+print("valid orders:", valid)
+
+def layers(graph):
+    degree = in_degrees(graph)
+    layer = sorted(n for n in graph if degree[n] == 0)
+    result = []
+    while layer:
+        result.append(layer)
+        following = []
+        for node in layer:
+            for later in graph[node]:
+                degree[later] -= 1
+                if degree[later] == 0:
+                    following.append(later)
+        layer = sorted(following)
+    return result
+
+print(layers(courses))
+
+build = {"compile": ["test", "package"], "test": ["deploy"], "package": ["deploy"], "lint": ["test"], "deploy": []}
+print(kahn(build), layers(build))
+```
+
+2. Run `python topo.py`. You should see `{'Intro': 0, 'Logic': 1, 'Data': 1, 'Algo': 2, 'DB': 1, 'AI': 2}`, then `['Intro', 'Data', 'Logic', 'DB', 'Algo', 'AI']`, then `['Intro', 'Logic', 'Data', 'DB', 'Algo', 'AI'] True`, then `with a cycle: None`, then `valid orders: 5`, then `[['Intro'], ['Data', 'Logic'], ['Algo', 'DB'], ['AI']]`, and last `['compile', 'lint', 'package', 'test', 'deploy'] [['compile', 'lint'], ['package', 'test'], ['deploy']]`.
+3. Add an arrow from `"AI"` back to `"Intro"` in `courses` and rerun `kahn`. It returns `None`, because the cycle Intro, Data, Algo, AI, Intro has no starting point.
+4. Predict, then check: how many valid orders does a graph of three unconnected nodes have? All 3 × 2 × 1 = 6 orders. Try it with `{"x": [], "y": [], "z": []}` in the brute-force counter.
+5. Make `kahn` return the cycle's nodes, by returning the nodes whose in-degree never reached zero.
+6. Challenge: given a list of words in an alien dictionary's sorted order, work out the order of the letters: each pair of neighbouring words gives one arrow, between the first letters where they differ.
+
+## Going further
+(General background, not from our sources.) Strongly connected components group the nodes of a directed graph that can all reach each other, which turns any graph into a DAG of groups, found in linear time by Tarjan's or Kosaraju's method. The critical path method uses the longest chain in a project's DAG to find which tasks decide the finishing date. Longest and shortest paths in a DAG can be found in linear time by working through the topological order. Incremental builds only redo the tasks downstream of a change. To go further, look up "strongly connected components", "critical path method" and "incremental build".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a topological order guarantee?", options: ["Items are sorted by name", "Every item comes after all the items that must come before it", "The shortest path", "No duplicates"], answer: 1, why: "Each arrow points forward in the order, so every prerequisite precedes the thing that needs it." },
+  { q: "In Kahn's method, which nodes are ready to be scheduled?", options: ["Those with in-degree 0: no unfinished prerequisites", "Those with in-degree 1", "Those at the end", "Those with the most arrows"], answer: 0, why: "A node with nothing left to wait for can go next." },
+  { q: "What does it mean if Kahn's method outputs fewer nodes than the graph has?", options: ["The graph is connected", "Some nodes are duplicates", "The graph is empty", "There is a cycle, so some nodes never become ready"], answer: 3, why: "Nodes on or behind a cycle always have an unfinished prerequisite." },
+  { q: "Why can a graph with a cycle not be topologically sorted?", options: ["It has no root", "It has too many edges", "A must precede B must precede C must precede A, which is impossible", "It is undirected"], answer: 2, why: "Every node in a cycle needs another in the cycle first, so none can be first." },
+  { q: "How do you get the 'layers' that can run in parallel?", options: ["Sort by name", "Take all the ready nodes at once, then reduce in-degrees and repeat", "Run DFS twice", "Count the arrows"], answer: 1, why: "Each round's ready nodes do not depend on each other, so they can run at the same time." },
+  { q: "What is the time cost of a topological sort on n nodes and m arrows?", options: ["O(n + m)", "O(n squared)", "O(m squared)", "O(n)"], answer: 0, why: "Each node and each arrow is handled once." },
+]} />

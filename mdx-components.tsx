@@ -2,7 +2,7 @@ import type { MDXComponents } from "mdx/types";
 import { Quiz } from "@/components/learn/quiz";
 import { Cpu, Gpu, Machine, NetworkPath, Ram, Ssd, Terminal } from "@/components/learn/hardware";
 import { GridWalk, HashTable, LinkedList, Ring, Tree, Tube } from "@/components/learn/structures";
-import { Flame, LineChart, Race, Seesaw } from "@/components/learn/charts";
+import { Flame, Intervals, LineChart, Race, Seesaw } from "@/components/learn/charts";
 import { Clock, Venn } from "@/components/learn/maths";
 import { Dice, Distribution, Dominoes, Graph, Grid, Hanoi, Pascal } from "@/components/learn/graphs";
 import { Memory } from "@/components/learn/memory";
@@ -57,6 +57,7 @@ const components: MDXComponents = {
   Race,
   Flame,
   Seesaw,
+  Intervals,
   LinkedList,
   GridWalk,
   Tube,

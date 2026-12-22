@@ -1,0 +1,189 @@
+## In one minute
+Think about finding a book in a huge library. Each trip to the stacks is slow: you walk, you wait, you carry back an armful. So you would not fetch one book per trip. You would grab a whole shelf and scan it at your desk, where looking is fast. Computers face the same problem with storage. Reading from a disk or a solid state drive happens in chunks called <em>pages</em>, often a few thousand bytes at a time, and each trip is thousands of times slower than working with what is already in memory. A binary tree, with one value per node, wastes each trip: you fetch a page and use one key from it. A <em>B-tree</em> fills each node with many keys, enough to fill a page, so each trip lets you rule out most of the data. The tree becomes very short and wide, and finding anything takes just a few trips. B-trees are the index behind almost every database and file system.
+
+<Tree title="A small B-tree: many keys per node" root={{ v: "10 20", kids: [{ v: "5 6 7" }, { v: "12 17" }, { v: "30" }] }} hot={["10 20", "12 17"]} walk={["10 20", "12 17"]} marks={{ "10 20": "root", "12 17": "leaf" }} caption="Each node holds several sorted keys, and has one more child than keys. To find 17: at the root, 17 sits between 10 and 20, so take the middle child, where it is. Two nodes read." />
+
+## Why you should care
+- **Storage is the slow part.** When data lives on disk, the number of pages you read matters far more than the number of comparisons.
+- **It is everywhere.** Database indexes, file systems and many key-value stores are built on B-trees or close cousins.
+- **It shows how hardware shapes design.** The same ordered-tree idea, reshaped for the machine.
+
+## How it works
+**The cost that matters.** Searching a binary tree on disk reads one node per level, and a balanced tree with a million keys has about 20 levels. That is 20 slow reads. A B-tree with hundreds of keys per node needs about 3. The comparisons inside a node are cheap, since the node is already in memory.
+
+<Race title="Pages read to find one key among 200,000" runners={[{ label: "Balanced binary tree", value: 18, note: "about log₂ of 200,000" }, { label: "B-tree, up to 99 keys per node", value: 3, note: "measured by running the code below" }]} hot={1} unit="reads" caption="Each read is a slow trip to storage. The B-tree makes three instead of eighteen." />
+
+**The rules.** A B-tree has a size setting called its <em>minimum degree</em>, written t. We use t = 2 to keep the pictures small.
+
+<Table title="The rules of a B-tree with minimum degree t" columns={["Rule", "In words", "With t = 2"]} rows={[["Sorted keys in a node", "Each node holds its keys in order", "Always"], ["Node size", "Between t − 1 and 2t − 1 keys (the root may have fewer)", "1 to 3 keys"], ["Children", "A node with k keys has k + 1 children", "2 to 4 children"], ["Ordering", "Keys in a child sit between the two keys beside it in the parent", "Like a search tree, but wider"], ["Depth", "Every leaf is at exactly the same depth", "Always level"]]} hot={[4]} caption="The last rule is the key: the tree is perfectly balanced, and stays so by construction, not by rotation." />
+
+**Searching.** In each node, find the gap your key fits in, then follow the matching child. Because the keys in a node are sorted, a short scan, or a binary search, picks the child.
+
+<Stepper title="Find 17" frames={[
+  { say: "Start at the root, holding 10 and 20. We want 17.", tree: { root: { v: "10 20", kids: [{ v: "5 6 7" }, { v: "12 17" }, { v: "30" }] }, hot: ["10 20"] } },
+  { say: "17 is bigger than 10 and smaller than 20, so it belongs in the middle child. The other two children are ruled out entirely.", tree: { root: { v: "10 20", kids: [{ v: "5 6 7" }, { v: "12 17" }, { v: "30" }] }, hot: ["10 20", "12 17"], dim: ["5 6 7", "30"] } },
+  { say: "Scan the leaf, 12 and 17. Found, after reading just two nodes.", tree: { root: { v: "10 20", kids: [{ v: "5 6 7" }, { v: "12 17" }, { v: "30" }] }, hot: ["12 17"], dim: ["5 6 7", "30"], marks: { "12 17": "found" } } },
+]} />
+
+**Inserting: grow by splitting.** New keys go into a leaf. If the leaf is already full, there is no room, so we <em>split</em> it: the middle key moves up into the parent, and the node breaks into two halves on either side. The tree grows taller only when the root itself splits, and then every leaf goes one level deeper together. That is why all the leaves stay at the same depth. (To keep it simple, the version here splits any full node on the way down, before it needs the room.)
+
+<Stepper title="Insert 10, 20, 5, 6, 12, 30, 7, 17" frames={[
+  { say: "Insert 10, 20 and 5. They all fit in one node, which is also the root. The node is now full: three keys, the most t = 2 allows.", tree: { root: { v: "5 10 20" }, hot: ["5 10 20"] } },
+  { say: "Insert 6. The root is full, so split it: the middle key, 10, moves up to become a new root. The left and right halves become its two children. Then 6 goes into the left one. The tree is now one level taller.", tree: { root: { v: "10", kids: [{ v: "5 6" }, { v: "20" }] }, hot: ["10"] } },
+  { say: "Insert 12 and 30. Both are bigger than 10, so they go into the right leaf, which now holds 12, 20 and 30: full.", tree: { root: { v: "10", kids: [{ v: "5 6" }, { v: "12 20 30" }] }, hot: ["12 20 30"] } },
+  { say: "Insert 7. It belongs in the left leaf, which has room.", tree: { root: { v: "10", kids: [{ v: "5 6 7" }, { v: "12 20 30" }] }, hot: ["5 6 7"] } },
+  { say: "Insert 17. It belongs in the right leaf, which is full. Split it: the middle key, 20, moves up into the root, and the leaf breaks in two. 17 joins the left half. The root now has two keys and three children.", tree: { root: { v: "10 20", kids: [{ v: "5 6 7" }, { v: "12 17" }, { v: "30" }] }, hot: ["10 20", "12 17"] } },
+]} />
+
+**Why wide beats tall.** A split spreads the load evenly, so nodes stay at least half full. That means no wasted pages, and a guaranteed height.
+
+<Table title="How many keys a B-tree can hold" columns={["Keys per node (at most)", "Levels", "Keys in total, about"]} rows={[["3", 3, "up to 63"], ["99", 3, "up to about 1 million"], ["99", 4, "up to about 100 million"], ["500", 3, "up to over 100 million"]]} hot={[1]} caption="Orders of magnitude. With wide nodes, three or four levels hold more data than most databases ever see." />
+
+**Deleting.** Delete a key from a leaf if it has spare keys. If removing it would leave the node too empty, borrow a key from a sibling, or merge two siblings together, which pulls a key down from the parent. Merges can ripple upward, and if the root loses its last key, the tree gets one level shorter. It is the exact reverse of a split.
+
+<Compare left={{ title: "Insert, when a node is full", points: ["Split into two nodes", "Middle key moves up", "May cascade to the root", "Root split makes the tree taller"] }} right={{ title: "Delete, when a node is too empty", points: ["Borrow from a sibling if it has spare keys", "Otherwise merge with a sibling", "May cascade to the root", "Root merge makes the tree shorter"] }} caption="Each operation touches one path from the root to a leaf, plus the repairs along it." />
+
+**Cost.** Everything follows one path, whose length is the height. The height is at most log base t of n, where each step multiplies the reach by about t.
+
+<Table title="B-tree operations" columns={["Operation", "Pages read", "Comparisons"]} rows={[["Search", "O(log n), with a very small constant", "O(log n) in total"], ["Insert", "O(log n)", "O(log n)"], ["Delete", "O(log n)", "O(log n)"], ["Range query (all keys between a and b)", "Find a, then walk along the leaves", "O(log n + k) for k results"]]} hot={[3]} caption="Range queries are where B-trees beat hash tables, which cannot do them at all." />
+
+**B+ trees.** Most databases use a variant: only the leaves hold the data records, and the inner nodes hold just signposts. The leaves are also linked in a chain, so a range scan walks along the bottom without climbing back up.
+
+<Compare left={{ title: "B-tree", points: ["Keys and data in every node", "A search may stop at the top", "Range scan climbs and descends", "Slightly less room for keys per page"] }} right={{ title: "B+ tree", points: ["Data only in the leaves", "Inner nodes only guide", "Leaves linked in a chain", "More signposts per page, so even shorter"] }} caption="General background, not from our sources. The B+ tree is the usual database choice." />
+
+<Callout kind="tip" title="Why this matters when you write SQL">When you add an index to a database column, you are asking it to keep a B-tree of that column. Searches and sorted reads get fast. In return, every insert and update must also update that tree, which is why too many indexes slow writes.</Callout>
+
+## Common misconceptions
+**"A B-tree is a binary tree."** The B does not stand for binary. A B-tree node has many children, not two.
+
+**"B-trees are only for disks."** They are best when each access is expensive, which also happens in memory because of caches. Some in-memory ordered maps use them too.
+
+**"More keys per node is always better."** Up to the page size, yes. Beyond it, one node takes several reads, and the advantage fades.
+
+**"A B-tree gets lopsided like a plain tree."** It cannot. Every leaf is at the same depth by construction.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `btree.py`:
+
+```python
+import math
+import random
+
+class Node:
+    def __init__(self, leaf=True):
+        self.keys = []
+        self.kids = []
+        self.leaf = leaf
+
+class BTree:
+    def __init__(self, t=2):
+        self.t = t                      # minimum degree
+        self.root = Node()
+        self.splits = 0
+
+    def search(self, key, node=None, reads=1):
+        node = node or self.root
+        i = 0
+        while i < len(node.keys) and key > node.keys[i]:
+            i += 1
+        if i < len(node.keys) and node.keys[i] == key:
+            return True, reads
+        if node.leaf:
+            return False, reads
+        return self.search(key, node.kids[i], reads + 1)
+
+    def _split_child(self, parent, i):
+        t = self.t
+        full = parent.kids[i]
+        right = Node(full.leaf)
+        self.splits += 1
+        middle = full.keys[t - 1]
+        right.keys = full.keys[t:]
+        full.keys = full.keys[:t - 1]
+        if not full.leaf:
+            right.kids = full.kids[t:]
+            full.kids = full.kids[:t]
+        parent.kids.insert(i + 1, right)
+        parent.keys.insert(i, middle)
+
+    def insert(self, key):
+        root = self.root
+        if len(root.keys) == 2 * self.t - 1:
+            new_root = Node(leaf=False)
+            new_root.kids = [root]
+            self.root = new_root
+            self._split_child(new_root, 0)
+            self._insert(new_root, key)
+        else:
+            self._insert(root, key)
+
+    def _insert(self, node, key):
+        if node.leaf:
+            node.keys.append(key)
+            node.keys.sort()
+            return
+        i = len(node.keys) - 1
+        while i >= 0 and key < node.keys[i]:
+            i -= 1
+        i += 1
+        if len(node.kids[i].keys) == 2 * self.t - 1:
+            self._split_child(node, i)
+            if key > node.keys[i]:
+                i += 1
+        self._insert(node.kids[i], key)
+
+    def levels(self):
+        out, row = [], [self.root]
+        while row:
+            out.append(" | ".join(str(n.keys) for n in row))
+            row = [c for n in row for c in n.kids]
+        return out
+
+    def height(self):
+        h, node = 0, self.root
+        while not node.leaf:
+            node = node.kids[0]
+            h += 1
+        return h
+
+tree = BTree(t=2)
+for key in (10, 20, 5, 6, 12, 30, 7, 17):
+    tree.insert(key)
+    print("insert", key, "->", tree.levels())
+print("search 17:", tree.search(17), "search 99:", tree.search(99))
+
+# 1,000 keys with tiny nodes, then 200,000 with wide ones
+small = BTree(t=2)
+for key in range(1, 1001):
+    small.insert(key)
+print("t=2, 1000 keys: height", small.height(), "splits", small.splits)
+
+wide = BTree(t=50)
+keys = list(range(200000))
+random.shuffle(keys)
+for key in keys:
+    wide.insert(key)
+print("t=50, 200000 keys: height", wide.height(), "search:", wide.search(123456))
+print("a balanced binary tree would need about", math.ceil(math.log2(200000)), "levels")
+```
+
+2. Run `python btree.py`. You should see eight `insert` lines, ending with `insert 17 -> ['[10, 20]', '[5, 6, 7] | [12, 17] | [30]']`. The fourth line, `insert 6`, shows the first split: `['[10]', '[5, 6] | [20]']`. Then `search 17: (True, 2) search 99: (False, 2)`: each search reads the root and one leaf. Then `t=2, 1000 keys: height 8 splits 983`, then `t=50, 200000 keys: height 2 search: (True, 3)`, then `a balanced binary tree would need about 18 levels`.
+3. Compare the heights. The tiny nodes (t = 2) are barely better than a binary tree, with nine levels for 1,000 keys. Wide nodes (t = 50) give three. Try t = 5, 10 and 25 on 200,000 keys and print each height.
+4. Predict, then check: if you insert 1 to 7 in order into a t = 2 tree, how many splits happen? Count by running it.
+5. Add a method `in_range(low, high)` that returns every key between the two limits, skipping subtrees that cannot hold any.
+6. Challenge: add deletion for the easy case, a key in a leaf with spare keys, and then borrow and merge.
+
+## Going further
+(General background, not from our sources.) B-trees were invented in the early 1970s, when disks were slow and memory tiny, and are still the default index. Write-heavy stores often use log-structured merge trees instead, which batch writes to avoid random disk updates. Cache-oblivious and cache-aware trees use the same idea for the gaps between CPU caches and memory. Copy-on-write B-trees keep old versions for snapshots, as used in some file systems. To go further, look up "B+ tree", "LSM tree" and "database index".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Why does a B-tree put many keys in each node?", options: ["To use less memory in total", "To save on comparisons", "Each node fills one disk page, so each slow read rules out much more of the data", "To avoid sorting"], answer: 2, why: "Reads from storage are the slow part, so a wide node means far fewer reads." },
+  { q: "What happens when you insert into a full node?", options: ["The node splits, and its middle key moves up to the parent", "The tree is rebuilt", "The key is dropped", "The insert fails"], answer: 0, why: "A split makes room by dividing the node, and the middle key becomes a signpost in the parent." },
+  { q: "How do all B-tree leaves end up at the same depth?", options: ["By sorting", "By chance", "By rotations", "The tree only grows taller when the root splits, which pushes every leaf down together"], answer: 3, why: "Growth happens at the top, never at one side, so the leaves stay level." },
+  { q: "A node with 4 keys has how many children (if it is not a leaf)?", options: ["4", "5", "8", "3"], answer: 1, why: "There is always one more child than keys, one for each gap." },
+  { q: "Why do databases favour B+ trees for range queries?", options: ["Leaves are linked, so a scan walks along the bottom", "They have no keys", "They use hashing", "They avoid disks"], answer: 0, why: "Find the start of the range, then follow the chain of leaves." },
+  { q: "Why can a B-tree not become lopsided like a plain search tree?", options: ["It rotates", "It is rebuilt each night", "Splits and merges keep every leaf at the same depth", "It stores fewer keys"], answer: 2, why: "Balance is built into how it grows and shrinks." },
+]} />

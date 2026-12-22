@@ -1,0 +1,213 @@
+## In one minute
+Two people start at opposite ends of a long corridor, checking doors, and walk towards each other until they meet. They cover the whole corridor in half the time, and neither ever needs to turn back. That is the <em>two pointers</em> technique. A <em>pointer</em> here is nothing fancy: it is just a position in your data, such as an index. Instead of using two nested loops to compare every pair, which does about n × n steps, you keep two positions and move them according to a simple rule. Each position only ever moves one way, so the total is about n steps. It works best when the data is sorted or has some other order that tells you which pointer to move. There are two main shapes: pointers that start at the two ends and close in, and pointers that start together and run at different speeds.
+
+<Cells title="Two pointers closing in on a sorted list: find a pair that adds to 13" values={[1, 3, 4, 6, 8, 11, 15]} hot={[0, 6]} marks={{ 0: "left", 6: "right" }} caption="Left starts at the smallest, right at the largest. The sum is 1 + 15 = 16, which is too big, so the right pointer steps in. Each step discards one number for good." />
+
+## Why you should care
+- **It turns quadratic into linear.** A double loop over a million items is about a trillion steps. Two pointers needs about a million.
+- **It uses almost no extra memory.** Just two numbers, where other approaches build tables.
+- **It appears in lots of interview and real problems.** Pairs that add up, reversing, palindromes, merging, removing duplicates and detecting loops.
+
+## How it works
+**Shape one: from both ends.** Put one pointer at the start and one at the end of a sorted list. Look at the pair they point to. Based on the result, move exactly one pointer inwards. Stop when they meet.
+
+**The classic: a pair that adds to a target.** In a sorted list, find two numbers that add up to 13. The brute-force way tries every pair. Two pointers uses one fact: the list is sorted, so moving the left pointer right makes the sum bigger, and moving the right pointer left makes it smaller.
+
+<Stepper title="Pair that adds to 13 in 1, 3, 4, 6, 8, 11, 15" frames={[
+  { say: "Left at 1, right at 15. The sum is 16, which is bigger than 13. We need a smaller sum, and the only way is to move the right pointer in (to a smaller number).", cells: { values: [1, 3, 4, 6, 8, 11, 15], hot: [0, 6], marks: { 0: "left", 6: "right" } } },
+  { say: "Right is now at 11. The sum is 1 + 11 = 12, smaller than 13. We need a bigger sum, so move the left pointer in (to a bigger number). The old 15 is gone for good: even paired with the smallest number, it was too big.", cells: { values: [1, 3, 4, 6, 8, 11, 15], hot: [0, 5], dim: [6], marks: { 0: "left", 5: "right" } } },
+  { say: "Left is now at 3. The sum is 3 + 11 = 14, too big. Move right in.", cells: { values: [1, 3, 4, 6, 8, 11, 15], hot: [1, 5], dim: [0, 6], marks: { 1: "left", 5: "right" } } },
+  { say: "Right is now at 8. The sum is 3 + 8 = 11, too small. Move left in.", cells: { values: [1, 3, 4, 6, 8, 11, 15], hot: [1, 4], dim: [0, 5, 6], marks: { 1: "left", 4: "right" } } },
+  { say: "Left is now at 4. The sum is 4 + 8 = 12, still too small. Move left in.", cells: { values: [1, 3, 4, 6, 8, 11, 15], hot: [2, 4], dim: [0, 1, 5, 6], marks: { 2: "left", 4: "right" } } },
+  { say: "Left is now at 6. The sum is 6 + 8 = 14, too big. Move right in.", cells: { values: [1, 3, 4, 6, 8, 11, 15], hot: [3, 4], dim: [0, 1, 2, 5, 6], marks: { 3: "left", 4: "right" } } },
+  { say: "Right is now at 6 as well, so the pointers have met without finding a pair: nothing adds to 13 here. Seven numbers, at most six moves, no trying every pair.", cells: { values: [1, 3, 4, 6, 8, 11, 15], hot: [3], dim: [0, 1, 2, 4, 5, 6], marks: { 3: "met" } } },
+]} />
+
+**Why throwing numbers away is safe.** When the sum is too big, the right number is too big for every remaining left partner, since the left pointer is already at the smallest one left. So nothing is lost by dropping it. The same argument works for the left side. Each step permanently discards a number, so the loop makes at most n − 1 moves.
+
+<Table title="The rule for the closing-in shape" columns={["Sum compared with target", "Move", "Why"]} rows={[["Equal", "Done, or move both if you want every pair", "Found one"], ["Too big", "Right pointer in (to smaller)", "The right number is too large for every remaining partner"], ["Too small", "Left pointer in (to bigger)", "The left number is too small for every remaining partner"]]} hot={[1, 2]} caption="This only works because the list is sorted." />
+
+<Race title="Pair checks for a sorted list of 1,000,000 numbers" runners={[{ label: "Every pair (nested loops)", value: 500000000000, note: "about n squared over 2" }, { label: "Two pointers", value: 1000000, note: "at most n moves" }]} hot={[1]} unit="checks" caption="General background, not from our sources: numbers rounded. Two pointers is about half a million times less work here." />
+
+**Another use: is it a palindrome?** A palindrome reads the same backwards, such as "racecar". Put one pointer at each end. If the letters differ, it is not. If they match, move both inwards. Stop when they meet.
+
+<Stepper title="Is 'racecar' a palindrome?" frames={[
+  { say: "Left at r, right at r. They match. Move both inwards.", cells: { values: ["r", "a", "c", "e", "c", "a", "r"], hot: [0, 6], marks: { 0: "left", 6: "right" } } },
+  { say: "a and a match. Move both inwards.", cells: { values: ["r", "a", "c", "e", "c", "a", "r"], hot: [1, 5], dim: [0, 6], marks: { 1: "left", 5: "right" } } },
+  { say: "c and c match. Move in again.", cells: { values: ["r", "a", "c", "e", "c", "a", "r"], hot: [2, 4], dim: [0, 1, 5, 6], marks: { 2: "left", 4: "right" } } },
+  { say: "Both pointers are at e, the middle. Everything matched, so yes, it is a palindrome. Half the letters were checked: 3 comparisons for 7 letters.", cells: { values: ["r", "a", "c", "e", "c", "a", "r"], hot: [3], dim: [0, 1, 2, 4, 5, 6], marks: { 3: "met" } } },
+]} />
+
+**More from the same shape.** Reversing a list in place swaps the two ends and closes in. The "container with most water" problem has two walls at the ends of a row of bars, and you move the shorter wall inwards. Sorting colours, in the Dutch flag problem, uses pointers that partition into three zones.
+
+**Shape two: both pointers going the same way.** This time the pointers start together at the left. One, the <em>reader</em>, scans every item. The other, the <em>writer</em>, marks where the next kept item goes. This is how to modify a list in place without making a copy.
+
+**Removing duplicates in place.** In a sorted list, remove repeated values and keep the first of each. The reader looks at every item. If it is different from the last kept item, the writer stores it and moves on.
+
+<Stepper title="Remove duplicates from 1, 1, 2, 2, 2, 3" frames={[
+  { say: "The reader scans, and the writer marks the end of the finished part. The first item, 1, is always kept. Writer is at position 1, ready for the next kept value. Reader starts at position 1.", cells: { values: [1, 1, 2, 2, 2, 3], hot: [0], marks: { 1: "reader, writer" } } },
+  { say: "Reader sees 1, the same as the last kept (1). Skip it: the reader moves on, the writer stays.", cells: { values: [1, 1, 2, 2, 2, 3], hot: [0, 1], marks: { 2: "reader", 1: "writer" } } },
+  { say: "Reader sees 2, a new value. Copy it to the writer's spot, then move the writer on.", cells: { values: [1, 2, 2, 2, 2, 3], hot: [0, 1], marks: { 2: "writer" } } },
+  { say: "The reader sees two more 2s: both are repeats, skipped. The writer waits at position 2.", cells: { values: [1, 2, 2, 2, 2, 3], hot: [0, 1], marks: { 2: "writer", 5: "reader" } } },
+  { say: "Reader sees 3, new. Copy it to position 2. The writer ends at 3.", cells: { values: [1, 2, 3, 2, 2, 3], hot: [0, 1, 2], marks: { 3: "writer" } } },
+  { say: "The first three positions hold the answer, 1, 2, 3. The writer's position, 3, is the new length. Nothing was copied to a new list.", cells: { values: [1, 2, 3, 2, 2, 3], hot: [0, 1, 2], dim: [3, 4, 5], marks: { 3: "length 3" } } },
+]} />
+
+**Merging two sorted lists.** Keep one pointer in each list. Look at the two items pointed to, take the smaller into the output, and advance only that pointer. This is the heart of merge sort.
+
+<Stepper title="Merge 1, 4, 7 and 2, 3, 9" frames={[
+  { say: "Pointers at 1 (first list) and 2 (second list). The smaller is 1. Output: 1. Advance the first pointer.", cells: { values: [1, 4, 7, "|", 2, 3, 9], hot: [0, 4], marks: { 0: "a", 4: "b" } } },
+  { say: "Now 4 against 2. Take 2. Output: 1, 2. Advance the second pointer.", cells: { values: [1, 4, 7, "|", 2, 3, 9], hot: [1, 4], dim: [0], marks: { 1: "a", 4: "b" } } },
+  { say: "4 against 3. Take 3. Output: 1, 2, 3.", cells: { values: [1, 4, 7, "|", 2, 3, 9], hot: [1, 5], dim: [0, 4], marks: { 1: "a", 5: "b" } } },
+  { say: "4 against 9. Take 4. Then 7 against 9: take 7. Output: 1, 2, 3, 4, 7.", cells: { values: [1, 4, 7, "|", 2, 3, 9], hot: [2, 6], dim: [0, 1, 4, 5], marks: { 2: "a", 6: "b" } } },
+  { say: "The first list is used up, so the rest of the second list, 9, goes on the end. Output: 1, 2, 3, 4, 7, 9. Each item was handled once: n steps in all.", cells: { values: [1, 2, 3, 4, 7, 9], hot: [0, 1, 2, 3, 4, 5] } },
+]} />
+
+**Shape three: fast and slow.** Two pointers that move at different speeds. In a linked list, a slow pointer moves one step at a time and a fast one moves two. The fast one reaches the end when the slow one is at the middle. And if the list has a loop, the fast pointer eventually laps the slow one and they meet. You saw this in the linked lists lesson.
+
+<Compare left={{ title: "Opposite ends", points: ["Start at both ends, close in", "Needs sorted data or symmetry", "Pairs, palindromes, reversing", "Stops when they meet"] }} right={{ title: "Same direction", points: ["Reader and writer, or fast and slow", "Works on unsorted data too", "In-place edits, merging, loops, middles", "Stops when the reader reaches the end"] }} caption="The shape depends on the problem. Ask: what do the two positions mean?" />
+
+**When to reach for it.** Look for these signs.
+
+<Table title="Clues that two pointers will work" columns={["The problem says", "Shape", "Idea"]} rows={[["Find a pair with a given sum in sorted data", "Opposite ends", "Too big: move right in. Too small: move left in"], ["Is it a palindrome, or reverse in place", "Opposite ends", "Compare or swap the two ends, move in"], ["Remove or move items in place", "Reader and writer", "Writer marks the next free spot"], ["Merge two sorted lists", "One pointer in each", "Take the smaller, advance it"], ["Middle of a linked list, or a cycle", "Fast and slow", "One moves twice as fast"], ["Longest stretch meeting a condition", "Window: see the sliding window lesson", "Both move right, the window grows and shrinks"]]} hot={[0, 2]} caption="General background, not from our sources." />
+
+**Three numbers that add up to zero.** A next step up: sort the list, then fix one number and run the opposite-ends search on the rest for a pair that cancels it. That is a loop over n numbers, each doing a pass of at most n: about n × n, far better than the n × n × n of trying every triple.
+
+<Table title="Cost of three-sum" columns={["Approach", "Cost", "For 1,000 numbers"]} rows={[["Try every triple", "n × n × n", "about 1,000,000,000 checks"], ["Sort, then fix one and use two pointers", "n × n", "about 1,000,000 steps"]]} hot={[1]} caption="Rounded orders of magnitude. The sort costs only n log n, which is negligible next to n × n." />
+
+## Common misconceptions
+**"Two pointers needs two loops."** It is one loop, where each pass moves one or both pointers.
+
+**"It works on any list."** The opposite-ends pair search needs sorted data. The reader and writer shape works on anything, but the duplicate-removal version assumes duplicates are next to each other.
+
+**"Pointers have to be memory addresses."** Here they are just positions, such as indexes.
+
+**"Moving the wrong pointer is harmless."** In the pair search, moving the wrong one can skip the right pair and give a wrong answer.
+
+## Try it yourself
+About 35 minutes with Python 3. It is entirely safe.
+
+1. Save this as `pointers.py`:
+
+```python
+def pair_with_sum(items, target):
+    left, right = 0, len(items) - 1
+    moves = 0
+    while left < right:
+        total = items[left] + items[right]
+        if total == target:
+            return (items[left], items[right]), moves
+        if total > target:
+            right -= 1
+        else:
+            left += 1
+        moves += 1
+    return None, moves
+
+numbers = [1, 3, 4, 6, 8, 11, 15]
+print(pair_with_sum(numbers, 13))
+print(pair_with_sum(numbers, 14))
+print(pair_with_sum(numbers, 19))
+
+def is_palindrome(text):
+    left, right = 0, len(text) - 1
+    while left < right:
+        if text[left] != text[right]:
+            return False
+        left += 1
+        right -= 1
+    return True
+
+print(is_palindrome("racecar"), is_palindrome("racecars"), is_palindrome(""))
+
+def reverse_in_place(items):
+    left, right = 0, len(items) - 1
+    while left < right:
+        items[left], items[right] = items[right], items[left]
+        left += 1
+        right -= 1
+    return items
+
+print(reverse_in_place([1, 2, 3, 4, 5]))
+
+def remove_duplicates(items):
+    if not items:
+        return 0
+    write = 1
+    for read in range(1, len(items)):
+        if items[read] != items[write - 1]:
+            items[write] = items[read]
+            write += 1
+    return write
+
+data = [1, 1, 2, 2, 2, 3]
+length = remove_duplicates(data)
+print(length, data[:length], data)
+
+def merge(a, b):
+    i = j = 0
+    out = []
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            out.append(a[i])
+            i += 1
+        else:
+            out.append(b[j])
+            j += 1
+    return out + a[i:] + b[j:]
+
+print(merge([1, 4, 7], [2, 3, 9]))
+
+def three_sum(items):
+    items = sorted(items)
+    found = []
+    for i in range(len(items) - 2):
+        if i > 0 and items[i] == items[i - 1]:
+            continue
+        left, right = i + 1, len(items) - 1
+        while left < right:
+            total = items[i] + items[left] + items[right]
+            if total == 0:
+                found.append((items[i], items[left], items[right]))
+                left += 1
+                while left < right and items[left] == items[left - 1]:
+                    left += 1
+            elif total < 0:
+                left += 1
+            else:
+                right -= 1
+    return found
+
+print(three_sum([-1, 0, 1, 2, -1, -4]))
+
+def most_water(heights):
+    left, right, best = 0, len(heights) - 1, 0
+    while left < right:
+        best = max(best, min(heights[left], heights[right]) * (right - left))
+        if heights[left] < heights[right]:
+            left += 1
+        else:
+            right -= 1
+    return best
+
+print(most_water([1, 8, 6, 2, 5, 4, 8, 3, 7]))
+```
+
+2. Run `python pointers.py`. You should see `(None, 6)`, then `((3, 11), 2)`, then `((4, 15), 2)`, then `True False True`, then `[5, 4, 3, 2, 1]`, then `3 [1, 2, 3] [1, 2, 3, 2, 2, 3]`, then `[1, 2, 3, 4, 7, 9]`, then `[(-1, -1, 2), (-1, 0, 1)]`, and last `49`.
+3. Compare the lines. Target 13 has no pair, so the pointers walk all the way in (6 moves), exactly as in the stepper. Targets 14 and 19 find a pair after only 2 moves.
+4. Predict, then check: what does `pair_with_sum([1, 3, 4, 6, 8, 11, 15], 7)` return? Count the moves by hand first, then run it: it returns `((1, 6), 3)`.
+5. Change `remove_duplicates` so that each value may appear at most twice.
+6. Challenge: given a list of numbers that is not sorted, find a pair that adds to the target by sorting a copy first and then using two pointers. Compare with the hash table approach from the hash tables lesson, which needs no sorting but uses extra memory.
+
+## Going further
+(General background, not from our sources.) The sliding window technique, in the next lesson, is two pointers moving the same way with a window of data between them. Floyd's cycle detection uses fast and slow pointers to find the start of a loop without extra memory. Partitioning, the core step of quicksort, is a two-pointer sweep. Four-sum and k-sum extend the pattern with more nested loops around the pointer pair. To go further, look up "Floyd's cycle detection", "Dutch national flag problem" and "partition in quicksort".
+
+## Check yourself
+<Quiz questions={[
+  { q: "In a sorted list, the pair at the two ends adds to more than the target. Which pointer moves?", options: ["The left, to a bigger number", "The right, to a smaller number", "Both", "Neither"], answer: 1, why: "The sum is too big, and only a smaller right-hand number can reduce it. The old right number is too big for every remaining partner." },
+  { q: "Why does two pointers beat checking every pair?", options: ["Each step permanently discards a number, so there are only about n steps", "It sorts the data", "It skips the middle", "It uses more memory"], answer: 0, why: "Nested loops try about n times n pairs. Two pointers retire an item at every step." },
+  { q: "What does the writer pointer mean in remove-duplicates?", options: ["The last duplicate", "The list length", "The item being read", "The position where the next kept item will go"], answer: 3, why: "Everything before the writer is the finished answer, and the reader scans ahead." },
+  { q: "How do you merge two sorted lists using pointers?", options: ["Reverse one list", "Sort the combined list", "Compare the two front items, take the smaller, and advance that list's pointer", "Alternate items from each list"], answer: 2, why: "The smaller front item is always the smallest remaining, so the output stays in order." },
+  { q: "Which shape finds the middle of a linked list in one pass?", options: ["Opposite ends", "Reader and writer", "Fast and slow pointers", "A binary search"], answer: 2, why: "When the fast pointer, moving two steps at a time, reaches the end, the slow one is at the middle." },
+  { q: "The opposite-ends pair search needs which property of the data?", options: ["It has no duplicates", "It has an even length", "It holds only positive numbers", "It is sorted"], answer: 3, why: "Sortedness tells you which way a pointer's move changes the sum." },
+]} />

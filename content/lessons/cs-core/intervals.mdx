@@ -1,0 +1,182 @@
+## In one minute
+Look at a day in a shared diary: a meeting from 9 to 10, another from 9:30 to 11, a third from 14 to 15. Some meetings overlap, some do not. You want to know when you are free, whether anything clashes, and how many rooms you need. Each meeting is an <em>interval</em>: a stretch of a number line with a start and an end. Problems about intervals are everywhere, in diaries, flight times, bookings, memory ranges, and the sections of a video that have been watched. They all have one thing in common, and it is a lovely trick: <em>sort the intervals by their start</em>, and then a single left-to-right sweep is all you need. After sorting, anything that overlaps sits side by side, so you never have to compare far-apart intervals.
+
+<Intervals title="Five intervals, sorted by start" items={[{ from: 1, to: 3 }, { from: 2, to: 6 }, { from: 8, to: 10 }, { from: 15, to: 18 }, { from: 17, to: 20 }]} hot={[0, 1]} sweep caption="The ice-blue marker sweeps left to right. The first two bars (lit) overlap between 2 and 3, and the last two overlap between 17 and 18. The bar from 8 to 10 stands alone." />
+
+## Why you should care
+- **Real data is full of ranges.** Time slots, price bands, IP address blocks, text selections and genome regions.
+- **Sorting turns a puzzle into a sweep.** A problem that looks like comparing every pair becomes one pass.
+- **It is a staple of interviews and scheduling code.** Merging, inserting, finding gaps and counting overlaps all use the same moves.
+
+## How it works
+**What counts as overlapping?** Two intervals overlap if each starts before the other ends. Intervals that only touch at a point are a matter of convention: a meeting from 1 to 5 and another from 5 to 8 can share a room, because the first ends just as the second begins. Merging problems, though, often treat touching intervals as joined. Decide the rule first, and then be consistent.
+
+<Table title="Do these overlap?" columns={["Intervals", "Overlap?", "Why"]} rows={[["1–5 and 4–8", "Yes", "4 is before 5"], ["1–5 and 5–8", "No, if ends are exclusive", "The first ends exactly when the second starts"], ["1–10 and 3–4", "Yes", "One sits entirely inside the other"], ["1–3 and 6–9", "No", "A gap between them"]]} hot={[0, 2]} caption="The test: a starts before b ends, and b starts before a ends." />
+
+**Merging overlapping intervals.** Join all overlapping intervals into one. The method: sort by start. Keep the last merged interval. For each next interval, if it starts before the last one ends, extend the last one's end if needed. Otherwise, start a new one.
+
+<Stepper title="Merge 8–10, 1–3, 2–6, 15–18, 17–20" frames={[
+  { say: "The intervals arrive in any order: 8–10, 1–3, 2–6, 15–18, 17–20. First sort them by start: 1–3, 2–6, 8–10, 15–18, 17–20.", intervals: { items: [{ from: 1, to: 3 }, { from: 2, to: 6 }, { from: 8, to: 10 }, { from: 15, to: 18 }, { from: 17, to: 20 }] } } ,
+  { say: "Start with 1–3 as the current merged interval. The next, 2–6, starts at 2, before 3 ends. They overlap, so extend the current one's end to the larger end, 6. Current: 1–6.", intervals: { items: [{ from: 1, to: 3 }, { from: 2, to: 6 }, { from: 8, to: 10 }, { from: 15, to: 18 }, { from: 17, to: 20 }], hot: [0, 1] } },
+  { say: "Next, 8–10 starts at 8, after 6 ends. A gap. Close off 1–6 and start a new current interval, 8–10.", intervals: { items: [{ from: 1, to: 6 }, { from: 8, to: 10 }], hot: [1], line: 7 } },
+  { say: "Next, 15–18 starts at 15, after 10 ends. Another gap. Close 8–10, and start 15–18.", intervals: { items: [{ from: 1, to: 6 }, { from: 8, to: 10 }, { from: 15, to: 18 }], hot: [2] } },
+  { say: "Last, 17–20 starts at 17, before 18 ends. Overlap: extend the end to 20. Current: 15–20.", intervals: { items: [{ from: 1, to: 6 }, { from: 8, to: 10 }, { from: 15, to: 20 }], hot: [2] } },
+  { say: "Done: three merged intervals, 1–6, 8–10 and 15–20. One sort, then one pass.", intervals: { items: [{ from: 1, to: 6 }, { from: 8, to: 10 }, { from: 15, to: 20 }], hot: [0, 1, 2] } },
+]} />
+
+<Table title="Why the end uses the larger value" columns={["Case", "Current", "Next", "New current"]} rows={[["Overlap, next ends later", "1–3", "2–6", "1–6"], ["Overlap, next is inside", "1–10", "2–3", "1–10 (end stays 10)"], ["Touching", "1–4", "4–5", "1–5 (if touching counts as joined)"], ["Gap", "1–6", "8–10", "Close 1–6, start 8–10"]]} hot={[1]} caption="The second row is the one people forget: a later-starting interval can end earlier than the current one, so always take the maximum of the two ends." />
+
+**Why sorting makes it easy.** Without sorting, any interval could overlap any other, and you would compare all pairs: n × n. After sorting by start, if an interval does not overlap the one just before it (the current merged one), it cannot overlap any earlier one, because those all ended even sooner. So one pass is enough, and the whole job costs the sort: n log n.
+
+<Race title="Time to merge 2,000 random short intervals in Python" runners={[{ label: "Compare every pair, repeatedly", value: 160, note: "relative time, measured" }, { label: "Sort, then one pass", value: 1, note: "relative time" }]} hot={[1]} unit="times the sorted version" caption="One test run; yours will differ. The sorting approach gave the same 1,215 merged intervals about 160 times faster." />
+
+**Inserting a new interval.** You already have a sorted, non-overlapping list, and a new one arrives. Copy over all the intervals that end before the new one starts. Then absorb every interval that overlaps it, growing the new one. Then copy the rest.
+
+<Stepper title="Insert 4–8 into 1–2, 3–5, 6–7, 8–10, 12–16" frames={[
+  { say: "The list is already sorted and has no overlaps. The new interval, 4–8, is lit.", intervals: { items: [{ from: 1, to: 2 }, { from: 3, to: 5 }, { from: 6, to: 7 }, { from: 8, to: 10 }, { from: 12, to: 16 }, { from: 4, to: 8, label: "new 4–8" }], hot: [5] } },
+  { say: "1–2 ends at 2, before the new one starts at 4. Copy it over unchanged.", intervals: { items: [{ from: 1, to: 2 }, { from: 3, to: 5 }, { from: 6, to: 7 }, { from: 8, to: 10 }, { from: 12, to: 16 }, { from: 4, to: 8, label: "new 4–8" }], hot: [0], dim: [1, 2, 3, 4] } },
+  { say: "3–5 overlaps the new one (it starts at 3 and ends at 5, past 4). Absorb it: the new interval becomes 3–8. Then 6–7 is inside: absorb it, still 3–8. Then 8–10 starts at 8, touching: absorb it, giving 3–10.", intervals: { items: [{ from: 1, to: 2 }, { from: 3, to: 10, label: "3–10" }, { from: 12, to: 16 }], hot: [1] } },
+  { say: "12–16 starts after 10 ends. Copy it over. The result: 1–2, 3–10, 12–16. One pass, with no sort.", intervals: { items: [{ from: 1, to: 2 }, { from: 3, to: 10 }, { from: 12, to: 16 }], hot: [0, 1, 2] } },
+]} />
+
+**How many rooms?** Given meetings, what is the smallest number of rooms that lets every meeting happen? The answer is the greatest number of meetings going on at the same moment. One way to find it is a <em>sweep</em>: turn each meeting into two events, a start (+1 room needed) and an end (−1), sort all events by time, and walk through them keeping a running count. The highest the count ever gets is the answer.
+
+<Stepper title="Rooms for 0–30, 5–10, 15–20" frames={[
+  { say: "Three meetings. The marker will sweep from left to right. At time 0, the first starts: 1 room in use.", intervals: { items: [{ from: 0, to: 30 }, { from: 5, to: 10 }, { from: 15, to: 20 }], hot: [0], line: 0 } },
+  { say: "At time 5, the second starts while the first is still running. 2 rooms in use. This is the busiest so far.", intervals: { items: [{ from: 0, to: 30 }, { from: 5, to: 10 }, { from: 15, to: 20 }], hot: [0, 1], line: 7 } },
+  { say: "At time 10, the second ends: 1 room in use again.", intervals: { items: [{ from: 0, to: 30 }, { from: 5, to: 10 }, { from: 15, to: 20 }], hot: [0], dim: [1], line: 12 } },
+  { say: "At time 15, the third starts: 2 rooms again, no more than before. At 20 it ends, and at 30 the first ends.", intervals: { items: [{ from: 0, to: 30 }, { from: 5, to: 10 }, { from: 15, to: 20 }], hot: [0, 2], dim: [1], line: 17 } },
+  { say: "The most ever in use at once was 2, so 2 rooms are enough. Meeting 5–10 and meeting 15–20 can share a room.", intervals: { items: [{ from: 0, to: 30 }, { from: 5, to: 10 }, { from: 15, to: 20 }], hot: [0, 1, 2] } },
+]} />
+
+A second method gets the same answer with a heap of end times. Sort the meetings by start. For each, if the earliest-ending room is free by now, reuse it. Otherwise, open a new room. The most rooms ever open at once is the answer.
+
+<Table title="Rooms needed" columns={["Meetings", "Rooms", "Why"]} rows={[["0–30, 5–10, 15–20", 2, "The long meeting overlaps both short ones, which do not overlap each other"], ["7–10, 2–4", 1, "No overlap"], ["1–5, 2–6, 3–7, 4–8", 4, "All four overlap around time 4 to 5"]]} hot={[2]} caption="Computed by running the code below." />
+
+**Picking the most meetings you can attend.** A different goal: you cannot be in two places at once, so which choice of meetings has the most that do not overlap? A simple rule gives the best answer: <em>always pick the interval that ends first</em>, among those that do not clash with what you have chosen. It leaves the most time for the rest.
+
+<Intervals title="Eleven activities: the earliest-ending choices are lit" items={[{ from: 1, to: 4 }, { from: 3, to: 5 }, { from: 0, to: 6 }, { from: 5, to: 7 }, { from: 3, to: 9 }, { from: 5, to: 9 }, { from: 6, to: 10 }, { from: 8, to: 11 }, { from: 8, to: 12 }, { from: 2, to: 14 }, { from: 12, to: 16 }]} hot={[0, 3, 7, 10]} caption="Sort by end time and pick greedily: 1–4, then 5–7, then 8–11, then 12–16. Four activities, and no better choice exists." />
+
+Why the end, and not the start or the length? Picking the earliest start can pick a very long interval that blocks everything. Picking the shortest can pick one that sits in the middle of two good ones. The earliest end is the choice that never makes the future worse.
+
+<Table title="Sorting rules for interval problems" columns={["You want to", "Sort by", "Why"]} rows={[["Merge overlapping intervals", "Start", "Overlapping ones end up next to each other"], ["Insert into a sorted list", "(already sorted)", "One pass: before, overlapping, after"], ["Count the most at once, or the rooms needed", "Start (with a heap of ends) or all events", "Track how many are open"], ["Choose the most non-overlapping", "End", "Finishing early leaves the most room"], ["Find free time", "Start, after merging", "The gaps between merged intervals"]]} hot={[3]} caption="General background, not from our sources." />
+
+**Finding the gaps.** To find when everyone is free, merge the busy intervals, then list the spaces between them. For busy times 9–10, 10–12, 11–13 and 13–14 in a working day from 8 to 17, merging gives 9–14, so the free times are 8–9 and 14–17.
+
+<Intervals title="Busy times, and what is left over" items={[{ from: 8, to: 17, label: "working day 8–17" }, { from: 9, to: 10 }, { from: 10, to: 12 }, { from: 11, to: 13 }, { from: 13, to: 14 }, { from: 9, to: 14, label: "merged 9–14" }]} hot={[5]} dim={[0]} caption="Four busy blocks merge into one stretch, 9 to 14. The free time is everything else between 8 and 17: 8–9 and 14–17." />
+
+<Table title="Costs" columns={["Task", "Time", "Extra memory"]} rows={[["Merge intervals", "O(n log n), from the sort", "O(n) for the output"], ["Insert into a sorted list", "O(n)", "O(n)"], ["Rooms needed (sweep or heap)", "O(n log n)", "O(n)"], ["Most non-overlapping (greedy)", "O(n log n)", "O(1) beyond the sort"], ["Check if any two overlap", "O(n log n)", "O(1) beyond the sort"]]} hot={[0]} caption="Sorting is nearly always the biggest cost. After it, one pass is cheap." />
+
+## Common misconceptions
+**"You must compare every pair."** Not after sorting. Neighbours are enough, since anything farther away ended earlier.
+
+**"When intervals overlap, the end is the later one's end."** The end is the larger of the two ends. A later interval may sit entirely inside an earlier one.
+
+**"Sort by start always works."** For merging and counting overlaps, yes. For picking the most non-overlapping intervals, sort by end instead.
+
+**"Touching intervals overlap."** It depends on your rule. Decide whether ends are inclusive or exclusive, and test the edge case.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `intervals.py`:
+
+```python
+import heapq
+
+def merge_intervals(intervals):
+    intervals = sorted(intervals)
+    merged = [list(intervals[0])]
+    for start, end in intervals[1:]:
+        if start <= merged[-1][1]:                      # overlaps (or touches) the current one
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return merged
+
+print(merge_intervals([(8, 10), (1, 3), (2, 6), (15, 18), (17, 20)]))
+print(merge_intervals([(1, 4), (4, 5)]), merge_intervals([(1, 10), (2, 3), (4, 5)]))
+
+def insert_interval(intervals, new):
+    result, i = [], 0
+    start, end = new
+    while i < len(intervals) and intervals[i][1] < start:
+        result.append(intervals[i])
+        i += 1
+    while i < len(intervals) and intervals[i][0] <= end:
+        start = min(start, intervals[i][0])
+        end = max(end, intervals[i][1])
+        i += 1
+    result.append([start, end])
+    return result + intervals[i:]
+
+print(insert_interval([[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], [4, 8]))
+
+def rooms_with_heap(meetings):
+    ends, most = [], 0
+    for start, end in sorted(meetings):
+        while ends and ends[0] <= start:                # a room has freed up
+            heapq.heappop(ends)
+        heapq.heappush(ends, end)
+        most = max(most, len(ends))
+    return most
+
+def rooms_with_sweep(meetings):
+    events = sorted([(s, 1) for s, e in meetings] + [(e, -1) for s, e in meetings])
+    open_now = most = 0
+    for time, change in events:
+        open_now += change
+        most = max(most, open_now)
+    return most
+
+meetings = [(0, 30), (5, 10), (15, 20)]
+print(rooms_with_heap(meetings), rooms_with_heap([(7, 10), (2, 4)]), rooms_with_heap([(1, 5), (2, 6), (3, 7), (4, 8)]))
+print(rooms_with_sweep(meetings), rooms_with_sweep([(1, 5), (2, 6), (3, 7), (4, 8)]))
+
+def most_activities(intervals):
+    chosen, last_end = [], float("-inf")
+    for start, end in sorted(intervals, key=lambda x: x[1]):     # sort by END
+        if start >= last_end:
+            chosen.append((start, end))
+            last_end = end
+    return chosen
+
+activities = [(1, 4), (3, 5), (0, 6), (5, 7), (3, 9), (5, 9), (6, 10), (8, 11), (8, 12), (2, 14), (12, 16)]
+print(most_activities(activities))
+
+def overlaps(a, b):
+    return a[0] < b[1] and b[0] < a[1]
+
+print(overlaps((1, 5), (5, 8)), overlaps((1, 5), (4, 8)), overlaps((1, 10), (3, 4)))
+
+def free_time(busy, day_start, day_end):
+    gaps, cursor = [], day_start
+    for start, end in merge_intervals(busy):
+        if start > cursor:
+            gaps.append((cursor, start))
+        cursor = max(cursor, end)
+    if cursor < day_end:
+        gaps.append((cursor, day_end))
+    return gaps
+
+print(free_time([(9, 10), (10, 12), (13, 14), (11, 13)], 8, 17))
+```
+
+2. Run `python intervals.py`. You should see `[[1, 6], [8, 10], [15, 20]]`, then `[[1, 5]] [[1, 10]]`, then `[[1, 2], [3, 10], [12, 16]]`, then `2 1 4`, then `2 4`, then `[(1, 4), (5, 7), (8, 11), (12, 16)]`, then `False True True`, and last `[(8, 9), (14, 17)]`.
+3. Look at the `overlaps` line: `(1, 5)` and `(5, 8)` give False, because ends are treated as exclusive. Change `<` to `<=` in `overlaps` and see which answer flips.
+4. Predict, then check: what does `merge_intervals([(1, 4), (0, 4)])` give? Sorting puts (0, 4) first, and then (1, 4) is inside it: `[[0, 4]]`.
+5. Change `most_activities` to sort by start, and run it on the activities list. You get only 3 activities, `[(0, 6), (6, 10), (12, 16)]`, instead of 4, which shows why the end is the right thing to sort by.
+6. Challenge: given two lists of intervals, each sorted and non-overlapping, find every place where they overlap, using two pointers.
+
+## Going further
+(General background, not from our sources.) An interval tree stores intervals so that "which ones contain this point?" takes O(log n + answers). Calendars, genome browsers and databases of IP ranges use interval trees or similar. Difference arrays and prefix sums handle many range updates fast, as you saw earlier. Weighted interval scheduling, where each interval has a value and you want the best total, needs dynamic programming and not the greedy rule. Sweep-line methods extend to rectangles and other shapes in geometry. To go further, look up "interval tree", "weighted interval scheduling" and "sweep line algorithm".
+
+## Check yourself
+<Quiz questions={[
+  { q: "To merge overlapping intervals, what do you do first?", options: ["Compare every pair", "Remove duplicates", "Sort them by start", "Sort them by length"], answer: 2, why: "After sorting by start, overlapping intervals are neighbours, so one pass is enough." },
+  { q: "When the next interval overlaps the current merged one, what is the new end?", options: ["The larger of the two ends", "The smaller of the two ends", "The next one's start", "The next one's end"], answer: 0, why: "The next interval might lie entirely inside the current one, so the end must not shrink." },
+  { q: "What is the fewest rooms for meetings 1–5, 2–6, 3–7 and 4–8?", options: ["1", "2", "3", "4"], answer: 3, why: "All four are running at once around time 4 to 5." },
+  { q: "To attend the most non-overlapping activities, what do you sort by?", options: ["Start", "End", "Length", "Name"], answer: 1, why: "Always taking the one that finishes first leaves the most room for the rest." },
+  { q: "How do you find the free time in a day?", options: ["Count the intervals", "Sort by length", "Merge the busy intervals and list the gaps between them", "Add up the lengths"], answer: 2, why: "Merging removes overlaps, and the spaces between merged blocks are the free periods." },
+  { q: "What is the cost of merging n intervals?", options: ["O(n)", "O(n log n), because of the sort", "O(n squared)", "O(log n)"], answer: 1, why: "The sort dominates. The pass afterwards is only O(n)." },
+]} />

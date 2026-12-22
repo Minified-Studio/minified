@@ -1,0 +1,199 @@
+## In one minute
+Suppose you have to count the votes in a huge election, with millions of ballots. One person counting them all would take forever. Instead, you split the ballots into piles, give each pile to a different team, and let each team split its pile again if it is still too big. When a pile is small enough, someone counts it at once. Then the counts are added together, in stages, back up the chain. Nobody ever handles more than a small pile, and the adding at each stage is quick. That is <em>divide and conquer</em>: break a big problem into smaller copies of itself, solve each piece (by breaking it down further, if need be), and combine the answers. It has three steps in every case. <em>Divide</em> the problem. <em>Conquer</em> the pieces, usually by recursion. <em>Combine</em> the answers. You have already seen it in binary search, which throws away half the data each time, and in fast powers, which halve the exponent. This lesson looks at the plan itself, and at how to measure its cost.
+
+<Tree title="Merge sort splits 8 items down to single items" root={{ v: "8", kids: [{ v: "4a", kids: [{ v: "2a", kids: [{ v: "1a" }, { v: "1b" }] }, { v: "2b", kids: [{ v: "1c" }, { v: "1d" }] }] }, { v: "4b", kids: [{ v: "2c", kids: [{ v: "1e" }, { v: "1f" }] }, { v: "2d", kids: [{ v: "1g" }, { v: "1h" }] }] }] }} hot={["8", "4a", "2a", "1a"]} walk={["8", "4a", "2a", "1a"]} caption="Each circle is a pile, with its size (the letters only tell piles of the same size apart). The dot follows one path down. At the bottom every pile has just one item, which is already sorted. Then the answers merge back up." />
+
+## Why you should care
+- **It is a major source of fast algorithms.** Merge sort, quicksort, fast multiplication, the fast Fourier transform and many geometry algorithms all use it.
+- **It fits many processors.** The pieces are independent, so different workers can solve them at the same time.
+- **It has a clean way to measure cost.** A short picture, the recursion tree, tells you how much work a divide-and-conquer method does.
+
+## How it works
+**The three steps.**
+
+<Table title="Divide, conquer, combine" columns={["Step", "What you do", "In merge sort"]} rows={[["Divide", "Split the problem into smaller copies of itself", "Cut the list into two halves"], ["Conquer", "Solve each piece, by the same method, until it is tiny", "Sort each half; a list of 1 is already sorted"], ["Combine", "Join the answers into the answer for the whole", "Merge the two sorted halves into one sorted list"]]} hot={[2]} caption="Most of the cleverness hides in the combine step, or in the divide step." />
+
+**A simple one: the largest item.** To find the biggest of eight numbers, find the biggest in each half, and take the larger of the two. It is no better than a plain scan, but it shows the pattern clearly.
+
+<Stepper title="Biggest of 3, 9, 2, 7, 5, 8, 1, 6" frames={[
+  { say: "Eight numbers. Divide: left half 3, 9, 2, 7 and right half 5, 8, 1, 6.", cells: { values: [3, 9, 2, 7, 5, 8, 1, 6], hot: [0, 1, 2, 3], marks: { 0: "left half", 4: "right half" } } },
+  { say: "Divide each half again, down to pairs, and take the larger of each pair: 9, 7, 8 and 6.", cells: { values: [3, 9, 2, 7, 5, 8, 1, 6], hot: [1, 3, 5, 7], marks: { 1: "9", 3: "7", 5: "8", 7: "6" } } },
+  { say: "Combine up one level: the larger of 9 and 7 is 9, and of 8 and 6 is 8.", cells: { values: [3, 9, 2, 7, 5, 8, 1, 6], hot: [1, 5], marks: { 1: "9", 5: "8" } } },
+  { say: "Combine again: the larger of 9 and 8 is 9. The biggest item is 9.", cells: { values: [3, 9, 2, 7, 5, 8, 1, 6], hot: [1], marks: { 1: "answer: 9" } } },
+]} />
+
+**Merge sort.** The best-known example. Split the list in half, sort each half, then merge the two sorted halves by repeatedly taking the smaller of the two front items, as in the two pointers lesson. The next lesson goes through it in full.
+
+**How much work? The recursion tree.** Look at the picture at the top. Each level of the tree has the same total number of items: 8 at the top, then two piles of 4, then four piles of 2, then eight piles of 1. The merge work at each level is proportional to the items there, so every level does about the same work: n. And there are about log₂ n levels, since halving 8 down to 1 takes 3 steps (and one more level for the single items).
+
+<Table title="Work at each level of merge sort on 8 items" columns={["Level", "Number of piles", "Size of each pile", "Total items to merge"]} rows={[[0, 1, 8, 8], [1, 2, 4, 8], [2, 4, 2, 8], [3, 8, 1, 8]]} hot={[0, 1, 2, 3]} caption="Every level handles 8 items in total. The number of piles doubles while their size halves." />
+
+<Distribution title="Work done at each level, for n = 8" bars={[{ label: "level 0", value: 8 }, { label: "level 1", value: 8 }, { label: "level 2", value: 8 }, { label: "level 3", value: 8 }]} hot={[0, 1, 2, 3]} caption="Equal bars. The total is the height of one bar times the number of levels: n times about log₂ n." />
+
+So merge sort costs about n × log₂ n. For 1,024 items, the table says 11 levels of 1,024 each, about 11,264 steps, against over a million for a method that compares every pair.
+
+**Writing the cost as a recurrence.** Mathematicians write the cost of a divide-and-conquer method as an equation for T(n), the time on n items. For merge sort, T(n) = 2 × T(n ÷ 2) + n: two half-size problems, plus n for the merge. You met this kind of equation in the induction and recurrences lesson.
+
+<Table title="Four common recurrences and their solutions" columns={["Recurrence", "In words", "Cost", "Example"]} rows={[["T(n) = T(n/2) + 1", "One half, a constant amount of extra work", "log n", "Binary search"], ["T(n) = 2T(n/2) + 1", "Two halves, a constant amount of extra work", "n", "Biggest item by halving"], ["T(n) = 2T(n/2) + n", "Two halves, linear extra work", "n log n", "Merge sort"], ["T(n) = T(n/2) + n", "One half, linear extra work", "n", "Quickselect, in the best case"]]} hot={[2]} caption="General background, not from our sources. These are the four that come up over and over." />
+
+**A rule of thumb for the cost.** Compare the work at the top of the tree with the work at the bottom. If the top dominates, the cost is about the top's work. If the bottom dominates, it is about the number of leaves. If every level is equal, as in merge sort, the cost is that work times the number of levels.
+
+<Compare left={{ title: "Work shrinks as you go down", points: ["Top level costs the most", "Total is about the top level's work", "Example: T(n) = T(n/2) + n gives n"] }} right={{ title: "Work is equal at every level", points: ["Each level costs the same", "Total is that cost times log n levels", "Example: merge sort gives n log n"] }} caption="A third case: when the work grows towards the bottom, the many tiny leaves decide the cost." />
+
+**Counting how mixed up a list is.** An <em>inversion</em> is a pair of items that are in the wrong order: a bigger one before a smaller one. The list 2, 4, 1, 3, 5 has three: (2, 1), (4, 1) and (4, 3). Counting them by checking every pair takes n × n steps. A merge sort with one extra line counts them in n log n. When the merge takes an item from the right half, every item still waiting in the left half is bigger than it and came before it, so each is an inversion.
+
+<Stepper title="Counting inversions while merging 2, 4 and 1, 3, 5" frames={[
+  { say: "The left half 2, 4 and the right half 1, 3, 5 are each already sorted, with no inversions inside them. Count so far: 0. Compare the fronts: 2 and 1.", cells: { values: [2, 4, "|", 1, 3, 5], hot: [0, 3], marks: { 0: "left", 3: "right" } } },
+  { say: "1 is smaller, so it comes from the right half. The two items still waiting on the left, 2 and 4, are both bigger than 1 and before it: 2 new inversions. Count: 2.", cells: { values: [2, 4, "|", 1, 3, 5], hot: [3, 0, 1], marks: { 3: "taken", 0: "+1 (2,1)", 1: "+1 (4,1)" } } },
+  { say: "Next, 2 against 3: 2 is smaller, taken from the left. No new inversions.", cells: { values: [2, 4, "|", 1, 3, 5], hot: [0, 4], dim: [3], marks: { 0: "left", 4: "right" } } },
+  { say: "Next, 4 against 3: 3 is smaller, from the right. The one item waiting on the left, 4, is bigger and before it: 1 new inversion. Count: 3.", cells: { values: [2, 4, "|", 1, 3, 5], hot: [4, 1], dim: [0, 3], marks: { 1: "+1 (4,3)" } } },
+  { say: "The rest merge with no more right-before-left jumps. Total inversions: 3, matching the three pairs we found by eye.", cells: { values: [1, 2, 3, 4, 5], hot: [0, 1, 2, 3, 4], marks: { 0: "3 inversions" } } },
+]} />
+
+Inversions measure how far a list is from sorted. A sorted list has 0, and a reversed list of n items has the most: n(n−1)/2. It is also how you compare two people's rankings.
+
+**The best stretch of a list.** The maximum subarray problem: find the stretch of a list with the biggest total. For −2, 1, −3, 4, −1, 2, 1, −5, 4, the best stretch is 4, −1, 2, 1, which totals 6. A divide-and-conquer answer: the best stretch is entirely in the left half, entirely in the right half, or crosses the middle. The first two are recursive calls. The third is found by growing outwards from the middle in both directions, which costs n. So T(n) = 2T(n/2) + n, giving n log n. (A one-pass method, Kadane's, does it in n, but the divide-and-conquer version is the clearer lesson.)
+
+<Cells title="The best stretch is 4, -1, 2, 1" values={[-2, 1, -3, 4, -1, 2, 1, -5, 4]} hot={[3, 4, 5, 6]} marks={{ 3: "start", 6: "end", 4: "total 6" }} caption="The stretch crosses the middle of the list. It could not be found by looking at either half alone." />
+
+**Multiplying huge numbers.** Long multiplication of two n-digit numbers takes about n × n steps. In 1960, Karatsuba noticed that you can split each number into a high and a low half, and do the job with three smaller multiplications, not four. Three half-size multiplications, plus linear work to combine, gives about n to the power 1.58, which beats n × n for very long numbers. Python uses this idea for huge integers.
+
+<Table title="Splitting 1234 × 5678" columns={["Part", "Value", "How"]} rows={[["High and low halves of 1234", "12 and 34", "Split"], ["High and low halves of 5678", "56 and 78", "Split"], ["High times high", "12 × 56 = 672", "Recursive multiply"], ["Low times low", "34 × 78 = 2652", "Recursive multiply"], ["(sum of the halves) times (sum of the halves)", "46 × 134 = 6164", "Recursive multiply"], ["Combine", "672 × 10,000 + (6164 − 672 − 2652) × 100 + 2652 = 7,006,652", "Shifts and additions"]]} hot={[5]} caption="Three multiplications of 2-digit numbers, not four. The saving repeats at every level of the recursion." />
+
+**Finding the middle value without sorting: quickselect.** To find the 500th smallest of 1,001 numbers, pick any number, split the rest into smaller, equal and larger, and see which pile holds the 500th. Throw away the others and repeat. On average the work halves each time, so the total is about n. You see the idea fully in the next lesson, as quicksort's cousin.
+
+**When divide and conquer does not fit.** It works when the pieces are independent. If the pieces overlap, solving them separately repeats work, as in plain recursive Fibonacci. The answer then is to remember answers, which is dynamic programming, later in the course.
+
+<Compare left={{ title: "Divide and conquer fits when", points: ["The pieces do not overlap", "Combining answers is cheap", "The problem halves or splits evenly", "Examples: merge sort, binary search, inversions"] }} right={{ title: "Look elsewhere when", points: ["The pieces share sub-pieces (overlap)", "Combining is as hard as the problem itself", "The split is lopsided", "Examples: Fibonacci, shortest routes, the knapsack puzzle"] }} caption="Overlapping pieces point to dynamic programming." />
+
+**Dividing the work between workers.** Because the pieces are independent, they can be sent to different processors, cores or machines, and only the combine step needs them to meet. This is the model of many large-scale systems, such as map-reduce.
+
+<Table title="Divide and conquer around you" columns={["Where", "How it divides"]} rows={[["Sorting a huge file on many machines", "Each machine sorts a slice; the slices are merged"], ["The fast Fourier transform, behind audio and images", "Splits a signal into even and odd samples"], ["Spatial search, such as maps", "Split the space into regions, like a tree of boxes"], ["Matrix multiplication (Strassen)", "Split into blocks, with fewer block multiplications"], ["Counting votes", "Piles to teams, then totals added in stages"]]} hot={[1]} caption="General background, not from our sources." />
+
+## Common misconceptions
+**"Divide and conquer is the same as recursion."** It uses recursion, but not all recursion divides evenly into independent pieces. Plain Fibonacci recurses without being a good divide-and-conquer.
+
+**"Splitting in half always gives n log n."** Only if the combine step costs about n. Binary search halves and costs log n, and finding the biggest by halving costs n.
+
+**"The combine step does not matter."** It is often where the whole algorithm lives. In merge sort, merging is the work.
+
+**"More splitting is always better."** Splitting all the way to single items has overhead. Real libraries switch to a simple method, such as insertion sort, for small pieces.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `divide.py`:
+
+```python
+import random
+
+def biggest(items, low=0, high=None):
+    high = len(items) - 1 if high is None else high
+    if low == high:
+        return items[low]
+    middle = (low + high) // 2
+    return max(biggest(items, low, middle), biggest(items, middle + 1, high))
+
+print(biggest([3, 9, 2, 7, 5, 8, 1, 6]))
+
+def count_inversions(items):
+    if len(items) <= 1:
+        return items, 0
+    middle = len(items) // 2
+    left, left_count = count_inversions(items[:middle])
+    right, right_count = count_inversions(items[middle:])
+    merged, i, j = [], 0, 0
+    count = left_count + right_count
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            j += 1
+            count += len(left) - i            # everything still waiting on the left is bigger
+    return merged + left[i:] + right[j:], count
+
+print(count_inversions([2, 4, 1, 3, 5]), count_inversions([5, 4, 3, 2, 1])[1], count_inversions([1, 2, 3])[1])
+
+def slow_inversions(items):
+    return sum(1 for i in range(len(items)) for j in range(i + 1, len(items)) if items[i] > items[j])
+
+data = random.sample(range(10000), 2000)
+print("fast and slow agree:", count_inversions(data)[1] == slow_inversions(data))
+
+def best_stretch(items, low, high):
+    if low == high:
+        return items[low]
+    middle = (low + high) // 2
+    best_left, total = float("-inf"), 0
+    for i in range(middle, low - 1, -1):
+        total += items[i]
+        best_left = max(best_left, total)
+    best_right, total = float("-inf"), 0
+    for i in range(middle + 1, high + 1):
+        total += items[i]
+        best_right = max(best_right, total)
+    return max(best_stretch(items, low, middle), best_stretch(items, middle + 1, high), best_left + best_right)
+
+values = [-2, 1, -3, 4, -1, 2, 1, -5, 4]
+print("best stretch total:", best_stretch(values, 0, len(values) - 1))
+
+def karatsuba(x, y):
+    if x < 10 or y < 10:
+        return x * y
+    half = max(len(str(x)), len(str(y))) // 2
+    base = 10 ** half
+    x_high, x_low = divmod(x, base)
+    y_high, y_low = divmod(y, base)
+    high = karatsuba(x_high, y_high)
+    low = karatsuba(x_low, y_low)
+    middle = karatsuba(x_high + x_low, y_high + y_low)
+    return high * base * base + (middle - high - low) * base + low
+
+print(karatsuba(1234, 5678), 1234 * 5678, karatsuba(123456789, 987654321) == 123456789 * 987654321)
+
+def quickselect(items, k):                    # the k-th smallest, counting from 0
+    pivot = random.choice(items)
+    smaller = [x for x in items if x < pivot]
+    equal = [x for x in items if x == pivot]
+    larger = [x for x in items if x > pivot]
+    if k < len(smaller):
+        return quickselect(smaller, k)
+    if k < len(smaller) + len(equal):
+        return pivot
+    return quickselect(larger, k - len(smaller) - len(equal))
+
+sample = random.sample(range(100000), 1001)
+print("median by quickselect matches sorting:", quickselect(sample, 500) == sorted(sample)[500])
+
+# Work per level of merge sort
+size, piles = 1024, 1
+levels = 0
+while True:
+    levels += 1
+    if size == 1:
+        break
+    size //= 2
+    piles *= 2
+print("levels for 1,024 items:", levels, " work per level:", piles * size)
+```
+
+2. Run `python divide.py`. You should see `9`, then `([1, 2, 3, 4, 5], 3) 10 0`, then `fast and slow agree: True`, then `best stretch total: 6`, then `7006652 7006652 True`, then `median by quickselect matches sorting: True`, and last `levels for 1,024 items: 11  work per level: 1024`.
+3. Check the inversion counts by hand: 5, 4, 3, 2, 1 has every pair out of order, so 5 × 4 ÷ 2 = 10.
+4. Predict, then check: how many inversions does `[3, 1, 2]` have? The pairs (3, 1) and (3, 2): 2.
+5. Change `biggest` to return both the biggest and the smallest in one recursive pass. How many comparisons does it use for 8 items? Try to count them.
+6. Challenge: write `count_ones(bits)` that counts the 1s in a list of 0s and 1s by dividing in half, and then say what recurrence its cost follows.
+
+## Going further
+(General background, not from our sources.) The master theorem gives a general formula for recurrences of the form T(n) = a × T(n/b) + f(n). Strassen's algorithm multiplies matrices with seven block multiplications instead of eight, and the best known methods get exponents close to 2.37. The fast Fourier transform divides a signal into even and odd samples, turning an n × n computation into n log n, and enables audio compression, radar and fast multiplication. Closest pair of points, convex hull and many geometry problems have neat divide-and-conquer solutions. To go further, look up "master theorem", "Strassen algorithm" and "fast Fourier transform".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What are the three steps of divide and conquer?", options: ["Sort, search, stop", "Divide, conquer, combine", "Read, write, run", "Loop, test, return"], answer: 1, why: "Split the problem, solve each piece (usually recursively), then merge the answers." },
+  { q: "Why does merge sort cost about n log n?", options: ["Each level of the recursion tree handles all n items, and there are about log n levels", "It sorts one item at a time", "It uses a hash table", "It compares every pair"], answer: 0, why: "Equal work per level times the number of levels gives n times log₂ n." },
+  { q: "Binary search follows T(n) = T(n/2) + 1. What is its cost?", options: ["log n", "n squared", "n", "n log n"], answer: 0, why: "One half is thrown away each step with constant work, so there are about log₂ n steps." },
+  { q: "What is an inversion?", options: ["A swap", "A reversed list", "A pair where a bigger item comes before a smaller one", "A duplicate"], answer: 2, why: "The count of inversions measures how far a list is from sorted." },
+  { q: "When is divide and conquer a poor fit?", options: ["When pieces are independent", "When the pieces overlap, so the same sub-problem is solved repeatedly", "When the data is large", "When using recursion"], answer: 1, why: "Overlap wastes work. Remembering the answers, as in dynamic programming, is the cure." },
+  { q: "How did Karatsuba's trick speed up multiplication?", options: ["It used three half-size multiplications instead of four", "It skipped the small digits", "It used division", "It used a faster computer"], answer: 0, why: "Fewer recursive multiplications at every level add up to a lower overall exponent." },
+]} />

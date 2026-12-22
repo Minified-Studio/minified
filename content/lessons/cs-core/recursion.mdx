@@ -1,0 +1,223 @@
+## In one minute
+You have a nest of Russian dolls and you want to know how many there are. You open the biggest doll and find a smaller nest inside. You do not know that answer yet, but it is the very same question, just on a smaller nest. So you say: "the number of dolls is one, plus however many are in the nest inside." You keep opening until you reach the last, tiniest doll, which holds nothing, and then the answers fall back out: that one is 1, the one around it is 2, and so on up to the biggest. That is <em>recursion</em>: solving a problem by solving a smaller copy of the same problem, and stopping when it is small enough to answer directly. In code, it means a function that calls itself. It looks like magic the first time, but it needs only two parts: a <em>base case</em>, the smallest version that you can answer at once, and a <em>recursive case</em>, which reduces the problem a little and calls the function again.
+
+<Stack title="factorial(4) in the middle of its work" frames={[{ name: "factorial(1)", detail: "base case: returns 1" }, { name: "factorial(2)", detail: "waiting: will compute 2 × factorial(1)" }, { name: "factorial(3)", detail: "waiting: will compute 3 × factorial(2)" }, { name: "factorial(4)", detail: "waiting: will compute 4 × factorial(3)" }]} caption="Each call waits for the smaller call above it. Only the top call is running. The calls stack up like plates, which is why this is called the call stack." />
+
+## Why you should care
+- **It matches how many problems are shaped.** Folders contain folders, trees contain trees, and expressions contain expressions. Recursion follows that shape directly.
+- **It makes hard problems short.** Sorting, searching a tree, trying every arrangement and splitting a problem in half are all a few lines when written recursively.
+- **It is the doorway to later ideas.** Divide and conquer, dynamic programming and backtracking all grow from it.
+
+## How it works
+**Two parts, always.** Every recursive function needs a way to stop, and a way to move towards stopping.
+
+<Table title="The two parts of any recursive function" columns={["Part", "What it does", "For factorial(n), n times n−1 times ... times 1"]} rows={[["Base case", "Answers the smallest problem directly, with no further call", "factorial(1) is 1"], ["Recursive case", "Makes the problem smaller, calls itself, then combines the answer", "factorial(n) is n × factorial(n − 1)"]]} hot={[0]} caption="Without a base case, the calls never stop. Without a smaller problem, they never get there." />
+
+**Following it by hand.** Here is factorial(4), which means 4 × 3 × 2 × 1. Watch the stack grow as the calls go down, and shrink as the answers come back.
+
+<Stepper title="factorial(4), step by step" frames={[
+  { say: "Call factorial(4). It cannot answer yet, because it needs factorial(3). It waits, and makes the call.", stack: [{ name: "factorial(4)", detail: "needs factorial(3)" }] },
+  { say: "factorial(3) needs factorial(2). The stack grows.", stack: [{ name: "factorial(3)", detail: "needs factorial(2)" }, { name: "factorial(4)", detail: "waiting" }] },
+  { say: "factorial(2) needs factorial(1).", stack: [{ name: "factorial(2)", detail: "needs factorial(1)" }, { name: "factorial(3)", detail: "waiting" }, { name: "factorial(4)", detail: "waiting" }] },
+  { say: "factorial(1) is the base case. It answers 1 straight away, with no further call. The way down is over.", stack: [{ name: "factorial(1)", detail: "returns 1" }, { name: "factorial(2)", detail: "waiting" }, { name: "factorial(3)", detail: "waiting" }, { name: "factorial(4)", detail: "waiting" }] },
+  { say: "The answer goes back up. factorial(2) now has what it needs: 2 × 1 = 2. It returns 2 and leaves the stack.", stack: [{ name: "factorial(2)", detail: "2 × 1 = 2, returns 2" }, { name: "factorial(3)", detail: "waiting" }, { name: "factorial(4)", detail: "waiting" }] },
+  { say: "factorial(3) gets 2, computes 3 × 2 = 6, and returns 6.", stack: [{ name: "factorial(3)", detail: "3 × 2 = 6, returns 6" }, { name: "factorial(4)", detail: "waiting" }] },
+  { say: "factorial(4) gets 6, computes 4 × 6 = 24, and returns 24. The stack is empty, and the answer is 24.", stack: [{ name: "factorial(4)", detail: "4 × 6 = 24, returns 24" }] },
+]} />
+
+**The leap of faith.** When you write a recursive function, do not try to trace every call in your head. Instead, ask two things. Is the base case right? And, assuming the call on the smaller problem gives the right answer, is my step to build the full answer right? If both are yes, the function is right. This is the same reasoning as induction, from the induction lesson.
+
+**Recursion is everywhere in data.** A list is its first item plus a smaller list. So the total of a list is the first item plus the total of the rest, and the total of an empty list is 0.
+
+<Table title="Total of the list 3, 1, 4" columns={["Call", "Splits into", "Answer"]} rows={[["total([3, 1, 4])", "3 + total([1, 4])", "3 + 5 = 8"], ["total([1, 4])", "1 + total([4])", "1 + 4 = 5"], ["total([4])", "4 + total([])", "4 + 0 = 4"], ["total([])", "Base case", "0"]]} hot={[3]} caption="Read from the bottom: the empty list gives 0, and each level adds one item on the way back up." />
+
+**A faster way to raise to a power.** To work out 2 to the power 10, multiply 2 by itself 10 times? Smarter: 2¹⁰ is (2⁵) squared, and 2⁵ is 2 × (2²) squared, and so on. Halve the exponent each time, and the number of steps drops from 10 to about 4. For a power of 1,000, it takes about 10 steps, not 1,000.
+
+<Table title="Fast power: 3 to the 13th" columns={["Call", "Idea", "Result"]} rows={[["power(3, 13)", "13 is odd: (3⁶ squared) × 3", "1,594,323"], ["power(3, 6)", "6 is even: (3³) squared", "729"], ["power(3, 3)", "3 is odd: (3¹ squared) × 3", "27"], ["power(3, 1)", "1 is odd: (3⁰ squared) × 3", "3"], ["power(3, 0)", "Base case", "1"]]} hot={[4]} caption="Five calls instead of thirteen multiplications. Halving the problem is a theme you saw in binary search." />
+
+**Two recursive calls: the Fibonacci numbers.** Each Fibonacci number is the sum of the two before it: 0, 1, 1, 2, 3, 5, 8. The recursive version is a direct copy of the definition: fib(n) is fib(n − 1) plus fib(n − 2), with fib(0) = 0 and fib(1) = 1. It is correct, but wasteful.
+
+<Tree title="The calls made by fib(4)" root={{ v: "4", kids: [{ v: "3", kids: [{ v: "2a", kids: [{ v: "1a" }, { v: "0a" }] }, { v: "1b" }] }, { v: "2b", kids: [{ v: "1c" }, { v: "0b" }] }] }} hot={["2a", "2b"]} caption="Each circle is a call, labelled with its argument. fib(2) is worked out twice (lit), from scratch, along with its own subtree. Nine calls to find fib(4)." />
+
+<LineChart title="Calls made by naive fib(n)" xLabel="n" yLabel="calls" hot={0} series={[{ name: "calls", points: [[4, 9], [10, 177], [15, 1973], [20, 21891]] }]} caption="Each extra step of n multiplies the calls by about 1.6. By n = 27 it is 635,621 calls, and by n = 40 it would be hundreds of millions." />
+
+**Remembering answers: memoisation.** The fix: when a call finishes, write its answer in a notebook. Next time the same call is wanted, read the notebook. Now each value of n is worked out once, and fib(30) needs 59 calls, not 2.7 million.
+
+<Race title="Calls to compute fib(30)" runners={[{ label: "Plain recursion", value: 2692537, note: "about 2.7 million" }, { label: "With a notebook (memoised)", value: 59, note: "measured by running the code below" }]} hot={[1]} unit="calls" caption="The plain figure is the known call count of the naive version for n = 30, rounded. The code below measures 635,621 for n = 27 and 59 with the notebook for n = 30." />
+
+This idea, overlapping smaller problems remembered once, is the heart of dynamic programming, later in the course.
+
+**Splitting the work: the Towers of Hanoi.** A puzzle with three pegs and a pile of disks of different sizes. Move the pile from the first peg to the third, one disk at a time, never putting a bigger disk on a smaller one. Recursion makes it easy: to move n disks, move the top n − 1 out of the way onto the spare peg, move the biggest disk, then move the n − 1 on top of it.
+
+<Stepper title="Towers of Hanoi with 3 disks" frames={[
+  { say: "Three disks on peg A, biggest at the bottom. The goal: move them all to peg C, one at a time, never putting a bigger disk on a smaller one.", hanoi: { pegs: [[3, 2, 1], [], []] } },
+  { say: "To move 3 disks, first move the top 2 out of the way, onto peg B. That is a smaller copy of the same problem. To do that, move the smallest disk to C.", hanoi: { pegs: [[3, 2], [], [1]], moved: 1 } },
+  { say: "Disk 2 goes to B. (The top two disks are now being moved to B, using C as a spare.)", hanoi: { pegs: [[3], [2], [1]], moved: 2 } },
+  { say: "Disk 1 goes on top of disk 2. The top 2 disks are now on B.", hanoi: { pegs: [[3], [2, 1], []], moved: 1 } },
+  { say: "Now the biggest disk, 3, is free. Move it straight to C. It is in its final place.", hanoi: { pegs: [[], [2, 1], [3]], moved: 3 } },
+  { say: "Move the 2 disks from B onto C: that is another smaller copy. Disk 1 goes to A first.", hanoi: { pegs: [[1], [2], [3]], moved: 1 } },
+  { say: "Disk 2 goes to C, on top of disk 3.", hanoi: { pegs: [[1], [], [3, 2]], moved: 2 } },
+  { say: "Disk 1 goes to C on top. All three disks have moved, in 7 moves.", hanoi: { pegs: [[], [], [3, 2, 1]], moved: 1 } },
+]} />
+
+<Table title="Moves needed for n disks" columns={["Disks", "Moves", "That is"]} rows={[[1, 1, "2¹ − 1"], [2, 3, "2² − 1"], [3, 7, "2³ − 1"], [5, 31, "2⁵ − 1"], [10, 1023, "2¹⁰ − 1"], [20, 1048575, "2²⁰ − 1"]]} hot={[5]} caption="Each extra disk doubles the moves, plus one. No cleverness can reduce this: it is the true minimum. At one move a second, 20 disks take about 12 days." />
+
+**Trying every possibility.** Recursion is also the natural way to list every arrangement. To list all orderings of "abc": pick each letter as the first, then list all orderings of the rest.
+
+<Tree title="Orderings of a, b, c" root={{ v: "start", kids: [{ v: "a", kids: [{ v: "ab", kids: [{ v: "abc" }] }, { v: "ac", kids: [{ v: "acb" }] }] }, { v: "b", kids: [{ v: "ba", kids: [{ v: "bac" }] }, { v: "bc", kids: [{ v: "bca" }] }] }, { v: "c", kids: [{ v: "ca", kids: [{ v: "cab" }] }, { v: "cb", kids: [{ v: "cba" }] }] }] }} hot={["abc", "acb", "bac", "bca", "cab", "cba"]} caption="Three choices for the first letter, two for the second, one for the last: 3 × 2 × 1 = 6 orderings, the six leaves. For 4 letters there are 24." />
+
+**Loops and recursion.** Anything recursive can be written as a loop, and the other way round. The loop is usually faster and uses less memory. Recursion is usually clearer when the problem has nested or branching structure.
+
+<Compare left={{ title: "Recursion", points: ["Follows the shape of the problem", "Clear for trees, nesting and branching", "Each call uses stack space", "Too deep a chain raises an error"] }} right={{ title: "A loop", points: ["Follows the steps of a recipe", "Clear for straight-line repetition", "Uses a fixed amount of memory", "No depth limit"] }} caption="Use a loop for factorial. Use recursion for folders, trees and trying all arrangements." />
+
+**The danger: running out of stack.** Each call takes space on the call stack. Python allows about 1,000 nested calls by default. A recursion 5,000 deep, or one with no base case, ends in an error.
+
+<Terminal title="No base case" lines={[{ text: "def bad(n): return bad(n - 1)", kind: "cmd" }, { text: "bad(3)", kind: "cmd" }, { text: "RecursionError: maximum recursion depth exceeded", kind: "out" }]} caption="The function keeps calling itself, with no stopping point, until Python stops it." />
+
+<Table title="Common mistakes" columns={["Mistake", "What happens", "Fix"]} rows={[["No base case", "Calls never stop: RecursionError", "Decide the smallest case first"], ["The problem does not get smaller", "Calls never stop", "Check each call has a smaller input"], ["Wrong base case", "Wrong answers, or an error one level too soon", "Test the smallest inputs, 0 and 1"], ["Overlapping work", "Very slow, as in plain fib", "Remember answers in a notebook"], ["Too deep for the stack", "RecursionError on large inputs", "Use a loop or your own stack"]]} hot={[0]} caption="Most bugs live in the base case." />
+
+**Spotting a recursive problem.**
+
+<Table title="Clues that recursion fits" columns={["The problem says", "Why recursion fits"]} rows={[["Nested things: folders, lists in lists, expressions", "Each part has the same shape as the whole"], ["A tree or a graph to walk", "Visit a node, then recurse on each child"], ["Try all arrangements, subsets or paths", "Choose one, then solve the rest"], ["Split in half and combine", "The halves are smaller copies of the problem"], ["Defined in terms of itself, as in Fibonacci", "The code mirrors the definition"]]} hot={[0, 2]} caption="General background, not from our sources." />
+
+## Common misconceptions
+**"Recursion is just a loop in disguise."** It can be rewritten as a loop, but for branching problems, the loop needs an explicit stack, which is harder to read.
+
+**"A recursive function runs many times at once."** Only the top call runs. The calls below it are paused, waiting.
+
+**"More calls means a better algorithm."** Plain recursive Fibonacci makes millions of calls for a tiny answer. How the calls overlap matters.
+
+**"You must understand every call to trust a recursive function."** You only need the base case and the step to be right. That is the leap of faith.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `recursion.py`:
+
+```python
+import sys
+
+def factorial(n):
+    return 1 if n <= 1 else n * factorial(n - 1)
+
+print(factorial(5), factorial(20))
+
+def total(items):
+    return 0 if not items else items[0] + total(items[1:])
+
+print(total([3, 1, 4]))
+
+def power(base, exponent):
+    if exponent == 0:
+        return 1
+    half = power(base, exponent // 2)
+    return half * half if exponent % 2 == 0 else half * half * base
+
+print(power(2, 10), power(3, 13), power(2, 1000) == 2 ** 1000)
+
+# Naive Fibonacci counts its calls
+calls = 0
+def fib(n):
+    global calls
+    calls += 1
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+for n in (4, 10, 20, 27):
+    calls = 0
+    value = fib(n)
+    print("fib", n, "=", value, "calls:", calls)
+
+# With a notebook
+notebook = {}
+notebook_calls = 0
+def fast_fib(n):
+    global notebook_calls
+    notebook_calls += 1
+    if n in notebook:
+        return notebook[n]
+    notebook[n] = n if n < 2 else fast_fib(n - 1) + fast_fib(n - 2)
+    return notebook[n]
+
+print(fast_fib(30), notebook_calls)
+notebook.clear()
+notebook_calls = 0
+print(fast_fib(80), notebook_calls)
+
+# Towers of Hanoi
+moves = []
+def hanoi(n, source, spare, target):
+    if n == 0:
+        return
+    hanoi(n - 1, source, target, spare)
+    moves.append((n, source, target))
+    hanoi(n - 1, spare, source, target)
+
+hanoi(3, "A", "B", "C")
+print(len(moves), moves)
+for n in (2, 5, 10, 20):
+    moves.clear()
+    hanoi(n, "A", "B", "C")
+    print(n, "disks:", len(moves), "moves")
+
+# Strings, nested lists, all orderings, all subsets
+def reverse(text):
+    return text if len(text) <= 1 else reverse(text[1:]) + text[0]
+
+def flatten(x):
+    return [leaf for part in x for leaf in flatten(part)] if isinstance(x, list) else [x]
+
+def orderings(text):
+    if len(text) <= 1:
+        return [text]
+    return [text[i] + rest for i in range(len(text)) for rest in orderings(text[:i] + text[i + 1:])]
+
+def subsets(items):
+    if not items:
+        return [[]]
+    without_first = subsets(items[1:])
+    return without_first + [[items[0]] + s for s in without_first]
+
+print(reverse("stack"))
+print(flatten([1, [2, [3, 4]], [[5]], 6]))
+print(orderings("abc"), len(orderings("abcd")))
+print(subsets([1, 2, 3]))
+
+# The stack has a limit
+print("limit:", sys.getrecursionlimit())
+def depth(n):
+    return 1 if n == 0 else 1 + depth(n - 1)
+try:
+    depth(5000)
+except RecursionError:
+    print("RecursionError at depth 5000")
+
+def bad(n):
+    return bad(n - 1)
+try:
+    bad(3)
+except RecursionError as error:
+    print(type(error).__name__ + ":", str(error)[:33])
+
+def gcd(a, b):
+    return a if b == 0 else gcd(b, a % b)
+print(gcd(48, 18))
+```
+
+2. Run `python recursion.py`. You should see `120 2432902008176640000`, then `8`, then `1024 1594323 True`, then four lines for fib: `fib 4 = 3 calls: 9`, `fib 10 = 55 calls: 177`, `fib 20 = 6765 calls: 21891` and `fib 27 = 196418 calls: 635621`. Then `832040 59` and `23416728348467685 159`. Then `7` with the seven moves `[(1, 'A', 'C'), (2, 'A', 'B'), (1, 'C', 'B'), (3, 'A', 'C'), (1, 'B', 'A'), (2, 'B', 'C'), (1, 'A', 'C')]`, then 3, 31, 1023 and 1048575 moves for 2, 5, 10 and 20 disks. Then `kcats`, `[1, 2, 3, 4, 5, 6]`, the six orderings of abc with `24`, and the eight subsets `[[], [3], [2], [2, 3], [1], [1, 3], [1, 2], [1, 2, 3]]`. Then `limit: 1000`, `RecursionError at depth 5000`, `RecursionError: maximum recursion depth exceeded` (cut to 33 characters), and `6`.
+3. Count the Hanoi moves yourself against the stepper: the seven moves match the pictures.
+4. Predict, then check: how many calls does `fib(5)` make? Work it out from the tree for `fib(4)` (9 calls) and `fib(3)` (5 calls): 1 + 9 + 5 = 15. Then run it.
+5. Rewrite `factorial` and `total` as loops. Which version is clearer? Which could run on a list of a million items?
+6. Challenge: write `count_down(n)` that prints n down to 1 and then "liftoff", once recursively, and once with a loop. Then write `print_folder(path)` that lists a folder and every folder inside it, using `os.listdir`.
+
+## Going further
+(General background, not from our sources.) Tail calls are recursive calls made as the very last action; some languages turn them into loops so that the stack never grows, but Python does not. Mutual recursion has two functions calling each other, as in parsers. The Ackermann function grows so fast that it is a classic example of a function that is not simply loops. Backtracking, the next big use of recursion, tries a choice and undoes it if it leads nowhere. To go further, look up "tail call optimisation", "backtracking" and "memoisation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is the base case of a recursive function?", options: ["The first call", "The smallest version of the problem, answered directly without another call", "The biggest input", "The return statement"], answer: 1, why: "It is where the chain of calls stops and the answers start coming back." },
+  { q: "What happens if a recursive function has no base case?", options: ["It keeps calling itself until the stack runs out, causing an error", "It runs as a loop", "It is skipped", "It returns 0"], answer: 0, why: "Nothing stops the calls, so the call stack fills and Python raises a RecursionError." },
+  { q: "Why is plain recursive fib(30) so slow?", options: ["It uses too much memory", "It has no base case", "Python is slow", "The same smaller values are recomputed many times"], answer: 3, why: "fib(2), fib(3) and the rest are worked out again and again, making millions of calls." },
+  { q: "How many moves does the Towers of Hanoi need for 10 disks?", options: ["1,000,000", "10", "100", "1,023"], answer: 3, why: "Each extra disk doubles the work and adds one: 2 to the power 10, minus 1." },
+  { q: "What does memoisation do?", options: ["Makes the function iterative", "Stores answers already found so they are not computed again", "Shortens the code", "Removes the base case"], answer: 1, why: "A notebook of past answers turns repeated work into a quick look-up." },
+  { q: "When would you pick a loop over recursion?", options: ["For simple straight-line repetition, where depth could be huge", "For trees", "For trying all arrangements", "Never"], answer: 0, why: "A loop uses constant memory and has no depth limit, so it suits simple repetition." },
+]} />

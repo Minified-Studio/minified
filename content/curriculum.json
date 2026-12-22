@@ -313,7 +313,7 @@
               "title": "B-trees",
               "summary": "The tree databases and file systems use.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "heaps",
@@ -334,42 +334,42 @@
               "title": "Graphs",
               "summary": "Things and the connections between them.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "tries",
               "title": "Tries",
               "summary": "Trees for words, prefixes and autocomplete.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "union-find",
               "title": "Union-find (disjoint sets)",
               "summary": "Tracking which items are connected.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "segment-and-fenwick-trees",
               "title": "Segment and Fenwick trees",
               "summary": "Fast range queries with updates.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "skip-lists-and-bloom-filters",
               "title": "Skip lists and Bloom filters",
               "summary": "Probabilistic structures and what they trade away.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "lru-cache-design",
               "title": "Designing an LRU cache",
               "summary": "Combining a hash table and a linked list.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },
@@ -382,84 +382,84 @@
               "title": "Searching and binary search",
               "summary": "Finding things fast in sorted data.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "binary-search-variants",
               "title": "Binary search and its variants",
               "summary": "Boundaries, rotated arrays and searching on answers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "two-pointers",
               "title": "Two pointers",
               "summary": "Scanning from both ends or at two speeds.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "sliding-window",
               "title": "Sliding window",
               "summary": "Moving a window over data instead of recomputing.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "prefix-sums",
               "title": "Prefix sums",
               "summary": "Answering range questions in constant time.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "recursion",
               "title": "Recursion",
               "summary": "Solving a problem by solving a smaller copy of it.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "sorting",
               "title": "Sorting",
               "summary": "Merge sort, quicksort and why sorting is everywhere.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "divide-and-conquer",
               "title": "Divide and conquer",
               "summary": "Splitting a problem, solving the pieces, combining.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "merge-sort-and-quicksort",
               "title": "Merge sort and quicksort",
               "summary": "The two sorts you are expected to explain.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "intervals",
               "title": "Intervals and scheduling",
               "summary": "Merging, overlapping and sweeping ranges.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "graph-traversal",
               "title": "Graph traversal: BFS and DFS",
               "summary": "Two ways to explore everything reachable.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "topological-sort",
               "title": "Topological sort",
               "summary": "Ordering tasks that depend on each other.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "cycle-detection",

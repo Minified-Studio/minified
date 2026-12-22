@@ -1,0 +1,213 @@
+## In one minute
+Think of a long train line with every stop on it. Slow local trains stop at all of them. But there are also express trains that stop at only a few big stations, and a super express that stops at hardly any. To get far down the line, you ride the super express as far as you can without overshooting, switch to the express for a middle stretch, and finish on the local. A <em>skip list</em> works just like that. It is a sorted linked list with extra "express lanes" above it, so a search can leap over most of the items. It matches a balanced search tree on speed, with almost no tricky code. The second half of this lesson is a different kind of shortcut: a <em>Bloom filter</em> answers "have I seen this before?" using a tiny bit of memory, at the price of an occasional wrong "yes". Both are clever tricks built on a coin flip or a hash, and both power real databases.
+
+<Graph title="A skip list: three lanes over six keys" directed nodes={[{"id": "t9", "x": 210, "y": 50, "label": "9"}, {"id": "m6", "x": 135, "y": 130, "label": "6"}, {"id": "m9", "x": 210, "y": 130, "label": "9"}, {"id": "m19", "x": 360, "y": 130, "label": "19"}, {"id": "b3", "x": 60, "y": 210, "label": "3"}, {"id": "b6", "x": 135, "y": 210, "label": "6"}, {"id": "b9", "x": 210, "y": 210, "label": "9"}, {"id": "b12", "x": 285, "y": 210, "label": "12"}, {"id": "b19", "x": 360, "y": 210, "label": "19"}, {"id": "b25", "x": 435, "y": 210, "label": "25"}]} edges={[{"from": "m6", "to": "m9"}, {"from": "m9", "to": "m19"}, {"from": "b3", "to": "b6"}, {"from": "b6", "to": "b9"}, {"from": "b9", "to": "b12"}, {"from": "b12", "to": "b19"}, {"from": "b19", "to": "b25"}]} hot={["t9", "m9", "b9"]} caption="Top lane: 9. Middle lane: 6, 9, 19. Bottom lane: every key. Each key stands in a lane if its coin flips allowed it to climb that high." />
+
+## Why you should care
+- **Simple code with tree speed.** A skip list gives O(log n) search, insert and delete without rotations or rebalancing.
+- **Real systems use both.** Redis keeps its sorted sets in skip lists. Databases, caches and browsers use Bloom filters to avoid slow work.
+- **They show randomness as a tool.** A coin flip stands in for careful balancing, and a hash stands in for exact storage.
+
+## How it works
+### Skip lists
+**Start with a sorted linked list.** To find a key you walk from the front, one node at a time: O(n). Binary search would be fast on an array, but a linked list gives no way to jump to the middle.
+
+**Add express lanes.** Keep a second list that holds roughly every second node, a third that holds roughly every fourth, and so on. Each lane is a sorted linked list, and a node that appears in several lanes is linked up and down between them.
+
+<Stepper title="Searching for 19" frames={[
+  { say: "A skip list with three lanes. The bottom lane holds every key in order. The middle lane holds some, and the top lane holds just one: the express lanes.", graph: { nodes: [{"id": "t9", "x": 210, "y": 50, "label": "9"}, {"id": "m6", "x": 135, "y": 130, "label": "6"}, {"id": "m9", "x": 210, "y": 130, "label": "9"}, {"id": "m19", "x": 360, "y": 130, "label": "19"}, {"id": "b3", "x": 60, "y": 210, "label": "3"}, {"id": "b6", "x": 135, "y": 210, "label": "6"}, {"id": "b9", "x": 210, "y": 210, "label": "9"}, {"id": "b12", "x": 285, "y": 210, "label": "12"}, {"id": "b19", "x": 360, "y": 210, "label": "19"}, {"id": "b25", "x": 435, "y": 210, "label": "25"}], edges: [{"from": "m6", "to": "m9"}, {"from": "m9", "to": "m19"}, {"from": "b3", "to": "b6"}, {"from": "b6", "to": "b9"}, {"from": "b9", "to": "b12"}, {"from": "b12", "to": "b19"}, {"from": "b19", "to": "b25"}], directed: true, hot: [], hotEdges: [], marks: {} } },
+  { say: "Search for 19. Start in the top lane. Its first key, 9, is smaller than 19, so run right to 9. Nothing follows 9 here, so we cannot go further in this lane.", graph: { nodes: [{"id": "t9", "x": 210, "y": 50, "label": "9"}, {"id": "m6", "x": 135, "y": 130, "label": "6"}, {"id": "m9", "x": 210, "y": 130, "label": "9"}, {"id": "m19", "x": 360, "y": 130, "label": "19"}, {"id": "b3", "x": 60, "y": 210, "label": "3"}, {"id": "b6", "x": 135, "y": 210, "label": "6"}, {"id": "b9", "x": 210, "y": 210, "label": "9"}, {"id": "b12", "x": 285, "y": 210, "label": "12"}, {"id": "b19", "x": 360, "y": 210, "label": "19"}, {"id": "b25", "x": 435, "y": 210, "label": "25"}], edges: [{"from": "m6", "to": "m9"}, {"from": "m9", "to": "m19"}, {"from": "b3", "to": "b6"}, {"from": "b6", "to": "b9"}, {"from": "b9", "to": "b12"}, {"from": "b12", "to": "b19"}, {"from": "b19", "to": "b25"}], directed: true, hot: ["t9"], hotEdges: [], marks: {"t9": "start here"} } },
+  { say: "Drop down a lane, staying at 9. In the middle lane, the next key is 19. That is not smaller than 19, so we must not overshoot: stay and drop again.", graph: { nodes: [{"id": "t9", "x": 210, "y": 50, "label": "9"}, {"id": "m6", "x": 135, "y": 130, "label": "6"}, {"id": "m9", "x": 210, "y": 130, "label": "9"}, {"id": "m19", "x": 360, "y": 130, "label": "19"}, {"id": "b3", "x": 60, "y": 210, "label": "3"}, {"id": "b6", "x": 135, "y": 210, "label": "6"}, {"id": "b9", "x": 210, "y": 210, "label": "9"}, {"id": "b12", "x": 285, "y": 210, "label": "12"}, {"id": "b19", "x": 360, "y": 210, "label": "19"}, {"id": "b25", "x": 435, "y": 210, "label": "25"}], edges: [{"from": "m6", "to": "m9"}, {"from": "m9", "to": "m19"}, {"from": "b3", "to": "b6"}, {"from": "b6", "to": "b9"}, {"from": "b9", "to": "b12"}, {"from": "b12", "to": "b19"}, {"from": "b19", "to": "b25"}], directed: true, hot: ["t9", "m9"], hotEdges: [], marks: {"m9": "next is 19"} } },
+  { say: "Drop to the bottom lane, still at 9. The next key is 12, smaller than 19, so run right to 12.", graph: { nodes: [{"id": "t9", "x": 210, "y": 50, "label": "9"}, {"id": "m6", "x": 135, "y": 130, "label": "6"}, {"id": "m9", "x": 210, "y": 130, "label": "9"}, {"id": "m19", "x": 360, "y": 130, "label": "19"}, {"id": "b3", "x": 60, "y": 210, "label": "3"}, {"id": "b6", "x": 135, "y": 210, "label": "6"}, {"id": "b9", "x": 210, "y": 210, "label": "9"}, {"id": "b12", "x": 285, "y": 210, "label": "12"}, {"id": "b19", "x": 360, "y": 210, "label": "19"}, {"id": "b25", "x": 435, "y": 210, "label": "25"}], edges: [{"from": "m6", "to": "m9"}, {"from": "m9", "to": "m19"}, {"from": "b3", "to": "b6"}, {"from": "b6", "to": "b9"}, {"from": "b9", "to": "b12"}, {"from": "b12", "to": "b19"}, {"from": "b19", "to": "b25"}], directed: true, hot: ["t9", "m9", "b9", "b12"], hotEdges: [4], marks: {} } },
+  { say: "The next key after 12 is 19. Found it. Five stops in all, and in a bigger list the express lanes would skip long stretches.", graph: { nodes: [{"id": "t9", "x": 210, "y": 50, "label": "9"}, {"id": "m6", "x": 135, "y": 130, "label": "6"}, {"id": "m9", "x": 210, "y": 130, "label": "9"}, {"id": "m19", "x": 360, "y": 130, "label": "19"}, {"id": "b3", "x": 60, "y": 210, "label": "3"}, {"id": "b6", "x": 135, "y": 210, "label": "6"}, {"id": "b9", "x": 210, "y": 210, "label": "9"}, {"id": "b12", "x": 285, "y": 210, "label": "12"}, {"id": "b19", "x": 360, "y": 210, "label": "19"}, {"id": "b25", "x": 435, "y": 210, "label": "25"}], edges: [{"from": "m6", "to": "m9"}, {"from": "m9", "to": "m19"}, {"from": "b3", "to": "b6"}, {"from": "b6", "to": "b9"}, {"from": "b9", "to": "b12"}, {"from": "b12", "to": "b19"}, {"from": "b19", "to": "b25"}], directed: true, hot: ["t9", "m9", "b9", "b12", "b19"], hotEdges: [4, 5], marks: {"b19": "found"} } },
+]} />
+
+**How to search.** Start at the top lane. Run right while the next key is smaller than the target. When the next key is too big, drop down one lane and carry on. At the bottom lane, the next node is either the target or proof that it is missing.
+
+**Who gets to climb?** If we chose the lanes by hand we would be rebalancing as keys come and go. Instead, each new key flips a coin. Heads, and it climbs into the next lane up. Tails, and it stops. Half of the keys stay in the bottom lane only, a quarter reach the second lane, an eighth reach the third, and so on. The tallest tower is about log₂ n lanes high. No key ever needs to be moved, since the chance of height is decided once, at insertion.
+
+<Table title="How tall each key's tower is" columns={["Coin flips", "Probability", "Lanes the key is in", "Out of 1,000 keys, about"]} rows={[["Tails straight away", "1/2", 1, 500], ["Heads then tails", "1/4", 2, 250], ["Two heads then tails", "1/8", 3, 125], ["Three heads then tails", "1/16", 4, 62], ["And so on", "halving", "5 or more", "about 62 in total"]]} hot={[1]} caption="General background, not from our sources. These are expected counts, and real runs vary. The shape gives each lane about half the keys of the lane below, like a perfect tree." />
+
+**Insert and delete.** To insert, search as usual and remember where you dropped down in each lane. Flip coins to pick the height. Then splice the new node into each of its lanes, as in an ordinary linked list. To delete, find it and unlink it from every lane.
+
+<Compare left={{ title: "Skip list", points: ["Linked lists plus coin flips", "No rotations or rebalancing", "Easy to write, easy to make thread-safe", "Speed is expected, not guaranteed"] }} right={{ title: "Balanced tree", points: ["Strict shape rules", "Rotations after changes", "Harder to write and to share between threads", "Speed is guaranteed in the worst case"] }} caption="Skip lists trade a guarantee for simplicity. The chance of a bad run is vanishingly small." />
+
+**How fast?** The cost is about the height times a small constant: roughly twice log₂ n steps on average. A linked list needs about half the length.
+
+<Race title="Average steps to find a key among 100,000" runners={[{ label: "Plain linked list", value: 50000, note: "about half the list" }, { label: "Skip list", value: 33, note: "measured by running the code below" }, { label: "Balanced tree", value: 17, note: "about log₂ of 100,000" }]} hot={1} unit="steps" caption="The skip list is not quite as tight as a perfect tree, but it is roughly 1,500 times better than the plain list." />
+
+<Table title="Skip list operations" columns={["Operation", "Expected cost", "Notes"]} rows={[["Search", "O(log n)", "Run right, drop down"], ["Insert", "O(log n)", "Search, flip coins, splice"], ["Delete", "O(log n)", "Search, unlink from each lane"], ["Walk in sorted order", "O(n)", "Just follow the bottom lane"], ["Range query", "O(log n + k)", "Find the start, then walk the bottom lane"], ["Memory", "About 2n links", "Each key has two lanes on average"]]} hot={[4]} caption="Range queries are easy, which is one reason sorted sets use them." />
+
+### Bloom filters
+**The problem.** You have a huge list of known bad web addresses, or the keys that exist on a slow disk. Asking "is this one in the list?" every time costs a slow lookup. A Bloom filter sits in front and answers instantly, from memory: either "definitely not there" or "probably there". Only on "probably" do you pay for the slow check.
+
+**How it works.** Start with a row of m bits, all zero. To add an item, run it through k different hash functions, giving k positions, and set those bits to 1. To check an item, hash it the same k ways. If any of those bits is 0, the item was never added: a certain no. If all are 1, it was probably added.
+
+<Cells title="A Bloom filter of 12 bits after adding cat and dog" values={[0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0]} hot={[1, 5, 9, 2, 10]} marks={{ 1: "cat", 5: "cat+dog", 9: "cat", 2: "dog", 10: "dog" }} caption="cat set bits 1, 5 and 9. dog set bits 2, 5 and 10. Bit 5 was shared, which is how false alarms creep in: another word could find all its bits already on." />
+
+**It can say yes wrongly, never no wrongly.** The bits for a new word might all have been set by other words. That is a <em>false positive</em>. A false negative cannot happen, because nothing ever turns a bit off.
+
+<Table title="What the answers mean" columns={["Filter says", "Truth", "How sure?"]} rows={[["No", "Definitely never added", "Certain"], ["Yes", "Probably added", "Wrong a small share of the time, which you choose"], ["Yes, but never added", "False positive", "The filter's only kind of mistake"]]} hot={[0]} caption="You pay for a slow check only when the filter says yes, and mostly it is a real yes." />
+
+**Choosing the size.** The more bits you give each item, the fewer false alarms. The right number of hash functions is about 0.7 times the bits per item. Here is the false positive rate from the formula, with the best k at each size.
+
+<LineChart title="False alarm rate against bits per item (best number of hashes)" xLabel="bits per item" yLabel="false positive rate (percent)" hot={0} series={[{ name: "false positives", points: [[4, 14.7], [6, 5.6], [8, 2.2], [10, 0.82], [12, 0.31], [14, 0.12], [16, 0.046]] }]} caption="From the standard formula. Each extra 4 bits per item cuts the false alarm rate by about a factor of 8 to 10. At 10 bits per item the filter is wrong about 1 time in 120." />
+
+<Table title="Measured against the formula (10,000 items; 20,000 absent items tested)" columns={["Bits per item", "Hashes", "Measured false positives", "Formula"]} rows={[[5, 3, "9.2%", "9.2%"], [10, 7, "0.91%", "0.82%"], [10, 3, "1.7%", "1.7%"], [16, 11, "0.05%", "0.05%"]]} hot={[1]} caption="Measured by running the code below. The formula is a good guide. With only 20,000 tests, the small rates are rough." />
+
+<Race title="Memory for one million items" runners={[{ label: "Hash set of strings, 20 bytes each (very rough)", value: 20, note: "about 20 MB" }, { label: "Bloom filter, 10 bits each", value: 1.25, note: "1.25 MB" }]} hot={1} unit="MB" caption="General background, not from our sources: the 20 MB figure is a rough guess for short strings in a typical hash set. The Bloom filter also does not store the items themselves, so it cannot list them." />
+
+**What it cannot do.** It cannot remove an item, since clearing a bit could erase another item's evidence. It cannot list what is in it. And it cannot give a certain yes. A variant, the counting Bloom filter, stores small counters instead of bits so that deleting works.
+
+<Table title="Where Bloom filters are used" columns={["System", "The slow thing avoided"]} rows={[["A database storing sorted files on disk", "Reading a file that does not hold the key"], ["A web cache", "Fetching a page nobody has asked for twice"], ["A browser's safe-browsing check", "Asking a server about every address"], ["A spell checker or duplicate finder", "Searching a huge dictionary"], ["A network router or peer-to-peer system", "Passing around whole lists of items"]]} hot={[0]} caption="General background, not from our sources." />
+
+<Callout kind="tip" title="A rule of thumb">If a wrong "yes" only costs you a little extra work, and a wrong "no" would be a bug, a Bloom filter is the right shape of answer. If you need certainty either way, use an exact set.</Callout>
+
+## Common misconceptions
+**"A skip list has no worst case."** It does: a very unlucky run of coin flips could build a lopsided list. The chance is so small that it does not matter in practice.
+
+**"A Bloom filter can lose items."** It cannot give a false no. Every added item is always reported as present.
+
+**"You can read the items back out of a Bloom filter."** Only bits are stored, so the items are gone.
+
+**"More hash functions always help."** Beyond the best number, more of them fill the bits faster and raise the false alarm rate.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `skip_bloom.py`:
+
+```python
+import hashlib
+import math
+import random
+
+# ---------- Skip list ----------
+class SkipNode:
+    def __init__(self, key, height):
+        self.key = key
+        self.next = [None] * height          # one forward link per lane
+
+class SkipList:
+    def __init__(self, max_height=20, seed=1):
+        self.max_height = max_height
+        self.rng = random.Random(seed)
+        self.head = SkipNode(None, max_height)
+        self.height = 1
+        self.steps = 0
+
+    def _random_height(self):
+        h = 1
+        while self.rng.random() < 0.5 and h < self.max_height:    # a coin flip per lane
+            h += 1
+        return h
+
+    def search(self, key):
+        self.steps = 0
+        node = self.head
+        for lane in range(self.height - 1, -1, -1):               # start in the top lane
+            while node.next[lane] and node.next[lane].key < key:
+                node = node.next[lane]                            # run right
+                self.steps += 1
+            self.steps += 1                                       # drop down a lane
+        node = node.next[0]
+        return node is not None and node.key == key
+
+    def insert(self, key, height=None):
+        update = [None] * self.max_height
+        node = self.head
+        for lane in range(self.height - 1, -1, -1):
+            while node.next[lane] and node.next[lane].key < key:
+                node = node.next[lane]
+            update[lane] = node
+        height = height or self._random_height()
+        if height > self.height:
+            for lane in range(self.height, height):
+                update[lane] = self.head
+            self.height = height
+        new = SkipNode(key, height)
+        for lane in range(height):
+            new.next[lane] = update[lane].next[lane]
+            update[lane].next[lane] = new
+
+    def lanes(self):
+        out = []
+        for lane in range(self.height - 1, -1, -1):
+            row, node = [], self.head.next[lane]
+            while node:
+                row.append(node.key)
+                node = node.next[lane]
+            out.append(row)
+        return out
+
+small = SkipList()
+for key, height in [(3, 1), (6, 2), (9, 3), (12, 1), (19, 2), (25, 1)]:
+    small.insert(key, height)
+print("lanes, top first:", small.lanes())
+print("find 19:", small.search(19), "in", small.steps, "steps;", "find 20:", small.search(20), "in", small.steps, "steps")
+
+for n in (1000, 100000):
+    big = SkipList(seed=2)
+    keys = list(range(n))
+    random.Random(5).shuffle(keys)
+    for k in keys:
+        big.insert(k)
+    total = 0
+    probes = random.Random(9).sample(range(n), 200)
+    for k in probes:
+        big.search(k)
+        total += big.steps
+    print(n, "keys:", big.height, "lanes, average", round(total / 200, 1), "steps; log2 n is", round(math.log2(n), 1),
+          "; a plain linked list needs about", n // 2)
+
+# ---------- Bloom filter ----------
+class Bloom:
+    def __init__(self, bits, hashes):
+        self.bits = bytearray(bits)
+        self.m, self.k = bits, hashes
+
+    def _positions(self, item):
+        digest = hashlib.sha256(str(item).encode()).digest()
+        a = int.from_bytes(digest[:8], "big")
+        b = int.from_bytes(digest[8:16], "big") | 1
+        return [(a + i * b) % self.m for i in range(self.k)]      # k positions from two numbers
+
+    def add(self, item):
+        for p in self._positions(item):
+            self.bits[p] = 1
+
+    def might_contain(self, item):
+        return all(self.bits[p] for p in self._positions(item))
+
+n = 10000
+for bits_per_item, k in [(5, 3), (10, 7), (10, 3), (16, 11)]:
+    bloom = Bloom(bits_per_item * n, k)
+    for x in range(n):
+        bloom.add(x)
+    assert all(bloom.might_contain(x) for x in range(n))           # never a false "no"
+    wrong = sum(bloom.might_contain(("absent", y)) for y in range(20000))
+    formula = (1 - math.exp(-k * n / (bits_per_item * n))) ** k
+    print(bits_per_item, "bits per item,", k, "hashes: measured", round(wrong / 20000, 4), " formula", round(formula, 4))
+
+print("best number of hashes for 10 bits per item:", round(math.log(2) * 10))
+print("memory for a million items at 10 bits each:", 1_000_000 * 10 / 8 / 1e6, "MB")
+```
+
+2. Run `python skip_bloom.py`. You should see `lanes, top first: [[9], [6, 9, 19], [3, 6, 9, 12, 19, 25]]`, then `find 19: True in 5 steps; find 20: False in 5 steps`. Then two lines for 1,000 and 100,000 keys: `1000 keys: 10 lanes, average 18.1 steps; log2 n is 10.0 ; a plain linked list needs about 500` and `100000 keys: 18 lanes, average 33.0 steps; log2 n is 16.6 ; a plain linked list needs about 50000`. Then four Bloom lines with measured rates `0.0924`, `0.0091`, `0.0172` and `0.0005` against formula values `0.0918`, `0.0082`, `0.0174` and `0.0005`. Last, `best number of hashes for 10 bits per item: 7` and `memory for a million items at 10 bits each: 1.25 MB`.
+3. Change the seed in the skip list and rerun. The exact step counts shift a little, because the coin flips differ, but the lanes stay about log₂ n tall.
+4. Predict, then check: in the Bloom filter, what happens to the false positive rate if you add 20,000 items to a filter sized for 10,000? It goes up sharply, since more bits are on. Try it.
+5. Add a method `delete(key)` to the skip list, unlinking the node from every lane it is in.
+6. Challenge: build a counting Bloom filter that stores a small count per slot, supports removal, and check that removing an item turns its answer back to "no".
+
+## Going further
+(General background, not from our sources.) Concurrent skip lists are popular because threads can insert at different places without locking the whole structure. Cuckoo filters answer the same question as Bloom filters but support deletion and use less space at low error rates. Counting Bloom filters, quotient filters and xor filters are close relatives. HyperLogLog uses hashing in a similar spirit to estimate how many different items there are, using a few kilobytes. To go further, look up "cuckoo filter", "HyperLogLog" and "count-min sketch".
+
+## Check yourself
+<Quiz questions={[
+  { q: "How does a search move through a skip list?", options: ["Left to right in the bottom lane only", "Run right in the top lane while keys are smaller, then drop down a lane and repeat", "By binary search on an array", "From the middle outwards"], answer: 1, why: "Upper lanes leap over many keys, and lower lanes refine the position." },
+  { q: "How is a key's height chosen?", options: ["By coin flips when it is inserted", "By the size of the list", "By sorting", "By its value"], answer: 0, why: "Each flip of heads climbs one lane, so tall towers are rare, roughly halving each lane." },
+  { q: "What can a Bloom filter be wrong about?", options: ["Both", "Neither", "Saying no for an item that was added", "Saying yes for an item that was never added"], answer: 3, why: "A false positive can happen when other items set all the bits. A false negative cannot." },
+  { q: "Why can you not delete an item from a plain Bloom filter?", options: ["The filter is read-only", "Items are encrypted", "Clearing its bits might erase evidence of other items sharing those bits", "It is too slow"], answer: 2, why: "Bits are shared between items, so clearing one item's bits could cause a false no for another." },
+  { q: "What happens to the false positive rate as you give each item more bits?", options: ["It rises", "It falls quickly", "It stays the same", "It becomes zero"], answer: 1, why: "More bits means fewer chance overlaps, so fewer false alarms." },
+  { q: "What is the main appeal of a skip list over a balanced tree?", options: ["Simpler code with no rotations, and similar speed on average", "It stores less data", "It is sorted without any order", "It is always faster"], answer: 0, why: "Coin flips replace the careful rebalancing rules, at the price of a probabilistic speed bound." },
+]} />

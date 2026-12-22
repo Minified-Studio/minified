@@ -1,0 +1,203 @@
+## In one minute
+Imagine a long row of shop tills, and your boss keeps asking, "How much did tills 12 to 40 take today?" You could add up 29 numbers every time. Or you could do some tidying up in advance: write down the total for each block of eight tills, each block of sixteen, and so on. Now any question needs only a handful of block totals. The catch is that a till's takings change during the day. If you keep running totals from the start, one change means rewriting hundreds of totals. <em>Segment trees</em> and <em>Fenwick trees</em> (also called binary indexed trees) solve both halves at once. They keep a clever set of block totals arranged so that a range question and a change both touch only about log₂ n of them. They answer "what is the sum, minimum or maximum over this stretch?" quickly, even while the data keeps changing.
+
+<Tree title="A segment tree over 3, 1, 4, 1, 5, 9, 2, 6" root={{ v: "0–7", kids: [{ v: "0–3", kids: [{ v: "0–1", kids: [{ v: "a0" }, { v: "a1" }] }, { v: "2–3", kids: [{ v: "a2" }, { v: "a3" }] }] }, { v: "4–7", kids: [{ v: "4–5", kids: [{ v: "a4" }, { v: "a5" }] }, { v: "6–7", kids: [{ v: "a6" }, { v: "a7" }] }] }] }} hot={["0–7"]} marks={{ "0–7": "31", "0–3": "9", "4–7": "22", "0–1": "4", "2–3": "5", "4–5": "14", "6–7": "8", a0: "3", a1: "1", a2: "4", a3: "1", a4: "5", a5: "9", a6: "2", a7: "6" }} caption="Each node stores the total of a range of the data. The leaves are single values. The root holds the total of everything, 31. Each parent is the sum of its two children." />
+
+## Why you should care
+- **It beats both simple answers.** Re-adding a range costs O(n) per question. Keeping prefix sums makes questions O(1) but changes O(n). These trees make both O(log n).
+- **It is the standard tool for range questions with updates.** Sums, minimums, maximums and counts over stretches of data, in games, finance and competitive programming.
+- **It extends the tree ideas.** A tree built over positions, not over keys.
+
+## How it works
+**The two simple answers, and their cost.**
+
+<Table title="Range sum on n numbers, with changes" columns={["Method", "Query a range", "Change one value", "Good when"]} rows={[["Add up the range each time", "O(n)", "O(1)", "Few queries"], ["Prefix sums (running totals)", "O(1)", "O(n): every later total changes", "Data never changes"], ["Segment tree or Fenwick tree", "O(log n)", "O(log n)", "Both queries and changes are frequent"]]} hot={[2]} caption="The trees give up a little on queries to avoid disaster on changes." />
+
+**Segment tree: totals for blocks of halving size.** Split the data in half, then each half in half, down to single values. Each node stores the total of its block. A parent is the sum of its two children, so building the whole tree takes one pass.
+
+**Querying a range.** To sum positions 2 to 5, start at the root and ask each node: is my block completely inside the range, completely outside, or partly? Fully inside: use my stored total and stop. Fully outside: contribute nothing. Partly: ask my two children. Only a few nodes are ever visited.
+
+<Stepper title="Sum of positions 2 to 5 (4 + 1 + 5 + 9)" frames={[
+  { say: "We want positions 2 to 5. The root covers 0 to 7: partly inside, so we ask its children.", tree: { root: { v: "0–7", kids: [{ v: "0–3", kids: [{ v: "0–1" }, { v: "2–3" }] }, { v: "4–7", kids: [{ v: "4–5" }, { v: "6–7" }] }] }, hot: ["0–7"], marks: { "0–7": "31", "0–3": "9", "4–7": "22", "0–1": "4", "2–3": "5", "4–5": "14", "6–7": "8" } } },
+  { say: "The block 0 to 3 is partly inside, and 4 to 7 is partly inside. Ask both children.", tree: { root: { v: "0–7", kids: [{ v: "0–3", kids: [{ v: "0–1" }, { v: "2–3" }] }, { v: "4–7", kids: [{ v: "4–5" }, { v: "6–7" }] }] }, hot: ["0–3", "4–7"], marks: { "0–7": "31", "0–3": "9", "4–7": "22", "0–1": "4", "2–3": "5", "4–5": "14", "6–7": "8" } } },
+  { say: "Block 0 to 1 is completely outside: skip it. Block 2 to 3 is completely inside: take its stored total, 5. Block 4 to 5 is completely inside: take 14. Block 6 to 7 is outside: skip.", tree: { root: { v: "0–7", kids: [{ v: "0–3", kids: [{ v: "0–1" }, { v: "2–3" }] }, { v: "4–7", kids: [{ v: "4–5" }, { v: "6–7" }] }] }, hot: ["2–3", "4–5"], dim: ["0–1", "6–7"], marks: { "0–7": "31", "0–3": "9", "4–7": "22", "0–1": "4", "2–3": "5 ✓", "4–5": "14 ✓", "6–7": "8" } } },
+  { say: "The answer is 5 + 14 = 19. Only two stored totals were used, instead of adding four separate numbers.", tree: { root: { v: "0–7", kids: [{ v: "0–3", kids: [{ v: "0–1" }, { v: "2–3" }] }, { v: "4–7", kids: [{ v: "4–5" }, { v: "6–7" }] }] }, hot: ["2–3", "4–5"], dim: ["0–1", "6–7"], marks: { "0–7": "= 19", "2–3": "5", "4–5": "14" } } },
+]} />
+
+At each level, at most two blocks are only partly inside, so a query visits about 4 nodes per level, which is O(log n).
+
+**Changing one value.** Change the leaf, then recompute every ancestor on the way up to the root: one per level.
+
+<Stepper title="Change position 3 from 1 to 11" frames={[
+  { say: "Position 3 holds 1. We want it to be 11, an increase of 10.", tree: { root: { v: "0–7", kids: [{ v: "0–3", kids: [{ v: "0–1" }, { v: "2–3", kids: [{ v: "a2" }, { v: "a3" }] }] }, { v: "4–7" }] }, hot: ["a3"], marks: { "0–7": "31", "0–3": "9", "2–3": "5", a3: "1", a2: "4", "4–7": "22", "0–1": "4" } } },
+  { say: "Replace the leaf: a3 is now 11.", tree: { root: { v: "0–7", kids: [{ v: "0–3", kids: [{ v: "0–1" }, { v: "2–3", kids: [{ v: "a2" }, { v: "a3" }] }] }, { v: "4–7" }] }, hot: ["a3"], marks: { "0–7": "31", "0–3": "9", "2–3": "5", a3: "11", a2: "4", "4–7": "22", "0–1": "4" } } },
+  { say: "Its parent, block 2 to 3, is now 4 + 11 = 15.", tree: { root: { v: "0–7", kids: [{ v: "0–3", kids: [{ v: "0–1" }, { v: "2–3", kids: [{ v: "a2" }, { v: "a3" }] }] }, { v: "4–7" }] }, hot: ["a3", "2–3"], marks: { "0–7": "31", "0–3": "9", "2–3": "15", a3: "11", a2: "4", "4–7": "22", "0–1": "4" } } },
+  { say: "Then block 0 to 3 becomes 4 + 15 = 19, and the root becomes 19 + 22 = 41. Three ancestors rewritten, whatever the size of the data. The other blocks are untouched.", tree: { root: { v: "0–7", kids: [{ v: "0–3", kids: [{ v: "0–1" }, { v: "2–3", kids: [{ v: "a2" }, { v: "a3" }] }] }, { v: "4–7" }] }, hot: ["a3", "2–3", "0–3", "0–7"], marks: { "0–7": "41", "0–3": "19", "2–3": "15", a3: "11", a2: "4", "4–7": "22", "0–1": "4" } } },
+]} />
+
+**Stored in an array.** Like a heap, a segment tree can live in a plain array, with no pointers. A common layout puts the leaves in the second half of the array, and each node at index i holds the combination of nodes 2i and 2i + 1.
+
+<Cells title="The segment tree as an array of 16 slots (index 0 unused)" values={["—", 31, 9, 22, 4, 5, 14, 8, 3, 1, 4, 1, 5, 9, 2, 6]} hot={[1, 2, 3]} marks={{ 1: "root", 8: "first leaf" }} caption="Slot 1 is the root. Slots 2 and 3 are its children, 4 to 7 the next level, and 8 to 15 hold the original data. The children of slot i are slots 2i and 2i + 1." />
+
+**Not only sums.** The stored value can be any operation that combines two blocks and does not care how you group them: sum, minimum, maximum, greatest common divisor, and more. Store the minimum in each node, and you can answer "what is the smallest value between positions 2 and 5?" with the same walk.
+
+<Table title="One structure, many questions" columns={["Store in each node", "A query answers", "Example over 3, 1, 4, 1, 5, 9, 2, 6"]} rows={[["Sum", "Total of a range", "Positions 2 to 5: 19"], ["Minimum", "Smallest in a range", "Positions 2 to 5: 1"], ["Maximum", "Largest in a range", "Positions 2 to 5: 9"], ["Greatest common divisor", "GCD of a range", "Useful in number problems"], ["Count of something", "How many in a range", "How many are even"]]} hot={[1]} caption="Same shape, different combine rule." />
+
+**The Fenwick tree: a smaller, sneakier relative.** A Fenwick tree answers prefix sums (the total of the first k items) and handles changes, using just one array the same size as the data, and a few lines of bit tricks. Slot i stores the total of a block that ends at i. The length of that block is the lowest set bit of i: the value of its lowest 1 in binary.
+
+<Table title="Which block does each slot cover?" columns={["Slot i", "i in binary", "Lowest 1 bit", "Block covered"]} rows={[[1, "0001", 1, "1 item: slot 1"], [2, "0010", 2, "2 items: slots 1 to 2"], [3, "0011", 1, "1 item: slot 3"], [4, "0100", 4, "4 items: slots 1 to 4"], [5, "0101", 1, "1 item: slot 5"], [6, "0110", 2, "2 items: slots 5 to 6"], [7, "0111", 1, "1 item: slot 7"], [8, "1000", 8, "8 items: slots 1 to 8"]]} hot={[3, 7]} caption="Slots are numbered from 1. In code, the lowest set bit of i is written i & -i." />
+
+<Cells title="The Fenwick array for 3, 1, 4, 1, 5, 9, 2, 6" values={[3, 4, 4, 9, 5, 14, 2, 31]} hot={[3, 7]} marks={{ 0: "slot 1", 3: "slot 4: 3+1+4+1", 7: "slot 8: all" }} caption="Slot 4 holds 9, the total of the first four items. Slot 6 holds 14, the total of items 5 and 6 (5 + 9). Slot 8 holds 31, everything." />
+
+**Prefix sum: hop down by clearing bits.** To total the first 5 items, start at slot 5. Take its value. Then remove its lowest set bit: 5 becomes 4. Take slot 4's value. Remove its lowest bit: 4 becomes 0. Stop.
+
+<Stepper title="Total of the first 5 items" frames={[
+  { say: "Start at slot 5, which is 101 in binary. It covers one item, the fifth: value 5.", cells: { values: [3, 4, 4, 9, 5, 14, 2, 31], hot: [4], marks: { 4: "slot 5: +5" } } },
+  { say: "Remove the lowest 1 bit: 101 becomes 100, which is slot 4. It covers the first four items: value 9. The running total is 5 + 9 = 14.", cells: { values: [3, 4, 4, 9, 5, 14, 2, 31], hot: [3, 4], marks: { 3: "slot 4: +9", 4: "5" } } },
+  { say: "Remove the lowest 1 bit of 100: it becomes 000, which is zero. Stop. The first five items add up to 14, which is 3 + 1 + 4 + 1 + 5. Two slots read.", cells: { values: [3, 4, 4, 9, 5, 14, 2, 31], hot: [3, 4], marks: { 3: "9", 4: "5", 0: "total 14" } } },
+]} />
+
+**A range is two prefixes.** Counting positions from zero, the total from position 2 to position 5 is the total of the first six items (3 + 1 + 4 + 1 + 5 + 9 = 23) minus the total of the first two (3 + 1 = 4). That is 23 − 4 = 19, the same answer as the segment tree gave.
+
+**A change: hop up by adding bits.** To add to item i, update slot i, then add its lowest set bit to move to the next slot that covers it, and repeat until you pass the end. Only about log₂ n slots are touched.
+
+**Segment tree or Fenwick tree?**
+
+<Compare left={{ title: "Segment tree", points: ["Any combining rule: sum, min, max, gcd", "Handles range updates with a trick called lazy propagation", "Needs about 2n slots", "A little more code"] }} right={{ title: "Fenwick tree", points: ["Best for sums and counts", "Needs removal-friendly operations such as sum", "Needs only n slots", "A few lines, and very fast"] }} caption="If sums are enough, take the Fenwick tree. If you need minimums or maximums, take the segment tree." />
+
+<Race title="2,000 range sums, each after one change, over 20,000 numbers" runners={[{ label: "Add up the range each time", value: 13, note: "relative time: about thirteen times slower in one run" }, { label: "Fenwick tree", value: 1, note: "relative time" }]} hot={1} unit="relative time" caption="Timing varies from run to run and machine to machine. The shape is what matters: the plain method gets worse as the ranges grow, and the tree does not." />
+
+<Table title="The costs" columns={["Operation", "Segment tree", "Fenwick tree"]} rows={[["Build from n values", "O(n)", "O(n log n), or O(n) with a trick"], ["Range query", "O(log n)", "O(log n)"], ["Change one value", "O(log n)", "O(log n)"], ["Memory", "About 2n", "n"], ["Range minimum or maximum", "Yes", "Not directly"]]} hot={[1, 2]} caption="Both are far better than O(n) when there are many queries and changes." />
+
+## Common misconceptions
+**"A segment tree is a search tree."** It is a tree of totals over positions. Nothing is sorted, and you never search for a key.
+
+**"Prefix sums are always enough."** They are, until the data changes. One change forces many totals to be rewritten.
+
+**"Fenwick trees work for any operation."** They need an operation you can undo, such as addition, because a range is found by subtracting two prefixes. Minimum has no undo.
+
+**"The tree must be a perfect power of two."** It is easiest then, but padding the data to a convenient size is a simple fix.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `range_trees.py`:
+
+```python
+import random
+import time
+
+data = [3, 1, 4, 1, 5, 9, 2, 6]
+
+class Fenwick:
+    def __init__(self, n):
+        self.n = n
+        self.tree = [0] * (n + 1)              # slots 1 to n
+
+    def add(self, i, delta):
+        i += 1
+        while i <= self.n:
+            self.tree[i] += delta
+            i += i & -i                         # climb to the next block that covers i
+
+    def prefix(self, count):                    # total of the first `count` items
+        total = 0
+        while count > 0:
+            total += self.tree[count]
+            count -= count & -count             # drop the lowest 1 bit
+        return total
+
+    def range_sum(self, left, right):           # positions left..right, inclusive
+        return self.prefix(right + 1) - self.prefix(left)
+
+fen = Fenwick(len(data))
+for i, x in enumerate(data):
+    fen.add(i, x)
+print("slots:", fen.tree[1:], " first five:", fen.prefix(5), " positions 2 to 5:", fen.range_sum(2, 5))
+fen.add(3, 10)                                  # position 3 goes from 1 to 11
+print("after the change:", fen.range_sum(2, 5), fen.tree[1:])
+
+class SegmentTree:
+    def __init__(self, values, combine=lambda a, b: a + b, empty=0):
+        self.n = len(values)
+        self.combine, self.empty = combine, empty
+        self.tree = [empty] * (2 * self.n)
+        for i, x in enumerate(values):
+            self.tree[self.n + i] = x
+        for i in range(self.n - 1, 0, -1):
+            self.tree[i] = combine(self.tree[2 * i], self.tree[2 * i + 1])
+
+    def update(self, i, value):
+        i += self.n
+        self.tree[i] = value
+        while i > 1:
+            i //= 2
+            self.tree[i] = self.combine(self.tree[2 * i], self.tree[2 * i + 1])
+
+    def query(self, left, right):               # positions left up to but not including right
+        result = self.empty
+        left += self.n
+        right += self.n
+        while left < right:
+            if left & 1:
+                result = self.combine(result, self.tree[left])
+                left += 1
+            if right & 1:
+                right -= 1
+                result = self.combine(result, self.tree[right])
+            left //= 2
+            right //= 2
+        return result
+
+seg = SegmentTree(data)
+print("segment tree:", seg.tree[1:], " positions 2 to 5:", seg.query(2, 6))
+seg.update(3, 11)
+print("after the change:", seg.query(2, 6))
+
+smallest = SegmentTree(data, combine=min, empty=10 ** 9)
+largest = SegmentTree(data, combine=max, empty=-10 ** 9)
+print("minimum and maximum of positions 2 to 5:", smallest.query(2, 6), largest.query(2, 6))
+
+# The lowest set bit
+print([(i, bin(i)[2:].zfill(4), i & -i) for i in (1, 2, 3, 4, 5, 6, 7, 8)])
+
+# Timing: many changes and range sums
+n = 20000
+numbers = [random.randint(0, 9) for _ in range(n)]
+fen = Fenwick(n)
+for i, x in enumerate(numbers):
+    fen.add(i, x)
+jobs = [(random.randrange(n), random.randrange(10), sorted((random.randrange(n), random.randrange(n)))) for _ in range(2000)]
+
+start = time.perf_counter()
+for i, bump, (left, right) in jobs:
+    fen.add(i, bump)
+    fen.range_sum(left, right)
+tree_time = time.perf_counter() - start
+
+start = time.perf_counter()
+for i, bump, (left, right) in jobs:
+    numbers[i] += bump
+    sum(numbers[left:right + 1])
+plain_time = time.perf_counter() - start
+print("plain adding was slower by a factor of about", round(plain_time / tree_time))
+```
+
+2. Run `python range_trees.py`. You should see `slots: [3, 4, 4, 9, 5, 14, 2, 31]  first five: 14  positions 2 to 5: 19`, then `after the change: 29 [3, 4, 4, 19, 5, 14, 2, 41]`. Then the segment tree array `[31, 9, 22, 4, 5, 14, 8, 3, 1, 4, 1, 5, 9, 2, 6]`, with `positions 2 to 5: 19`, and `after the change: 29`. Then `1 9` for the minimum and maximum, then the table of lowest set bits, with the last entry `(8, '1000', 8)`. The last line prints a number well above 1 that depends on your machine (it was 13 on a test run).
+3. Check by hand: after the change, positions 2 to 5 hold 4, 11, 5, 9, which total 29.
+4. Predict, then check: what is the sum of all eight positions after the change? It is 31 + 10 = 41, the value now in slot 8. Call `fen.range_sum(0, 7)`.
+5. Change the Fenwick tree into a counter: use it to count how many numbers in a list are at most x, by adding 1 at position x for each number, then taking a prefix.
+6. Challenge: use the segment tree with `min` to answer "what is the lowest temperature between day 100 and day 200?" after random updates, and check it against `min(data[100:201])`.
+
+## Going further
+(General background, not from our sources.) Lazy propagation lets a segment tree add a value to a whole range in O(log n), by marking nodes and applying changes only when needed. Two-dimensional Fenwick trees answer sums over rectangles of a grid. Sparse tables answer range minimum in O(1) when the data never changes. Merge sort trees and persistent segment trees answer questions such as "how many items in this range are below x?" and "what was the answer last week?". To go further, look up "lazy propagation", "sparse table" and "persistent segment tree".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does each node of a segment tree store?", options: ["A key to search for", "A combined value, such as the sum, of a block of positions", "A random number", "A pointer to the array"], answer: 1, why: "A node summarises a range of the data, and its parent summarises two such ranges." },
+  { q: "How many nodes must be rewritten when one value changes in a segment tree over n items?", options: ["About log₂ n, the ancestors of the leaf", "About n", "Every node", "1"], answer: 0, why: "Only the leaf and its ancestors depend on the changed value." },
+  { q: "Why not just keep prefix sums?", options: ["They need more memory", "They cannot do ranges", "They give wrong answers", "A single change forces many later totals to be rewritten"], answer: 3, why: "Prefix sums answer queries in O(1) but make each change O(n)." },
+  { q: "What does i & -i give for a Fenwick slot i?", options: ["The value stored", "The highest bit", "The lowest set bit, the length of the block that slot covers", "The parent index"], answer: 2, why: "The lowest 1 bit of i is the size of the block of items whose total is stored in slot i." },
+  { q: "Which tree handles range minimum queries directly?", options: ["Only the Fenwick tree", "The segment tree, with min as the combine rule", "Neither", "A hash table"], answer: 1, why: "A segment tree works with any combining rule that groups freely, such as min or max." },
+  { q: "How is a range sum found with a Fenwick tree?", options: ["Take the prefix up to the right end and subtract the prefix before the left end", "Look up one slot", "Search the tree", "Add every slot in the range"], answer: 0, why: "Two prefix sums give any range, because sums can be undone by subtraction." },
+]} />

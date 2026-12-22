@@ -1,0 +1,171 @@
+## In one minute
+When you type "ca" into a search box and it suggests "car", "card" and "cat", something finds every word that starts with those letters almost instantly, without looking at every word it knows. A paper dictionary does a similar trick: the thumb tabs for A, B, C take you to the right section, and the words you want sit together. A <em>trie</em> (said "try", from retrieval) is that idea as a data structure. It is a tree where each step down follows one letter, so the path from the root spells out a word. Words that start the same way share the same path, so the common beginning is stored only once. To check a word, or find everything that begins with a few letters, you just walk down one letter at a time.
+
+<Tree title="A trie holding car, card, care, cat, do and dog" root={{ v: "·", kids: [{ v: "c", kids: [{ v: "ca", kids: [{ v: "car", kids: [{ v: "card" }, { v: "care" }] }, { v: "cat" }] }] }, { v: "d", kids: [{ v: "do", kids: [{ v: "dog" }] }] }] }} hot={["·", "c", "ca", "car", "care"]} walk={["·", "c", "ca", "car", "care"]} marks={{ car: "word", card: "word", care: "word", cat: "word", do: "word", dog: "word" }} caption="Each node is the prefix spelled so far. The dot follows c, a, r, e to reach care. The words car, card and care all share the path c, a, r, so those letters are stored once." />
+
+## Why you should care
+- **Prefix questions become fast.** Autocomplete, spell check and "does anything start with this?" all work by walking down a few letters.
+- **Time depends on the word, not the dictionary.** A lookup costs the length of the word, whether the trie holds a hundred words or a hundred million.
+- **It shows a different way to organise data.** Instead of comparing whole keys, it splits them into pieces.
+
+## How it works
+**The shape.** The root stands for the empty prefix. Every node has a child for each letter that can come next. A node is marked if the path to it spells a complete word, since "car" is a word and also the start of "card".
+
+<Compare left={{ title: "In a trie", points: ["Each edge is one letter", "The path from the root spells a prefix", "Shared beginnings are shared nodes", "A flag marks where a word ends"] }} right={{ title: "In a hash table or search tree", points: ["Each key is stored whole", "Shared beginnings are stored again and again", "Prefix questions need a scan or a range search", "Lookup compares whole words"] }} caption="A trie trades some memory per node for answers about prefixes." />
+
+**Adding a word.** Walk down from the root one letter at a time. If the letter's child does not exist, create it. At the end, mark the node as a word.
+
+<Stepper title="Adding car, cat, then do" frames={[
+  { say: "An empty trie: just the root.", tree: { root: { v: "·" }, hot: ["·"] } },
+  { say: "Add car. Create c, then ca, then car. Mark car as a word.", tree: { root: { v: "·", kids: [{ v: "c", kids: [{ v: "ca", kids: [{ v: "car" }] }] }] }, hot: ["c", "ca", "car"], marks: { car: "word" } } },
+  { say: "Add cat. The letters c and a already exist, so follow them. Only the last step, t, is new.", tree: { root: { v: "·", kids: [{ v: "c", kids: [{ v: "ca", kids: [{ v: "car" }, { v: "cat" }] }] }] }, hot: ["ca", "cat"], marks: { car: "word", cat: "word" } } },
+  { say: "Add do. There is no d yet, so create d, then do, and mark it.", tree: { root: { v: "·", kids: [{ v: "c", kids: [{ v: "ca", kids: [{ v: "car" }, { v: "cat" }] }] }, { v: "d", kids: [{ v: "do" }] }] }, hot: ["d", "do"], marks: { car: "word", cat: "word", do: "word" } } },
+]} />
+
+**Looking up a word.** Follow the letters down. If a step is missing, the word is not there. If you reach the end, check the word flag: a prefix such as "ca" exists in the trie but is not a word.
+
+<Table title="Three questions about the trie above" columns={["Question", "Walk", "Answer"]} rows={[["Is car a word?", "c, a, r: all exist, and r is marked as a word", "Yes"], ["Is ca a word?", "c, a: exist, but a is not marked as a word", "No, only a prefix"], ["Is cow a word?", "c, a exist; there is no child o under c", "No: the walk breaks at o"], ["Does anything start with ca?", "c, a: both exist", "Yes"]]} hot={[1]} caption="The difference between a word and a prefix is the flag on the last node." />
+
+**Autocomplete.** Walk down the prefix. If you get through, every word that begins with it lives in the subtree below. Explore that subtree to list them.
+
+<Stepper title="Autocomplete for 'car'" frames={[
+  { say: "Walk down the typed letters: c, a, r. If any step is missing, there are no suggestions.", tree: { root: { v: "·", kids: [{ v: "c", kids: [{ v: "ca", kids: [{ v: "car", kids: [{ v: "card" }, { v: "care" }] }, { v: "cat" }] }] }, { v: "d", kids: [{ v: "do", kids: [{ v: "dog" }] }] }] }, hot: ["·", "c", "ca", "car"], dim: ["d", "do", "dog", "cat"] } },
+  { say: "We are standing at car. Everything below this node starts with car. Car itself is a word, so it is the first suggestion.", tree: { root: { v: "·", kids: [{ v: "c", kids: [{ v: "ca", kids: [{ v: "car", kids: [{ v: "card" }, { v: "care" }] }, { v: "cat" }] }] }, { v: "d", kids: [{ v: "do", kids: [{ v: "dog" }] }] }] }, hot: ["car"], dim: ["d", "do", "dog", "cat"], marks: { car: "1" } } },
+  { say: "Visit the children in alphabetical order: card is a word, then care. Suggestions: car, card, care. The unrelated words were never touched.", tree: { root: { v: "·", kids: [{ v: "c", kids: [{ v: "ca", kids: [{ v: "car", kids: [{ v: "card" }, { v: "care" }] }, { v: "cat" }] }] }, { v: "d", kids: [{ v: "do", kids: [{ v: "dog" }] }] }] }, hot: ["car", "card", "care"], dim: ["d", "do", "dog", "cat"], marks: { car: "1", card: "2", care: "3" } } },
+]} />
+
+**Sharing saves space.** Words with common beginnings share nodes. In a made-up set of six words the saving is easy to see.
+
+<Table title="Letters stored: words against trie nodes" columns={["Words", "Total letters", "Trie nodes (with the root)"]} rows={[["tea, ten, to, inn, in, i", 14, 9], ["2,276 random words over a, b, c (3 to 8 letters)", "about 15,000", "about 3,000"]]} hot={[1]} caption="Measured by running the code below. Natural language shares fewer beginnings than three-letter alphabets, so real savings are smaller, but still large for words with common endings and beginnings." />
+
+**How a node stores its children.** Each node needs a map from letter to child. Two common choices.
+
+<Table title="Child storage" columns={["Choice", "Lookup of one child", "Memory per node", "Good for"]} rows={[["A dictionary", "O(1) on average", "Only the children that exist", "Large alphabets, such as Unicode text"], ["An array of 26 slots", "O(1), direct index", "26 slots always, mostly empty", "Small, fixed alphabets, speed"]]} hot={[0]} caption="In Python, a dictionary per node is the usual choice." />
+
+**Cost.** Everything depends on the word's length, which we call L.
+
+<Table title="Trie operations" columns={["Operation", "Time", "Notes"]} rows={[["Add a word", "O(L)", "One step per letter"], ["Look up a word", "O(L)", "Independent of how many words are stored"], ["Does any word start with p?", "O(length of p)", "A hash table cannot do this directly"], ["List all words with prefix p", "O(length of p + size of the answer)", "Walk, then collect"], ["Memory", "O(total letters), at worst", "Less when beginnings are shared"]]} hot={[2]} caption="The lookup cost has no n in it. A million words, or ten: same walk for the same word." />
+
+<Race title="Steps to look up the word 'care' (4 letters)" runners={[{ label: "Trie of 10 words", value: 4, note: "4 letters" }, { label: "Trie of 10 million words", value: 4, note: "still 4 letters" }, { label: "Unsorted list of 10 million", value: 10000000, note: "worst case: compare to all" }]} hot={[0, 1]} unit="steps" caption="Counting letter steps for the trie and word comparisons for the list. The trie does not slow down as it grows." />
+
+**More than words.** The same shape works on anything built from steps.
+
+<Table title="Tries in disguise" columns={["Use", "What each step is", "Why a trie fits"]} rows={[["Autocomplete", "A letter", "Prefix walk, then list the subtree"], ["Spell checking", "A letter", "Walk, and branch on small mistakes"], ["IP routing tables", "A bit of the address", "Longest matching prefix wins"], ["Word games such as Boggle", "A letter, with pruning", "Stop a search the moment no word starts that way"], ["Phone contacts, T9 keypads", "A digit or letter", "Narrow quickly as keys are typed"], ["Longest common prefix", "A letter", "Walk while there is only one child and no word ends"]]} hot={[3]} caption="General background, not from our sources." />
+
+**The costs of a trie.** Each node carries a dictionary, which in Python is heavy. A trie with few shared prefixes can use much more memory than a plain set of the same words. Shrinking schemes exist: a <em>compressed trie</em>, also called a radix tree, merges chains of single-child nodes into one edge labelled with a whole string.
+
+<Compare left={{ title: "Plain trie", points: ["One letter per edge", "Many nodes with one child", "Simple to write", "Memory hungry"] }} right={{ title: "Compressed trie (radix tree)", points: ["A string per edge", "Chains merged into one step", "Fewer nodes", "Used in routers and databases"] }} caption="The compressed form for car, card, care and cat: an edge 'ca', then 'r' with children 'd' and 'e', and a 't'." />
+
+## Common misconceptions
+**"A trie is faster than a hash table."** For plain lookups, a hash table is usually as fast or faster. A trie wins on prefix questions, which a hash table cannot answer.
+
+**"A trie uses less memory than a list of words."** Only when many words share beginnings, and even then each node has overhead.
+
+**"The path to a node is always a word."** No. Most nodes are only prefixes. The flag says which are real words.
+
+**"Tries are only for English words."** Any sequence will do: digits, bits, path segments, even words as the steps.
+
+## Try it yourself
+About 35 minutes with Python 3. It is entirely safe.
+
+1. Save this as `trie_demo.py`:
+
+```python
+import random
+
+class Trie:
+    def __init__(self):
+        self.kids = {}
+        self.is_word = False
+
+    def add(self, word):
+        node = self
+        for letter in word:
+            node = node.kids.setdefault(letter, Trie())
+        node.is_word = True
+
+    def _walk(self, prefix):
+        node = self
+        for letter in prefix:
+            if letter not in node.kids:
+                return None
+            node = node.kids[letter]
+        return node
+
+    def has_word(self, word):
+        node = self._walk(word)
+        return bool(node and node.is_word)
+
+    def has_prefix(self, prefix):
+        return self._walk(prefix) is not None
+
+    def words_with(self, prefix=""):
+        out = []
+        def collect(node, so_far):
+            if node.is_word:
+                out.append(so_far)
+            for letter in sorted(node.kids):
+                collect(node.kids[letter], so_far + letter)
+        start = self._walk(prefix)
+        if start:
+            collect(start, prefix)
+        return out
+
+    def node_count(self):
+        return 1 + sum(kid.node_count() for kid in self.kids.values())
+
+trie = Trie()
+for word in ["car", "card", "care", "cat", "dog", "do"]:
+    trie.add(word)
+
+print(trie.has_word("car"), trie.has_word("ca"), trie.has_prefix("ca"))
+print(trie.words_with("car"), trie.words_with("d"), trie.words_with("x"))
+print("nodes:", trie.node_count())
+
+# Sharing: nodes against letters
+small = Trie()
+words = ["tea", "ten", "to", "inn", "in", "i"]
+for word in words:
+    small.add(word)
+print("letters:", sum(len(w) for w in words), "nodes:", small.node_count())
+
+# A bigger random set
+random.seed(1)
+big_words = {"".join(random.choice("abc") for _ in range(random.randint(3, 8))) for _ in range(5000)}
+big = Trie()
+for word in big_words:
+    big.add(word)
+print(len(big_words), "words,", sum(len(w) for w in big_words), "letters,", big.node_count(), "nodes")
+
+# Longest common prefix
+def common_prefix(words):
+    node, out = Trie(), ""
+    for word in words:
+        node.add(word)
+    while len(node.kids) == 1 and not node.is_word:
+        letter = next(iter(node.kids))
+        out += letter
+        node = node.kids[letter]
+    return out
+
+print(repr(common_prefix(["flower", "flow", "flight"])), repr(common_prefix(["dog", "racecar"])))
+```
+
+2. Run `python trie_demo.py`. You should see `True False True`, then `['car', 'card', 'care'] ['do', 'dog'] []`, then `nodes: 10`, then `letters: 14 nodes: 9`, then `2276 words, 15365 letters, 2972 nodes`, and last `'fl' ''`.
+3. Check the node count by hand for the six-word trie: the root, then c, a, r, d, e, t for the c-words, then d, o, g: ten.
+4. Predict, then check: what does `trie.words_with("")` return? Every word, in alphabetical order, since the empty prefix matches all.
+5. Add a `delete(word)` method that unmarks the flag, and then removes nodes that are no longer needed on the way back up.
+6. Challenge: write `suggest(trie, prefix, k)` that returns only the first k words, stopping the walk early instead of collecting everything.
+
+## Going further
+(General background, not from our sources.) Radix trees and Patricia tries compress single-child chains. A ternary search tree uses a binary-search-tree style for the children of each node, saving memory over dictionaries. The Aho-Corasick algorithm adds failure links to a trie, to find many patterns in a text in one pass. DAWGs and finite state transducers merge shared endings as well as shared beginnings, and give very compact dictionaries. Bitwise tries power fast routing tables and some fast integer sets. To go further, look up "radix tree", "Aho-Corasick" and "ternary search tree".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does the path from the root of a trie to a node represent?", options: ["A sorted list", "A prefix: the letters followed so far", "A hash value", "A count"], answer: 1, why: "Each step follows one letter, so the path spells a prefix, and a flagged node marks a complete word." },
+  { q: "How long does it take to look up a word of length L in a trie?", options: ["O(L), whatever the number of stored words", "O(n), the number of words", "O(log n)", "O(1)"], answer: 0, why: "You take one step per letter, and the size of the dictionary does not change that." },
+  { q: "Why is a trie good for autocomplete?", options: ["It uses less memory always", "It hashes the prefix", "It sorts words", "Walk down the typed prefix, then everything below is a match"], answer: 3, why: "All words starting with the prefix live in one subtree." },
+  { q: "In the trie above, 'ca' is present as a path. Is 'ca' a word?", options: ["It depends on the length", "Yes, always", "No, because its node is not flagged as a word", "Yes, because it has children"], answer: 2, why: "A path may be only a prefix. The flag marks complete words." },
+  { q: "What is a drawback of a plain trie?", options: ["It cannot find prefixes", "Each node carries a dictionary, so memory can be heavy", "It cannot hold long words", "Lookups depend on dictionary size"], answer: 1, why: "Many nodes with few children waste space, which compressed tries reduce." },
+  { q: "Which job is a hash table poor at, and a trie good at?", options: ["Listing all words beginning with 'ca'", "Counting words", "Removing duplicates", "Looking up one exact word"], answer: 0, why: "A hash table has no notion of prefix, so it would have to scan all keys." },
+]} />

@@ -1,0 +1,244 @@
+## In one minute
+Your desk is small and your filing cabinet is far away. You keep the papers you are using on the desk, because fetching from the cabinet takes a trip. When the desk gets full and you need room, what do you put back? A sensible rule: the paper you have not touched for the longest time. You used the others recently, so you are likely to want them again soon. That rule is <em>least recently used</em>, or LRU, and the desk is a <em>cache</em>: a small, fast store that keeps copies of the things you are likely to need again, in front of a big, slow store. Caches sit everywhere: in the processor, in your browser, in databases and in web servers. Designing an LRU cache is also one of the most famous data structure questions, because making every move fast takes two structures working together: a hash table and a linked list.
+
+<Tube title="An LRU cache with room for three" kind="queue" items={["C", "A", "D"]} hot={[0]} caption="Ordered from least recently used on the left to most recently used on the right. C has gone longest untouched, so it is the next to be thrown out when the cache is full." />
+
+## Why you should care
+- **Caches make slow things fast.** A hit costs a quick lookup. A miss costs the slow trip. The eviction rule decides how often you hit.
+- **It is a top interview question.** It tests whether you can combine two data structures to get constant-time operations.
+- **You already use it.** Your processor, browser, database and operating system all run some form of it.
+
+## How it works
+**The contract.** A cache of fixed capacity supports two moves, and both must be fast: `get(key)` returns the stored value, or says it is missing, and `put(key, value)` stores a value, and if the cache is over capacity, throws out the least recently used entry. Reading counts as using: a `get` makes that key the most recently used.
+
+<Table title="What each operation must do" columns={["Operation", "What happens", "Target cost"]} rows={[["get(key), found", "Return the value, and mark the key as most recently used", "O(1)"], ["get(key), missing", "Report a miss", "O(1)"], ["put(key, value), key exists", "Replace the value, mark as most recently used", "O(1)"], ["put(key, value), new key, room left", "Store it as most recently used", "O(1)"], ["put(key, value), new key, cache full", "Evict the least recently used first, then store", "O(1)"]]} hot={[4]} caption="The whole challenge is doing all of these in constant time." />
+
+**Watching it work.** The cache holds three entries. Order runs from oldest use to newest.
+
+<Stepper title="A cache of three" frames={[
+  { say: "Put A, B and C in that order. A was used longest ago, C most recently. The cache is full.", tube: { kind: "queue", items: ["A", "B", "C"], hot: [0] } },
+  { say: "get(A). A is found, and counts as used now, so it moves to the newest end. B is now the oldest.", tube: { kind: "queue", items: ["B", "C", "A"], hot: [2] } },
+  { say: "put(D). The cache is full, so evict the oldest, B. Then D joins at the newest end.", tube: { kind: "queue", items: ["C", "A", "D"], hot: [2] } },
+  { say: "get(B). B was evicted, so this is a miss. We would now fetch it from the slow store, and put it in, which would evict C.", tube: { kind: "queue", items: ["C", "A", "D"], hot: [0] } },
+  { say: "put(C, new value). C exists, so we only update it and move it to the newest end. Nothing is evicted.", tube: { kind: "queue", items: ["A", "D", "C"], hot: [2] } },
+  { say: "put(E). Full again: evict the oldest, A. E joins the newest end. The cache holds D, C and E.", tube: { kind: "queue", items: ["D", "C", "E"], hot: [2] } },
+]} />
+
+**First attempt: a list.** Keep the entries in a list, ordered by recency. `get` must find the key, which means scanning, then move it to the end, which means shifting. Both cost O(n).
+
+**Second attempt: a hash table alone.** A dictionary finds a key in O(1), but has no sense of which was used least recently. To find the oldest, you would scan every entry, O(n).
+
+<Compare left={{ title: "A list in order of use", points: ["Order is known: oldest at one end", "Finding a key means scanning, O(n)", "Moving it to the end means shifting, O(n)", "Easy to write, slow"] }} right={{ title: "A dictionary alone", points: ["Finds a key in O(1)", "Knows nothing about order of use", "Finding the oldest means scanning, O(n)", "Fast lookups, no eviction rule"] }} caption="Each structure has half of what we need." />
+
+**The solution: both together.** Use a hash table to jump to any entry in O(1), and a <em>doubly linked list</em> to keep the entries in order of use, with the most recent at the front. The hash table maps each key to its node in the list. A doubly linked list lets you unlink a node from the middle in O(1), because each node knows both its neighbours.
+
+<LinkedList title="The list: most recently used on the left, oldest on the right" items={["D", "A", "C"]} hot={[2]} marks={{ 0: "newest", 2: "oldest" }} caption="Each node links forwards and backwards in the real structure. Evicting takes the node at the right end, and a hit moves a node to the left end." />
+
+<HashTable title="The hash table: key to its node" buckets={[["A → node", "D → node"], ["C → node"], [], []]} hot={1} fly={{ label: "C", to: 1 }} caption="Looking up C goes straight to its node in the list, in one step, with no scanning." />
+
+**Each move, step by step.**
+
+<Table title="How the two structures cooperate" columns={["Operation", "Hash table does", "Linked list does"]} rows={[["get(key)", "Finds the node in O(1)", "Unlinks the node and relinks it at the front"], ["put an existing key", "Finds the node, updates its value", "Moves it to the front"], ["put a new key", "Adds key → new node", "Adds the node at the front"], ["Evict", "Removes the oldest node's key", "Removes the node at the back"]]} hot={[3]} caption="The node stores its key as well as its value, so evicting from the list end lets you find the right entry to delete from the table." />
+
+<Stepper title="get(A) with the list D, B, A" frames={[
+  { say: "The list holds D (newest), B, then A (oldest). The hash table points each key at its node.", list: { items: ["D", "B", "A"], hot: [2] } },
+  { say: "get(A): the table jumps straight to A's node. No scan.", list: { items: ["D", "B", "A"], hot: [2], marks: { 2: "found" } } },
+  { say: "Unlink A from the back: B now points past it. Only two links change, because a doubly linked list knows both neighbours.", list: { items: ["D", "B"], hot: [1] } },
+  { say: "Relink A at the front. Order now: A (newest), D, B (oldest). Constant work, however long the list.", list: { items: ["A", "D", "B"], hot: [0] } },
+]} />
+
+**Two guard nodes.** A neat trick: put a fake head node at the front and a fake tail node at the back that hold no data. Then there are no empty-list or one-item special cases, since every real node always has a neighbour on each side.
+
+**Python gives you this ready made.** `OrderedDict` is a dictionary that also remembers order and can move a key to the end in O(1). That is exactly the hash table plus linked list. `functools.lru_cache` wraps the idea around a function to remember its answers.
+
+<Terminal title="functools.lru_cache" lines={[{ text: "@lru_cache(maxsize=2)", kind: "cmd" }, { text: "def square(x): return x * x", kind: "cmd" }, { text: "for x in (1, 2, 1, 3, 2): square(x)", kind: "cmd" }, { text: "square.cache_info()", kind: "cmd" }, { text: "CacheInfo(hits=1, misses=4, maxsize=2, currsize=2)", kind: "ok" }]} caption="Only the second 1 was a hit. By the time 2 came round again, 3 had pushed it out." />
+
+**How good is a cache?** The measure is the <em>hit rate</em>: the share of requests answered from the cache. It depends on the size of the cache and on the pattern of requests. Real traffic is lopsided, where a few keys are asked for very often, so even a small cache catches a lot.
+
+<LineChart title="Hit rate against cache size, on skewed traffic" xLabel="cache size (entries)" yLabel="hit rate (percent)" hot={0} series={[{ name: "LRU", points: [[5, 25.4], [10, 40.4], [20, 57.4], [50, 81]] }]} caption="Measured by running the code below: 20,000 requests over 100 keys, where key number k is asked for in proportion to 1 over k plus one. Half the keys give an 81% hit rate. Your own traffic will differ." />
+
+**When LRU goes wrong.** LRU assumes that what you used recently, you will use again. A one-off scan over lots of data breaks this: every item is touched once, and each pushes out something useful.
+
+<Stepper title="A scan flushes the cache" frames={[
+  { say: "A cache of ten holds five hot keys, 0 to 4, that are asked for all the time. It has room to spare.", tube: { kind: "queue", items: [0, 1, 2, 3, 4], hot: [0, 1, 2, 3, 4] } },
+  { say: "A report scans 20 other keys, each only once. Each new key is the newest, and when room runs out, the oldest are evicted.", tube: { kind: "queue", items: [0, 1, 2, 3, 4, 1000, 1001, 1002, 1003, 1004], hot: [5, 6, 7, 8, 9] } },
+  { say: "Twenty scan keys later, ten scan keys fill the cache, and all five hot keys are gone. The next ordinary request is a miss.", tube: { kind: "queue", items: [1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019], hot: [9] } },
+]} />
+
+Many real systems fix this with smarter rules.
+
+<Table title="Eviction rules" columns={["Rule", "Evicts", "Good for", "Weakness"]} rows={[["LRU", "The least recently used", "Most general workloads", "A one-time scan flushes it"], ["LFU", "The least frequently used", "Stable popularity", "Slow to forget old favourites"], ["FIFO", "The oldest arrival", "Simplicity", "Ignores use entirely"], ["Random", "A random entry", "Very cheap hardware caches", "Sometimes evicts a hot entry"], ["LRU-K, 2Q, ARC", "Mixes of recency and frequency", "Databases, file systems", "More complex"]]} hot={[0]} caption="General background, not from our sources." />
+
+**Choosing capacity and thinking about staleness.** A cache stores copies. If the original changes, the copy goes stale. Real caches also need a plan for that, such as an expiry time, or deleting an entry when its source changes.
+
+<Callout kind="warn" title="The two hard problems">There is an old joke that the hard things in computing are naming and cache invalidation. The eviction rule is the easy part. Deciding when a cached answer is no longer true is where the bugs live.</Callout>
+
+## Common misconceptions
+**"A get does not change a cache."** In LRU it does: reading a key makes it the most recently used.
+
+**"A bigger cache always helps by the same amount."** The gains shrink. The first entries catch the hottest keys, and later ones catch rarer ones.
+
+**"A singly linked list is enough."** To unlink a node from the middle in O(1), the node must know its predecessor, and a doubly linked list provides it.
+
+**"LRU is always the best rule."** It is a good default, but scans, or steady popularity, call for other rules.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `lru.py`:
+
+```python
+import random
+from collections import OrderedDict
+from functools import lru_cache
+
+# 1. The short way: OrderedDict
+class LRU:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.data = OrderedDict()
+        self.hits = 0
+        self.misses = 0
+
+    def get(self, key):
+        if key not in self.data:
+            self.misses += 1
+            return None
+        self.data.move_to_end(key)
+        self.hits += 1
+        return self.data[key]
+
+    def put(self, key, value):
+        if key in self.data:
+            self.data.move_to_end(key)
+        self.data[key] = value
+        if len(self.data) > self.capacity:
+            return self.data.popitem(last=False)[0]      # evict the oldest
+
+cache = LRU(3)
+for key in "ABC":
+    cache.put(key, key.lower())
+print(list(cache.data))
+cache.get("A")
+print(list(cache.data))
+print("evicted", cache.put("D", "d"), list(cache.data))
+print(cache.get("B"), list(cache.data))
+cache.put("C", "c2")
+print(list(cache.data))
+print("evicted", cache.put("E", "e"), list(cache.data))
+
+# 2. The long way: a dictionary plus a doubly linked list
+class Node:
+    __slots__ = ("key", "value", "prev", "next")
+    def __init__(self, key=None, value=None):
+        self.key, self.value = key, value
+        self.prev = self.next = None
+
+class LRUByHand:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.table = {}
+        self.head, self.tail = Node(), Node()            # guard nodes
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def _unlink(self, node):
+        node.prev.next = node.next
+        node.next.prev = node.prev
+
+    def _push_front(self, node):
+        node.next = self.head.next
+        node.prev = self.head
+        self.head.next.prev = node
+        self.head.next = node
+
+    def get(self, key):
+        if key not in self.table:
+            return None
+        node = self.table[key]
+        self._unlink(node)
+        self._push_front(node)
+        return node.value
+
+    def put(self, key, value):
+        if key in self.table:
+            self._unlink(self.table[key])
+        node = Node(key, value)
+        self.table[key] = node
+        self._push_front(node)
+        if len(self.table) > self.capacity:
+            oldest = self.tail.prev
+            self._unlink(oldest)
+            del self.table[oldest.key]
+            return oldest.key
+
+    def order(self):
+        out, node = [], self.head.next
+        while node is not self.tail:
+            out.append(node.key)
+            node = node.next
+        return out
+
+by_hand = LRUByHand(3)
+for key in "ABC":
+    by_hand.put(key, key)
+by_hand.get("A")
+print("newest first:", by_hand.order())
+print("evicted", by_hand.put("D", "D"), by_hand.order())
+
+# 3. Hit rate on skewed traffic: 20,000 requests over 100 keys
+random.seed(7)
+keys = list(range(100))
+weights = [1 / (i + 1) for i in range(100)]
+traffic = random.choices(keys, weights, k=20000)
+for size in (5, 10, 20, 50):
+    cache = LRU(size)
+    for key in traffic:
+        if cache.get(key) is None:
+            cache.put(key, key)
+    print("size", size, "hit rate", round(cache.hits / (cache.hits + cache.misses), 3))
+
+# 4. A scan flushes the cache
+cache = LRU(10)
+for _ in range(3):
+    for key in range(5):
+        if cache.get(key) is None:
+            cache.put(key, key)
+for key in range(1000, 1020):
+    if cache.get(key) is None:
+        cache.put(key, key)
+print("hot keys still cached:", [key in cache.data for key in range(5)])
+
+# 5. functools.lru_cache
+@lru_cache(maxsize=2)
+def square(x):
+    return x * x
+
+for x in (1, 2, 1, 3, 2):
+    square(x)
+print(square.cache_info())
+
+@lru_cache(maxsize=None)
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(80), "with", fib.cache_info().misses, "real calls")
+```
+
+2. Run `python lru.py`. You should see `['A', 'B', 'C']`, then `['B', 'C', 'A']`, then `evicted B ['C', 'A', 'D']`, then `None ['C', 'A', 'D']`, then `['A', 'D', 'C']`, then `evicted A ['D', 'C', 'E']`. Next `newest first: ['A', 'C', 'B']` and `evicted B ['D', 'A', 'C']`. The hit rates are `0.254`, `0.404`, `0.574` and `0.81` for sizes 5, 10, 20 and 50. Then `hot keys still cached: [False, False, False, False, False]`, then `CacheInfo(hits=1, misses=4, maxsize=2, currsize=2)`, and finally `23416728348467685 with 81 real calls`.
+3. Compare the two versions: the by-hand one lists newest first, while the OrderedDict one lists oldest first. They hold the same entries.
+4. Predict, then check: with a size 3 cache and the requests A, B, C, A, D, B, how many are hits? Only the second A: B was evicted before it was asked for again. Count with a small loop.
+5. Change `LRU` into a FIFO cache by removing the `move_to_end` call in `get`, and compare the hit rates on the same traffic.
+6. Challenge: add an expiry time to each entry, so that an entry older than ten seconds counts as a miss.
+
+## Going further
+(General background, not from our sources.) CPU caches use cheap approximations of LRU, because exact tracking would cost too much per access. Redis and Memcached offer LRU-like policies for web caches. The theoretical best policy evicts the item needed furthest in the future, which is impossible to know, but serves as a benchmark. Cache-oblivious algorithms are designed to use caches well without knowing their size. To go further, look up "ARC cache", "Belady's algorithm" and "cache invalidation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Which entry does an LRU cache throw out when it is full?", options: ["The newest", "The one added first", "The one not used for the longest time", "A random one"], answer: 2, why: "Least recently used: the entry whose last use was longest ago." },
+  { q: "Why does a get count as a use?", options: ["Reading shows the key is wanted, so it should move to the newest end", "To save memory", "Because the value changes", "It does not"], answer: 0, why: "Recency is about any access, not just writes." },
+  { q: "What two structures give an O(1) LRU cache?", options: ["A heap and a queue", "Two sorted lists", "An array and a stack", "A hash table and a doubly linked list"], answer: 3, why: "The table finds any entry, and the list keeps the order of use with O(1) moves." },
+  { q: "Why a doubly linked list rather than a singly linked one?", options: ["It is faster to read", "It uses less memory", "A node can unlink itself in O(1) because it knows its predecessor", "It is sorted"], answer: 2, why: "Removing a node from the middle needs the previous node to change its link." },
+  { q: "What is a hit rate?", options: ["How fast the cache is", "The share of requests answered from the cache", "The cache size", "The number of evictions"], answer: 1, why: "A hit means the value was already in the cache." },
+  { q: "What breaks LRU most badly?", options: ["A one-off scan through lots of data, each item used once", "A repeated request", "Using a dictionary", "A small cache"], answer: 0, why: "Scan items look recent, so they push out the keys that are genuinely hot." },
+]} />

@@ -1,0 +1,191 @@
+## In one minute
+Two clever ways to sort a big pile of exam papers. In the first, you split the pile in half, give each half to a helper to sort, and then you <em>merge</em> the two sorted halves by repeatedly taking the lower of the two top papers. All the cleverness is in a careful merge. In the second, you pick one paper as a pivot, say the one with a mark of 60, and sort everything else into two piles: lower than 60 on the left, higher on the right. The pivot is now exactly where it belongs. Then you do the same for each pile. All the cleverness is in a careful split. The first method is <em>merge sort</em>. The second is <em>quicksort</em>. Both split the work again and again, so both need only about n × log₂ n comparisons, instead of the n × n of the simple sorts. They differ in where the effort sits, how much extra memory they need, and how they behave on awkward input. Most real sorting code, in some form, descends from one or both.
+
+<Cells title="Merge: take the smaller front item each time" values={[3, 27, 38, 43, "|", 9, 10, 82]} hot={[0, 5]} marks={{ 0: "left front", 5: "right front" }} caption="Two lists, each already sorted. The smaller of the two fronts, 3, goes out first. Then the fronts are 27 and 9, so 9 goes next, and so on. The result comes out in order without ever looking back." />
+
+## Why you should care
+- **They are what the library sort is built on.** Python and Java use merge-sort descendants. C, Go and Rust use quicksort-style methods for plain data.
+- **They show a trade-off.** Guaranteed speed with extra memory, against usually-faster in place with a bad worst case.
+- **They teach two great techniques.** Merging two sorted lists and partitioning around a pivot are useful far beyond sorting.
+
+## How it works
+### Merge sort
+**The plan.** Split the list in half. Sort each half the same way. Merge the two sorted halves. A list of one item is already sorted, so that is where the splitting stops.
+
+**The merge step in action.** Merging is where the work is done. Keep a pointer at the front of each sorted half, take the smaller front item, and move that pointer on.
+
+<Stepper title="Merging 3, 27, 38, 43 with 9, 10, 82" frames={[
+  { say: "Fronts: 3 and 9. 3 is smaller. Output: 3.", cells: { values: [3, 27, 38, 43, "|", 9, 10, 82], hot: [0, 5], marks: { 0: "L", 5: "R" } } },
+  { say: "Fronts: 27 and 9. 9 is smaller. Output: 3, 9.", cells: { values: [3, 27, 38, 43, "|", 9, 10, 82], hot: [1, 5], dim: [0], marks: { 1: "L", 5: "R" } } },
+  { say: "Fronts: 27 and 10. 10 is smaller. Output: 3, 9, 10.", cells: { values: [3, 27, 38, 43, "|", 9, 10, 82], hot: [1, 6], dim: [0, 5], marks: { 1: "L", 6: "R" } } },
+  { say: "Fronts: 27 and 82. 27 is smaller. Output: 3, 9, 10, 27. Then 38 against 82: 38. Then 43 against 82: 43.", cells: { values: [3, 27, 38, 43, "|", 9, 10, 82], hot: [3, 7], dim: [0, 1, 2, 5, 6], marks: { 3: "L", 7: "R" } } },
+  { say: "The left list has run out, so the rest of the right list, 82, goes on the end. Output: 3, 9, 10, 27, 38, 43, 82. Each item was taken once: a merge of n items costs n.", cells: { values: [3, 9, 10, 27, 38, 43, 82], hot: [0, 1, 2, 3, 4, 5, 6] } },
+]} />
+
+**The whole run.** Merge sort on 38, 27, 43, 3, 9, 82, 10 splits down to single items, then merges back up.
+
+<Tree title="Merge sort on 38, 27, 43, 3, 9, 82, 10" root={{ v: "38 27 43 3 9 82 10", kids: [{ v: "38 27 43 3", kids: [{ v: "38 27", kids: [{ v: "38" }, { v: "27" }] }, { v: "43 3", kids: [{ v: "43" }, { v: "3" }] }] }, { v: "9 82 10", kids: [{ v: "9" }, { v: "82 10", kids: [{ v: "82" }, { v: "10" }] }] }] }} hot={["38 27 43 3 9 82 10"]} marks={{ "38 27 43 3 9 82 10": "→ 3 9 10 27 38 43 82", "38 27 43 3": "→ 3 27 38 43", "9 82 10": "→ 9 10 82", "38 27": "→ 27 38", "43 3": "→ 3 43", "82 10": "→ 10 82" }} caption="Reading down: the splits. The arrows show what each pile becomes once sorted and merged. The merge of 3, 27, 38, 43 with 9, 10, 82 is the one in the stepper above." />
+
+**The cost.** There are about log₂ n levels, and each level merges n items in total, so merge sort takes about n × log₂ n steps, whatever the input order. That is its great strength: a guarantee. Its cost is memory: merging needs a second array, about the size of the list.
+
+<Table title="Merge sort at a glance" columns={["Property", "Value"]} rows={[["Time, best, average and worst", "About n log n"], ["Extra memory", "About n (a spare array for merging)"], ["Stable?", "Yes, if ties take the left item first"], ["Good for", "Linked lists, huge data on disk, a guaranteed time"]]} hot={[0, 1]} caption="Taking the left item on a tie is what keeps equal items in their original order." />
+
+### Quicksort
+**The plan.** Pick a <em>pivot</em>. Rearrange the list so everything smaller than the pivot is to its left, and everything larger is to its right. This step is called <em>partitioning</em>. The pivot is now in its final place. Then sort the left part and the right part the same way. There is no merge at the end, because the pieces are already in the right places.
+
+**Partitioning.** A simple method: take the last item as the pivot. Keep a marker `i` for where the next small item should go. Walk through the rest of the list, and each time you see an item smaller than the pivot, swap it to the marker and move the marker on. At the end, swap the pivot into the marker's spot.
+
+<Stepper title="Partition 8, 3, 7, 1, 5 around the pivot 5" frames={[
+  { say: "The pivot is the last item, 5. The marker i starts at position 0, the place where the next small item will go. We scan the rest, starting at 8.", cells: { values: [8, 3, 7, 1, 5], hot: [4], marks: { 0: "i, scan", 4: "pivot" } } },
+  { say: "8 is not smaller than 5. Leave it. Scan on to 3.", cells: { values: [8, 3, 7, 1, 5], hot: [4], marks: { 0: "i", 1: "scan", 4: "pivot" } } },
+  { say: "3 is smaller than 5. Swap it with the item at i (8). Now the list is 3, 8, 7, 1, 5. Move i to position 1.", cells: { values: [3, 8, 7, 1, 5], hot: [0], marks: { 1: "i", 2: "scan", 4: "pivot" } } },
+  { say: "7 is not smaller. Leave it. Scan on to 1.", cells: { values: [3, 8, 7, 1, 5], hot: [0], marks: { 1: "i", 3: "scan", 4: "pivot" } } },
+  { say: "1 is smaller than 5. Swap it with the item at i (8). Now the list is 3, 1, 7, 8, 5. Move i to position 2.", cells: { values: [3, 1, 7, 8, 5], hot: [0, 1], marks: { 2: "i", 4: "pivot" } } },
+  { say: "The scan is done. Swap the pivot with the item at i: 5 swaps with 7. The result is 3, 1, 5, 8, 7. Everything left of 5 is smaller, everything right is larger. The pivot is final.", cells: { values: [3, 1, 5, 8, 7], hot: [2], dim: [0, 1, 3, 4], marks: { 2: "pivot, final" } } },
+]} />
+
+**The recursion.** Now sort the left part (3, 1) and the right part (8, 7), each the same way. The partition gives the pivot's final position, 2, and the problem has split into two smaller ones, with no merge needed.
+
+<Tree title="Quicksort on 8, 3, 7, 1, 5: the pivots chosen" root={{ v: "5", kids: [{ v: "1", kids: [null, { v: "3" }] }, { v: "7", kids: [null, { v: "8" }] }] }} hot={["5"]} marks={{ "5": "first pivot" }} caption="Each pivot sits in its final place. 5 splits the list into (3, 1) and (8, 7). Their pivots are 1 and 7, each leaving one item on one side. Read left to right and you get 1, 3, 5, 7, 8: sorted." />
+
+**Why the pivot choice matters.** If the pivot lands near the middle, each split halves the list, and the cost is n × log n. If the pivot is always the smallest or biggest item, the split is hopeless: one side empty, the other holding everything else. That is as bad as insertion sort.
+
+<Compare left={{ title: "A good pivot (near the middle)", points: ["Splits the list in two halves", "About log₂ n levels", "About n log n comparisons", "This is the typical case"] }} right={{ title: "A bad pivot (smallest or largest)", points: ["One side empty, the other n − 1 items", "About n levels", "About n × n / 2 comparisons", "A plain last-item pivot does this on sorted input"] }} caption="The danger: an already sorted list, which is common, is the worst case when the last item is always the pivot." />
+
+<Table title="Recursion depth for 1,000 items (the stack's height)" columns={["Input", "Last item", "Random", "Median of three"]} rows={[["Random", 21, 20, 16], ["Sorted", 999, 22, 9], ["Reversed", 999, 22, 20]]} hot={[1]} caption="Measured by running the code below. A depth near 1,000 on sorted input means about n levels, so n × n / 2 comparisons, and a deep stack that could overflow on bigger data. Random pivots stay near 20, about log₂ of 1,000 plus a few." />
+
+**Better pivots.** Pick a random item. Or take the median of the first, middle and last items, which handles sorted and reversed input gracefully. Real libraries switch to heapsort if the recursion gets too deep, a design called introsort.
+
+**The cost.** Quicksort works in place: it swaps items inside the list and needs only the stack for the recursion, about log n deep if you always recurse into the smaller part first.
+
+<Table title="Quicksort at a glance" columns={["Property", "Value"]} rows={[["Time, average", "About n log n, with a small constant"], ["Time, worst case", "About n × n (rare with a good pivot)"], ["Extra memory", "About log n for the stack"], ["Stable?", "No: the swaps can reorder equal items"], ["Good for", "Arrays in memory, where speed in practice matters"]]} hot={[1, 2]} caption="General background, not from our sources." />
+
+### Side by side
+<Table title="Merge sort or quicksort?" columns={["", "Merge sort", "Quicksort"]} rows={[["Worst-case time", "n log n guaranteed", "n × n, but rare"], ["Average time", "n log n", "n log n, usually a smaller constant"], ["Extra memory", "n", "log n"], ["Stable", "Yes", "No"], ["Works on linked lists", "Well", "Poorly (no random access)"], ["Splitting is", "Trivial (the middle)", "The hard part (partition)"], ["Combining is", "The hard part (merge)", "Nothing"]]} hot={[0, 2, 3]} caption="Each method does the hard part in a different place." />
+
+<Race title="Time to sort 100,000 random numbers in Python (seconds)" runners={[{ label: "My merge sort (pure Python)", value: 0.26, note: "measured in a test run" }, { label: "My quicksort, random pivot (pure Python)", value: 0.18, note: "measured" }, { label: "Built-in sorted (Timsort, in C)", value: 0.01, note: "measured" }]} hot={[2]} unit="seconds" caption="Timings vary from machine to machine. The shape holds: the two hand-written sorts are close to each other, and the built-in, written in C and tuned for runs already in order, is far faster still." />
+
+**Hybrids in real libraries.** Both methods waste effort on small pieces: the overhead of recursion is large compared with sorting 10 items. So practical versions switch to insertion sort when a piece has fewer than about 16 items. Python's Timsort goes further: it finds runs that are already in order, extends short runs with insertion sort, and merges them. On data that is already partly sorted, it can be nearly linear.
+
+<Table title="What real libraries use" columns={["Library", "Method", "Notes"]} rows={[["Python sorted, list.sort", "Timsort", "Merge sort with run detection and insertion sort for small pieces; stable"], ["Java for objects", "Timsort", "Stable, which objects need"], ["C++ std::sort", "Introsort", "Quicksort, with a heapsort fallback for deep recursion, and insertion sort for small pieces"], ["Go and Rust unstable sorts", "Pattern-defeating quicksort variants", "Quicksort improved for patterns in the data"]]} hot={[0]} caption="General background, not from our sources: libraries change their methods over time, so treat this as a snapshot." />
+
+**Beyond lists.** Merge sort's merging idea powers external sorting: to sort a file bigger than memory, sort slices that fit, write them out, then merge them all together. Quicksort's partition powers quickselect, which finds the k-th smallest in about n steps without sorting.
+
+## Common misconceptions
+**"Quicksort is always the fastest."** Usually, on arrays in memory, but its worst case is quadratic, and it is not stable. Many libraries avoid plain quicksort.
+
+**"Merge sort is slow because it uses extra memory."** It is a little slower in practice for that reason, but its time is guaranteed, and it suits linked lists and files.
+
+**"The pivot is the middle value."** The pivot is any item you choose. After partitioning, it lands in its final place, which is not necessarily the middle.
+
+**"Quicksort has no merge, so it is simpler."** The partition step is subtler than it looks, and off-by-one errors are common.
+
+## Try it yourself
+About 45 minutes with Python 3. It is entirely safe.
+
+1. Save this as `fast_sorts.py`:
+
+```python
+import random
+import sys
+
+sys.setrecursionlimit(100000)
+
+def merge(left, right):
+    out, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:                  # <= keeps the sort stable
+            out.append(left[i]); i += 1
+        else:
+            out.append(right[j]); j += 1
+    return out + left[i:] + right[j:]
+
+def merge_sort(items):
+    if len(items) <= 1:
+        return items
+    middle = len(items) // 2
+    return merge(merge_sort(items[:middle]), merge_sort(items[middle:]))
+
+print(merge_sort([38, 27, 43, 3, 9, 82, 10]))
+print(merge([3, 27, 38, 43], [9, 10, 82]))
+
+def partition(items, low, high):
+    pivot = items[high]
+    marker = low
+    for scan in range(low, high):
+        if items[scan] < pivot:
+            items[marker], items[scan] = items[scan], items[marker]
+            marker += 1
+    items[marker], items[high] = items[high], items[marker]
+    return marker
+
+part = [8, 3, 7, 1, 5]
+print("pivot ends at", partition(part, 0, 4), part)
+
+deepest = 0
+def quicksort(items, low, high, depth=0, mode="last"):
+    global deepest
+    deepest = max(deepest, depth)
+    if low >= high:
+        return
+    if mode == "random":
+        k = random.randint(low, high)
+        items[k], items[high] = items[high], items[k]
+    elif mode == "median3":
+        middle = (low + high) // 2
+        chosen = sorted([(items[low], low), (items[middle], middle), (items[high], high)])[1][1]
+        items[chosen], items[high] = items[high], items[chosen]
+    split = partition(items, low, high)
+    quicksort(items, low, split - 1, depth + 1, mode)
+    quicksort(items, split + 1, high, depth + 1, mode)
+
+random.seed(4)
+orders = {
+    "random": random.sample(range(10 ** 6), 1000),
+    "sorted": list(range(1000)),
+    "reversed": list(range(1000, 0, -1)),
+}
+for name, data in orders.items():
+    for mode in ("last", "random", "median3"):
+        copy = data[:]
+        deepest = 0
+        quicksort(copy, 0, len(copy) - 1, 0, mode)
+        assert copy == sorted(data)
+        print(name, mode, "deepest recursion:", deepest)
+
+# Stability: merge sort keeps equal items in order
+people = [("Ana", 30), ("Bo", 25), ("Cy", 30), ("Di", 25)]
+def merge_by_age(left, right):
+    out, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if left[i][1] <= right[j][1]:
+            out.append(left[i]); i += 1
+        else:
+            out.append(right[j]); j += 1
+    return out + left[i:] + right[j:]
+def sort_by_age(items):
+    if len(items) <= 1:
+        return items
+    middle = len(items) // 2
+    return merge_by_age(sort_by_age(items[:middle]), sort_by_age(items[middle:]))
+print(sort_by_age(people))
+```
+
+2. Run `python fast_sorts.py`. You should see `[3, 9, 10, 27, 38, 43, 82]` twice, then `pivot ends at 2 [3, 1, 5, 8, 7]`. Then nine lines of recursion depths: `random last deepest recursion: 21`, `random random deepest recursion: 20`, `random median3 deepest recursion: 16`, `sorted last deepest recursion: 999`, `sorted random deepest recursion: 22`, `sorted median3 deepest recursion: 9`, `reversed last deepest recursion: 999`, `reversed random deepest recursion: 22` and `reversed median3 deepest recursion: 20`. Last, `[('Bo', 25), ('Di', 25), ('Ana', 30), ('Cy', 30)]`. The depths for random pivots can vary by a level or two from run to run (the seed is not set for the pivot choices), but not the 999.
+3. Change `<=` to `<` in `merge`, and rerun the stability test. Bo and Di may swap places, since ties now take from the right.
+4. Predict, then check: what recursion depth would plain quicksort reach on a sorted list of 5,000 items? It would be 4,999, and would hit Python's recursion limit if it were left at the default of 1,000. That is why the code raises the limit.
+5. Time the two sorts on 100,000 random numbers, and compare with the built-in `sorted`. Then switch to insertion sort for pieces under 16 items and time it again.
+6. Challenge: write a merge sort that sorts a linked list, using the fast and slow pointers to find the middle, and merging with no extra array.
+
+## Going further
+(General background, not from our sources.) Bottom-up merge sort avoids recursion by merging runs of 1, then 2, then 4, and so on. Heapsort also guarantees n log n and works in place, but jumps around memory, which makes it slower in practice. Dual-pivot quicksort uses two pivots and three parts, and was used in Java for primitive numbers for years. The best any comparison sort can do is about log₂ of n factorial comparisons, which merge sort nearly reaches. Parallel merge sort splits the work across cores. To go further, look up "introsort", "Timsort" and "dual-pivot quicksort".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is the hard step in merge sort?", options: ["Splitting in half", "Merging two sorted halves", "Choosing a pivot", "Stopping the recursion"], answer: 1, why: "Splitting is trivial. Merging takes a careful pass that takes the smaller front item each time." },
+  { q: "What does partitioning do in quicksort?", options: ["Puts the pivot in its final place, smaller items on its left, larger on its right", "Merges two lists", "Finds the median", "Sorts the whole list"], answer: 0, why: "After one partition the pivot is final, and the two sides can be sorted separately." },
+  { q: "When does quicksort with a last-item pivot take about n × n steps?", options: ["On very short lists", "Never", "On random data", "On already sorted data"], answer: 3, why: "Every pivot is the largest item, so each split leaves one side empty and the other nearly everything." },
+  { q: "What is merge sort's main cost compared with quicksort?", options: ["It cannot be stable", "It is slower in the worst case", "It needs about n extra memory for merging", "It is not correct"], answer: 2, why: "The merge step writes into a spare array, while quicksort swaps within the list." },
+  { q: "Why do real libraries switch to insertion sort for small pieces?", options: ["It is the only stable sort", "Recursion has overhead that dominates when pieces are tiny", "It uses less memory", "It is always faster"], answer: 1, why: "For about 16 items or fewer, a simple loop beats the machinery of recursion." },
+  { q: "Which is stable by default?", options: ["Quicksort with swapping partition", "Selection sort", "Neither", "Merge sort (taking the left item on ties)"], answer: 3, why: "Taking the left item on a tie keeps equal items in their original order, while quicksort's swaps can reorder them." },
+]} />

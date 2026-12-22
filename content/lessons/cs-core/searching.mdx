@@ -1,0 +1,152 @@
+## In one minute
+You are looking for a name in a phone book. You do not start at page one and read every entry. You open it roughly in the middle, see that the names there start with M, and you want a name starting with S, so you throw away the whole first half. Then you open the remaining half in its middle, and keep halving. In about ten flips you can find one name among a thousand. That halving trick is <em>binary search</em>. It works because the phone book is sorted. Without that, you have no choice but to read every entry from the start, which is called <em>linear search</em>. The gap between the two is enormous: finding one item among a million takes at most 20 looks with binary search, against up to a million with linear search.
+
+<Cells title="Binary search on 11 sorted numbers: looking for 56" values={[2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99]} hot={[5]} marks={{ 0: "low", 5: "mid", 10: "high" }} caption="Look at the middle, 23. We want 56, which is bigger, so everything at or left of 23 is ruled out. Half the data is gone in one look." />
+
+## Why you should care
+- **It is the model of an efficient algorithm.** Cutting the problem in half each time turns a million steps into twenty.
+- **It is everywhere.** Dictionary lookups, database indexes, version control (finding which change broke the build) and games of 'higher or lower' all use it.
+- **It is famously easy to get wrong.** The idea is simple, but off-by-one errors catch even experienced programmers, so it is worth learning carefully.
+
+## How it works
+**Linear search: look at everything.** Go through the items one at a time and stop when you find the target. It needs no ordering, and works on anything you can walk through. The cost is the number of items you look at, up to all of them.
+
+<Stepper title="Linear search for 56" frames={[
+  { say: "Look at each item from the left, in order. Start with 2. Not 56.", cells: { values: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99], hot: [0] } },
+  { say: "Keep going: 5, 8, 12, 16, 23, 38. None of them is 56. Seven looks so far.", cells: { values: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99], hot: [0, 1, 2, 3, 4, 5, 6], dim: [0, 1, 2, 3, 4, 5, 6] } },
+  { say: "The eighth look finds 56. Eight looks to find it, and it would take eleven to say that something is missing.", cells: { values: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99], hot: [7], dim: [0, 1, 2, 3, 4, 5, 6] } },
+]} />
+
+**Binary search: halve the sorted range.** Keep two markers, <em>low</em> and <em>high</em>, for the part of the data that could still hold the target. Look at the middle item. If it is the target, done. If the target is bigger, nothing at or before the middle can be it, so move low to just past the middle. If smaller, move high to just before the middle. Each look halves the range.
+
+<Stepper title="Binary search for 56" frames={[
+  { say: "All eleven items are possible. low is 0 and high is 10. The middle is position 5, which holds 23. 56 is bigger than 23.", cells: { values: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99], hot: [5], marks: { 0: "low", 5: "mid", 10: "high" } } },
+  { say: "Rule out 23 and everything to its left. Move low to position 6. The middle of 6 to 10 is position 8, which holds 72. 56 is smaller than 72.", cells: { values: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99], hot: [8], dim: [0, 1, 2, 3, 4, 5], marks: { 6: "low", 8: "mid", 10: "high" } } },
+  { say: "Rule out 72 and everything to its right. Move high to position 7. The middle of 6 to 7 is position 6, which holds 38. 56 is bigger.", cells: { values: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99], hot: [6], dim: [0, 1, 2, 3, 4, 5, 8, 9, 10], marks: { 6: "low, mid", 7: "high" } } },
+  { say: "Rule out 38. Now low and high are both at position 7, the middle, which holds 56. Found it, in four looks, against eight for linear search.", cells: { values: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99], hot: [7], dim: [0, 1, 2, 3, 4, 5, 6, 8, 9, 10], marks: { 7: "all three" } } },
+]} />
+
+**When the target is missing.** Keep halving until low passes high: the range is empty, so the target is not there. For 40, the looks are at 23, 72, 38 and 56, and then the range is empty. Four looks to be sure.
+
+<Stepper title="Binary search for 40, which is not there" frames={[
+  { say: "Look at the middle, 23. 40 is bigger, so low moves to 6.", cells: { values: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99], hot: [5], marks: { 0: "low", 5: "mid", 10: "high" } } },
+  { say: "Middle of 6 to 10 is 72. 40 is smaller, so high moves to 7.", cells: { values: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99], hot: [8], dim: [0, 1, 2, 3, 4, 5], marks: { 6: "low", 8: "mid", 10: "high" } } },
+  { say: "Middle of 6 to 7 is 38. 40 is bigger, so low moves to 7.", cells: { values: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99], hot: [6], dim: [0, 1, 2, 3, 4, 5, 8, 9, 10], marks: { 6: "low, mid", 7: "high" } } },
+  { say: "Middle of 7 to 7 is 56. 40 is smaller, so high moves to 6. Now low (7) is past high (6): the range is empty. 40 is not in the list. Notice that low ended at 7, exactly where 40 would have to be inserted.", cells: { values: [2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99], hot: [7], dim: [0, 1, 2, 3, 4, 5, 6, 8, 9, 10], marks: { 7: "low, mid", 6: "high" } } },
+]} />
+
+**The numbers.** Each look halves the range, so the number of looks is how many times you can halve n before reaching 1. That is about log₂ n. Doubling the data adds just one more look.
+
+<Table title="Looks needed in the worst case" columns={["Items", "Linear search", "Binary search"]} rows={[["10", "10", 4], ["1,000", "1,000", 10], ["1,000,000", "1,000,000", 20], ["1,000,000,000", "1,000,000,000", 30]]} hot={[3]} caption="A billion sorted items can be searched in 30 looks. This is the strongest argument for keeping data sorted." />
+
+<Race title="Looks to find one item among 1,000,000, worst case" runners={[{ label: "Linear search", value: 1000000, note: "up to every item" }, { label: "Binary search", value: 20, note: "log₂ of a million" }]} hot={1} unit="looks" caption="The second bar is too small to see on this scale: 20 against a million." />
+
+<LineChart title="How the work grows with the data" xLabel="items" yLabel="looks" hot={1} series={[{ name: "linear", points: [[0, 0], [20, 20], [40, 40], [60, 60], [80, 80], [100, 100]] }, { name: "binary", points: [[0, 0], [20, 4.3], [40, 5.3], [60, 5.9], [80, 6.3], [100, 6.6]] }]} caption="The linear line climbs steadily. The binary line rises quickly at first and then nearly flattens: doubling the data adds one look." />
+
+**The code, carefully.** Binary search is simple to say and tricky to code. The safe version keeps one idea fixed: low and high are the positions that could still hold the target, both included.
+
+<Table title="The invariant that keeps you honest" columns={["Step", "Rule", "Why"]} rows={[["Start", "low = 0, high = last position", "The target, if present, is somewhere in this range"], ["Loop while", "low is at most high", "A range with low past high is empty"], ["Middle", "mid = (low + high) // 2", "Whole-number middle, rounded down"], ["Too small", "low = mid + 1", "Skip past mid, which is ruled out"], ["Too big", "high = mid − 1", "Skip before mid, which is ruled out"], ["Not found", "Return a failure marker", "The range is empty"]]} hot={[3, 4]} caption="The + 1 and − 1 are the crucial parts. Forgetting them can loop forever." />
+
+<Callout kind="warn" title="Classic bugs">Writing low = mid instead of mid + 1 can loop forever when the range shrinks to two items. In languages with fixed-size integers, (low + high) can overflow for huge arrays, so the safe form is low + (high − low) // 2. Python's integers do not overflow, but the habit is worth having. And binary search on data that is not sorted gives wrong answers without any warning.</Callout>
+
+**When it applies.** Binary search needs two things: the items are in order, and you can jump to any position in one step. A sorted array works. A sorted linked list does not, since reaching the middle costs a walk.
+
+<Compare left={{ title: "Linear search", points: ["Works on any order", "Works on linked lists and streams", "O(n)", "Right for small or one-off searches"] }} right={{ title: "Binary search", points: ["Needs sorted data", "Needs jump-to-position access", "O(log n)", "Right for large data searched many times"] }} caption="Sorting costs about n log n. It pays off when you will search many times." />
+
+<Table title="Is it worth sorting first?" columns={["Searches you will do", "Best approach", "Why"]} rows={[["One", "Linear search", "Sorting costs more than one scan"], ["A handful on a small list", "Linear search", "Not worth the bother"], ["Many on a large list", "Sort once, then binary search", "The sorting cost is shared over all searches"], ["Many, exact matches only", "A hash set or dictionary", "O(1) on average, and needs no order"], ["Many, with ordered questions", "Sorted array or search tree", "Nearest, next larger, ranges"]]} hot={[2]} caption="General background, not from our sources." />
+
+**Binary search beyond lists.** The same halving idea finds the culprit when you know that "everything before X is fine, everything after is broken". For example, `git bisect` finds which of 1,000 changes broke the build in about 10 tests. It also solves the number guessing game: a number from 1 to 100 takes at most 7 guesses.
+
+<Table title="Guess a number from 1 to 100 by halving" columns={["Guess", "Range left after the answer"]} rows={[["50", "1 to 49 or 51 to 100: about 50 numbers"], ["Then the middle of that", "about 25"], ["Next", "about 12"], ["Next", "about 6"], ["Next", "about 3"], ["Next", "about 1"], ["Total", "at most 7 guesses"]]} hot={[6]} caption="Seven halvings take 100 down to 1, since 2 to the power 7 is 128." />
+
+## Common misconceptions
+**"Binary search works on any list."** Only on sorted data. On unsorted data it can miss items that are there.
+
+**"Binary search is always better."** For a few items, or a single search, linear search is simpler and often as fast. And sorting first is not free.
+
+**"Finding the middle is the hard part."** The real difficulty is the boundaries: the + 1, the − 1 and the loop condition.
+
+**"A linked list can be binary searched."** The halving works only if you can reach the middle in one step, which a linked list cannot.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `searching.py`:
+
+```python
+import bisect
+import random
+
+def linear_search(items, target):
+    for i, x in enumerate(items):
+        if x == target:
+            return i, i + 1                    # position, looks
+    return -1, len(items)
+
+def binary_search(items, target):
+    low, high = 0, len(items) - 1
+    looks = 0
+    while low <= high:
+        mid = (low + high) // 2
+        looks += 1
+        if items[mid] == target:
+            return mid, looks
+        if items[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1, looks
+
+numbers = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91, 99]
+print("linear 56:", linear_search(numbers, 56))
+print("binary 56:", binary_search(numbers, 56))
+print("binary 40:", binary_search(numbers, 40))
+print("binary 2: ", binary_search(numbers, 2), " binary 99:", binary_search(numbers, 99))
+
+# Worst-case looks as the data grows
+for n in (10, 1000, 1000000):
+    data = list(range(n))
+    worst = max(binary_search(data, t)[1] for t in random.Random(1).sample(range(n), min(n, 2000)) + [0, n - 1])
+    print(n, "items: binary search used at most", worst, "looks")
+
+# Python's built-in version
+print("bisect_left for 40:", bisect.bisect_left(numbers, 40), " for 56:", bisect.bisect_left(numbers, 56))
+
+# Binary search fails on unsorted data
+messy = [9, 3, 7, 1, 5]
+print("unsorted, looking for 1:", binary_search(messy, 1))
+
+# Guess my number, 1 to 100
+def guesses_needed(secret):
+    low, high, count = 1, 100, 0
+    while True:
+        guess = (low + high) // 2
+        count += 1
+        if guess == secret:
+            return count
+        if guess < secret:
+            low = guess + 1
+        else:
+            high = guess - 1
+
+print("worst case guesses for 1 to 100:", max(guesses_needed(s) for s in range(1, 101)))
+```
+
+2. Run `python searching.py`. You should see `linear 56: (7, 8)`, then `binary 56: (7, 4)`, then `binary 40: (-1, 4)`, then `binary 2:  (0, 3)  binary 99: (10, 4)`. Then three lines for 10, 1,000 and 1,000,000 items, with at most 4, 10 and 20 looks. Then `bisect_left for 40: 7  for 56: 7`, then `unsorted, looking for 1: (-1, 2)`, which is wrong, since 1 is in the list, and last `worst case guesses for 1 to 100: 7`.
+3. Look at the unsorted line. Binary search reported that 1 was missing, even though it is there. The data was not sorted, so ruling out half was a mistake.
+4. Predict, then check: change `low = mid + 1` to `low = mid` and search for 99. It loops forever, so press Ctrl+C. Explain why: when low and high are 9 and 10, mid is 9, and low stays at 9.
+5. Add a counter to `linear_search` for a missing value, and compare with `binary_search` on a list of 100,000 items.
+6. Challenge: write a recursive binary search, and compare it with the loop. Which is easier to get right?
+
+## Going further
+(General background, not from our sources.) Interpolation search guesses where the target should be from its value, and can beat binary search on evenly spread numbers. Exponential search finds the range first, by doubling, and then does binary search, which suits unbounded lists. Fractional cascading speeds up searching the same value in many sorted lists. Binary search has famously been wrongly written in textbooks and libraries for decades, including an overflow bug in a widely used standard library that went unnoticed for years. To go further, look up "interpolation search", "exponential search" and "git bisect".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What must be true of the data for binary search to work?", options: ["It is unsorted", "It is sorted and you can jump to any position", "It has no duplicates", "It is a linked list"], answer: 1, why: "Halving only works if you can rule out half the items by comparing with the middle, and reach that middle at once." },
+  { q: "About how many looks does binary search need for a million sorted items?", options: ["About 1,000", "About 500,000", "About 1,000,000", "About 20"], answer: 3, why: "Each look halves the range, and log₂ of a million is about 20." },
+  { q: "The middle item is smaller than the target. What do you do?", options: ["Stop", "Start again from the left", "Set high to mid − 1", "Set low to mid + 1"], answer: 3, why: "Everything at or before the middle is smaller still, so it cannot be the target." },
+  { q: "When has binary search shown the target is missing?", options: ["When the middle is larger", "When mid is zero", "When low goes past high, so the range is empty", "After 10 looks"], answer: 2, why: "An empty range holds nothing, so there is nowhere left to look." },
+  { q: "You will search a large list only once. What is best?", options: ["Sort, then binary search", "Linear search", "Build a tree", "Hash every item twice"], answer: 1, why: "Sorting costs more than one scan, so one search is cheaper done linearly." },
+  { q: "Why can you not binary search a plain linked list well?", options: ["Reaching the middle takes a walk, which destroys the saving", "It has no values", "It is too short", "It is not sorted"], answer: 0, why: "The halving trick needs jumping to the middle in one step." },
+]} />

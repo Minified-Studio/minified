@@ -1,0 +1,223 @@
+## In one minute
+In the last lesson, binary search answered one question: is this number in the sorted list? That is the least interesting thing it can do. Here is the bigger idea. Imagine a row of light switches, all off on the left and all on from some point onward: off, off, off, off, ON, ON, ON. You want the first one that is on. You do not need to try them all. Test the middle: if it is off, the answer is to the right. If it is on, the answer is that one or something to its left. Halve, halve, halve. Anything that goes from "no" to "yes" exactly once can be searched this way. That covers finding the first and last copy of a repeated number, searching a list that has been rotated, and even problems that have no list at all, such as "what is the slowest speed that still finishes in time?" Once you see the pattern of a single flip from no to yes, you will spot it everywhere.
+
+<Cells title="A row of 'no' and 'yes': where does it flip?" values={["no", "no", "no", "no", "YES", "YES", "YES", "YES"]} hot={[4]} marks={{ 4: "first yes" }} caption="Everything to the left of the flip is 'no' and everything from the flip onward is 'yes'. Binary search finds the flip in about log₂ n tests." />
+
+## Why you should care
+- **One pattern solves a family of problems.** Boundaries, insertion points, rotated lists and 'smallest value that works' all share the same loop.
+- **It searches things that are not lists.** Any question where a bigger answer is always at least as good as a smaller one can be searched.
+- **It is a favourite in interviews and in real tuning.** From capacity planning to finding a bad commit, halving finds the answer without trying everything.
+
+## How it works
+**The template: find the first "yes".** Suppose a test `ok(i)` is false for small i and true from some point on. To find the first true position, keep a range from low to high where the answer must lie. Test the middle. If it is true, the answer is the middle or earlier, so move high down to mid. If it is false, the answer is after, so move low up to mid + 1. Stop when low meets high.
+
+<Table title="One loop, with the variant in the test" columns={["Part", "What to write", "Why"]} rows={[["Range", "low = 0, high = n (one past the end)", "n means 'no yes anywhere', a valid answer"], ["Loop while", "low is less than high", "Stop when one candidate is left"], ["Middle", "mid = (low + high) // 2", "Rounds down, so mid is always below high"], ["Test is true", "high = mid", "The answer is mid or earlier"], ["Test is false", "low = mid + 1", "Mid is ruled out"], ["Result", "low", "The first position where the test is true, or n if none"]]} hot={[3, 4]} caption="Notice the range includes n, and the loop condition is less than, not less than or equal to. This version cannot get stuck." />
+
+**First position of a value: lower bound.** In a sorted list with repeats, the test is "is the item at i at least the target?" It flips from no to yes at the first copy. The answer is also where the target would be inserted to keep the list sorted.
+
+<Stepper title="First position of 2 in 1, 2, 2, 2, 2, 4, 7, 7, 9" frames={[
+  { say: "The list has four 2s in a row. The test is 'is this item at least 2?'. The range is 0 to 9. The middle is position 4, which holds 2: yes. So the answer is here or earlier. high moves to 4.", cells: { values: [1, 2, 2, 2, 2, 4, 7, 7, 9], hot: [4], marks: { 0: "low", 4: "mid", 9: "high" } } },
+  { say: "Range 0 to 4. The middle is position 2, a 2: yes. high moves to 2.", cells: { values: [1, 2, 2, 2, 2, 4, 7, 7, 9], hot: [2], dim: [5, 6, 7, 8], marks: { 0: "low", 2: "mid, high" } } },
+  { say: "Range 0 to 2. The middle is position 1, a 2: yes. high moves to 1.", cells: { values: [1, 2, 2, 2, 2, 4, 7, 7, 9], hot: [1], dim: [3, 4, 5, 6, 7, 8], marks: { 0: "low", 1: "mid, high" } } },
+  { say: "Range 0 to 1. The middle is position 0, a 1: no. low moves to 1. Now low and high are equal at 1, so stop. The first 2 is at position 1.", cells: { values: [1, 2, 2, 2, 2, 4, 7, 7, 9], hot: [1], dim: [0, 2, 3, 4, 5, 6, 7, 8], marks: { 1: "answer" } } },
+]} />
+
+**Last position, and counting copies: upper bound.** To find the end of a run of equal values, change the test to "is the item greater than the target?". It flips from no to yes just after the last copy. The number of copies is the upper bound minus the lower bound.
+
+<Stepper title="Just after the last 2" frames={[
+  { say: "Now the test is 'is this item greater than 2?'. Range 0 to 9, middle position 4, a 2: no. low moves to 5.", cells: { values: [1, 2, 2, 2, 2, 4, 7, 7, 9], hot: [4], marks: { 0: "low", 4: "mid", 9: "high" } } },
+  { say: "Range 5 to 9. The middle is position 7, a 7: yes. high moves to 7.", cells: { values: [1, 2, 2, 2, 2, 4, 7, 7, 9], hot: [7], dim: [0, 1, 2, 3, 4], marks: { 5: "low", 7: "mid, high" } } },
+  { say: "Range 5 to 7. The middle is position 6, a 7: yes. high moves to 6. Then the middle of 5 to 6 is position 5, a 4: yes. high moves to 5, meeting low.", cells: { values: [1, 2, 2, 2, 2, 4, 7, 7, 9], hot: [5], dim: [0, 1, 2, 3, 4, 6, 7, 8], marks: { 5: "answer" } } },
+  { say: "Upper bound is 5, one past the last 2. The 2s sit at positions 1 to 4, so there are 5 − 1 = 4 of them. Two searches counted four copies without looking at each.", cells: { values: [1, 2, 2, 2, 2, 4, 7, 7, 9], hot: [1, 2, 3, 4], marks: { 1: "lower = 1", 5: "upper = 5" } } },
+]} />
+
+<Table title="Four questions, four tests" columns={["You want", "Test at position i", "Answer is"]} rows={[["First position of x (or where to insert it)", "item at i is at least x", "The first yes"], ["Position just after the last x", "item at i is greater than x", "The first yes"], ["How many copies of x", "—", "Upper bound minus lower bound"], ["Does x exist?", "—", "Lower bound is in range, and the item there equals x"]]} hot={[0, 1]} caption="Python's bisect_left and bisect_right are exactly lower bound and upper bound." />
+
+**A rotated sorted list.** Take a sorted list and rotate it, so that it starts partway through: 15, 18, 22, 2, 4, 7, 9, 12. It is two sorted runs joined together. You can still search it in log₂ n looks. At each step, at least one half of the range is properly sorted. Decide which half is sorted, check whether the target lies inside it, and keep that half or throw it away.
+
+<Stepper title="Find 4 in 15, 18, 22, 2, 4, 7, 9, 12" frames={[
+  { say: "Look at the middle, position 3, holding 2. The left half, 15, 18, 22, 2, is not sorted (it wraps), so the right half, 2 to 12, must be sorted. Is 4 in the range 2 to 12? Yes. Keep the right side.", cells: { values: [15, 18, 22, 2, 4, 7, 9, 12], hot: [3], marks: { 0: "low", 3: "mid", 7: "high" } } },
+  { say: "The new range is positions 4 to 7. The middle is position 5, holding 7. The left half, 4 to 7, is sorted. Is 4 between 4 and 7? Yes. Keep the left side.", cells: { values: [15, 18, 22, 2, 4, 7, 9, 12], hot: [5], dim: [0, 1, 2, 3], marks: { 4: "low", 5: "mid", 7: "high" } } },
+  { say: "The new range is positions 4 to 4. The middle is position 4, holding 4. Found. Three looks, in a list of eight.", cells: { values: [15, 18, 22, 2, 4, 7, 9, 12], hot: [4], dim: [0, 1, 2, 3, 5, 6, 7], marks: { 4: "found" } } },
+]} />
+
+**The rotation point.** Where the smallest value sits tells you how far the list was rotated. Compare the middle with the last item. If the middle is bigger, the drop is to its right. Otherwise it is at the middle or to its left. In 15, 18, 22, 2, 4, 7, 9, 12 the smallest is at position 3, so the list was rotated by three.
+
+**Searching on the answer.** Here is the leap that makes binary search powerful. Sometimes there is no list, but there is a number you want to find, and a test that says whether a guess is big enough. If any bigger guess also passes, the passes and fails form the same flip.
+
+A classic: a monkey has piles of bananas, 3, 6, 7 and 11, and 8 hours. Each hour it picks one pile and eats up to k bananas from it (and wastes the rest of that hour if the pile is smaller than k). What is the slowest speed k that finishes in time?
+
+<LineChart title="Hours needed at each eating speed" xLabel="speed k (bananas per hour)" yLabel="hours needed" hot={0} series={[{ name: "hours needed", points: [[1, 27], [2, 15], [3, 10], [4, 8], [5, 8], [6, 6], [7, 5], [8, 5], [9, 5], [10, 5], [11, 4]] }]} caption="Faster never takes longer: the line only goes down or stays flat. We have 8 hours, so we want the first speed where the line drops to 8 or below. That is speed 4." />
+
+<Table title="Checking a few speeds against 8 hours" columns={["Speed k", "Hours for piles 3, 6, 7, 11", "Fast enough?"]} rows={[[1, 27, "no"], [2, 15, "no"], [3, 10, "no"], [4, 8, "YES"], [5, 8, "yes"], [6, 6, "yes"], [11, 4, "yes"]]} hot={[3]} caption="No, no, no, YES, yes, yes, yes: one flip. Binary search over the speeds from 1 to 11 finds speed 4 in a few tests, without trying every speed." />
+
+<Stepper title="Searching speeds 1 to 11" frames={[
+  { say: "The speeds 1 to 11 are our 'list'. We need the first speed that is fast enough. Test the middle, 6: needs 6 hours, which is within 8. Yes, so the answer is 6 or slower. high moves to 6.", cells: { values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], hot: [5], marks: { 0: "low", 5: "mid", 10: "high" } } },
+  { say: "Range 1 to 6. The middle is 3: needs 10 hours. Too slow. low moves to 4.", cells: { values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], hot: [2], dim: [6, 7, 8, 9, 10], marks: { 0: "low", 2: "mid", 5: "high" } } },
+  { say: "Range 4 to 6. The middle is 5: needs 8 hours. Within time. high moves to 5.", cells: { values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], hot: [4], dim: [0, 1, 2, 5, 6, 7, 8, 9, 10], marks: { 3: "low", 4: "mid", 5: "high" } } },
+  { say: "Range 4 to 5. The middle is 4: needs 8 hours. Within time. high moves to 4, meeting low. The slowest speed that works is 4.", cells: { values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], hot: [3], dim: [0, 1, 2, 4, 5, 6, 7, 8, 9, 10], marks: { 3: "answer: speed 4" } } },
+]} />
+
+**How to spot a search-on-the-answer problem.** Look for these phrases.
+
+<Table title="Clues that binary search will work" columns={["The problem says", "What you are searching", "The test"]} rows={[["The minimum speed, capacity or size that is enough", "A number from small to large", "Is this value enough? (yes from some point on)"], ["The maximum value that still fits or works", "A number from small to large", "Does this still work? (yes up to some point)"], ["Square root, or a root of an equation", "A number between known limits", "Is this guess too small or too big?"], ["The first bad version or commit", "Positions in time", "Is it already broken here?"], ["A peak in a rise-then-fall list", "Positions", "Is it still rising here?"]]} hot={[0]} caption="The key check: if a value works, does every bigger one (or smaller one) also work? If yes, you can halve." />
+
+**Integer square root.** Another quick example: the whole-number square root of 50. Search 0 to 50 for the biggest number whose square is at most 50. This time the flip is yes-then-no, so we look for the last yes. It lands on 7, since 7 × 7 = 49 and 8 × 8 = 64. For a decimal answer, keep halving a range of real numbers for a fixed number of rounds, which gives 7.071068 for the square root of 50 to six places.
+
+**A peak.** In a list that rises then falls, such as 1, 3, 8, 12, 9, 4, 2, test whether an item is smaller than its right neighbour. Yes means still climbing, so the peak is to the right. No means the peak is here or to the left. The flip is again one-time.
+
+<Compare left={{ title: "Searching a list", points: ["The data is in front of you", "Compare an item with the target", "Answer: a position", "Needs sorted data"] }} right={{ title: "Searching on the answer", points: ["There is no list, only possible answers", "Test whether a guess is good enough", "Answer: a value", "Needs a single no-to-yes flip"] }} caption="The same halving loop, in two costumes." />
+
+**Cost.** Searching a range of size R takes log₂ R tests. The total is that times the cost of one test. For the banana problem, a test sums over the piles, so the cost is about the number of piles times log₂ of the biggest pile, far less than trying every speed.
+
+## Common misconceptions
+**"Binary search needs a list."** It needs a yes/no test that flips once. A list is just one example.
+
+**"If the test is not monotonic, it still works."** It does not. If the answers go no, yes, no, yes, halving will jump to the wrong region without warning.
+
+**"The first and last copy need different code."** It is one loop. The test changes by a single symbol: at least, or greater than.
+
+**"A rotated list must be un-rotated first."** That would cost O(n). You can search it directly.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `variants.py`:
+
+```python
+import bisect
+import math
+
+def lower_bound(items, x):
+    low, high = 0, len(items)
+    while low < high:
+        mid = (low + high) // 2
+        if items[mid] < x:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+
+def upper_bound(items, x):
+    low, high = 0, len(items)
+    while low < high:
+        mid = (low + high) // 2
+        if items[mid] <= x:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+
+items = [1, 2, 2, 2, 2, 4, 7, 7, 9]
+print("lower, upper, copies of 2:", lower_bound(items, 2), upper_bound(items, 2),
+      upper_bound(items, 2) - lower_bound(items, 2))
+print("insert 5 at:", lower_bound(items, 5), " before everything:", lower_bound(items, 0), " after everything:", lower_bound(items, 10))
+print("same as bisect:", bisect.bisect_left(items, 2), bisect.bisect_right(items, 2))
+
+# Rotated sorted list
+def search_rotated(items, target):
+    low, high, looks = 0, len(items) - 1, 0
+    while low <= high:
+        mid = (low + high) // 2
+        looks += 1
+        if items[mid] == target:
+            return mid, looks
+        if items[low] <= items[mid]:                  # the left half is sorted
+            if items[low] <= target < items[mid]:
+                high = mid - 1
+            else:
+                low = mid + 1
+        else:                                         # the right half is sorted
+            if items[mid] < target <= items[high]:
+                low = mid + 1
+            else:
+                high = mid - 1
+    return -1, looks
+
+rotated = [15, 18, 22, 2, 4, 7, 9, 12]
+print([search_rotated(rotated, t) for t in (4, 18, 5, 15)])
+
+def rotation_point(items):
+    low, high = 0, len(items) - 1
+    while low < high:
+        mid = (low + high) // 2
+        if items[mid] > items[high]:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+
+print("smallest is at position", rotation_point(rotated))
+
+# Search on the answer: the slowest eating speed
+def hours_needed(piles, speed):
+    return sum(math.ceil(p / speed) for p in piles)
+
+def slowest_speed(piles, hours):
+    low, high = 1, max(piles)
+    while low < high:
+        mid = (low + high) // 2
+        if hours_needed(piles, mid) <= hours:
+            high = mid
+        else:
+            low = mid + 1
+    return low
+
+piles = [3, 6, 7, 11]
+print("hours at speeds 1 to 11:", [hours_needed(piles, k) for k in range(1, 12)])
+print("slowest speed for 8 hours:", slowest_speed(piles, 8))
+
+# Integer square root, and a decimal one
+def int_sqrt(n):
+    low, high = 0, n
+    while low < high:
+        mid = (low + high + 1) // 2                   # round up, because we move low to mid
+        if mid * mid <= n:
+            low = mid
+        else:
+            high = mid - 1
+    return low
+
+print(int_sqrt(50), int_sqrt(16), int_sqrt(10 ** 12))
+
+low, high = 0.0, 50.0
+for _ in range(40):
+    mid = (low + high) / 2
+    if mid * mid < 50:
+        low = mid
+    else:
+        high = mid
+print("square root of 50:", round(low, 6))
+
+# A peak in a rise-then-fall list
+def peak(items):
+    low, high = 0, len(items) - 1
+    while low < high:
+        mid = (low + high) // 2
+        if items[mid] < items[mid + 1]:
+            low = mid + 1
+        else:
+            high = mid
+    return low
+
+print("peak at position", peak([1, 3, 8, 12, 9, 4, 2]))
+```
+
+2. Run `python variants.py`. You should see `lower, upper, copies of 2: 1 5 4`, then `insert 5 at: 6  before everything: 0  after everything: 9`, then `same as bisect: 1 5`, then `[(4, 3), (1, 2), (-1, 3), (0, 3)]`, then `smallest is at position 3`, then `hours at speeds 1 to 11: [27, 15, 10, 8, 8, 6, 5, 5, 5, 5, 4]` and `slowest speed for 8 hours: 4`, then `7 4 1000000`, then `square root of 50: 7.071068`, and last `peak at position 3`.
+3. In `int_sqrt`, change `(low + high + 1) // 2` to `(low + high) // 2` and try `int_sqrt(50)` again. It loops forever, because when low is 7 and high is 8 the middle is 7 and low never moves. Rounding up fixes it. Whenever you write low = mid, round the middle up.
+4. Predict, then check: how many looks does the rotated search need for 12 in `[15, 18, 22, 2, 4, 7, 9, 12]`? Run it and compare with your guess. The answer is `(7, 4)`: found at position 7 after 4 looks.
+5. Use the template to solve "ship packages within D days": given package weights in order and a number of days, find the smallest ship capacity that moves them all in time. For weights 1 to 10 and 5 days, the answer is 15.
+6. Challenge: use the search on the answer to find the largest whole number x for which `x ** 3 <= n`, the integer cube root, and test it on a few values.
+
+## Going further
+(General background, not from our sources.) Ternary search finds the peak of a function that rises and then falls, without needing a list. Parallel binary search answers many such questions at once. Binary lifting uses powers of two to jump up a tree in log steps. Searching on the answer is the standard way to turn an optimisation problem ("find the smallest...") into a decision problem ("is this enough?"), and the same shift of viewpoint appears across computer science. To go further, look up "ternary search", "binary lifting" and "parametric search".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What single property lets you binary search something that is not a list?", options: ["It is sorted by name", "A yes/no test that flips from no to yes exactly once", "It has fewer than 100 values", "It is stored in a tree"], answer: 1, why: "If the answers go no, no, yes, yes, yes, testing the middle always tells you which side holds the flip." },
+  { q: "What is the lower bound of 2 in 1, 2, 2, 2, 2, 4?", options: ["Position 1, the first 2", "Position 4, the last 2", "Position 5", "Position 0"], answer: 0, why: "It is the first position whose item is at least 2, which is also where 2 would be inserted." },
+  { q: "How do you count the copies of a value in a sorted list quickly?", options: ["Use a stack", "Sort again", "Scan the list", "Upper bound minus lower bound"], answer: 3, why: "The two searches find where the run starts and where it ends, in about log n looks each." },
+  { q: "In a rotated sorted list, how can you still halve the range?", options: ["Sort it", "Un-rotate it first", "At each step, one half is sorted. Check whether the target lies in it, and keep or discard it", "You cannot"], answer: 2, why: "The sorted half has a simple range test, so the target can be placed in one half or the other." },
+  { q: "In the banana problem, why can you binary search the eating speed?", options: ["Speeds are sorted", "If a speed is fast enough, any faster speed is too, giving a single flip", "There are few speeds", "Hours are whole numbers"], answer: 1, why: "Faster never takes longer, so the speeds go from too slow to fast enough exactly once." },
+  { q: "Why use `low = mid` only with a middle rounded up?", options: ["Otherwise low may never move when low and high are neighbours, so the loop never ends", "It avoids overflow", "It sorts the data", "It is faster"], answer: 0, why: "With low = 7 and high = 8, a rounded-down middle is 7, so low stays at 7 forever." },
+]} />

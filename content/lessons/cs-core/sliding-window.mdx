@@ -1,0 +1,167 @@
+## In one minute
+Imagine a train carriage with a window, and the scenery rolling past outside. You do not repaint the whole view each time the train moves. A little new scenery appears at one edge, a little old scenery leaves at the other, and that is all that changes. The <em>sliding window</em> technique treats a stretch of data the same way. Suppose you want the total of every run of 3 numbers. You could add three numbers again for each position. Or you could slide: when the window moves one place right, add the number that just entered and subtract the number that just left. One addition and one subtraction replace a whole recomputation. The window can also change size as it moves, growing while things look good and shrinking when a rule is broken, which solves a whole family of "longest stretch such that..." and "shortest stretch such that..." problems in a single pass.
+
+<Cells title="A window of 3 sliding along: the total of each stretch" values={[2, 1, 5, 1, 3, 2, 9, 1]} hot={[4, 5, 6]} marks={{ 4: "window start", 6: "end", 5: "3 + 2 + 9 = 14" }} caption="The window sits on 3, 2 and 9. Moving it one step right drops the 3 and picks up the next 1, so the new total is 14 − 3 + 1 = 12. No re-adding." />
+
+## Why you should care
+- **It turns repeated work into one pass.** The cost drops from about n times k to about n.
+- **It solves many 'best stretch' problems.** Longest without repeats, shortest that reaches a target, most items of one kind in a stretch.
+- **It is two pointers with a purpose.** Once you know it, a lot of string and array questions fall into place.
+
+## How it works
+**Shape one: a window of fixed size.** The task: find the largest total of any 3 numbers in a row. The slow way adds three numbers at every position, so with a window of k it costs about n × k. The sliding way adds the first window once, then for every move adds the new number and subtracts the old one.
+
+<Stepper title="Biggest total of 3 in a row" frames={[
+  { say: "Start by adding the first three numbers: 2 + 1 + 5 = 8. That is the best so far.", cells: { values: [2, 1, 5, 1, 3, 2, 9, 1], hot: [0, 1, 2], marks: { 0: "start", 2: "end", 1: "total 8" } } },
+  { say: "Slide right: drop the 2, add the 1. 8 − 2 + 1 = 7. Not better.", cells: { values: [2, 1, 5, 1, 3, 2, 9, 1], hot: [1, 2, 3], dim: [0], marks: { 1: "start", 3: "end", 2: "total 7" } } },
+  { say: "Drop the 1, add the 3: 7 − 1 + 3 = 9. New best.", cells: { values: [2, 1, 5, 1, 3, 2, 9, 1], hot: [2, 3, 4], dim: [0, 1], marks: { 2: "start", 4: "end", 3: "total 9" } } },
+  { say: "Drop the 5, add the 2: 9 − 5 + 2 = 6.", cells: { values: [2, 1, 5, 1, 3, 2, 9, 1], hot: [3, 4, 5], dim: [0, 1, 2], marks: { 3: "start", 5: "end", 4: "total 6" } } },
+  { say: "Drop the 1, add the 9: 6 − 1 + 9 = 14. New best, and the largest we will see.", cells: { values: [2, 1, 5, 1, 3, 2, 9, 1], hot: [4, 5, 6], dim: [0, 1, 2, 3], marks: { 4: "start", 6: "end", 5: "total 14" } } },
+  { say: "Drop the 3, add the last 1: 14 − 3 + 1 = 12. The windows are done. The answer is 14, from 3, 2 and 9.", cells: { values: [2, 1, 5, 1, 3, 2, 9, 1], hot: [5, 6, 7], dim: [0, 1, 2, 3, 4], marks: { 5: "start", 7: "end", 6: "total 12" } } },
+]} />
+
+<Race title="Additions to find the best window of 500 in 20,000 numbers" runners={[{ label: "Re-add every window", value: 9750500, note: "(20,000 − 499) windows of 500" }, { label: "Slide the window", value: 20000, note: "one add and one subtract per step" }]} hot={[1]} unit="additions" caption="A saving of nearly 500 times, and the saving grows with the window size. Timing the two in Python gave roughly 15 times faster, because the slow version uses fast built-in addition." />
+
+**Shape two: a window that grows and shrinks.** Now the window has no fixed size. Two pointers, <em>left</em> and <em>right</em>, mark its edges. The right edge moves forward one step at a time, taking in a new item. If the window now breaks a rule, the left edge moves forward until the rule holds again. Both pointers only move right, so each moves at most n times in all: about 2n steps, not n × n.
+
+**Longest stretch with no repeated letter.** In "abcabcbb", what is the longest run of letters with no letter appearing twice? Let the window grow to the right. When a letter repeats, move the left edge past the earlier copy.
+
+<Stepper title="Longest run without repeats in 'abcabcbb'" frames={[
+  { say: "Window empty. Add a: window is 'a', length 1.", cells: { values: ["a", "b", "c", "a", "b", "c", "b", "b"], hot: [0], marks: { 0: "left, right" } } },
+  { say: "Add b, then c: window 'abc', length 3. No repeats yet, so the window just grows.", cells: { values: ["a", "b", "c", "a", "b", "c", "b", "b"], hot: [0, 1, 2], marks: { 0: "left", 2: "right" } } },
+  { say: "Add the second a. It repeats the a at position 0. Move left to just past it, position 1. Window 'bca', length 3.", cells: { values: ["a", "b", "c", "a", "b", "c", "b", "b"], hot: [1, 2, 3], dim: [0], marks: { 1: "left", 3: "right" } } },
+  { say: "Add the second b, which repeats the b at position 1. Move left to position 2. Window 'cab', length 3. Then the second c: left moves to 3, window 'abc'.", cells: { values: ["a", "b", "c", "a", "b", "c", "b", "b"], hot: [3, 4, 5], dim: [0, 1, 2], marks: { 3: "left", 5: "right" } } },
+  { say: "Add b at position 6. The earlier b is at position 4, so left jumps to 5. Window 'cb', length 2. Then the last b: left jumps to 7, window 'b', length 1.", cells: { values: ["a", "b", "c", "a", "b", "c", "b", "b"], hot: [7], dim: [0, 1, 2, 3, 4, 5, 6], marks: { 7: "left, right" } } },
+  { say: "The longest window we ever held was 3 letters (abc, bca, cab). The answer is 3, after one pass with no letters looked at more than twice.", cells: { values: ["a", "b", "c", "a", "b", "c", "b", "b"], hot: [0, 1, 2], marks: { 0: "best: abc" } } },
+]} />
+
+**Shortest stretch that reaches a total.** In 2, 3, 1, 2, 4, 3, what is the shortest run that adds to at least 7? Grow the window until the total is big enough, then shrink from the left for as long as it stays big enough, noting the shortest.
+
+<Stepper title="Shortest run with total at least 7" frames={[
+  { say: "Grow: add 2, 3, 1, 2. The total is 8, which is at least 7. The window holds four numbers. Record length 4.", cells: { values: [2, 3, 1, 2, 4, 3], hot: [0, 1, 2, 3], marks: { 0: "left", 3: "right", 1: "total 8" } } },
+  { say: "Shrink: drop the 2 at the left. The total is 6, too small. Stop shrinking and grow.", cells: { values: [2, 3, 1, 2, 4, 3], hot: [1, 2, 3], dim: [0], marks: { 1: "left", 3: "right", 2: "total 6" } } },
+  { say: "Grow: add 4. The total is 10, enough. The window holds 3, 1, 2, 4. Shrink: drop 3 (total 7, still enough, length 3). Drop 1 (total 6, too small).", cells: { values: [2, 3, 1, 2, 4, 3], hot: [2, 3, 4], dim: [0, 1], marks: { 2: "left", 4: "right", 3: "total 7" } } },
+  { say: "Grow: add the last 3. The window 2, 4, 3 totals 9. Shrink: drop 2, leaving 4 and 3, total 7, length 2. Drop 4: total 3, too small.", cells: { values: [2, 3, 1, 2, 4, 3], hot: [4, 5], dim: [0, 1, 2, 3], marks: { 4: "left", 5: "right" } } },
+  { say: "The shortest run reaching 7 is 4 and 3, just two numbers. One pass, and the left pointer never moved backwards.", cells: { values: [2, 3, 1, 2, 4, 3], hot: [4, 5], dim: [0, 1, 2, 3], marks: { 4: "answer: length 2" } } },
+]} />
+
+<Table title="The two phases of a growing and shrinking window" columns={["Phase", "What moves", "Question asked"]} rows={[["Grow", "The right edge steps forward, taking in one item", "Did that break the rule, or reach the goal?"], ["Shrink", "The left edge steps forward, dropping one item", "Is the window now valid (or still big enough)?"], ["Record", "Neither", "Is this window better than the best so far?"]]} hot={[1]} caption="When you record depends on the problem: after growing for 'longest valid', and while shrinking for 'shortest that reaches a goal'." />
+
+**What the window remembers.** The window keeps a summary of what is inside it, so that adding or removing an item is cheap. Which summary depends on the question.
+
+<Table title="What to keep inside the window" columns={["Problem", "Summary to keep", "Updating it"]} rows={[["Total of a stretch", "A running sum", "Add the new item, subtract the dropped one"], ["No repeated letter", "The last position of each letter, or a set", "Look up the new letter"], ["At most k different letters", "A count per letter", "Raise a count, and lower one when dropping"], ["Most of one kind in a stretch", "A count per kind", "Same, and track the biggest"], ["Product, average, or other stats", "Sum and size", "Update both"]]} hot={[2]} caption="General background, not from our sources." />
+
+**At most two kinds.** Longest run with at most 2 different letters in "eceba" is 3 ("ece"). Keep a dictionary of counts. If it ever holds more than 2 kinds, shrink from the left until it holds 2 again.
+
+<Table title="Counts inside the window for 'eceba', at most 2 kinds" columns={["Window", "Counts", "Kinds", "Action"]} rows={[["e", "e:1", 1, "Grow"], ["ec", "e:1, c:1", 2, "Grow"], ["ece", "e:2, c:1", 2, "Grow (best so far: 3)"], ["eceb", "e:2, c:1, b:1", 3, "Too many: shrink"], ["ceb", "c:1, e:1, b:1", 3, "Still too many: shrink"], ["eb", "e:1, b:1", 2, "Valid again"], ["eba", "e:1, b:1, a:1", 3, "Too many: shrink to 'ba'"]]} hot={[2, 3]} caption="The answer is 3. The window never needed to restart from scratch." />
+
+**When it works, and when it does not.** Sliding windows rely on a simple property: when you extend the window, the answer changes in a predictable direction, and shrinking undoes it. With only positive numbers, a total always grows as the window grows, so shrinking cuts it. With negative numbers mixed in, a bigger window may have a smaller total, and the shrink-and-grow logic breaks. That case needs prefix sums, in the next lesson.
+
+<Compare left={{ title: "A window works when", points: ["Growing makes the measure bigger (or the rule easier to break)", "Shrinking makes it smaller", "Items are all positive, or the rule is about counts", "You need a contiguous stretch"] }} right={{ title: "Look elsewhere when", points: ["Negative numbers mean a longer stretch can be smaller", "The items need not be next to each other", "The rule has no clear direction", "Use prefix sums, hashing or dynamic programming"] }} caption="The word 'contiguous' (unbroken) is the first clue that a window might fit." />
+
+**Cost.** Each pointer moves at most n steps, so the whole pass is O(n). The memory is just the window's summary.
+
+<Table title="Windows against the slow way" columns={["Problem", "Slow way", "Window"]} rows={[["Best total of k in a row", "O(n × k)", "O(n)"], ["Longest run without repeats", "O(n × n) or worse", "O(n)"], ["Shortest run reaching a total", "O(n × n)", "O(n)"], ["Longest run of at most k kinds", "O(n × n)", "O(n)"]]} hot={[1]} caption="The n × n figures come from trying every start and end." />
+
+## Common misconceptions
+**"A sliding window is a different algorithm from two pointers."** It is two pointers where the items between them matter. They share one idea.
+
+**"The inner shrink loop makes it n × n."** It does not. The left pointer never moves backwards, so over the whole run it moves at most n steps in total.
+
+**"It works on any rule."** It needs a rule that responds in a steady direction to growing and shrinking. Negative numbers can break that.
+
+**"You must rebuild the summary at each step."** The point is to update it a little at a time.
+
+## Try it yourself
+About 35 minutes with Python 3. It is entirely safe.
+
+1. Save this as `windows.py`:
+
+```python
+import random
+import time
+from collections import defaultdict
+
+def best_total(items, k):
+    total = sum(items[:k])
+    best, totals = total, [total]
+    for i in range(k, len(items)):
+        total += items[i] - items[i - k]          # one in, one out
+        totals.append(total)
+        best = max(best, total)
+    return best, totals
+
+print(best_total([2, 1, 5, 1, 3, 2, 9, 1], 3))
+
+def longest_without_repeats(text):
+    last_seen = {}
+    left = best = 0
+    for right, letter in enumerate(text):
+        if letter in last_seen and last_seen[letter] >= left:
+            left = last_seen[letter] + 1           # jump past the earlier copy
+        last_seen[letter] = right
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_without_repeats("abcabcbb"), longest_without_repeats("pwwkew"),
+      longest_without_repeats(""), longest_without_repeats("bbbb"))
+
+def shortest_reaching(items, target):
+    left = total = 0
+    best = 0
+    for right, x in enumerate(items):
+        total += x
+        while total >= target:                     # shrink while still big enough
+            length = right - left + 1
+            best = length if best == 0 else min(best, length)
+            total -= items[left]
+            left += 1
+    return best                                    # 0 means no such run
+
+print(shortest_reaching([2, 3, 1, 2, 4, 3], 7), shortest_reaching([1, 1, 1], 10))
+
+def longest_with_k_kinds(text, k):
+    counts = defaultdict(int)
+    left = best = 0
+    for right, letter in enumerate(text):
+        counts[letter] += 1
+        while len(counts) > k:
+            counts[text[left]] -= 1
+            if counts[text[left]] == 0:
+                del counts[text[left]]
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_with_k_kinds("eceba", 2), longest_with_k_kinds("aaabbcc", 2))
+
+# Speed: window of 500 over 20,000 numbers
+numbers = [random.randint(0, 9) for _ in range(20000)]
+start = time.perf_counter()
+slow = max(sum(numbers[i:i + 500]) for i in range(len(numbers) - 499))
+slow_time = time.perf_counter() - start
+start = time.perf_counter()
+fast = best_total(numbers, 500)[0]
+fast_time = time.perf_counter() - start
+print("same answer:", slow == fast, " additions for the slow way:", (20000 - 500 + 1) * 500,
+      " sliding is faster by about", round(slow_time / fast_time), "times")
+```
+
+2. Run `python windows.py`. You should see `(14, [8, 7, 9, 6, 14, 12])`, then `3 3 0 1`, then `2 0`, then `3 5`, and last `same answer: True  additions for the slow way: 9750500  sliding is faster by about` followed by a number that depends on your machine (14 on a test run).
+3. For "pwwkew" the answer is 3, from "wke". Add a print inside `longest_without_repeats` that shows `left`, `right` and the window each step, and compare it with the stepper for "abcabcbb".
+4. Predict, then check: what does `shortest_reaching([1, 4, 4], 4)` return? It is 1, since a single 4 already reaches the goal.
+5. Change `best_total` to find the smallest total instead of the largest, and to also return where the best window starts.
+6. Challenge: find the longest run of 1s if you may flip at most one 0. Keep a window with at most one 0 inside it, which is the at-most-k-kinds pattern again.
+
+## Going further
+(General background, not from our sources.) A monotonic deque keeps candidates in order inside a window, so that the maximum of every window comes out in O(n): you met this in the deques lesson. Rolling hashes let you slide a window over text and update a fingerprint in one step, which powers the Rabin-Karp search. Streaming systems use time windows, such as "the last five minutes", to compute averages and counts as data arrives. To go further, look up "sliding window maximum", "Rabin-Karp" and "stream processing windows".
+
+## Check yourself
+<Quiz questions={[
+  { q: "When a fixed window slides one step right, how do you update its total?", options: ["Add up the whole window again", "Add the new item and subtract the item that left", "Double it", "Subtract the average"], answer: 1, why: "Only one item enters and one leaves, so one addition and one subtraction update the total." },
+  { q: "In a growing and shrinking window, what moves the left edge?", options: ["The window breaking its rule, or being more than big enough", "The right edge reaching the end", "A random choice", "The data running out"], answer: 0, why: "Shrinking from the left restores the rule, or searches for the shortest valid window." },
+  { q: "Why is a window with a shrink loop still O(n)?", options: ["Shrinking is free", "The window has a fixed size", "The loop never runs", "Each pointer only moves forward, so each moves at most n steps in total"], answer: 3, why: "The left pointer never goes back, so over the whole pass it makes at most n moves." },
+  { q: "Which problem usually breaks a plain sliding window?", options: ["Longest run of at most 2 kinds", "Longest run without repeats", "Shortest run with a given total, when the list has negative numbers", "Best total of k in a row"], answer: 2, why: "With negative numbers, extending the window can lower the total, so shrinking no longer has a clear direction." },
+  { q: "What does the window keep to track 'at most k kinds of letter'?", options: ["A sorted list", "A count for each letter inside it", "The first letter only", "Nothing"], answer: 1, why: "The counts show how many kinds are present and let you drop a letter exactly when its count hits zero." },
+  { q: "What is the cost of finding the best total of k in a row with a window?", options: ["O(n)", "O(k)", "O(n squared)", "O(n × k)"], answer: 0, why: "One pass, with a constant amount of work for each step." },
+]} />

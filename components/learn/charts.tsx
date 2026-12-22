@@ -241,3 +241,80 @@ export function Seesaw({
     </Figure>
   );
 }
+
+/* ---------- Intervals ---------- */
+
+/**
+ * Stretches of a number line, one per row, like meetings in a diary or bookings on a timeline.
+ * items are { from, to, label? }: each is drawn as a bar from from to to, in order, one row each.
+ * hot lights bars by index. dim greys bars by index. line draws a vertical marker at that number.
+ * sweep makes a marker travel from the smallest number to the largest, and repeat. Keep to eight rows.
+ */
+export function Intervals({
+  items,
+  hot = [],
+  dim = [],
+  line,
+  sweep = false,
+  title,
+  caption,
+}: {
+  items: { from: number; to: number; label?: string }[];
+  hot?: number[];
+  dim?: number[];
+  line?: number;
+  sweep?: boolean;
+  title?: string;
+  caption?: string;
+}) {
+  const lo = Math.min(...items.map((i) => i.from));
+  const hi = Math.max(...items.map((i) => i.to));
+  const left = 30;
+  const right = 480;
+  const span = Math.max(hi - lo, 1);
+  const X = (n: number) => left + ((n - lo) / span) * (right - left);
+  const rowH = 28;
+  const top = 12;
+  const H = top + items.length * rowH + 34;
+  const step = span <= 20 ? 1 : span <= 60 ? 5 : 10;
+  const ticks: number[] = [];
+  for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
+  const sweepLine = (
+    <line x1={X(lo)} x2={X(lo)} y1={top - 6} y2={top + items.length * rowH} className="stroke-ice" strokeWidth="2">
+      <animate attributeName="x1" values={`${X(lo)};${X(hi)}`} dur="6s" repeatCount="indefinite" />
+      <animate attributeName="x2" values={`${X(lo)};${X(hi)}`} dur="6s" repeatCount="indefinite" />
+    </line>
+  );
+  return (
+    <Figure title={title} caption={caption}>
+      <svg viewBox={`0 0 500 ${H}`} className="mx-auto w-full max-w-2xl" role="img" aria-label="Stretches on a number line">
+        {ticks.map((t) => (
+          <g key={t}>
+            <line x1={X(t)} x2={X(t)} y1={top - 6} y2={top + items.length * rowH} className="stroke-graphite" strokeWidth="1" />
+            <text x={X(t)} y={top + items.length * rowH + 16} textAnchor="middle" fontSize="11" className={`${T} fill-slate`}>
+              {t}
+            </text>
+          </g>
+        ))}
+        {items.map((it, i) => {
+          const on = hot.includes(i);
+          const off = dim.includes(i);
+          const y = top + i * rowH + 4;
+          const w = Math.max(X(it.to) - X(it.from), 4);
+          return (
+            <g key={i} opacity={off ? 0.35 : 1}>
+              <rect x={X(it.from)} y={y} width={w} height={rowH - 10} rx="4" className={on ? "fill-lime" : "fill-ice"} fillOpacity={on ? 1 : 0.55} />
+              <text x={X(it.from) + w / 2} y={y + 12} textAnchor="middle" fontSize="11" className={`${T} fill-ink`}>
+                {it.label ?? `${it.from}–${it.to}`}
+              </text>
+            </g>
+          );
+        })}
+        {line !== undefined && <line x1={X(line)} x2={X(line)} y1={top - 6} y2={top + items.length * rowH} className="stroke-lime" strokeWidth="2" strokeDasharray="5 3" />}
+        {sweep && (
+          <Animated still={null}>{sweepLine}</Animated>
+        )}
+      </svg>
+    </Figure>
+  );
+}

@@ -1,0 +1,97 @@
+## In one minute
+Asked to "find out why the build is broken", a good colleague does not give one guess. They look, try something, check, and carry on until it works.
+
+An <em>AI agent</em> is a model that does the same: it chooses a step, uses a tool, looks at the result, and repeats until the job is done.
+
+<Graph title="The agent loop" directed nodes={[{ id: "plan", x: 90, y: 50 }, { id: "act", x: 370, y: 50 }, { id: "observe", x: 370, y: 190 }, { id: "check", x: 90, y: 190 }]} edges={[{ from: "plan", to: "act" }, { from: "act", to: "observe" }, { from: "observe", to: "check" }, { from: "check", to: "plan" }]} walk={["plan", "act", "observe", "check", "plan"]} />
+
+## Why you should care
+Agents can take on longer tasks. They can also make longer chains of mistakes, and cost more.
+
+## How it works
+(General background, not from our sources.)
+
+**Three ingredients.**
+
+<Layers title="An agent" layers={[{ label: "stopping rule" }, { label: "tools" }, { label: "model that chooses" }]} />
+
+**A worked example.**
+
+<Stepper title="Fixing a failing test" frames={[
+  { say: "Run the tests. One fails.", cells: { values: ["run: fail"], hot: [0] } },
+  { say: "Read the file it points to.", cells: { values: ["run: fail", "read"], hot: [1] } },
+  { say: "Edit the line.", cells: { values: ["run: fail", "read", "edit"], hot: [2] } },
+  { say: "Run the tests again. They pass, so stop.", cells: { values: ["run: fail", "read", "edit", "run: pass"], hot: [3] } },
+]} />
+
+**Workflow or agent?** If you know the steps, write them in code. Use an agent when the path depends on what is found.
+
+<Compare left={{ title: "Workflow", points: ["Your code sets the steps", "Predictable and cheap"] }} right={{ title: "Agent", points: ["The model sets the steps", "Flexible, harder to predict"] }} />
+
+**Errors compound.** If each step is right 95% of the time, ten steps in a row are right only about 60% of the time.
+
+<LineChart title="Chance that every step is right, at 95% each" xLabel="steps" yLabel="%" series={[{ name: "all right", points: [[1, 95], [5, 77], [10, 60], [20, 36]] }]} />
+
+So give it ways to check itself: tests, validators, or a second look.
+
+<Flow title="A checked step" nodes={[{ label: "act" }, { label: "verify" }, { label: "keep or undo" }]} hot={1} />
+
+**Limits are part of the design.**
+
+<Table title="Guardrails" columns={["limit", "why"]} rows={[["maximum steps", "stops loops"], ["spending cap", "stops surprises"], ["approval for risky acts", "prevents damage"], ["sandbox", "contains mistakes"]]} />
+
+**Stuck in a loop** is a common failure.
+
+<Graph title="Going round" directed nodes={[{ id: "try fix", x: 100, y: 60 }, { id: "test fails", x: 370, y: 60 }, { id: "same fix", x: 235, y: 190 }]} edges={[{ from: "try fix", to: "test fails" }, { from: "test fails", to: "same fix" }, { from: "same fix", to: "try fix" }]} walk={["try fix", "test fails", "same fix", "try fix"]} />
+
+**Memory.** Long tasks overflow the context window, so agents write notes and summarise.
+
+<Flow title="Keeping track" nodes={[{ label: "do work" }, { label: "write notes" }, { label: "drop old detail" }, { label: "read notes later" }]} hot={1} />
+
+**Keep a log** of every action, so a person can see what happened and why.
+
+<Timeline title="An agent's log (invented)" events={[{ when: "step 1", what: "ran tests: 1 failed" }, { when: "step 2", what: "read file" }, { when: "step 3", what: "changed one line" }, { when: "step 4", what: "ran tests: all passed" }]} />
+
+## Common misconceptions
+**"An agent understands your goal fully."** State it clearly, with what counts as done.
+
+**"More autonomy is better."** Match it to the risk.
+
+**"If it says done, it is."** Check the result.
+
+## Try it yourself
+About 20 minutes with Python 3. A toy loop with a limit.
+
+1. Save this as `agent.py`:
+
+```python
+def agent(target, max_steps=10):
+    low, high = 1, 100
+    for step in range(1, max_steps + 1):
+        guess = (low + high) // 2
+        print(step, "guess", guess)
+        if guess == target:
+            return "done"
+        low, high = (guess + 1, high) if guess < target else (low, guess - 1)
+    return "stopped: limit reached"
+
+print(agent(37))
+print(agent(37, max_steps=2))
+```
+
+2. Run `python agent.py`. The first run takes three guesses (50, 25, 37) and ends `done`. The second stops after `50` and `25` with `stopped: limit reached`.
+3. Which part is planning, and which is observing?
+4. What happens if `target` is 200? Why does the limit matter?
+
+## Going further
+(General background, not from our sources.) To go further, look up "agent loop", "ReAct" and "human in the loop".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An agent differs from a single reply because it", options: ["Is larger", "Acts, observes and repeats", "Has no model", "Never stops"], answer: 1, why: "A loop." },
+  { q: "If steps are fixed and known, prefer", options: ["An agent", "No program", "A bigger model", "A workflow in code"], answer: 3, why: "Simpler and predictable." },
+  { q: "At 95% per step, ten steps are all right about", options: ["60%", "10%", "95%", "100%"], answer: 0, why: "0.95 to the power 10." },
+  { q: "A step limit", options: ["Stops endless loops", "Speeds the GPU", "Improves spelling", "Adds tools"], answer: 0, why: "A safety net." },
+  { q: "For risky actions", options: ["Let it run", "Require approval", "Remove logs", "Hide results"], answer: 1, why: "Prevent damage." },
+  { q: "Logs are useful to", options: ["Make it creative", "Save weights", "Shrink files", "See what happened and why"], answer: 3, why: "For review." },
+]} />

@@ -1,0 +1,93 @@
+## In one minute
+Briefing a new helper, you do not hand them every file you own. You pick what matters for today's job and put it on top.
+
+<em>Context engineering</em> is choosing what goes into the model's window: instructions, documents, history, tool results. <em>Memory</em> is what you save outside it and bring back later.
+
+<Flow title="Building the window" nodes={[{ label: "everything you have" }, { label: "select" }, { label: "arrange" }, { label: "model" }]} hot={1} />
+
+## Why you should care
+A model only knows what it was trained on and what is in front of it now. The second part is yours to control.
+
+## How it works
+(General background, not from our sources.)
+
+**The window is a budget.**
+
+<Race title="An invented budget of 10,000 tokens" runners={[{ label: "instructions", value: 800 }, { label: "tools", value: 1200 }, { label: "documents", value: 4000 }, { label: "history", value: 2500 }, { label: "reply room", value: 1500 }]} hot={[2]} />
+
+**More is not always better.** Irrelevant text can distract.
+
+<LineChart title="Quality as you add material (shape only)" xLabel="material added" yLabel="quality" series={[{ name: "quality", points: [[1, 3], [2, 7], [3, 9], [4, 8], [5, 6]] }]} />
+
+**Four moves.**
+
+<Table title="Managing context" columns={["move", "meaning"]} rows={[["write", "save notes outside the window"], ["select", "fetch only what is relevant"], ["compress", "summarise the old"], ["isolate", "give a side task its own window"]]} />
+
+<Stepper title="A long chat" frames={[
+  { say: "History grows.", cells: { values: ["t1", "t2", "t3", "t4", "t5"] } },
+  { say: "Summarise the oldest turns.", cells: { values: ["summary", "t4", "t5"], hot: [0] } },
+  { say: "Save a lasting fact to memory.", cells: { values: ["summary", "t4", "t5", "memory: vegetarian"], hot: [3] } },
+  { say: "A new chat starts with just that fact.", cells: { values: ["memory: vegetarian", "new question"], hot: [0] } },
+]} />
+
+**Kinds of memory.**
+
+<Layers title="Where information lives" layers={[{ label: "working", sub: "the current window" }, { label: "notes", sub: "files the agent writes" }, { label: "long-term", sub: "database, searched when needed" }]} />
+
+**Order helps.** Put stable material first, so it can be reused by caching, and make the question easy to find.
+
+<Flow title="A sensible order" nodes={[{ label: "instructions" }, { label: "documents" }, { label: "history" }, { label: "question" }]} hot={3} />
+
+**Memory can go wrong.**
+
+<Table title="Risks" columns={["risk", "safeguard"]} rows={[["stale facts", "date them, let them expire"], ["wrong facts", "let the user view and edit"], ["private data", "store the least, protect it"], ["planted instructions", "treat memory as data"]]} />
+
+**Side tasks** can be handled separately, returning only the result.
+
+<Graph title="Isolation" directed nodes={[{ id: "main", x: 80, y: 60 }, { id: "helper", x: 370, y: 60 }, { id: "reads 50 files", x: 370, y: 190 }, { id: "short answer", x: 80, y: 190 }]} edges={[{ from: "main", to: "helper" }, { from: "helper", to: "reads 50 files" }, { from: "reads 50 files", to: "short answer" }, { from: "short answer", to: "main" }]} walk={["main", "helper", "reads 50 files", "short answer", "main"]} />
+
+## Common misconceptions
+**"A bigger window removes the problem."** Choosing still matters.
+
+**"The model remembers on its own."** Something must send it back.
+
+**"Summaries lose nothing."** They drop detail.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `context.py`:
+
+```python
+notes = {"diet": "vegetarian", "city": "Leeds", "pet": "a cat"}
+
+def build(question):
+    wanted = []
+    words = question.replace("?", "").split()
+    if "cook" in words or "eat" in words:
+        wanted.append("diet")
+    if "weather" in words:
+        wanted.append("city")
+    lines = [f"{k}: {notes[k]}" for k in wanted]
+    return lines + [question]
+
+print(build("what should I cook tonight?"))
+print(build("what is the weather like?"))
+```
+
+2. Run `python context.py`. You should see `['diet: vegetarian', 'what should I cook tonight?']`, then `['city: Leeds', 'what is the weather like?']`.
+3. Ask about your pet's food. What is selected, and what is wrong with it?
+4. How would embeddings improve the choice?
+
+## Going further
+(General background, not from our sources.) To go further, look up "context engineering", "conversation summarisation" and "agent memory".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Context engineering is", options: ["Building GPUs", "Choosing what the model sees", "Training from nothing", "Designing screens"], answer: 1, why: "Selecting and arranging." },
+  { q: "Memory in a chat system", options: ["Lives in the weights after each chat", "Is automatic and perfect", "Cannot exist", "Is saved outside and sent back"], answer: 3, why: "The application supplies it." },
+  { q: "Adding lots of irrelevant text", options: ["Can lower quality", "Trains the model", "Always helps", "Is free"], answer: 0, why: "It distracts." },
+  { q: "Compressing means", options: ["Summarising older content", "Deleting everything", "Zipping the weights", "Adding tools"], answer: 0, why: "To save room." },
+  { q: "A safeguard for stored facts", options: ["Hide them from the user", "Let the user view and correct them", "Keep them for ever", "Store everything"], answer: 1, why: "Wrong facts happen." },
+  { q: "Stable material goes first because it", options: ["Is secret", "Is shortest", "Trains better", "Can be reused by caching"], answer: 3, why: "Matching starts at the beginning." },
+]} />

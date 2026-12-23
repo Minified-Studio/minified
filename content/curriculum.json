@@ -2272,49 +2272,49 @@
               "title": "Tool calling",
               "summary": "Letting a model use software.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "ai-agents",
               "title": "AI agents",
               "summary": "Models that plan, act and check their own work.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "llm-evaluation",
               "title": "Evaluating language models",
               "summary": "Measuring a model beyond \"it seems fine\".",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "structured-outputs",
               "title": "Structured outputs",
               "summary": "Getting reliable JSON from a model.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "memory-and-context-engineering",
               "title": "Memory and context engineering",
               "summary": "Deciding what the model sees.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "model-apis-and-costs",
               "title": "Model APIs, latency and cost",
               "summary": "Choosing and budgeting.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "mlops-and-deployment",
               "title": "MLOps and deployment",
               "summary": "Getting models into production and keeping them healthy.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

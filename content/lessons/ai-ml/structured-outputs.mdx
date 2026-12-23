@@ -1,0 +1,101 @@
+## In one minute
+A paper form with labelled boxes is easier to process than a letter. Everyone's answers land in the same places.
+
+A program needs that too. <em>Structured output</em> means getting a model to reply in a fixed shape, usually <em>JSON</em>, so your code can read it.
+
+<Compare left={{ title: "Free text", points: ["'Sure! Sam looks about 31.'"] }} right={{ title: "Structured", points: ["name: Sam", "age: 31"] }} />
+
+## Why you should care
+Without it, a stray word or missing comma breaks your program.
+
+## How it works
+(General background, not from our sources.)
+
+**A schema** describes the shape: which fields, of what type, and which are required.
+
+<Table title="A schema, in words" columns={["field", "type", "required"]} rows={[["name", "text", "yes"], ["age", "whole number", "yes"], ["city", "text or nothing", "no"]]} />
+
+**Three levels of reliability.**
+
+<Stepper title="From hoping to guaranteeing" frames={[
+  { say: "Ask for JSON in the prompt. Usually works.", flow: { nodes: [{ label: "ask" }, { label: "validate and retry" }, { label: "constrain" }], hot: 0 } },
+  { say: "Check the reply and retry if it is bad.", flow: { nodes: [{ label: "ask" }, { label: "validate and retry" }, { label: "constrain" }], hot: 1 } },
+  { say: "Use a service feature that restricts output to your schema.", flow: { nodes: [{ label: "ask" }, { label: "validate and retry" }, { label: "constrain" }], hot: 2 } },
+]} />
+
+**How constraining works:** at each step, only tokens that keep the output valid are allowed.
+
+<Grid title="After the text for 'age', which tokens are allowed?" colHeads={["31", "old", "}"]} rowHeads={["allowed"]} rows={[["yes", "no", "no"]]} hot={[[0, 0]]} />
+
+<Race title="Next token (invented), before and after the rule" runners={[{ label: "'about' before", value: 40 }, { label: "'about' after", value: 0 }, { label: "'31' after", value: 100 }]} unit="%" />
+
+**Shape is not truth.** A valid object can hold a wrong value.
+
+<Venn a="valid shape" b="correct data" aOnly={["wrong"]} both={["good"]} bOnly={["messy"]} />
+
+**So check twice.**
+
+<Flow title="Validate" nodes={[{ label: "did it finish?" }, { label: "does it parse?" }, { label: "right types?" }, { label: "sensible values?" }]} hot={3} />
+
+**Cut-off replies** happen when the length limit is reached, and leave broken JSON.
+
+<Cells values={["{", "name", "Sam", ",", "ag"]} hot={[4]} caption="Stopped mid-word: this will not parse" />
+
+**Give an escape.** If information may be missing, allow an empty value, or the model may invent one.
+
+<Compare left={{ title: "Age required, none given", points: ["May make up a number"] }} right={{ title: "Age may be empty", points: ["Can say nothing"] }} />
+
+**Where it is used.**
+
+<Graph title="Text in, records out" directed nodes={[{ id: "emails", x: 70, y: 110 }, { id: "model", x: 210, y: 110 }, { id: "validator", x: 350, y: 110 }, { id: "database", x: 350, y: 200 }]} edges={[{ from: "emails", to: "model" }, { from: "model", to: "validator" }, { from: "validator", to: "database" }]} walk={["emails", "model", "validator", "database"]} />
+
+## Common misconceptions
+**"JSON mode means the content is right."** Only the form.
+
+**"It never fails."** Limits and refusals can still break it.
+
+**"Parsing is enough."** Check types and ranges.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `validate.py`:
+
+```python
+import json
+
+def check(reply):
+    try:
+        data = json.loads(reply)
+    except json.JSONDecodeError:
+        return "not JSON"
+    if not isinstance(data, dict):
+        return "not an object"
+    if not isinstance(data.get("name"), str):
+        return "bad name"
+    if type(data.get("age")) is not int or not 0 <= data["age"] <= 130:
+        return "bad age"
+    return "ok"
+
+print(check('{"name": "Sam", "age": 31}'))
+print(check('{"name": "Sam", "age": "31"}'))
+print(check('{"name": "Sam", "age": 900}'))
+print(check('Sure! {"name": "Sam"}'))
+```
+
+2. Run `python validate.py`. You should see `ok`, `bad age`, `bad age` and `not JSON`.
+3. Add an optional `city`.
+4. What should your program do after a failed check?
+
+## Going further
+(General background, not from our sources.) Features and schema rules differ between providers. To go further, look up "JSON Schema" and "constrained decoding".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A schema describes", options: ["The GPU", "The shape and types of the output", "The training data", "The font"], answer: 1, why: "Fields and types." },
+  { q: "Constrained decoding", options: ["Deletes the model", "Raises temperature", "Trains anew", "Allows only tokens that keep output valid"], answer: 3, why: "Rules at each step." },
+  { q: "A valid JSON reply", options: ["May still contain wrong values", "Has no fields", "Is always correct", "Cannot be parsed"], answer: 0, why: "Shape is not truth." },
+  { q: "Hitting the length limit can cause", options: ["Broken, unfinished JSON", "Better answers", "A new schema", "Faster GPUs"], answer: 0, why: "It stops mid-way." },
+  { q: "If a value may be unknown", options: ["Force a number", "Allow it to be empty", "Guess", "Remove the schema"], answer: 1, why: "Prevents invention." },
+  { q: "In the code, age 900 is", options: ["Accepted", "Not JSON", "A bad name", "Rejected by the range check"], answer: 3, why: "Outside 0 to 130." },
+]} />

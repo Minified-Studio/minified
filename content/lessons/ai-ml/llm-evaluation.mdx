@@ -1,0 +1,93 @@
+## In one minute
+"I tried it and it seemed good" is how a cake gets served raw in the middle. You check with a skewer, the same way each time.
+
+<em>Evaluation</em>, often called an <em>eval</em>, is a repeatable test of a model on your tasks: a set of inputs, a way to judge the outputs, and a score.
+
+<Flow title="An eval" nodes={[{ label: "test cases" }, { label: "run the model" }, { label: "grade" }, { label: "score" }]} hot={2} />
+
+## Why you should care
+Without one you cannot tell whether a change helped. With one you can change models and prompts with confidence.
+
+## How it works
+(General background, not from our sources.)
+
+**Collect real cases,** including hard and odd ones.
+
+<Table title="A tiny eval set" columns={["input", "what a good answer has"]} rows={[["refund request", "policy and next step"], ["angry message", "calm tone, no blame"], ["question outside scope", "says it cannot help"]]} />
+
+**Choose a grader.**
+
+<Table title="Ways to grade" columns={["grader", "good for", "watch for"]} rows={[["exact match or code", "labels, numbers, format", "too strict for prose"], ["a person", "quality and tone", "slow, costly"], ["another model", "at scale, with a rubric", "must be checked against people"]]} />
+
+<Stepper title="Grading with a rubric" frames={[
+  { say: "Write what a good answer must do.", cells: { values: ["polite", "correct", "next step"] } },
+  { say: "Judge each point yes or no.", cells: { values: ["yes", "yes", "no"], hot: [2] } },
+  { say: "2 of 3 points. Record which failed.", cells: { values: ["2 / 3"], hot: [0] } },
+]} />
+
+**Compare two versions on the same cases.**
+
+<Race title="Invented results on 50 cases" runners={[{ label: "prompt A", value: 38 }, { label: "prompt B", value: 43 }]} unit="passed" hot={[1]} />
+
+**Look under the total.** One version can gain overall and get worse on something important.
+
+<Table title="By kind of case" columns={["kind", "A", "B"]} rows={[["ordinary", "30 / 35", "35 / 35"], ["refusals needed", "8 / 15", "8 / 15"]]} />
+
+**Small sets are noisy.** A difference of one or two cases may be luck. Run again, or add cases.
+
+<LineChart title="Uncertainty shrinks with more cases (rough, ± points)" xLabel="cases" yLabel="±%" series={[{ name: "spread", points: [[25, 20], [100, 10], [400, 5], [1600, 2.5]] }]} />
+
+**Public benchmarks** help compare models in general. They may not resemble your task, and some have leaked into training data.
+
+<Venn a="benchmark" b="your task" aOnly={["other"]} both={["some"]} bOnly={["yours"]} />
+
+**Grow the set from failures.**
+
+<Graph title="The improvement loop" directed nodes={[{ id: "release", x: 90, y: 60 }, { id: "see failures", x: 370, y: 60 }, { id: "add cases", x: 370, y: 190 }, { id: "fix", x: 90, y: 190 }]} edges={[{ from: "release", to: "see failures" }, { from: "see failures", to: "add cases" }, { from: "add cases", to: "fix" }, { from: "fix", to: "release" }]} walk={["release", "see failures", "add cases", "fix", "release"]} />
+
+**Watch cost and speed too.**
+
+<Layers title="What to record per run" layers={[{ label: "time taken" }, { label: "cost" }, { label: "safety failures" }, { label: "quality score" }]} />
+
+## Common misconceptions
+**"A top benchmark score means it suits me."** Test your task.
+
+**"A model grader is objective."** It has its own leanings.
+
+**"One run is enough."** Outputs vary.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `evals.py`:
+
+```python
+cases = [("5 + 3", "8"), ("10 - 4", "6"), ("7 * 6", "42"), ("9 / 3", "3")]
+
+def model(question):
+    return str(eval(question))
+
+def score(answer_fn):
+    passed = sum(answer_fn(q) == want for q, want in cases)
+    return f"{passed}/{len(cases)}"
+
+print(score(model))
+print(score(lambda q: "8"))
+```
+
+2. Run `python evals.py`. You should see `3/4`, then `1/4`.
+3. Why did `9 / 3` fail? Is the model wrong, or the grader?
+4. Change the grader to compare numbers. Which score do you get?
+
+## Going further
+(General background, not from our sources.) To go further, look up "eval set", "rubric grading" and "benchmark contamination".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An eval is", options: ["A single chat", "A repeatable test with a score", "A GPU", "A prompt"], answer: 1, why: "Same cases each time." },
+  { q: "Cases should include", options: ["Only easy ones", "None", "Only one", "Hard and unusual ones"], answer: 3, why: "That is where failures are." },
+  { q: "A model used as grader should be", options: ["Checked against human judgement", "Removed", "Trusted blindly", "Hidden"], answer: 0, why: "It can be biased." },
+  { q: "A one-case difference on 20 cases", options: ["May be chance", "Proves a winner", "Is exact", "Means nothing can be tested"], answer: 0, why: "Small sets are noisy." },
+  { q: "Public benchmarks", options: ["Replace your own tests", "May not reflect your task", "Are secret", "Measure screens"], answer: 1, why: "Different work." },
+  { q: "Exact match fails '3.0' against '3' because", options: ["3 is wrong", "Python cannot divide", "The model is off", "The grader compares text, not value"], answer: 3, why: "The grader is too strict." },
+]} />

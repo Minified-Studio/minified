@@ -1,0 +1,91 @@
+## In one minute
+Opening a café is one day. Keeping it good is every day: check the milk, taste the coffee, notice when customers stop coming.
+
+<em>MLOps</em> is that daily care for models: getting them into use, watching them, and updating them safely.
+
+<Graph title="The life of a model" directed nodes={[{ id: "data", x: 90, y: 50 }, { id: "train", x: 370, y: 50 }, { id: "deploy", x: 370, y: 190 }, { id: "monitor", x: 90, y: 190 }]} edges={[{ from: "data", to: "train" }, { from: "train", to: "deploy" }, { from: "deploy", to: "monitor" }, { from: "monitor", to: "data" }]} walk={["data", "train", "deploy", "monitor", "data"]} />
+
+## Why you should care
+A model that was good at launch can quietly become poor, with no error message.
+
+## How it works
+(General background, not from our sources.)
+
+**Record versions** of code, data, model and settings, so you can reproduce and undo.
+
+<Table title="One release (invented)" columns={["part", "version"]} rows={[["code", "a1f9"], ["data", "2026-11"], ["model", "v7"], ["prompt", "v12"]]} />
+
+**Automate the checks** before anything ships.
+
+<Flow title="A release pipeline" nodes={[{ label: "change" }, { label: "tests" }, { label: "evaluation" }, { label: "approve" }, { label: "deploy" }]} hot={2} />
+
+**Release gradually.**
+
+<Stepper title="Canary release" frames={[
+  { say: "Send 1% of traffic to the new version.", cells: { values: ["old 99%", "new 1%"], hot: [1] } },
+  { say: "Errors and quality look normal: raise to 10%.", cells: { values: ["old 90%", "new 10%"], hot: [1] } },
+  { say: "Still fine: 100%.", cells: { values: ["old 0%", "new 100%"], hot: [1] } },
+  { say: "Had it failed, you would switch straight back.", cells: { values: ["old 100%", "new 0%"], hot: [0] } },
+]} />
+
+<Compare left={{ title: "Shadow", points: ["New model sees real requests", "Its answers are not used"] }} right={{ title: "Canary", points: ["A small share of users get it", "Easy to roll back"] }} />
+
+**Watch three things.**
+
+<Layers title="Monitoring" layers={[{ label: "usefulness", sub: "are people helped?" }, { label: "quality", sub: "answers, inputs, drift" }, { label: "system", sub: "errors, speed, cost" }]} />
+
+**Drift** means the world moves away from the training data.
+
+<LineChart title="Quality slipping after launch (invented)" xLabel="months" yLabel="score" series={[{ name: "quality", points: [[0, 92], [2, 91], [4, 88], [6, 82], [8, 74]] }]} />
+
+<Compare left={{ title: "Data drift", points: ["Inputs change", "New slang, new products"] }} right={{ title: "Concept drift", points: ["The right answer changes", "Fraud tactics shift"] }} />
+
+**Outside changes count too.** A hosted model you depend on may be updated or retired.
+
+<Flow title="Pin and test" nodes={[{ label: "pin a model version" }, { label: "test the next one" }, { label: "switch deliberately" }]} hot={0} />
+
+**Plan for failure.**
+
+<Table title="Be ready" columns={["event", "plan"]} rows={[["service down", "fallback or clear message"], ["bad release", "roll back"], ["harmful output", "report, filter, review"], ["cost spike", "alerts and limits"]]} />
+
+**Mind the logs.** They help you debug, and they may hold personal data: collect little, protect it and delete on schedule.
+
+<Race title="Days kept (an example policy)" runners={[{ label: "full text", value: 30 }, { label: "counts only", value: 365 }]} unit="days" />
+
+## Common misconceptions
+**"Deployment is the finish."** It is the start of maintenance.
+
+**"No errors means it works."** Quality can fall silently.
+
+**"Retraining fixes everything."** Bad new data makes it worse.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `monitor.py`:
+
+```python
+weekly = [92, 91, 90, 84, 79]
+baseline = weekly[0]
+
+for week, score in enumerate(weekly, 1):
+    status = "ALERT" if baseline - score > 5 else "ok"
+    print(week, score, status)
+```
+
+2. Run `python monitor.py`. Weeks 1 to 3 print `ok`, and weeks 4 and 5 print `ALERT`.
+3. A slow fall of 1 point a week would take how long to alert?
+4. What would you check first after an alert?
+
+## Going further
+(General background, not from our sources.) To go further, look up "MLOps", "canary release", "model monitoring" and "data drift".
+
+## Check yourself
+<Quiz questions={[
+  { q: "MLOps is about", options: ["Only training", "Running, watching and updating models", "Designing chips", "Writing fiction"], answer: 1, why: "Life after training." },
+  { q: "A canary release", options: ["Deletes the old model", "Skips testing", "Trains birds", "Sends a small share of traffic first"], answer: 3, why: "Limits the damage." },
+  { q: "Drift means", options: ["The world differs from the training data", "Faster replies", "The server moved", "Files were renamed"], answer: 0, why: "Quality can slip." },
+  { q: "Version data and model so you can", options: ["Reproduce and roll back", "Use more disk", "Hide changes", "Avoid tests"], answer: 0, why: "Know what ran." },
+  { q: "In shadow mode the new model's answers", options: ["Go to everyone", "Are not shown to users", "Replace the old at once", "Are deleted unread"], answer: 1, why: "Compare safely." },
+  { q: "Logs with user text should be", options: ["Public", "Kept for ever", "Ignored", "Kept small and protected"], answer: 3, why: "Privacy." },
+]} />

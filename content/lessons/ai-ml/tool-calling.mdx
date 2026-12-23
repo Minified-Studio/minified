@@ -1,0 +1,101 @@
+## In one minute
+A manager who cannot use the accounts system writes a note: "please look up invoice 17". An assistant does it and hands back the answer.
+
+<em>Tool calling</em> works like that. The model cannot run anything itself. It writes a structured request naming a <em>tool</em> and its inputs. Your program runs it and returns the result.
+
+<Flow title="One tool call" nodes={[{ label: "you ask" }, { label: "model requests a tool" }, { label: "your code runs it" }, { label: "result goes back" }, { label: "model answers" }]} hot={2} />
+
+## Why you should care
+It lets a model fetch live data, calculate exactly and act in other systems.
+
+## How it works
+(General background, not from our sources.)
+
+**Describe each tool:** a name, what it is for, and the inputs it takes.
+
+<Table title="A tool definition" columns={["part", "example"]} rows={[["name", "get_weather"], ["description", "current weather for a city"], ["inputs", "city, a piece of text"]]} />
+
+The description is how the model decides when to use it, so write it clearly.
+
+<Compare left={{ title: "Weak", points: ["'does weather'"] }} right={{ title: "Better", points: ["'Current weather for one city. Use for questions about today.'"] }} />
+
+**The conversation.**
+
+<Stepper title="Is it raining in Leeds?" frames={[
+  { say: "You send the question and the tool list.", cells: { values: ["question", "tools"], hot: [0, 1] } },
+  { say: "The model replies with a request, not an answer.", cells: { values: ["get_weather(Leeds)"], hot: [0] } },
+  { say: "Your code runs it and gets data.", cells: { values: ["rain, 9 C"], hot: [0] } },
+  { say: "You send the result back. The model writes the reply.", cells: { values: ["Yes, light rain, 9 C."], hot: [0] } },
+]} />
+
+**Who does what.**
+
+<Venn a="model" b="your code" aOnly={["chooses"]} both={["result"]} bOnly={["runs"]} />
+
+**Several calls** can follow one another, or be asked for together.
+
+<Gantt title="Two cities (illustration)" rows={[{ label: "one by one", runs: [[0, 1], [1, 2]] }, { label: "together", runs: [[0, 1]] }]} until={2} waits={false} play />
+
+**Errors are information.** Send back what went wrong, so the model can correct itself.
+
+<Flow title="Recovering" nodes={[{ label: "bad input" }, { label: "tool returns an error" }, { label: "model retries better" }]} hot={1} />
+
+**Treat requests as untrusted input.** Check every argument, and ask a person before anything risky.
+
+<Layers title="Before running a call" layers={[{ label: "run with least access" }, { label: "ask approval if risky" }, { label: "validate arguments" }, { label: "is the tool allowed?" }]} />
+
+**Tool results can carry instructions** planted by someone else. Treat them as data.
+
+<Graph title="Where text comes from" directed nodes={[{ id: "web page", x: 70, y: 110 }, { id: "tool result", x: 240, y: 110 }, { id: "model", x: 420, y: 110 }]} edges={[{ from: "web page", to: "tool result" }, { from: "tool result", to: "model" }]} walk={["web page", "tool result", "model"]} />
+
+**Fewer, clearer tools** tend to work better than a long list that overlaps.
+
+<Race title="Choosing gets harder (illustration): wrong picks per 100" runners={[{ label: "5 distinct tools", value: 2 }, { label: "50 similar tools", value: 15 }]} hot={[1]} />
+
+## Common misconceptions
+**"The model runs the code."** Your program does.
+
+**"Its arguments are always valid."** Check them.
+
+**"It will always call the tool."** It may answer without it.
+
+## Try it yourself
+About 25 minutes with Python 3. A pretend model stands in for a real one.
+
+1. Save this as `tools.py`:
+
+```python
+def add(a, b):
+    return a + b
+
+TOOLS = {"add": add}
+
+def run(call):
+    name, args = call["name"], call["args"]
+    if name not in TOOLS:
+        return "error: unknown tool"
+    if not all(isinstance(v, (int, float)) for v in args.values()):
+        return "error: numbers only"
+    return TOOLS[name](**args)
+
+print(run({"name": "add", "args": {"a": 5, "b": 3}}))
+print(run({"name": "add", "args": {"a": "5", "b": 3}}))
+print(run({"name": "delete", "args": {}}))
+```
+
+2. Run `python tools.py`. You should see `8`, `error: numbers only` and `error: unknown tool`.
+3. Call `add` with a missing argument. What happens, and how should you handle it?
+4. Add a `multiply` tool.
+
+## Going further
+(General background, not from our sources.) The exact message format differs between providers. To go further, look up "function calling" and "Model Context Protocol".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Who runs a tool?", options: ["The model itself", "Your program", "The user's screen", "Nobody"], answer: 1, why: "The model only asks." },
+  { q: "A tool definition includes", options: ["A GPU", "Weights", "A dataset", "A name, description and inputs"], answer: 3, why: "So the model can choose." },
+  { q: "When a tool fails, you should", options: ["Return the error to the model", "Invent a result", "Hide it", "Stop the computer"], answer: 0, why: "It can adjust." },
+  { q: "Arguments from the model should be", options: ["Validated", "Trusted fully", "Ignored", "Printed only"], answer: 0, why: "They are untrusted input." },
+  { q: "Before deleting files a system should", options: ["Proceed silently", "Ask a person", "Raise temperature", "Retry twice"], answer: 1, why: "Risky actions need approval." },
+  { q: "Text returned by a tool should be treated as", options: ["Orders", "Weights", "A password", "Data, not instructions"], answer: 3, why: "It may be planted." },
+]} />

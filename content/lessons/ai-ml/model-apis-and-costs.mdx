@@ -1,0 +1,91 @@
+## In one minute
+A taxi meter counts distance and time. A model service has a meter too: it counts the tokens you send and the tokens you get back.
+
+An <em>API</em> is how your program asks a hosted model for a reply. <em>Latency</em> is how long that takes. Both, and cost, are choices you can shape.
+
+<Flow title="One request" nodes={[{ label: "your program" }, { label: "request", sub: "input tokens" }, { label: "model service" }, { label: "reply", sub: "output tokens" }]} hot={1} />
+
+## Why you should care
+A feature that is cheap in testing can be costly with many users. Estimate before you ship.
+
+## How it works
+(General background, not from our sources. Prices here are invented.)
+
+**Cost has two parts.** Output usually costs more per token than input.
+
+<Table title="Invented prices per million tokens" columns={["kind", "price"]} rows={[["input", "$2"], ["output", "$10"]]} />
+
+<Stepper title="One request: 3,000 in, 500 out" frames={[
+  { say: "Input: 3,000 × $2 per million = $0.006.", memory: { slots: [{ name: "input", value: "$0.006" }] } },
+  { say: "Output: 500 × $10 per million = $0.005.", memory: { slots: [{ name: "output", value: "$0.005" }] } },
+  { say: "Total $0.011. At 100,000 requests, about $1,100.", memory: { slots: [{ name: "one", value: "$0.011" }, { name: "100k", value: "$1,100" }], hot: [1] } },
+]} />
+
+**Chats grow.** The service usually keeps no memory, so each turn resends the history.
+
+<LineChart title="Input tokens per turn" xLabel="turn" yLabel="tokens" series={[{ name: "input", points: [[1, 500], [2, 1100], [3, 1700], [4, 2300], [5, 2900]] }]} />
+
+**Latency has two parts:** the wait for the first token, then the time to write the rest. <em>Streaming</em> shows text as it arrives.
+
+<Gantt title="The same reply (illustration)" rows={[{ label: "wait for all", runs: [[0, 6]] }, { label: "streamed", runs: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6]] }]} until={6} waits={false} play />
+
+It finishes at the same time, and feels much faster.
+
+**Ways to spend less.**
+
+<Table title="Levers" columns={["lever", "trade"]} rows={[["shorter prompts and replies", "little, if done carefully"], ["prompt caching", "needs a stable opening"], ["batch processing", "cheaper, but you wait"], ["smaller model", "may lose quality"]]} />
+
+<Race title="Same work, invented monthly cost" runners={[{ label: "starting point", value: 1100 }, { label: "trim prompts", value: 800 }, { label: "+ caching", value: 550 }]} unit="$" hot={[2]} />
+
+**Choose a model by testing.**
+
+<Flow title="Choosing" nodes={[{ label: "your eval set" }, { label: "try candidates" }, { label: "cheapest that passes" }]} hot={2} />
+
+<Seesaw title="Every choice balances" left="quality" right="cost and speed" tilt={0} />
+
+**Failures happen.** Services limit request rates and sometimes error. Retry with growing waits, and set a time limit.
+
+<Timeline title="Backing off" events={[{ when: "0 s", what: "request: too many requests" }, { when: "1 s", what: "retry: still busy" }, { when: "3 s", what: "retry: success" }]} />
+
+**Protect your key.** Keep it on your server, never in browser code.
+
+<Graph title="Where the key lives" directed nodes={[{ id: "browser", x: 70, y: 110 }, { id: "your server", x: 250, y: 110 }, { id: "model service", x: 430, y: 110 }]} edges={[{ from: "browser", to: "your server" }, { from: "your server", to: "model service", label: "key" }]} walk={["browser", "your server", "model service"]} />
+
+## Common misconceptions
+**"Cost is per message."** It is usually per token.
+
+**"Streaming makes it finish sooner."** It makes the wait visible sooner.
+
+**"The biggest model is the safe choice."** Test what you need.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `cost.py`:
+
+```python
+def cost(input_tokens, output_tokens, in_price=2, out_price=10):
+    return (input_tokens * in_price + output_tokens * out_price) / 1_000_000
+
+one = cost(3000, 500)
+print(one)
+print(round(one * 100_000))
+print(round(cost(1500, 500) * 100_000))
+```
+
+2. Run `python cost.py`. You should see `0.011`, `1100` and `800`.
+3. Halving the input saved $300. What would halving the output save?
+4. Look up a real price page and redo the sum.
+
+## Going further
+(General background, not from our sources.) Prices and limits change often, so read the provider's current pages. To go further, look up "token pricing", "streaming responses" and "exponential backoff".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Model APIs usually charge by", options: ["Keystroke", "Tokens in and out", "Screen size", "Files"], answer: 1, why: "Both directions." },
+  { q: "Streaming", options: ["Makes it free", "Changes the weights", "Removes limits", "Shows text as it is produced"], answer: 3, why: "Better perceived speed." },
+  { q: "A long chat costs more each turn because", options: ["History is sent again", "Tokens shrink", "The model tires", "Prices rise hourly"], answer: 0, why: "The service is stateless." },
+  { q: "An API key belongs", options: ["On your server", "In browser code", "In a public repository", "In the page title"], answer: 0, why: "Keep it secret." },
+  { q: "On a rate limit error", options: ["Retry instantly for ever", "Wait and retry, waiting longer each time", "Delete the account", "Ignore it"], answer: 1, why: "Back off." },
+  { q: "3,000 input at $2 per million costs", options: ["$6", "$0.06", "$0.0006", "$0.006"], answer: 3, why: "3000 × 2 ÷ 1,000,000." },
+]} />

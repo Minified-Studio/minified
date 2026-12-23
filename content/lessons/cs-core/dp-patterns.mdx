@@ -1,74 +1,94 @@
 ## In one minute
-You are packing a bag for a trip. It holds only so much weight, and every item has a weight and a usefulness. Which items do you take? Now picture something else: two friends each write down what they did today, and you want the longest list of things both did, in the same order. These look like different puzzles, but the way to solve them is the same: fill a table of answers to smaller versions of the question. Most dynamic programming problems belong to a handful of <em>patterns</em>. Learn to recognise the pattern, and you know what each cell of the table means before you write any code.
+You are packing a bag for a trip. It holds only so much weight, and every item has a weight and a usefulness. Which items do you take? Trying every combination works for four items and is hopeless for a hundred.
 
-<Table title="Four patterns that cover a great many problems" columns={["Pattern", "A cell stands for", "Everyday picture"]} rows={[["Knapsack", "Best value within a weight limit", "Packing a bag"], ["Subsequence", "Best match of two beginnings", "Comparing two diaries"], ["Grid", "Best way to reach a square", "Walking across a city"], ["One row", "Best answer ending or stopping at position i", "Choosing houses on a street"]]} />
+The way out is to answer smaller questions first and write the answers down. What is the best a 1 kg bag can do? A 2 kg bag? Each answer helps with the next, and nothing is worked out twice. That is <em>dynamic programming</em>. Most problems of this kind fit a handful of <em>patterns</em>, and each pattern tells you what one box of your table stands for.
+
+<Table title="Four patterns, and what one box means in each" columns={["Pattern", "A box holds", "Everyday picture"]} rows={[["Knapsack", "Best value within a weight limit", "Packing a bag"], ["Subsequence", "Best match of two beginnings", "Comparing two diaries"], ["Grid", "Cheapest way to reach a square", "Walking across a city"], ["One row", "Best answer up to position i", "Choosing houses on a street"]]} caption="General background, not from our sources." />
 
 ## Why you should care
-- **Spotting the pattern is the hard part.** Once you have it, the code is short.
-- **The tools you use every day rely on them.** Comparing file versions, spell checking and budgeting are all table filling.
-- **They show up in interviews.** Knapsack and longest common subsequence are classics.
+The hard part of these problems is deciding what a box means. Once that is settled, the code is often under ten lines. The same tables sit inside tools you use: comparing two versions of a file, suggesting a spelling, fitting jobs into a budget. Knapsack and longest common subsequence are also standard interview questions.
 
 ## How it works
-**Pattern 1: the knapsack (take it or leave it).** A bag holds 7 kg. There are four items, each usable once. For every item you have two choices: leave it, or take it and use up some of the weight.
+**Three questions to ask every time.** What does one box stand for? Which earlier boxes does it need? Which boxes can I fill in with no help at all? Answer those and you have the program. The four patterns below are four common sets of answers.
+
+<Flow nodes={[{ label: "What is in a box?", sub: "the smaller question" }, { label: "Which boxes does it use?", sub: "the rule" }, { label: "Where to start?", sub: "the easy boxes" }, { label: "Where is the answer?", sub: "often the last box" }]} hot={0} />
+
+**Pattern 1: the knapsack (take it or leave it).** A bag holds 7 kg. There are four items, and each can be used once.
 
 <Table title="The items" columns={["Item", "Weight (kg)", "Value"]} rows={[["Map", 1, 1], ["Camera", 3, 4], ["Stove", 4, 5], ["Tent", 5, 7]]} />
 
-The cell best(w) means the most value that fits in w kg. Add the items one at a time, and update the row.
+Let a box hold the most value that fits in w kg. Take the camera and a 7 kg bag. If you leave it, the value is whatever 7 kg could already do. If you take it, you get 4, plus the best that the other 4 kg could do without it. Keep the larger. That one comparison, repeated, solves the whole problem.
 
-<Stepper title="The best value for each bag size, adding one item at a time" frames={[
-  { say: "No items yet: every bag size from 0 to 7 kg holds value 0.", cells: { values: [0, 0, 0, 0, 0, 0, 0, 0] } },
+<Stepper title="The best value for bags of 0 to 7 kg, adding one item at a time" frames={[
+  { say: "No items yet: every bag holds value 0.", cells: { values: [0, 0, 0, 0, 0, 0, 0, 0] } },
   { say: "Allow the map (1 kg, value 1). Every bag of 1 kg or more can hold it.", cells: { values: [0, 1, 1, 1, 1, 1, 1, 1], hot: [1, 2, 3, 4, 5, 6, 7] } },
-  { say: "Allow the camera (3 kg, value 4). From 4 kg up you can have the camera and the map together: 5.", cells: { values: [0, 1, 1, 4, 5, 5, 5, 5], hot: [3, 4, 5, 6, 7] } },
-  { say: "Allow the stove (4 kg, value 5). At 7 kg, camera plus stove gives 9.", cells: { values: [0, 1, 1, 4, 5, 6, 6, 9], hot: [5, 6, 7] } },
-  { say: "Allow the tent (5 kg, value 7). It wins at 5 kg (7) and 6 kg (8), but at 7 kg camera plus stove (9) is still best.", cells: { values: [0, 1, 1, 4, 5, 7, 8, 9], hot: [5, 6] } },
+  { say: "Allow the camera (3 kg, value 4). From 4 kg up, camera and map fit together: 5.", cells: { values: [0, 1, 1, 4, 5, 5, 5, 5], hot: [3, 4, 5, 6, 7] } },
+  { say: "Allow the stove (4 kg, value 5). At 7 kg, take it: 5 plus the best of 3 kg, which is 4, gives 9.", cells: { values: [0, 1, 1, 4, 5, 6, 6, 9], hot: [5, 6, 7] } },
+  { say: "Allow the tent (5 kg, value 7). It wins at 5 and 6 kg. At 7 kg, 7 plus the best of 2 kg is only 8, so 9 stays.", cells: { values: [0, 1, 1, 4, 5, 7, 8, 9], hot: [5, 6] } },
 ]} />
 
-To use each item only once, update the row from the heaviest size down. Going upward would let you take the same item again and again, which is a different problem (the unbounded knapsack).
+The program keeps one row and reuses it, so the order matters. It updates from the heaviest bag down, so the boxes it reads do not yet include the current item. Going upward would let you take the same item again and again, which is a different problem (the <em>unbounded knapsack</em>).
 
-<Compare left={{ title: "Greedy: best value per kg first", points: ["The tent has the best ratio, 1.4", "Take the tent (5 kg, 7)", "Then only the map fits: total 8"] }} right={{ title: "Table filling", points: ["Tries take and leave for every item", "Camera plus stove: exactly 7 kg", "Total value 9"] }} caption="Greedy loses by leaving 1 kg that nothing useful fits." />
+Why not just grab the items with the most value per kilogram? Try it.
 
-**Pattern 2: subsequences (two words, one table).** A <em>subsequence</em> keeps letters in order but may skip some. The longest common subsequence of MONKEY and DONKEY is ONKEY. Cell (i, j) holds the answer for the first i letters of one word and the first j of the other. If the two last letters match, take the diagonal cell plus 1. If not, take the larger of the cell above and the cell to the left.
+<Compare left={{ title: "Greedy: best value per kg first", points: ["The tent is best, at 1.4 per kg", "Take the tent (5 kg, value 7)", "Then only the map fits: total 8"] }} right={{ title: "The table", points: ["Weighs up take and leave", "Camera and stove: exactly 7 kg", "Total value 9"] }} caption="Greedy wastes a kilogram that nothing useful fits." />
 
-<Grid title="Longest common subsequence of CAT and CART" colHeads={["-", "C", "A", "R", "T"]} rowHeads={["-", "C", "A", "T"]} rows={[[0, 0, 0, 0, 0], [0, 1, 1, 1, 1], [0, 1, 2, 2, 2], [0, 1, 2, 2, 3]]} hot={[[1, 1], [2, 2], [3, 4]]} caption="The lit cells are where letters matched: C, A and T. The answer, 3, is in the bottom-right corner." />
+There is a catch. The table has one box per kilogram of capacity, so a huge limit makes a huge table, even with few items.
 
-<Steps title="Filling one cell" items={[{ title: "Letters match?", body: "Take the diagonal neighbour and add 1." }, { title: "Letters differ?", body: "Take the larger of the cell above and the cell to the left." }, { title: "Edges", body: "An empty word has nothing in common, so the first row and column are 0." }]} />
+<Table title="Work needed for 100 items and a limit of 1000 kg" columns={["Method", "Steps, about"]} rows={[["Fill the table (items × capacity)", "100,000"], ["Try every combination (2 to the 100)", "a 31-digit number"]]} hot={[0]} />
 
-A close cousin is <em>edit distance</em>: the fewest insertions, deletions and letter changes to turn one word into another. Turning kitten into sitting takes 3.
+**Pattern 2: subsequences (two words, one table).** A <em>subsequence</em> keeps letters in order but may skip some. The longest one that MONKEY and DONKEY share is ONKEY. Here a box answers the question for the first few letters of each word. If the two newest letters match, they extend what you had before both of them: the diagonal box, plus 1. If they differ, one of them is no use, so drop it: take the better of the box above and the box to the left.
 
-<Table title="kitten to sitting" columns={["Change", "Word after it"]} rows={[["k becomes s", "sitten"], ["e becomes i", "sittin"], ["add g", "sitting"]]} hot={[2]} />
+<Stepper title="Longest common subsequence of CAT and CART, one row at a time" frames={[
+  {"say": "Row and column marked - stand for an empty word. Nothing is shared with an empty word, so they are 0.", "grid": {"colHeads": ["-", "C", "A", "R", "T"], "rowHeads": ["-", "C", "A", "T"], "rows": [[0, 0, 0, 0, 0], ["", "", "", "", ""], ["", "", "", "", ""], ["", "", "", "", ""]], "hot": []}},
+  {"say": "Row C. At column C the letters match: diagonal 0 plus 1 is 1. Further right they differ, so the 1 is carried along.", "grid": {"colHeads": ["-", "C", "A", "R", "T"], "rowHeads": ["-", "C", "A", "T"], "rows": [[0, 0, 0, 0, 0], [0, 1, 1, 1, 1], ["", "", "", "", ""], ["", "", "", "", ""]], "hot": [[1, 1]]}},
+  {"say": "Row A. At column A the letters match: take the diagonal 1 and add 1, giving 2.", "grid": {"colHeads": ["-", "C", "A", "R", "T"], "rowHeads": ["-", "C", "A", "T"], "rows": [[0, 0, 0, 0, 0], [0, 1, 1, 1, 1], [0, 1, 2, 2, 2], ["", "", "", "", ""]], "hot": [[2, 2]]}},
+  {"say": "Row T. Only the last column matches: diagonal 2 plus 1 is 3. That corner is the answer.", "grid": {"colHeads": ["-", "C", "A", "R", "T"], "rowHeads": ["-", "C", "A", "T"], "rows": [[0, 0, 0, 0, 0], [0, 1, 1, 1, 1], [0, 1, 2, 2, 2], [0, 1, 2, 2, 3]], "hot": [[3, 4]]}},
+]} />
 
-**Pattern 3: grids (best route).** Each square has a cost, and you move only right or down. The cheapest way to a square is its cost plus the cheaper of the square above and the square to the left.
+**The close cousin: edit distance.** Change the question to "what is the fewest insertions, deletions and letter swaps to turn one word into another?" The table has the same shape. Each box picks the cheapest of three moves: delete a letter, insert one, or swap one (free if they already match).
 
-<Grid title="Costs of each square" rows={[[1, 3, 1], [1, 5, 1], [4, 2, 1]]} hot={[[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]]} caption="The lit route costs 1 + 3 + 1 + 1 + 1 = 7, the cheapest." />
+<Grid title="Edit distance from cat to cut" colHeads={["-","c","u","t"]} rowHeads={["-","c","a","t"]} rows={[[0, 1, 2, 3], [1, 0, 1, 2], [2, 1, 1, 2], [3, 2, 2, 1]]} hot={[[3,3]]} caption="Each cell is the fewest changes to turn one beginning into the other. The answer, 1, is in the corner: change a to u." />
 
-<Grid title="The table: cheapest total to reach each square" rows={[[1, 4, 5], [2, 7, 6], [6, 8, 7]]} hot={[[2, 2]]} />
+Turning kitten into sitting takes 3 changes. Spell checkers use this kind of distance to find words close to what you typed. (General background, not from our sources.)
 
-**Pattern 4: one row (look back a little).** You may take money from houses in a row, but never from two neighbours. For each house choose: skip it (keep the best so far), or take it plus the best from two houses back.
+<Table title="kitten to sitting" columns={["Change", "Word after it"]} rows={[["swap k for s", "sitten"], ["swap e for i", "sittin"], ["insert g", "sitting"]]} />
 
-<Stepper title="Houses holding 2, 7, 9, 3, 1" frames={[
+**Pattern 3: grids (best route).** Each square has a cost, and you may only move right or down. You can reach a square from just two places, above or left. So its cheapest total is its own cost plus the cheaper of those two totals.
+
+<Grid title="The cost of each square" rows={[[1, 3, 1], [1, 5, 1], [4, 2, 1]]} hot={[[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]]} caption="The lit route costs 1 + 3 + 1 + 1 + 1 = 7. Now see how the table finds it." />
+
+<Stepper title="Cheapest total to reach each square" frames={[
+  {"say": "The top-left square costs 1, and that is where you start.", "grid": {"rows": [[1, "", ""], ["", "", ""], ["", "", ""]], "hot": [[0, 0]]}},
+  {"say": "Along the top you can only come from the left: 1 + 3 = 4, then 4 + 1 = 5.", "grid": {"rows": [[1, 4, 5], ["", "", ""], ["", "", ""]], "hot": [[0, 1], [0, 2]]}},
+  {"say": "Down the left edge you can only come from above: 1 + 1 = 2.", "grid": {"rows": [[1, 4, 5], [2, "", ""], ["", "", ""]], "hot": [[1, 0]]}},
+  {"say": "The middle costs 5. Above holds 4, left holds 2. Take the cheaper: 5 + 2 = 7.", "grid": {"rows": [[1, 4, 5], [2, 7, ""], ["", "", ""]], "hot": [[1, 1], [1, 0]]}},
+  {"say": "Next costs 1. Above holds 5, left holds 7: 1 + 5 = 6.", "grid": {"rows": [[1, 4, 5], [2, 7, 6], ["", "", ""]], "hot": [[1, 2], [0, 2]]}},
+  {"say": "The last row works the same way: 4 + 2 = 6, then 2 + 6 = 8, then 1 + 6 = 7. The cheapest route costs 7.", "grid": {"rows": [[1, 4, 5], [2, 7, 6], [6, 8, 7]], "hot": [[2, 2], [1, 2]]}},
+]} />
+
+**Pattern 4: one row (look back a little).** Houses stand in a row, each holding some money. You may not take from two neighbours. At each house there are two choices: skip it, keeping the best so far, or take it and add the best from two houses back.
+
+<Stepper title="Houses holding 2, 7, 9, 3, 1. Each box is the best total so far" frames={[
   { say: "House 1 holds 2. Best so far: 2.", cells: { values: [2, "", "", "", ""], hot: [0] } },
-  { say: "House 2 holds 7. Skip gives 2, take gives 7. Best: 7.", cells: { values: [2, 7, "", "", ""], hot: [1] } },
-  { say: "House 3 holds 9. Skip gives 7, take gives 2 + 9 = 11. Best: 11.", cells: { values: [2, 7, 11, "", ""], hot: [2] } },
-  { say: "House 4 holds 3. Skip gives 11, take gives 7 + 3 = 10. Best: 11.", cells: { values: [2, 7, 11, 11, ""], hot: [3] } },
-  { say: "House 5 holds 1. Skip gives 11, take gives 11 + 1 = 12. Best: 12.", cells: { values: [2, 7, 11, 11, 12], hot: [4] } },
+  { say: "House 2 holds 7. Skip it: 2. Take it: 7. Best: 7.", cells: { values: [2, 7, "", "", ""], hot: [1] } },
+  { say: "House 3 holds 9. Skip: 7. Take: 2 + 9 = 11. Best: 11.", cells: { values: [2, 7, 11, "", ""], hot: [2] } },
+  { say: "House 4 holds 3. Skip: 11. Take: 7 + 3 = 10. Best: 11.", cells: { values: [2, 7, 11, 11, ""], hot: [3] } },
+  { say: "House 5 holds 1. Skip: 11. Take: 11 + 1 = 12. Best: 12.", cells: { values: [2, 7, 11, 11, 12], hot: [4] } },
 ]} />
 
-<Dominoes title="One row: each answer leans on the ones just before" n={5} labels={["2", "7", "11", "11", "12"]} caption="The best totals for houses 1 to 5, each built from the two before it." />
+Each step looked only at the last two boxes, so you need two variables and no table at all.
 
-**How to recognise which pattern.**
+**Spotting the pattern.** Read the question for clues. (General background, not from our sources.)
 
-<Table title="Clues in the question" columns={["If the question says", "Think of"]} rows={[["Choose items under a limit", "Knapsack"], ["Two strings or two lists, in order", "Subsequence table"], ["Move across a board", "Grid"], ["No two adjacent, or a row of choices", "One row"]]} hot={[0]} caption="General background, not from our sources." />
-
-<Table title="100 items and a limit of 1000 kg" columns={["Method", "Steps, about"]} rows={[["Fill the table (items × capacity)", "100,000"], ["Try every subset (2 to the 100)", "a 31-digit number"]]} hot={[0]} />
-
-<Callout kind="tip" title="A catch with the knapsack">The table grows with the size of the limit, not just the number of items. A limit of a billion would need a billion cells.</Callout>
+<Table title="Clues in the question" columns={["If it says", "Think of"]} rows={[["Choose items under a limit", "Knapsack"], ["Two strings or lists, order matters", "Subsequence table"], ["Move across a board", "Grid"], ["A row of choices, neighbours clash", "One row"]]} />
 
 ## Common misconceptions
-**"Each problem needs a new idea."** Many are one of a few patterns with different names.
+**"Each problem needs a new idea."** Many are one of a few patterns under a different story.
 
 **"Subsequence and substring are the same."** A substring must be unbroken. A subsequence may skip letters.
 
-**"Greedy by value per weight solves the knapsack."** It does when items can be cut into pieces, not when each is all or nothing.
+**"Value per kilogram solves the knapsack."** It does when items can be cut into pieces, not when each is all or nothing.
 
 ## Try it yourself
 About 45 minutes with Python 3. It is entirely safe.
@@ -126,7 +146,7 @@ print(houses([2, 7, 9, 3, 1]))
 
 2. Run `python patterns.py`. You should see `[0, 1, 1, 4, 5, 7, 8, 9]`, then `3 5`, then `3`, then `7`, and last `12`.
 3. Change the knapsack's inner loop to go upward, with `range(weight, capacity + 1)`. Now items can repeat. Predict what changes, then run it. You get `[0, 1, 2, 4, 5, 7, 8, 9]`: the 2 kg bag rises to 2 (two maps), while 7 kg stays at 9.
-4. Add an item `(2, 3)` and see which bag sizes improve.
+4. Add an item `(2, 3)` and see which bag sizes improve. The list becomes `[0, 1, 3, 4, 5, 7, 8, 10]`: the 2 kg bag and the 7 kg bag both gain.
 5. Make `common` also return one of the common subsequences, by walking back from the corner.
 6. Challenge: the fewest coins problem from the last lesson is which pattern? Explain what a cell means.
 
@@ -136,9 +156,9 @@ print(houses([2, 7, 9, 3, 1]))
 ## Check yourself
 <Quiz questions={[
   { q: "In the 0/1 knapsack, what are the two choices for each item?", options: ["Cut it or keep it", "Take it or leave it", "Sort it or not", "Take it twice or once"], answer: 1, why: "Each item is used at most once, whole or not at all." },
-  { q: "Why loop downward over the bag size?", options: ["So each item is used only once", "To sort the items", "To save the answer", "It is faster"], answer: 0, why: "Going down, a cell reads values that do not yet include the current item." },
-  { q: "In the common-subsequence table, what if the two letters match?", options: ["Write 0", "Take the left cell plus 1", "Take the cell above", "Take the diagonal cell plus 1"], answer: 3, why: "A match extends the best answer for both words without their last letters." },
-  { q: "What is the edit distance from kitten to sitting?", options: ["7", "2", "3", "4"], answer: 2, why: "Two letter changes and one added letter." },
+  { q: "Why loop downward over the bag size?", options: ["To sort the items", "To save the answer", "It is faster", "So each item is used only once"], answer: 3, why: "Going down, a cell reads values that do not yet include the current item." },
+  { q: "In the common-subsequence table, what if the two letters match?", options: ["Take the cell above", "Take the diagonal cell plus 1", "Write 0", "Take the left cell plus 1"], answer: 1, why: "A match extends the best answer for both words without their last letters." },
+  { q: "What is the edit distance from kitten to sitting?", options: ["4", "7", "2", "3"], answer: 3, why: "Two letter changes and one added letter." },
   { q: "In the houses problem, what is the best for 2, 7, 9, 3, 1?", options: ["11", "12", "16", "22"], answer: 1, why: "Take 2, 9 and 1." },
-  { q: "Which clue suggests a grid pattern?", options: ["Moving across a board right or down", "A weight limit", "Sorting numbers", "Two strings"], answer: 0, why: "Each square is built from the squares that lead into it." },
+  { q: "Which clue suggests a grid pattern?", options: ["A weight limit", "Sorting numbers", "Two strings", "Moving across a board right or down"], answer: 3, why: "Each square is built from the squares that lead into it." },
 ]} />

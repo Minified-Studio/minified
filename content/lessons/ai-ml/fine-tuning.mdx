@@ -1,0 +1,97 @@
+## In one minute
+A trained chef joining a new restaurant does not relearn cooking. They practise the house dishes until they do them the house way.
+
+<em>Fine-tuning</em> takes a model that already works and trains it a bit more on your examples, so it behaves the way your task needs.
+
+<Flow title="Fine-tuning" nodes={[{ label: "pretrained model" }, { label: "+ your examples" }, { label: "short training" }, { label: "your version" }]} hot={2} />
+
+## Why you should care
+It can give steady style or format and let a smaller model do a narrow job. It also costs time, data and upkeep, so it is not the first thing to try.
+
+## How it works
+(General background, not from our sources.)
+
+**Try cheaper things first.**
+
+<Stepper title="The usual order" frames={[
+  { say: "Write a clear prompt.", flow: { nodes: [{ label: "prompt" }, { label: "examples" }, { label: "RAG" }, { label: "fine-tune" }], hot: 0 } },
+  { say: "Add examples.", flow: { nodes: [{ label: "prompt" }, { label: "examples" }, { label: "RAG" }, { label: "fine-tune" }], hot: 1 } },
+  { say: "Add your documents if facts are missing.", flow: { nodes: [{ label: "prompt" }, { label: "examples" }, { label: "RAG" }, { label: "fine-tune" }], hot: 2 } },
+  { say: "Fine-tune if behaviour still falls short.", flow: { nodes: [{ label: "prompt" }, { label: "examples" }, { label: "RAG" }, { label: "fine-tune" }], hot: 3 } },
+]} />
+
+**Behaviour, not fresh facts.**
+
+<Compare left={{ title: "Good fit", points: ["A fixed output style", "A narrow repeated task", "Domain phrasing"] }} right={{ title: "Poor fit", points: ["Facts that change daily", "A few one-off requests"] }} />
+
+**The data is the work.** Each example is an input with the answer you want.
+
+<Table title="Training examples" columns={["input", "wanted output"]} rows={[["My card was charged twice", "billing"], ["I cannot log in", "account"], ["Where is my parcel?", "shipping"]]} />
+
+**Quality beats quantity.** Wrong or inconsistent labels are learned faithfully.
+
+<Race title="Where the effort usually goes (rough illustration)" runners={[{ label: "preparing data", value: 70 }, { label: "evaluating", value: 20 }, { label: "training", value: 10 }]} unit="%" hot={[0]} />
+
+**Hold some back.** Test on examples the model never trained on.
+
+<Cells values={["train", "train", "train", "train", "test"]} hot={[4]} />
+
+<LineChart title="Watch for memorising (shape only)" xLabel="training passes" yLabel="loss" series={[{ name: "training", points: [[1, 9], [2, 6], [3, 4], [4, 2.5], [5, 1.5]] }, { name: "held back", points: [[1, 9], [2, 6.5], [3, 5], [4, 5.5], [5, 6.5]] }]} />
+
+**Lighter methods.** <em>LoRA</em> keeps the original weights frozen and trains small extra ones, which needs much less memory.
+
+<Compare left={{ title: "Full fine-tune", points: ["Changes all weights", "Needs much memory"] }} right={{ title: "LoRA", points: ["Trains a small add-on", "Easy to swap"] }} />
+
+<Layers title="LoRA" layers={[{ label: "small add-on", sub: "trained" }, { label: "original model", sub: "frozen" }]} />
+
+**Afterwards** you own a version to maintain: retest it when the base model or your data changes.
+
+<Graph title="The upkeep loop" directed nodes={[{ id: "data", x: 90, y: 60 }, { id: "train", x: 370, y: 60 }, { id: "test", x: 370, y: 190 }, { id: "deploy", x: 90, y: 190 }]} edges={[{ from: "data", to: "train" }, { from: "train", to: "test" }, { from: "test", to: "deploy" }, { from: "deploy", to: "data" }]} walk={["data", "train", "test", "deploy", "data"]} />
+
+## Common misconceptions
+**"Fine-tuning is how you add your documents."** Retrieval usually suits that better.
+
+**"More examples always help."** Bad ones hurt.
+
+**"It removes the need to test."** It adds testing.
+
+## Try it yourself
+About 20 minutes with Python 3. Check data before you train on it.
+
+1. Save this as `check_data.py`:
+
+```python
+rows = [
+    ("My card was charged twice", "billing"),
+    ("I cannot log in", "account"),
+    ("Where is my parcel?", "shipping"),
+    ("my card was charged twice", "account"),
+]
+
+seen, problems = {}, []
+for text, label in rows:
+    key = text.lower()
+    if key in seen and seen[key] != label:
+        problems.append((key, seen[key], label))
+    seen[key] = label
+
+print(len(rows), len(seen))
+print(problems)
+```
+
+2. Run `python check_data.py`. You should see `4 3`, then `[('my card was charged twice', 'billing', 'account')]`.
+3. Which label is right? Write the rule you would give a labeller.
+4. Add a check for empty inputs and unknown labels.
+
+## Going further
+(General background, not from our sources.) Which models can be fine-tuned, and how, differs between providers. To go further, look up "LoRA", "instruction tuning" and "overfitting".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Fine-tuning means", options: ["Writing a longer prompt", "Training an existing model more on your examples", "Buying a GPU", "Deleting weights"], answer: 1, why: "A short further training." },
+  { q: "Try first", options: ["Full retraining from nothing", "Fine-tuning at once", "Nothing", "Better prompting"], answer: 3, why: "Cheaper and faster." },
+  { q: "For facts that change daily, prefer", options: ["Retrieval", "Removing data", "Fine-tuning", "A higher temperature"], answer: 0, why: "No retraining needed." },
+  { q: "LoRA", options: ["Trains small extra weights, keeping the original frozen", "Changes every weight", "Is a dataset", "Is a chip"], answer: 0, why: "Less memory." },
+  { q: "Held-back examples are for", options: ["Training harder", "Checking performance on unseen data", "Storage", "Decoration"], answer: 1, why: "Detect memorising." },
+  { q: "Inconsistent labels", options: ["Are ignored", "Speed training", "Fix bias", "Are learned too, and hurt"], answer: 3, why: "The model copies them." },
+]} />

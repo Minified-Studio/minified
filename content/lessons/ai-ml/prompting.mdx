@@ -1,0 +1,94 @@
+## In one minute
+"Make me something nice for dinner" gets you anything. "A vegetarian dinner for four, ready in 30 minutes, no mushrooms" gets you dinner.
+
+A <em>prompt</em> is what you give a model. <em>Prompting</em> is writing it so the model has what it needs: the task, the background, the shape of answer you want, and sometimes an example.
+
+<Compare left={{ title: "Vague", points: ["'Write about our product'"] }} right={{ title: "Clear", points: ["'Write 3 sentences for new users, plain words, no slogans'"] }} />
+
+## Why you should care
+It is the cheapest way to improve results. Try it before anything heavier.
+
+## How it works
+(General background, not from our sources.)
+
+**Say what you want and why.** A reason helps the model handle cases you did not list.
+
+<Layers title="Parts of a good prompt" layers={[{ label: "the question or task" }, { label: "examples", sub: "if the format matters" }, { label: "the material", sub: "documents, clearly marked" }, { label: "background", sub: "who it is for and why" }]} />
+
+<Stepper title="Improving one prompt" frames={[
+  { say: "Start: 'Summarise this.'", cells: { values: ["task"], hot: [0] } },
+  { say: "Add the reader: a manager with two minutes.", cells: { values: ["task", "reader"], hot: [1] } },
+  { say: "Add the shape: three bullet points.", cells: { values: ["task", "reader", "shape"], hot: [2] } },
+  { say: "Add what matters: decisions and dates.", cells: { values: ["task", "reader", "shape", "focus"], hot: [3] } },
+]} />
+
+**Mark your material,** so instructions and content are not confused.
+
+<Flow title="Keep the parts apart" nodes={[{ label: "instructions" }, { label: "<report> text </report>" }, { label: "the question" }]} hot={1} />
+
+**Examples teach format.** Giving a few is called <em>few-shot</em> prompting.
+
+<Table title="Two examples, then a new case" columns={["message", "label"]} rows={[["The app crashes on start", "bug"], ["Please add dark mode", "request"], ["It freezes when I save", "?"]]} hot={[2]} />
+
+Pick varied examples. A model may copy them closely, including their accidents.
+
+<Venn a="examples show" b="you meant" aOnly={["quirks"]} both={["pattern"]} bOnly={["more"]} />
+
+**Ask for working, when it helps.** For multi-step problems, letting the model reason before answering often helps. Some models do this on their own.
+
+<Compare left={{ title: "Answer only", points: ["Fast", "Fine for simple lookups"] }} right={{ title: "Reason first", points: ["Slower, more tokens", "Better on multi-step tasks"] }} />
+
+**Split big jobs** into steps you can check.
+
+<Flow title="A chain" nodes={[{ label: "extract facts" }, { label: "check them" }, { label: "write summary" }]} hot={1} />
+
+**Test on real cases.** A prompt that works once may fail on the next input.
+
+<Graph title="The loop" directed nodes={[{ id: "write", x: 90, y: 60 }, { id: "run on cases", x: 370, y: 60 }, { id: "read failures", x: 230, y: 190 }]} edges={[{ from: "write", to: "run on cases" }, { from: "run on cases", to: "read failures" }, { from: "read failures", to: "write" }]} walk={["write", "run on cases", "read failures", "write"]} />
+
+<LineChart title="Cases passed after each revision (invented)" xLabel="revision" yLabel="of 20" series={[{ name: "passed", points: [[1, 9], [2, 13], [3, 16], [4, 18], [5, 18]] }]} />
+
+## Common misconceptions
+**"There is a magic phrase."** Clear information beats tricks.
+
+**"Longer is always better."** Add what helps, not filler.
+
+**"SHOUTING makes it obey."** Explain the reason.
+
+## Try it yourself
+About 20 minutes with Python 3. This builds a prompt from parts and checks an answer.
+
+1. Save this as `prompt.py`:
+
+```python
+examples = [("The app crashes on start", "bug"), ("Please add dark mode", "request")]
+
+def build(message):
+    lines = ["Label each message as bug or request. Reply with the label only."]
+    lines += [f"Message: {m}\nLabel: {label}" for m, label in examples]
+    lines.append(f"Message: {message}\nLabel:")
+    return "\n\n".join(lines)
+
+def valid(reply):
+    return reply.strip().lower() in {"bug", "request"}
+
+print(build("It freezes when I save"))
+print(valid(" Bug "), valid("I think it is a bug"))
+```
+
+2. Run `python prompt.py`. You should see the instruction, the two examples, the new message, then `True False`.
+3. Paste the prompt into any chat assistant. Does the reply pass `valid`?
+4. Add an example that is neither a bug nor a request. What label should it have?
+
+## Going further
+(General background, not from our sources.) Each model maker publishes a prompting guide, and advice changes as models change. To go further, look up "few-shot prompting" and "chain of thought".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A good first improvement to a vague prompt is", options: ["Capital letters", "Saying who it is for and what shape you want", "Repeating it", "Removing detail"], answer: 1, why: "Give the information needed." },
+  { q: "Few-shot prompting means", options: ["Sending few words", "Training the model", "Lowering temperature", "Including a few examples"], answer: 3, why: "They show the pattern." },
+  { q: "Why mark documents clearly?", options: ["So content is not mistaken for instructions", "To change the weights", "To use fewer GPUs", "To hide them"], answer: 0, why: "Keeps the parts apart." },
+  { q: "A risk of examples is", options: ["The model copies their accidents", "The model forgets how to read", "No output", "Higher accuracy always"], answer: 0, why: "Vary them." },
+  { q: "You know a prompt works when", options: ["It worked once", "It passes a set of real test cases", "It is long", "It sounds confident"], answer: 1, why: "Test it." },
+  { q: "Prompting changes the model's weights", options: ["Yes", "Only on Mondays", "Only with examples", "No"], answer: 3, why: "It only changes the input." },
+]} />

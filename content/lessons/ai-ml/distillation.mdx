@@ -1,0 +1,94 @@
+## In one minute
+An expert does not just mark an answer right or wrong. They say "it is a cat, though it looks a bit like a fox". That hint teaches more.
+
+<em>Distillation</em> trains a small <em>student</em> model to imitate a large <em>teacher</em>, so you get much of the quality at a fraction of the size.
+
+<Flow title="Distillation" nodes={[{ label: "large teacher" }, { label: "its outputs" }, { label: "small student learns" }]} hot={1} />
+
+## Why you should care
+Smaller models answer faster, cost less and can run on modest hardware.
+
+## How it works
+(General background, not from our sources.)
+
+**Hard labels and soft targets.** A label says "cat". The teacher's probabilities say more.
+
+<Compare left={{ title: "Hard label", points: ["cat 100%", "fox 0%", "car 0%"] }} right={{ title: "Teacher's view", points: ["cat 88%", "fox 11%", "car 1%"] }} />
+
+The student learns that a fox is closer to a cat than a car is.
+
+<Race title="Softened by temperature 4" runners={[{ label: "cat", value: 68 }, { label: "fox", value: 20 }, { label: "car", value: 12 }]} unit="%" hot={[1]} />
+
+A higher <em>temperature</em> spreads the probabilities and shows these hints more clearly.
+
+<LineChart title="Teacher's chance for 'fox' as temperature rises" xLabel="temperature" yLabel="%" series={[{ name: "fox", points: [[1, 1], [2, 7], [4, 20], [8, 27]] }]} />
+
+<Stepper title="One training step" frames={[
+  { say: "Show both the same input.", cells: { values: ["input"], hot: [0] } },
+  { say: "The teacher gives probabilities.", cells: { values: ["68", "20", "12"], hot: [0, 1, 2] } },
+  { say: "The student guesses.", cells: { values: ["40", "30", "30"] } },
+  { say: "Adjust the student towards the teacher.", cells: { values: ["55", "25", "20"], hot: [0] } },
+]} />
+
+<Graph title="The setup" directed nodes={[{ id: "input", x: 60, y: 110 }, { id: "teacher", x: 220, y: 40 }, { id: "student", x: 220, y: 185 }, { id: "compare", x: 410, y: 110 }]} edges={[{ from: "input", to: "teacher" }, { from: "input", to: "student" }, { from: "teacher", to: "compare" }, { from: "student", to: "compare" }]} walk={["input", "student", "compare"]} />
+
+**For language models,** it often means the teacher writes many good answers and the student is fine-tuned on them.
+
+<Flow title="Data from a teacher" nodes={[{ label: "many prompts" }, { label: "teacher answers" }, { label: "filter bad ones" }, { label: "train student" }]} hot={2} />
+
+**What you get.**
+
+<Table title="An invented example" columns={["model", "weights", "score", "relative cost"]} rows={[["teacher", "70 billion", 92, "10"], ["student", "7 billion", 87, "1"]]} />
+
+**Limits.**
+
+<Venn a="teacher can" b="student keeps" aOnly={["rare"]} both={["common"]} bOnly={[]} />
+
+The student also inherits the teacher's mistakes and biases.
+
+<Layers title="Check before using" layers={[{ label: "terms of use", sub: "some forbid training on outputs" }, { label: "rare cases" }, { label: "typical cases" }]} />
+
+**Do not mix up three ways to shrink.**
+
+<Table title="Ways to make a model cheaper" columns={["method", "what changes"]} rows={[["quantization", "fewer bits per weight"], ["pruning", "remove weights"], ["distillation", "train a smaller model"]]} />
+
+## Common misconceptions
+**"The student equals the teacher."** It usually loses something.
+
+**"It copies the weights."** It learns from the outputs.
+
+**"Any model may be a teacher."** Check the licence and terms.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `soften.py`:
+
+```python
+import math
+
+def soften(scores, temperature):
+    e = [math.exp(s / temperature) for s in scores]
+    return [round(100 * v / sum(e)) for v in e]
+
+teacher = [8, 3, 1]
+for t in (1, 2, 4):
+    print(t, soften(teacher, t))
+```
+
+2. Run `python soften.py`. You should see `1 [99, 1, 0]`, `2 [90, 7, 3]` and `4 [68, 20, 12]`.
+3. At which temperature can a student best see that class 2 beats class 3?
+4. What happens at temperature 100, and why is that useless?
+
+## Going further
+(General background, not from our sources.) Hinton and colleagues described distillation in 2015. To go further, look up "knowledge distillation" and "model pruning".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Distillation trains", options: ["A bigger model from a small one", "A small model to imitate a large one", "A database", "A tokenizer"], answer: 1, why: "Student and teacher." },
+  { q: "Soft targets are", options: ["Blurry images", "Soft hardware", "Random labels", "The teacher's probabilities"], answer: 3, why: "They carry hints." },
+  { q: "A higher temperature here", options: ["Spreads probability, showing relations", "Stops training", "Deletes classes", "Makes one class certain"], answer: 0, why: "Small values become visible." },
+  { q: "The student may inherit", options: ["The teacher's mistakes", "Nothing", "Only speed", "The GPU"], answer: 0, why: "It imitates them." },
+  { q: "Before using a teacher's outputs, check", options: ["Its logo", "The terms of use", "The weather", "The file size only"], answer: 1, why: "Some forbid it." },
+  { q: "Quantization differs because it", options: ["Trains a new small model", "Adds data", "Is the same thing", "Uses fewer bits in the same model"], answer: 3, why: "No new model is trained." },
+]} />

@@ -1,0 +1,90 @@
+## In one minute
+While adding up a long list, you keep a running total. You do not start again from the first number each time.
+
+A language model writes one token at a time. The <em>KV cache</em> keeps the keys and values already worked out for earlier tokens, so they are not recomputed.
+
+<Compare left={{ title: "Without cache", points: ["Redo all earlier tokens at every step"] }} right={{ title: "With cache", points: ["Do only the new one, then look up the rest"] }} />
+
+## Why you should care
+It is a big reason generation is usably fast, and it is why long conversations use a lot of memory.
+
+## How it works
+(General background, not from our sources.)
+
+**Attention needs keys and values** of earlier tokens. Those do not change once computed, because a token cannot look ahead.
+
+<Grid title="Who looks at whom: old rows never change" colHeads={["The", "cat", "sat"]} rowHeads={["The", "cat", "sat"]} rows={[["yes", "no", "no"], ["yes", "yes", "no"], ["yes", "yes", "yes"]]} hot={[[2, 0], [2, 1], [2, 2]]} />
+
+<Stepper title="Writing, with a cache" frames={[
+  { say: "Process 'The'. Store its key and value.", cells: { values: ["The"], hot: [0] } },
+  { say: "'cat' looks up 'The'. Store 'cat'.", cells: { values: ["The", "cat"], hot: [1] } },
+  { say: "'sat' looks up both. Store 'sat'.", cells: { values: ["The", "cat", "sat"], hot: [2] } },
+  { say: "Each step adds one entry.", cells: { values: ["The", "cat", "sat", "down"], hot: [3] } },
+]} />
+
+**Count the work** for 100 tokens.
+
+<Race title="Tokens processed to write 100" runners={[{ label: "no cache", value: 5050 }, { label: "with cache", value: 100 }]} hot={[1]} />
+
+<LineChart title="Total tokens processed" xLabel="length" yLabel="processed" series={[{ name: "no cache", points: [[0, 0], [25, 325], [50, 1275], [75, 2850], [100, 5050]] }, { name: "cache", points: [[0, 0], [25, 25], [50, 50], [75, 75], [100, 100]] }]} />
+
+**Two phases.** First the whole prompt is read, which can be done in parallel. Then tokens come one by one.
+
+<Gantt title="One request (illustration)" rows={[{ label: "read prompt", runs: [[0, 2]] }, { label: "write reply", runs: [[2, 3], [3, 4], [4, 5], [5, 6]] }]} until={6} waits={false} play />
+
+**The price is memory.** It grows with length, and with the number of users served at once.
+
+<Table title="What makes it bigger" columns={["factor", "effect"]} rows={[["longer context", "grows in proportion"], ["more layers", "one cache per layer"], ["more requests at once", "one cache each"]]} />
+
+**Prompt caching** is a related idea across requests: a service may keep the work for an identical opening stretch of text and reuse it.
+
+<Flow title="Order your prompt for reuse" nodes={[{ label: "fixed instructions" }, { label: "shared documents" }, { label: "the changing question" }]} hot={0} />
+
+The match starts at the beginning, so one changed character early on spoils everything after it.
+
+<Compare left={{ title: "Reusable", points: ["Stable text first", "Question last"] }} right={{ title: "Wasted", points: ["Current time at the top", "Different every call"] }} />
+
+<Stepper title="Second request with the same opening" frames={[
+  { say: "First request: everything is computed.", cells: { values: ["rules", "docs", "question 1"], hot: [0, 1, 2] } },
+  { say: "Next: rules and docs are reused. Only the new question is computed.", cells: { values: ["rules", "docs", "question 2"], hot: [2] } },
+]} />
+
+## Common misconceptions
+**"The cache stores answers."** It stores intermediate numbers.
+
+**"It makes replies identical."** It only avoids repeated work.
+
+**"It is free."** It takes memory.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `kv.py`:
+
+```python
+def without_cache(n):
+    return sum(range(1, n + 1))
+
+def with_cache(n):
+    return n
+
+for n in (10, 100, 1000):
+    print(n, without_cache(n), with_cache(n))
+```
+
+2. Run `python kv.py`. You should see `10 55 10`, `100 5050 100` and `1000 500500 1000`.
+3. When the length grows ten times, how much does each column grow?
+4. In a chat app you write, what text stays the same on every call?
+
+## Going further
+(General background, not from our sources.) Prompt caching rules and prices differ between providers. To go further, look up "KV cache" and "prompt caching".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The KV cache stores", options: ["Final answers", "Keys and values of earlier tokens", "Training data", "Passwords"], answer: 1, why: "So they are not redone." },
+  { q: "It saves", options: ["Disk files", "Labels", "Weights", "Repeated computation"], answer: 3, why: "Only new tokens are processed." },
+  { q: "Its size grows with", options: ["The length of the context", "Temperature", "Screen size", "The font"], answer: 0, why: "One entry per token." },
+  { q: "For prompt caching, put", options: ["Stable text first", "The time at the top", "The changing question first", "Random text first"], answer: 0, why: "Matching starts at the beginning." },
+  { q: "Writing 100 tokens without a cache processes", options: ["100", "5,050", "10,000", "200"], answer: 1, why: "1 + 2 + ... + 100." },
+  { q: "Earlier keys and values can be reused because", options: ["The model forgets", "They are all zero", "Users ask nicely", "Tokens cannot look ahead"], answer: 3, why: "Later words do not change them." },
+]} />

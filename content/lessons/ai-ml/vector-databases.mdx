@@ -1,0 +1,93 @@
+## In one minute
+A record shop does not check every record to find music like the one you love. It goes to the right shelf and looks there.
+
+A <em>vector database</em> stores embeddings and quickly finds the ones nearest to yours. It searches by meaning rather than by exact words.
+
+<Compare left={{ title: "Keyword search", points: ["'car' finds 'car'", "Misses 'automobile'"] }} right={{ title: "Vector search", points: ["'car' also finds 'automobile'"] }} />
+
+## Why you should care
+It is the storage behind semantic search, recommendations and most RAG systems.
+
+## How it works
+(General background, not from our sources.)
+
+**Each record** holds a vector, the original item and some labels, called <em>metadata</em>.
+
+<Table title="Stored records" columns={["id", "vector", "text", "year"]} rows={[[1, "0.9, 0.1", "cat care", 2025], [2, "0.8, 0.2", "dog walking", 2023], [3, "0.1, 0.9", "tax forms", 2025]]} />
+
+**A query** is a vector too. The database returns the <em>k</em> nearest.
+
+<Graph title="Which are near the question?" nodes={[{ id: "cat care", x: 100, y: 50 }, { id: "dog walking", x: 200, y: 90 }, { id: "your question", x: 110, y: 130 }, { id: "tax forms", x: 410, y: 190 }]} edges={[{ from: "your question", to: "cat care" }, { from: "your question", to: "dog walking" }]} walk={["your question", "cat care"]} />
+
+**Exact search compares with everything.** That is fine for thousands and slow for hundreds of millions.
+
+<LineChart title="Comparisons per query, exact search" xLabel="millions stored" yLabel="millions compared" series={[{ name: "exact", points: [[0, 0], [25, 25], [50, 50], [75, 75], [100, 100]] }]} />
+
+**Approximate search** skips most of the data and accepts that it may miss a neighbour now and then. One way: group vectors, then look only in the closest groups.
+
+<Stepper title="Searching by groups" frames={[
+  { say: "Vectors are sorted into groups in advance.", cells: { values: ["pets", "money", "travel"] } },
+  { say: "Compare the query with each group's centre.", cells: { values: ["pets 0.9", "money 0.1", "travel 0.3"], hot: [0] } },
+  { say: "Search inside the closest group only.", cells: { values: ["cat care", "dog walking", "fish tanks"], hot: [0] } },
+]} />
+
+Another common method builds a web of neighbours and walks it towards the query.
+
+<Graph title="Hopping closer" directed nodes={[{ id: "start", x: 60, y: 180 }, { id: "A", x: 180, y: 100 }, { id: "B", x: 300, y: 130 }, { id: "nearest", x: 420, y: 60 }]} edges={[{ from: "start", to: "A" }, { from: "A", to: "B" }, { from: "B", to: "nearest" }]} walk={["start", "A", "B", "nearest"]} />
+
+**The trade** is measured by <em>recall</em>: the share of true neighbours found.
+
+<Seesaw title="Turn the dial" left="faster" right="more recall" tilt={0} />
+
+**Filters** narrow by metadata, such as year or owner.
+
+<Flow title="Filtered search" nodes={[{ label: "year = 2025" }, { label: "nearest among those" }, { label: "results" }]} hot={0} />
+
+**You may not need one.** For small collections an ordinary list, or a vector extension to a database you already run, is often enough.
+
+<Table title="A rough guide" columns={["size", "a reasonable start"]} rows={[["thousands", "exact search in memory"], ["up to millions", "extension to your database"], ["far more", "dedicated vector database"]]} />
+
+**Keep one model.** Vectors from different embedding models cannot be compared. Changing model means embedding everything again.
+
+<Flow title="Changing models" nodes={[{ label: "new model" }, { label: "re-embed all" }, { label: "rebuild index" }]} hot={1} />
+
+## Common misconceptions
+**"Results are always the true nearest."** Approximate indexes can miss.
+
+**"Nearest means correct."** It means similar.
+
+**"It replaces a normal database."** Usually it sits beside one.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `vectors.py`:
+
+```python
+import math
+
+store = {"cat care": (0.9, 0.1), "dog walking": (0.8, 0.3), "tax forms": (0.1, 0.9)}
+
+def nearest(query, k=2):
+    return sorted(store, key=lambda name: math.dist(query, store[name]))[:k]
+
+print(nearest((1.0, 0.0)))
+print(nearest((0.0, 1.0), k=1))
+```
+
+2. Run `python vectors.py`. You should see `['cat care', 'dog walking']`, then `['tax forms']`.
+3. Add 100,000 random points and time one query.
+4. Put points into four groups by quadrant and search only one. When does it miss?
+
+## Going further
+(General background, not from our sources.) To go further, look up "approximate nearest neighbour", "HNSW" and "IVF index".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A vector database finds", options: ["Exact strings only", "The nearest vectors", "The newest file", "Passwords"], answer: 1, why: "By distance." },
+  { q: "Approximate search trades", options: ["Speed for colour", "Memory for labels", "Nothing", "A little accuracy for much speed"], answer: 3, why: "It skips data." },
+  { q: "Recall here means", options: ["Share of true neighbours found", "Query time", "Remembering users", "Deleting data"], answer: 0, why: "Quality of the search." },
+  { q: "Metadata is used to", options: ["Filter results", "Train the model", "Make vectors longer", "Replace text"], answer: 0, why: "Year, owner and so on." },
+  { q: "After changing embedding model you must", options: ["Do nothing", "Embed everything again", "Buy a screen", "Delete metadata"], answer: 1, why: "Spaces differ." },
+  { q: "For a few thousand items", options: ["Search is impossible", "You need a cluster", "Use no vectors", "Exact search is usually fine"], answer: 3, why: "It is fast enough." },
+]} />

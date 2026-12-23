@@ -1,0 +1,91 @@
+## In one minute
+Saying "about 3.1" instead of "3.14159265" takes less breath and is usually good enough.
+
+<em>Quantization</em> stores a model's weights with fewer bits each. The model gets smaller, often faster, and a little less precise.
+
+<Race title="Size of a 7 billion weight model" runners={[{ label: "16-bit", value: 14 }, { label: "8-bit", value: 7 }, { label: "4-bit", value: 3.5 }]} unit="GB" hot={[2]} />
+
+## Why you should care
+It decides whether a model fits on your laptop, phone or one card instead of several.
+
+## How it works
+(General background, not from our sources.)
+
+**Bits set the number of possible values.**
+
+<Table title="Fewer bits, fewer levels" columns={["bits", "levels"]} rows={[[16, "about 65,000"], [8, 256], [4, 16]]} />
+
+**Map floats to integers** with a <em>scale</em>. With numbers from −1 to 1 and 8 bits, one step is 1/127.
+
+<Stepper title="Quantizing 0.5" frames={[
+  { say: "The value.", memory: { slots: [{ name: "float", value: "0.5" }] } },
+  { say: "Divide by the step: 63.5.", memory: { slots: [{ name: "float / step", value: "63.5" }] } },
+  { say: "Round to a whole number: 64.", memory: { slots: [{ name: "stored", value: "64" }], hot: [0] } },
+  { say: "Multiply back: 0.504. Close, not exact.", memory: { slots: [{ name: "restored", value: "0.504" }], hot: [0] } },
+]} />
+
+<Flow title="Store small, expand to compute" nodes={[{ label: "float weight" }, { label: "integer + scale" }, { label: "restored value" }]} hot={1} />
+
+**The error is at most about half a step.** Fewer bits mean bigger steps.
+
+<LineChart title="Largest rounding error, range −1 to 1" xLabel="bits" yLabel="error ×1000" series={[{ name: "error", points: [[4, 71.4], [5, 33.3], [6, 16.1], [7, 7.9], [8, 3.9]] }]} />
+
+**One wild value spoils the scale.** The steps must stretch to cover it, so scales are often set per small group.
+
+<Compare left={{ title: "One scale for all", points: ["An outlier makes every step coarse"] }} right={{ title: "Scale per group", points: ["Each group keeps fine steps", "A few extra numbers to store"] }} />
+
+**When to quantize.**
+
+<Table title="Two approaches" columns={["name", "idea", "cost"]} rows={[["after training", "convert a finished model", "quick, some loss"], ["aware training", "train expecting low precision", "more work, often better"]]} />
+
+**Quality falls slowly, then fast.** How far you can go depends on the model and task.
+
+<LineChart title="Quality by precision (shape only)" xLabel="bits" yLabel="quality" series={[{ name: "quality", points: [[2, 2], [3, 6], [4, 8.5], [8, 9.8], [16, 10]] }]} />
+
+**It also saves movement.** Smaller weights take less time to read from memory, which often limits generation speed.
+
+<Gantt title="Reading the weights (illustration)" rows={[{ label: "16-bit", runs: [[0, 4]] }, { label: "8-bit", runs: [[0, 2]] }, { label: "4-bit", runs: [[0, 1]] }]} until={4} waits={false} play />
+
+**Measure it.** Compare both versions on your own tasks.
+
+<Graph title="The check" directed nodes={[{ id: "original", x: 90, y: 50 }, { id: "quantized", x: 90, y: 180 }, { id: "same test set", x: 290, y: 115 }, { id: "compare", x: 440, y: 115 }]} edges={[{ from: "original", to: "same test set" }, { from: "quantized", to: "same test set" }, { from: "same test set", to: "compare" }]} walk={["quantized", "same test set", "compare"]} />
+
+## Common misconceptions
+**"4-bit means four times worse."** The loss is not proportional.
+
+**"It is free."** Some quality can be lost, unevenly across tasks.
+
+**"Weights are all the memory."** The KV cache and activations need room too.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `quantize.py`:
+
+```python
+values = [0.5, -1.0, 0.25, 0.9]
+step = 1.0 / 127
+
+stored = [round(v / step) for v in values]
+restored = [round(q * step, 3) for q in stored]
+
+print(stored)
+print(restored)
+```
+
+2. Run `python quantize.py`. You should see `[64, -127, 32, 114]`, then `[0.504, -1.0, 0.252, 0.898]`.
+3. Use `step = 1.0 / 7`, as for 4 bits. How large are the errors now?
+4. Add a value of 20 and recompute `step` from the largest value. What happens to the small ones?
+
+## Going further
+(General background, not from our sources.) To go further, look up "post-training quantization", "INT8 inference" and "4-bit quantization".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Quantization reduces", options: ["The number of layers", "Bits per weight", "Training data", "Vocabulary"], answer: 1, why: "Smaller numbers." },
+  { q: "8 bits give how many levels?", options: ["8", "16", "1,024", "256"], answer: 3, why: "2 to the power 8." },
+  { q: "7 billion weights at 4 bits need about", options: ["3.5 GB", "7 GB", "28 GB", "14 GB"], answer: 0, why: "Half a byte each." },
+  { q: "An outlier value", options: ["Makes the steps coarser", "Improves precision", "Has no effect", "Deletes weights"], answer: 0, why: "The scale must cover it." },
+  { q: "To know if quality is acceptable", options: ["Guess", "Test both on your tasks", "Check file name", "Count GPUs"], answer: 1, why: "Measure." },
+  { q: "Restoring 64 with step 1/127 gives about", options: ["64", "0.64", "0.127", "0.504"], answer: 3, why: "64 ÷ 127." },
+]} />

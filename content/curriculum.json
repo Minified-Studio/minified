@@ -2223,49 +2223,49 @@
               "title": "Prompting",
               "summary": "Getting reliable behavior from instructions and examples.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "rag",
               "title": "Retrieval-augmented generation (RAG)",
               "summary": "Giving a model your own documents to answer from.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "vector-databases",
               "title": "Vector databases",
               "summary": "Searching by meaning instead of keywords.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "fine-tuning",
               "title": "Fine-tuning",
               "summary": "Adjusting a model for your task.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "quantization",
               "title": "Quantization",
               "summary": "Shrinking a model so it fits on smaller hardware.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "kv-cache",
               "title": "The KV cache",
               "summary": "Why generation gets faster by remembering.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "distillation",
               "title": "Distillation",
               "summary": "Teaching a small model from a big one.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "tool-calling",

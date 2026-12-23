@@ -1,0 +1,101 @@
+## In one minute
+In an open-book exam you do not memorise the textbook. You find the right page, then answer from it.
+
+<em>Retrieval-augmented generation</em>, or <em>RAG</em>, gives a model an open book. First it <em>retrieves</em> passages from your documents. Then the model <em>generates</em> an answer using them.
+
+<Flow title="RAG in four steps" nodes={[{ label: "question" }, { label: "find passages" }, { label: "add them to the prompt" }, { label: "answer" }]} hot={1} />
+
+## Why you should care
+A model has not read your private or recent documents. RAG supplies them without retraining, and lets you show where an answer came from.
+
+## How it works
+(General background, not from our sources.)
+
+**Prepare once.** Cut documents into <em>chunks</em>, turn each into an embedding, and store them.
+
+<Flow title="Indexing" nodes={[{ label: "documents" }, { label: "chunks" }, { label: "embeddings" }, { label: "index" }]} hot={1} />
+
+**Chunk size is a trade.**
+
+<Compare left={{ title: "Tiny chunks", points: ["Precise match", "Lose the surrounding meaning"] }} right={{ title: "Huge chunks", points: ["Keep context", "Bring lots of irrelevant text"] }} />
+
+A little overlap stops a sentence being split from what it needs.
+
+<Cells values={["1-100", "81-180", "161-260"]} caption="Three chunks by token number, overlapping by 20" />
+
+**At question time.**
+
+<Stepper title="Where is my order?" frames={[
+  { say: "Embed the question.", cells: { values: ["question"], hot: [0] } },
+  { say: "Compare it with every chunk. Keep the closest.", cells: { values: ["shipping 0.82", "returns 0.55", "careers 0.08"], hot: [0, 1] } },
+  { say: "Put those two chunks in the prompt.", cells: { values: ["shipping", "returns", "question"], hot: [0, 1] } },
+  { say: "The model answers from them.", cells: { values: ["answer + source"], hot: [0] } },
+]} />
+
+**Two kinds of search.** Meaning search finds paraphrases. Keyword search finds exact names and codes. Using both is called <em>hybrid</em> search.
+
+<Venn a="meaning search" b="keyword search" aOnly={["rewordings"]} both={["easy hits"]} bOnly={["part codes"]} />
+
+**Reranking.** Fetch many candidates cheaply, then let a more careful model put the best first.
+
+<Race title="Narrowing down (illustration)" runners={[{ label: "all chunks", value: 10000 }, { label: "first search", value: 50 }, { label: "after rerank", value: 5 }]} hot={[2]} />
+
+**Where it breaks.**
+
+<Table title="Failures and where to look" columns={["symptom", "likely cause"]} rows={[["right passage never fetched", "chunking or search"], ["fetched but ignored", "prompt, or too much text"], ["confident and unsupported", "no rule to say 'not found'"], ["stale answer", "index not updated"]]} />
+
+**Test the two halves separately.**
+
+<Graph title="Two things to measure" directed nodes={[{ id: "question", x: 70, y: 110 }, { id: "retrieved?", x: 250, y: 50 }, { id: "answer faithful?", x: 250, y: 180 }, { id: "score", x: 440, y: 110 }]} edges={[{ from: "question", to: "retrieved?" }, { from: "question", to: "answer faithful?" }, { from: "retrieved?", to: "score" }, { from: "answer faithful?", to: "score" }]} walk={["question", "retrieved?", "score"]} />
+
+**Mind access.** Retrieval must only return documents this user may see. Retrieved text can also carry planted instructions.
+
+<Layers title="Guards" layers={[{ label: "filter by user's permissions" }, { label: "treat passages as data" }, { label: "show sources" }]} />
+
+## Common misconceptions
+**"RAG stops all made-up answers."** It reduces them.
+
+**"RAG trains the model."** The weights do not change.
+
+**"A better model fixes bad search."** It cannot use what it never received.
+
+## Try it yourself
+About 25 minutes with Python 3. Word overlap stands in for embeddings.
+
+1. Save this as `rag.py`:
+
+```python
+docs = {
+    "shipping": "orders ship in two days and you can track your order online",
+    "returns": "you can return an order within thirty days",
+    "careers": "we are hiring designers in our office",
+}
+
+def words(text):
+    return set(text.lower().replace("?", "").split())
+
+def retrieve(question, k=2):
+    scores = {name: len(words(question) & words(text)) for name, text in docs.items()}
+    return sorted(scores, key=scores.get, reverse=True)[:k], scores
+
+top, scores = retrieve("Where can I track my order?")
+print(scores)
+print(top)
+```
+
+2. Run `python rag.py`. You should see `{'shipping': 3, 'returns': 2, 'careers': 0}`, then `['shipping', 'returns']`.
+3. Ask "Can I send it back?". What goes wrong, and how would embeddings help?
+4. Make `retrieve` return nothing when every score is 0.
+
+## Going further
+(General background, not from our sources.) To go further, look up "chunking strategies", "hybrid search" and "reranking".
+
+## Check yourself
+<Quiz questions={[
+  { q: "RAG gives a model", options: ["New weights", "Relevant passages at question time", "A faster GPU", "A new tokenizer"], answer: 1, why: "Open book." },
+  { q: "A chunk is", options: ["A GPU", "A model", "A score", "A piece of a document"], answer: 3, why: "Documents are cut up." },
+  { q: "Keyword search is especially good at", options: ["Exact codes and names", "Pictures", "Paraphrases", "Feelings"], answer: 0, why: "Exact matches." },
+  { q: "If the right passage is never retrieved, fix", options: ["Chunking or search", "The colour scheme", "Temperature", "The font"], answer: 0, why: "The model never saw it." },
+  { q: "Retrieval should respect", options: ["Nothing", "The user's permissions", "Only file size", "Alphabetical order"], answer: 1, why: "Do not leak documents." },
+  { q: "A benefit of RAG is", options: ["No documents needed", "Perfect truth", "No cost", "You can show sources"], answer: 3, why: "You know what was used." },
+]} />

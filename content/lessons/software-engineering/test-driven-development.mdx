@@ -1,0 +1,85 @@
+## In one minute
+A tailor marks where the hem should fall before cutting. The mark says what "done" looks like, so the cut has a target.
+
+In <em>test-driven development</em>, or TDD, you write a test for behaviour that does not exist yet, watch it fail, write just enough code to pass it, and then tidy up.
+
+<Graph title="Red, green, refactor" directed nodes={[{ id: "red", x: 240, y: 45 }, { id: "green", x: 400, y: 190 }, { id: "refactor", x: 80, y: 190 }]} edges={[{ from: "red", to: "green", label: "pass it" }, { from: "green", to: "refactor" }, { from: "refactor", to: "red" }]} walk={["red", "green", "refactor", "red"]} />
+
+## Why you should care
+It makes you decide what the code should do before how. You also end up with tests, because they came first. Some teams swear by it; others use it only where it helps.
+
+## How it works
+**Red.** Write one small test and run it. It must fail. A test that passes before the code exists is checking nothing.
+
+**Green.** Write the simplest code that passes. It may look silly.
+
+**Refactor.** <em>Refactoring</em> means improving the code without changing what it does. The passing tests guard you.
+
+<Flow title="Each colour has one job" nodes={[{ label: "red", sub: "say what you want" }, { label: "green", sub: "make it work" }, { label: "refactor", sub: "make it clean" }]} hot={0} />
+
+**A worked example:** FizzBuzz. Give it a number; for multiples of 3 say Fizz, of 5 say Buzz, of both say FizzBuzz, otherwise the number.
+
+<Stepper title="Growing fizz(n), one test at a time" frames={[
+  { say: "Test: fizz(1) is '1'. Code: return str(n).", cells: { values: ["1", "3", "5", "15"], hot: [0] } },
+  { say: "Test: fizz(3) is 'Fizz'. It fails. Add a check for 3.", cells: { values: ["1", "3", "5", "15"], hot: [1] } },
+  { say: "Test: fizz(5) is 'Buzz'. Add a check for 5.", cells: { values: ["1", "3", "5", "15"], hot: [2] } },
+  { say: "Test: fizz(15) is 'FizzBuzz'. It fails, because the check for 3 wins. Check 15 first.", cells: { values: ["1", "3", "5", "15"], hot: [3] } },
+]} />
+
+<Table title="Tests collected along the way" columns={["Input", "Expected"]} rows={[["1", "1"], ["3", "Fizz"], ["5", "Buzz"], ["15", "FizzBuzz"]]} />
+
+**Small steps.** When something breaks, the cause is in the last few lines you wrote.
+
+<Gantt title="Many short loops" rows={[{ label: "test", runs: [[0, 1], [3, 4], [6, 7]] }, { label: "code", runs: [[1, 2], [4, 5], [7, 8]] }, { label: "tidy", runs: [[2, 3], [5, 6], [8, 9]] }]} until={9} waits={false} play />
+
+**When it fits.** It is easiest when you know what the answer should be.
+
+<Compare left={{ title: "Fits well", points: ["Calculations and rules", "Fixing a bug: write the failing test first", "Parsing text"] }} right={{ title: "Fits less well", points: ["Trying out an idea you may throw away", "Judging how a screen looks"] }} />
+
+**A bug fix in TDD style:** reproduce the bug as a test, then fix it.
+
+<Graph title="From report to guard" directed nodes={[{ id: "bug report", x: 80, y: 110 }, { id: "failing test", x: 240, y: 110 }, { id: "fix", x: 400, y: 110 }]} edges={[{ from: "bug report", to: "failing test" }, { from: "failing test", to: "fix" }]} walk={["bug report", "failing test", "fix"]} />
+
+## Common misconceptions
+**"TDD means writing all tests first."** One at a time.
+
+**"It guarantees good design."** It encourages testable code, which is not the whole of design.
+
+**"You must always do it."** It is a tool, not a rule of nature.
+
+## Try it yourself
+About 30 minutes with Python 3. Type the tests yourself, one at a time, before the code.
+
+1. When you have finished, compare with this, saved as `fizz.py`:
+
+```python
+def fizz(n):
+    if n % 15 == 0:
+        return "FizzBuzz"
+    if n % 3 == 0:
+        return "Fizz"
+    if n % 5 == 0:
+        return "Buzz"
+    return str(n)
+
+for n, expected in [(1, "1"), (3, "Fizz"), (5, "Buzz"), (15, "FizzBuzz")]:
+    assert fizz(n) == expected, (n, fizz(n))
+print(" ".join(fizz(n) for n in range(1, 7)))
+```
+
+2. Run `python fizz.py`. You should see `1 2 Fizz 4 Buzz Fizz`.
+3. Move the check for 15 below the check for 3. Which assertion fails, and what value does it report?
+4. Add a new rule, such as "Bang" for multiples of 7, test first.
+
+## Going further
+(General background, not from our sources.) Kent Beck's book "Test-Driven Development: By Example" is the well-known introduction. To go further, look up "red green refactor" and "behaviour-driven development".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What comes first in TDD?", options: ["The finished code", "A failing test", "Deployment", "Refactoring"], answer: 1, why: "Red comes first." },
+  { q: "Why watch the test fail?", options: ["For fun", "To slow down", "Git requires it", "To check that it can detect the missing behaviour"], answer: 3, why: "A test that cannot fail is useless." },
+  { q: "In the green step you write", options: ["The simplest code that passes", "Nothing", "Every feature at once", "Documentation only"], answer: 0, why: "Small steps." },
+  { q: "Refactoring means", options: ["Improving code without changing behaviour", "Adding features", "Deleting tests", "Rewriting in another language"], answer: 0, why: "The tests check that." },
+  { q: "To fix a bug in TDD style, first", options: ["Guess a fix", "Write a test that reproduces it", "Rename files", "Delete old tests"], answer: 1, why: "It then guards against a return." },
+  { q: "In fizz, why check 15 before 3?", options: ["15 is smaller", "Python requires order by size", "It runs faster", "Or the check for 3 would answer first"], answer: 3, why: "15 is also a multiple of 3." },
+]} />

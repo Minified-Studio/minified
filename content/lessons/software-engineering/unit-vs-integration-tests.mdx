@@ -1,0 +1,88 @@
+## In one minute
+A carmaker tests a single bulb on a bench, then the headlight wired to its switch, and finally drives the whole car at night. Each finds different faults.
+
+Software tests come in the same three sizes. A <em>unit test</em> checks one small piece alone. An <em>integration test</em> checks pieces working together. An <em>end-to-end test</em> uses the whole program as a user would.
+
+<Layers title="Three sizes of test" layers={[{ label: "End-to-end", sub: "the whole app, as a user" }, { label: "Integration", sub: "parts joined together" }, { label: "Unit", sub: "one function alone" }]} />
+
+## Why you should care
+Use only small tests and the parts may not fit together. Use only big ones and each failure takes a long hunt. Knowing what each is for lets you choose.
+
+## How it works
+We will test a shop: a function that adds prices, a database that stores orders and a web page that shows the total.
+
+<Graph title="What each size covers" directed nodes={[{ id: "browser", x: 60, y: 110 }, { id: "web app", x: 190, y: 110 }, { id: "add prices", x: 340, y: 45 }, { id: "database", x: 340, y: 185 }]} edges={[{ from: "browser", to: "web app" }, { from: "web app", to: "add prices" }, { from: "web app", to: "database" }]} />
+
+**Unit tests** check `add prices` alone. They run in milliseconds and point straight at the fault.
+
+<Stepper title="Widening the circle" frames={[
+  { say: "Unit: only the adding function runs.", flow: { nodes: [{ label: "browser" }, { label: "web app" }, { label: "add prices" }, { label: "database" }], hot: 2 } },
+  { say: "Integration: the app saves and reads a real test database.", flow: { nodes: [{ label: "browser" }, { label: "web app" }, { label: "add prices" }, { label: "database" }], hot: 3 } },
+  { say: "End-to-end: a script drives a browser through every layer.", flow: { nodes: [{ label: "browser" }, { label: "web app" }, { label: "add prices" }, { label: "database" }], hot: 0 } },
+]} />
+
+**Integration tests** catch faults in the joins: a wrong column name, or a price saved as text.
+
+<Compare left={{ title: "Unit test passes", points: ["add([2, 3]) is 5"] }} right={{ title: "Integration test fails", points: ["The database returns '2' and '3' as text", "Adding text is an error"] }} />
+
+**End-to-end tests** prove that a user can complete a task. They are slow and more likely to fail for reasons unrelated to your change.
+
+<Race title="Rough time per test, in milliseconds (orders of magnitude only)" runners={[{ label: "unit", value: 1 }, { label: "integration", value: 100 }, { label: "end-to-end", value: 5000 }]} unit="ms" />
+
+**How many of each?** A common guide is many unit tests, fewer integration tests and a few end-to-end ones. It is called the <em>test pyramid</em>.
+
+<Table title="The trade-off" columns={["", "Speed", "Confidence in the whole", "Finding the fault"]} rows={[["unit", "fast", "low", "easy"], ["integration", "medium", "medium", "medium"], ["end-to-end", "slow", "high", "hard"]]} />
+
+The pyramid is a starting point. An app that is mostly database work may need more integration tests.
+
+## Common misconceptions
+**"100% unit coverage is enough."** The joins can still be wrong.
+
+**"The words have one exact meaning."** Teams draw the lines differently. Agree on yours.
+
+**"End-to-end tests are the best because they are real."** They are valuable and costly, so keep them for the important paths.
+
+## Try it yourself
+About 25 minutes with Python 3, which includes a small database called SQLite.
+
+1. Save this as `levels.py`:
+
+```python
+import sqlite3
+
+def add(prices):
+    return sum(prices)
+
+def order_total(db):
+    return add([row[0] for row in db.execute("select price from items")])
+
+print("unit", add([2, 3]) == 5)
+
+db = sqlite3.connect(":memory:")
+db.execute("create table items (price)")
+db.executemany("insert into items values (?)", [(2,), (3,)])
+print("integration", order_total(db) == 5)
+
+db.execute("insert into items values ('4')")
+try:
+    order_total(db)
+except TypeError:
+    print("caught: a price was stored as text")
+```
+
+2. Run `python levels.py`. You should see `unit True`, `integration True`, then `caught: a price was stored as text`.
+3. Why could the unit test never find that last fault?
+4. Describe one end-to-end test for this shop in three plain sentences.
+
+## Going further
+(General background, not from our sources.) Some teams argue for mostly integration tests, the "testing trophy". To go further, look up "test pyramid", "testing trophy" and "contract testing".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A unit test checks", options: ["The whole website", "One small piece on its own", "The network", "Only the design"], answer: 1, why: "It isolates the piece." },
+  { q: "A wrong database column name is best caught by", options: ["A spell check", "A unit test of addition", "A code comment", "An integration test"], answer: 3, why: "It exercises the join." },
+  { q: "An end-to-end test", options: ["Uses the whole program as a user would", "Runs fastest", "Tests one function", "Never touches the app"], answer: 0, why: "It covers every layer." },
+  { q: "A drawback of end-to-end tests is", options: ["They are slow and harder to diagnose", "They are too fast", "They find nothing", "They need no setup"], answer: 0, why: "Many parts can cause a failure." },
+  { q: "The test pyramid suggests", options: ["Only large tests", "Many small tests and few large ones", "Equal numbers", "No unit tests"], answer: 1, why: "As a starting guide." },
+  { q: "Unit tests are useful because they", options: ["Prove the whole app works", "Replace users", "Need a browser", "Run quickly and point at the fault"], answer: 3, why: "Small scope, clear failure." },
+]} />

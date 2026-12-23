@@ -921,42 +921,42 @@
               "title": "Branches, pull requests and code review",
               "summary": "How teams change the same code safely.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "debugging",
               "title": "Debugging",
               "summary": "Finding out why it does not do what you meant.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "testing",
               "title": "Testing",
               "summary": "Unit, integration and why tests exist at all.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "unit-vs-integration-tests",
               "title": "Unit, integration and end-to-end tests",
               "summary": "What each layer is for.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "test-driven-development",
               "title": "Test-driven development",
               "summary": "Writing the test first and why some teams swear by it.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "mocking-and-test-doubles",
               "title": "Mocks, stubs and fakes",
               "summary": "Isolating code under test.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

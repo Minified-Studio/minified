@@ -1,0 +1,85 @@
+## In one minute
+Before a newspaper prints a story, a second pair of eyes reads it. The writer is not careless. It is simply hard to see your own mistakes.
+
+A <em>pull request</em> is a request to bring the changes on your branch into the shared one. It shows exactly what changed and gives teammates a place to comment before it is merged. That reading is <em>code review</em>.
+
+<Flow title="The life of a change" nodes={[{ label: "branch" }, { label: "commit and push" }, { label: "open pull request" }, { label: "review and checks" }, { label: "merge" }]} hot={2} />
+
+## Why you should care
+It is how most teams change the same code without breaking it. It spreads knowledge too: the reviewer now knows that part of the system.
+
+## How it works
+**The diff.** A <em>diff</em> lists lines removed, marked with a minus, and lines added, marked with a plus. Reviewers read this, not the whole project.
+
+<Compare left={{ title: "Before", points: ["total = price * count"] }} right={{ title: "After: one line added (+)", points: ["+ if count < 0: raise ValueError", "total = price * count"] }} />
+
+**A good description** says what changed, why, and how you checked it.
+
+<Table title="Three lines that save a reviewer's time" columns={["Part", "Example"]} rows={[["What", "Reject negative counts at checkout"], ["Why", "A customer received a refund by mistake"], ["Checked", "Added tests for 0 and -1"]]} />
+
+**Keep it small.** A reviewer can follow 50 lines closely. With 2,000 they start to skim.
+
+<Gantt title="Illustration only: a small change and a large one" rows={[{ label: "small", runs: [[0, 1]] }, { label: "large", runs: [[0, 9]] }]} until={9} waits={false} play />
+
+**Checks run by machine.** When you push, a server can build the code and run the tests. This is called <em>continuous integration</em>, or CI.
+
+<Graph title="A red check sends it back" directed nodes={[{ id: "push", x: 70, y: 110 }, { id: "checks", x: 210, y: 110 }, { id: "review", x: 360, y: 50 }, { id: "fix", x: 360, y: 190 }]} edges={[{ from: "push", to: "checks" }, { from: "checks", to: "review", label: "pass" }, { from: "checks", to: "fix", label: "fail" }, { from: "fix", to: "push" }]} walk={["push", "checks", "fix", "push", "checks", "review"]} />
+
+**The review conversation.** Comments go back and forth until the change is ready.
+
+<Stepper title="One review" frames={[
+  { say: "You open the pull request with a description.", cells: { values: ["open", "comment", "update", "approve", "merge"], hot: [0] } },
+  { say: "The reviewer asks: what happens when count is zero?", cells: { values: ["open", "comment", "update", "approve", "merge"], hot: [1] } },
+  { say: "You add a test and push. The pull request updates itself.", cells: { values: ["open", "comment", "update", "approve", "merge"], hot: [2] } },
+  { say: "The reviewer approves.", cells: { values: ["open", "comment", "update", "approve", "merge"], hot: [3] } },
+  { say: "It is merged, and the branch can be deleted.", cells: { values: ["open", "comment", "update", "approve", "merge"], hot: [4] } },
+]} />
+
+**If the shared branch moved,** bring it into yours and settle any conflicts before merging.
+
+<Graph title="Catch up, then merge" directed nodes={[{ id: "main moves", x: 80, y: 60 }, { id: "update branch", x: 250, y: 160 }, { id: "test again", x: 420, y: 60 }]} edges={[{ from: "main moves", to: "update branch" }, { from: "update branch", to: "test again" }]} walk={["main moves", "update branch", "test again"]} />
+
+## Common misconceptions
+**"Review is for catching juniors out."** Everyone's code is reviewed. The subject is the change, not the person.
+
+**"Green checks mean it is correct."** They only check what the tests check.
+
+**"A bigger pull request shows more work."** It shows a harder review.
+
+## Try it yourself
+About 25 minutes. Git is enough; a hosting account is optional.
+
+1. In a new empty folder, save this as `pr.sh` and run `sh pr.sh`:
+
+```bash
+set -e
+git init -q -b main shop
+cd shop
+git config user.name Learner
+git config user.email learner@example.com
+printf 'total = price * count\n' > total.py
+git add total.py
+git commit -q -m "Add total"
+git switch -q -c check-count
+printf 'assert count >= 0\ntotal = price * count\n' > total.py
+git commit -q -am "Reject negative counts"
+git diff main --stat | tail -n 1
+git diff main | grep '^[+-][^+-]'
+```
+
+2. You should see ` 1 file changed, 1 insertion(+)`, then `+assert count >= 0`.
+3. Write the three description lines for this change.
+4. As the reviewer, write one question about it. Is `assert` the right tool for checking user input? (It can be switched off, so raise an error instead.)
+
+## Going further
+(General background, not from our sources.) Teams often protect `main` so that it cannot change without an approval and passing checks. To go further, look up "branch protection", "code owners" and "stacked pull requests".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a pull request?", options: ["A download", "A request to merge a branch, open to review", "A bug report", "A backup"], answer: 1, why: "It gathers the change and the comments." },
+  { q: "What is a diff?", options: ["A test result", "A server", "A user", "The lines removed and added"], answer: 3, why: "It is what reviewers read." },
+  { q: "Why keep pull requests small?", options: ["Reviewers can follow them closely", "They skip tests", "Git cannot store big ones", "They look nicer"], answer: 0, why: "Large ones get skimmed." },
+  { q: "What is continuous integration?", options: ["Machines building and testing changes automatically", "Writing code all day", "A kind of branch", "A chat tool"], answer: 0, why: "It runs on each push." },
+  { q: "Passing checks mean", options: ["The code has no bugs", "What was tested behaved as expected", "No review is needed", "It is deployed"], answer: 1, why: "Untested behaviour is unknown." },
+  { q: "A good description includes", options: ["Only the date", "Your mood", "Every line again", "What, why and how it was checked"], answer: 3, why: "That guides the reviewer." },
+]} />

@@ -1,0 +1,89 @@
+## In one minute
+Film crews use a stunt double for the dangerous shot. The double looks right from the camera and saves the actor from a real fall.
+
+A <em>test double</em> stands in for a real part of your program during a test, such as a payment service or a clock. Your code is checked without charging a card or waiting until midnight.
+
+<Compare left={{ title: "Real service", points: ["Slow", "May cost money", "Hard to make fail on purpose"] }} right={{ title: "Test double", points: ["Instant", "Free", "Does exactly what the test asks"] }} />
+
+## Why you should care
+Tests that need the internet, a real account or a particular date are slow and unreliable. Doubles remove those, and let you test "what if the payment is refused?"
+
+## How it works
+**Isolating the code.** We want to test `checkout`, not the bank.
+
+<Graph title="Swap the bank for a stand-in" directed nodes={[{ id: "test", x: 60, y: 110 }, { id: "checkout", x: 210, y: 110 }, { id: "real bank", x: 400, y: 45 }, { id: "double", x: 400, y: 185 }]} edges={[{ from: "test", to: "checkout" }, { from: "checkout", to: "double" }]} walk={["test", "checkout", "double", "checkout"]} caption="The real bank is not contacted." />
+
+**Pass it in.** The swap is easy when the code is handed its helpers and does not create them itself. This is <em>dependency injection</em>.
+
+<Compare left={{ title: "Hard to test", points: ["checkout creates the bank itself", "A test cannot replace it cleanly"] }} right={{ title: "Easy to test", points: ["checkout(amount, bank)", "A test passes any bank it likes"] }} />
+
+**Kinds of double.** People use the words loosely, but the differences help.
+
+<Table title="Three common kinds" columns={["Name", "What it does", "Example"]} rows={[["stub", "returns a fixed answer", "bank always says 'refused'"], ["mock", "records calls so you can check them", "was charge called once with 5?"], ["fake", "a small working version", "a database kept in memory"]]} />
+
+**A stub controls what comes in.** It lets you reach rare paths.
+
+<Stepper title="Testing a refused payment" frames={[
+  { say: "The test builds a stub that always answers 'refused'.", flow: { nodes: [{ label: "test" }, { label: "checkout" }, { label: "stub bank" }], hot: 0 } },
+  { say: "checkout asks the stub to charge 5.", flow: { nodes: [{ label: "test" }, { label: "checkout" }, { label: "stub bank" }], hot: 1 } },
+  { say: "The stub refuses, without any network.", flow: { nodes: [{ label: "test" }, { label: "checkout" }, { label: "stub bank" }], hot: 2 } },
+  { say: "The test checks that checkout reports the failure.", flow: { nodes: [{ label: "test" }, { label: "checkout" }, { label: "stub bank" }], hot: 0 } },
+]} />
+
+**A mock checks what goes out,** such as that a charge happened exactly once.
+
+<Cells title="What the mock wrote down" values={["charge(5)"]} marks={{ 0: "1 call" }} hot={[0]} />
+
+**The danger.** A double behaves as you imagine the real thing does. If you imagine wrongly, the test passes and the program fails.
+
+<Flow title="Keep a few real checks" nodes={[{ label: "many tests with doubles", sub: "fast" }, { label: "a few integration tests", sub: "real parts" }, { label: "trust" }]} hot={1} />
+
+**Do not overdo it.** If a test is mostly mock setup, it may only repeat how the code is written, and break on every refactor.
+
+## Common misconceptions
+**"Mock everything."** Replace what is slow, costly, random or outside your control.
+
+**"Mocked tests prove the integration works."** They do not touch it.
+
+**"Mock and stub mean the same."** Often used so, but one checks calls and one supplies answers.
+
+## Try it yourself
+About 25 minutes with Python 3, which includes `unittest.mock`.
+
+1. Save this as `shop.py`:
+
+```python
+from unittest.mock import Mock
+
+def checkout(amount, bank):
+    if bank.charge(amount) == "ok":
+        return "paid"
+    return "try another card"
+
+refusing = Mock()
+refusing.charge.return_value = "refused"
+print(checkout(5, refusing))
+
+accepting = Mock()
+accepting.charge.return_value = "ok"
+print(checkout(5, accepting))
+accepting.charge.assert_called_once_with(5)
+print(accepting.charge.call_count)
+```
+
+2. Run `python shop.py`. You should see `try another card`, `paid`, then `1`.
+3. Change the last assertion to expect `6`. Read the error message.
+4. Write a fake bank as a small class that keeps a balance, and use it in place of the mock.
+
+## Going further
+(General background, not from our sources.) Gerard Meszaros named the family "test doubles", which also includes dummies and spies. To go further, look up "dependency injection", "test doubles" and "contract testing".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a test double?", options: ["A second test", "A stand-in for a real part during a test", "A copy of the repository", "A backup server"], answer: 1, why: "Like a stunt double." },
+  { q: "A stub mainly", options: ["Records your screen", "Compiles code", "Stores production data", "Returns fixed answers"], answer: 3, why: "It controls what comes in." },
+  { q: "A mock lets you", options: ["Check how it was called", "Skip writing tests", "Speed up the CPU", "Encrypt data"], answer: 0, why: "It records calls." },
+  { q: "A fake is", options: ["A small working version of the real thing", "A broken test", "A wrong answer", "A secret key"], answer: 0, why: "Such as an in-memory database." },
+  { q: "A risk of doubles is", options: ["Tests run too slowly", "They may behave unlike the real thing", "They cost money", "They need the internet"], answer: 1, why: "So keep some real tests." },
+  { q: "What makes swapping easy?", options: ["Longer names", "Global variables", "Removing functions", "Passing the helper into the function"], answer: 3, why: "That is dependency injection." },
+]} />

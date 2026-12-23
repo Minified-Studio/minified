@@ -1,0 +1,94 @@
+## In one minute
+A smoke alarm has a test button. You press it now and then, so that you know it will ring before you need it to.
+
+A <em>test</em> is code that runs your code and checks the answer. You write it once and run it forever. If a later change breaks something, the test says so within seconds.
+
+<Flow title="What one test does" nodes={[{ label: "set up", sub: "prices 2 and 3" }, { label: "run", sub: "total(prices)" }, { label: "check", sub: "is it 5?" }]} hot={2} />
+
+## Why you should care
+Without tests, every change means clicking through the program by hand, and you will skip things. With them you can change code and find out quickly what you broke.
+
+## How it works
+**An assertion** states what must be true. If it is false, the test fails.
+
+<Compare left={{ title: "Checking by eye", points: ["print(total([2, 3]))", "You must remember it should be 5", "Easy to skip"] }} right={{ title: "A test", points: ["assert total([2, 3]) == 5", "The expectation is written down", "Runs on its own"] }} />
+
+**Three parts.** Set up the data, run the code, check the result. This is often called <em>arrange, act, assert</em>.
+
+<Cells title="One test, three lines" values={["prices = [2, 3]", "result = total(prices)", "assert result == 5"]} marks={{ 0: "arrange", 1: "act", 2: "assert" }} />
+
+**Choose cases that matter:** a normal one, the edges and the ones that must fail.
+
+<Table title="Cases for total(prices)" columns={["Case", "Input", "Expected"]} rows={[["normal", "[2, 3]", "5"], ["empty", "[]", "0"], ["one item", "[7]", "7"], ["not allowed", "[-1]", "an error"]]} />
+
+**Red, then green.** A failing test is useful: it names what broke.
+
+<Stepper title="A change breaks a test" frames={[
+  { say: "All three tests pass.", cells: { values: ["normal ok", "empty ok", "negative ok"], hot: [0, 1, 2] } },
+  { say: "Someone removes the check for negative prices.", cells: { values: ["normal ok", "empty ok", "negative ?"], hot: [2] } },
+  { say: "The tests run. One fails and points at the cause.", cells: { values: ["normal ok", "empty ok", "negative FAIL"], hot: [2] } },
+  { say: "The check is restored. Green again.", cells: { values: ["normal ok", "empty ok", "negative ok"], hot: [0, 1, 2] } },
+]} />
+
+**Why they exist.** A <em>regression</em> is something that used to work and no longer does. Tests catch regressions.
+
+<Timeline title="The life of one test" events={[{ when: "today", what: "You write it for a new feature" }, { when: "next month", what: "A colleague changes nearby code" }, { when: "that minute", what: "The test fails, before any user sees it" }]} />
+
+**Run them automatically,** on every push, so nobody has to remember.
+
+<Graph title="Tests as a gate" directed nodes={[{ id: "change", x: 70, y: 110 }, { id: "tests", x: 230, y: 110 }, { id: "release", x: 420, y: 50 }, { id: "fix it", x: 420, y: 185 }]} edges={[{ from: "change", to: "tests" }, { from: "tests", to: "release", label: "pass" }, { from: "tests", to: "fix it", label: "fail" }]} walk={["change", "tests", "release"]} />
+
+**What makes a good test:** fast, independent of other tests, and the same result every time. A test that fails at random is called <em>flaky</em>, and people learn to ignore it.
+
+## Common misconceptions
+**"Tests prove the code is right."** They check only the cases you wrote.
+
+**"Tests are extra work."** They replace manual checking you would otherwise repeat.
+
+**"More tests are always better."** A test that checks nothing useful still has to be maintained.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `test_total.py`:
+
+```python
+import unittest
+
+def total(prices):
+    if any(p < 0 for p in prices):
+        raise ValueError("negative price")
+    return sum(prices)
+
+class TotalTest(unittest.TestCase):
+    def test_normal(self):
+        self.assertEqual(total([2, 3]), 5)
+
+    def test_empty(self):
+        self.assertEqual(total([]), 0)
+
+    def test_negative(self):
+        with self.assertRaises(ValueError):
+            total([-1])
+
+result = unittest.main(exit=False, verbosity=0).result
+print(result.testsRun, len(result.failures))
+```
+
+2. Run `python test_total.py`. The last line is `3 0`: three tests run, none failed. The summary above it ends with `OK`.
+3. Delete the two lines that check for negative prices and run again. The last line becomes `3 1`.
+4. Add a test for one item, such as `[7]`.
+5. Why is each test better with its own data than sharing a list they all change?
+
+## Going further
+(General background, not from our sources.) <em>Coverage</em> tools show which lines your tests run; a line that runs is not necessarily checked. To go further, look up "pytest", "test coverage" and "flaky tests".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a test?", options: ["A code review", "Code that runs code and checks the result", "A user manual", "A compiler"], answer: 1, why: "It can run again and again." },
+  { q: "What are the three parts often called?", options: ["Add, commit, push", "Get, set, run", "Plan, build, sell", "Arrange, act, assert"], answer: 3, why: "Set up, run, check." },
+  { q: "What is a regression?", options: ["Something that worked before and no longer does", "A slow test", "A new feature", "A kind of loop"], answer: 0, why: "Tests are good at catching these." },
+  { q: "A flaky test is one that", options: ["Passes or fails at random", "Is very long", "Always fails", "Has no name"], answer: 0, why: "People stop trusting it." },
+  { q: "Passing tests show that", options: ["There are no bugs", "The tested cases behave as expected", "The code is fast", "The design is good"], answer: 1, why: "Nothing more is checked." },
+  { q: "Which is a good edge case for total?", options: ["A normal list of three", "The same list twice", "A long file name", "An empty list"], answer: 3, why: "It is at the limit." },
+]} />

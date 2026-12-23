@@ -1,0 +1,79 @@
+## In one minute
+A lamp will not light. You do not rewire the house. You try another bulb, then another socket, and each test rules something out.
+
+<em>Debugging</em> is finding out why a program does not do what you meant. The reliable way is the same: make the fault happen on purpose, guess a cause, test the guess, and repeat until only one explanation is left.
+
+<Graph title="The debugging loop" directed nodes={[{ id: "reproduce", x: 90, y: 50 }, { id: "guess", x: 370, y: 50 }, { id: "test guess", x: 370, y: 190 }, { id: "learn", x: 90, y: 190 }]} edges={[{ from: "reproduce", to: "guess" }, { from: "guess", to: "test guess" }, { from: "test guess", to: "learn" }, { from: "learn", to: "guess" }]} walk={["reproduce", "guess", "test guess", "learn", "guess"]} />
+
+## Why you should care
+A large part of programming is this. Random changes can take all day and may hide the fault without fixing it. A method is calmer and usually faster.
+
+## How it works
+**Reproduce it.** Find the smallest steps that make it fail every time. Without that, you cannot tell whether you fixed it.
+
+<Flow title="Shrinking the failing case" nodes={[{ label: "a whole order", sub: "fails" }, { label: "two items", sub: "fails" }, { label: "one item", sub: "passes" }]} hot={1} />
+
+**Read the error.** A <em>traceback</em> lists the calls that led to the crash. In Python, the last lines say what went wrong and where.
+
+<Stack title="Calls at the moment of the crash, newest on top" frames={[{ name: "divide", detail: "ZeroDivisionError here" }, { name: "average", detail: "called divide" }, { name: "report", detail: "called average" }]} />
+
+The crash point is not always the cause. `divide` was given a zero by someone above it.
+
+**Halve the search.** If you do not know where the fault is, check the middle. If the value is right there, the fault is later; if wrong, earlier.
+
+<Stepper title="Eight steps, one of them broken" frames={[
+  { say: "Check after step 4. The value is still right.", cells: { values: [1, 2, 3, 4, 5, 6, 7, 8], hot: [3] } },
+  { say: "So look later. Check after step 6. Wrong.", cells: { values: [1, 2, 3, 4, 5, 6, 7, 8], hot: [5] } },
+  { say: "Check after step 5. Right. So step 6 is the fault, found in 3 checks.", cells: { values: [1, 2, 3, 4, 5, 6, 7, 8], hot: [4, 5] } },
+]} />
+
+The same idea works on history: `git bisect` halves a list of commits to find the one that broke things.
+
+**Look, do not assume.** Print values, or pause in a debugger.
+
+<Memory title="Paused just before the crash" slots={[{ name: "total", value: "0" }, { name: "count", value: "0" }]} hot={[1]} />
+
+**Fix, then prove it.** Run the failing case again, and keep it as a test.
+
+<Gantt title="The fix is not done until the test is kept" rows={[{ label: "find", runs: [[0, 4]] }, { label: "fix", runs: [[4, 5]] }, { label: "test", runs: [[5, 6]] }]} until={6} waits={false} play />
+
+## Common misconceptions
+**"The computer is wrong."** Almost always the code or the assumption is.
+
+**"I changed it and the error went, so it is fixed."** If you cannot say why, check again.
+
+**"Good programmers do not need debuggers."** They use whatever shows the truth quickest.
+
+## Try it yourself
+About 30 minutes with Python 3.
+
+1. Save this as `bug.py`:
+
+```python
+def average(prices):
+    total = 0
+    for i in range(1, len(prices)):
+        total += prices[i]
+    return total / len(prices)
+
+print(average([4, 4, 4]))
+print(average([10]))
+```
+
+2. Run `python bug.py`. You should see `2.6666666666666665`, then `0.0`. Both should be the price itself.
+3. Guess the cause before reading on. Then add `print(i, prices[i])` inside the loop. Which item never appears?
+4. The loop starts at 1 and skips item 0. Change it to `for p in prices:` and add up `p`. You should now see `4.0` and `10.0`.
+5. What happens for an empty list? Decide what it should do.
+
+## Going further
+(General background, not from our sources.) Explaining the problem aloud, even to a toy, often reveals the gap. To go further, look up "rubber duck debugging", "git bisect" and "minimal reproducible example".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What should you do first?", options: ["Rewrite everything", "Reproduce the fault", "Guess and ship", "Delete the file"], answer: 1, why: "Then you can tell when it is fixed." },
+  { q: "What does a traceback show?", options: ["The fix", "The Git history", "The disk size", "The calls that led to the error"], answer: 3, why: "It is the path to the crash." },
+  { q: "Checking the middle of 8 steps and halving finds a fault in about", options: ["3 checks", "1 check", "8 checks", "64 checks"], answer: 0, why: "8 halves to 4, 2, 1." },
+  { q: "What does git bisect do?", options: ["Searches commits by halving to find the breaking one", "Splits a file", "Merges branches", "Deletes commits"], answer: 0, why: "It is binary search on history." },
+  { q: "After fixing, you should", options: ["Forget it", "Run the failing case and keep it as a test", "Remove the tests", "Restart the computer"], answer: 1, why: "So it does not return." },
+  { q: "Why did average([10]) give 0.0?", options: ["Ten is too small", "Division is broken", "The list was empty", "The loop skipped the first item"], answer: 3, why: "range started at 1." },
+]} />

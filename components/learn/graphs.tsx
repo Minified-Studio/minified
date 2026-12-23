@@ -312,7 +312,7 @@ export function Distribution({
   };
   return (
     <Figure title={title} caption={caption}>
-      <svg viewBox={`0 0 ${w} ${H + 36}`} className="mx-auto w-full max-w-2xl" role="img" aria-label="A bar chart of how often each outcome occurs">
+      <svg viewBox={`0 -10 ${w} ${H + 46}`} className="mx-auto w-full max-w-2xl" role="img" aria-label="A bar chart of how often each outcome occurs">
         <line x1="0" y1={H + 10} x2={w} y2={H + 10} className="stroke-graphite" strokeWidth="2" />
         <Animated still={bars.map((b, i) => bar(b, i, false))}>{bars.map((b, i) => bar(b, i, true))}</Animated>
       </svg>

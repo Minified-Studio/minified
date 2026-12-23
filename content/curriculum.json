@@ -605,14 +605,14 @@
               "title": "Locks, races and deadlocks",
               "summary": "Sharing data safely between threads.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "memory-management",
               "title": "Memory: stack, heap and virtual memory",
               "summary": "Where your data lives while the program runs.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "memory-allocation",

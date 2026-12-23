@@ -1,0 +1,108 @@
+## In one minute
+Two painters share one ladder and one bucket. The first grabs the ladder and waits for the bucket. The second grabs the bucket and waits for the ladder. Neither lets go. They will wait for ever. That is a <em>deadlock</em>. <em>Synchronisation</em> means the tools threads use to take turns, such as locks, and deadlock is what can happen when those tools are used carelessly.
+
+<Graph title="Each holds one thing and wants the other" directed nodes={[{ id: "painter 1", x: 90, y: 60 }, { id: "ladder", x: 410, y: 60 }, { id: "painter 2", x: 410, y: 210 }, { id: "bucket", x: 90, y: 210 }]} edges={[{ from: "painter 1", to: "bucket", label: "wants" }, { from: "bucket", to: "painter 2", label: "held by" }, { from: "painter 2", to: "ladder", label: "wants" }, { from: "ladder", to: "painter 1", label: "held by" }]} walk={["painter 1", "bucket", "painter 2", "ladder", "painter 1"]} caption="Follow the arrows and you get back to the start: a cycle." />
+
+## Why you should care
+- **A deadlocked program simply stops**, often with no error.
+- **Databases meet it too**, and cancel one transaction to escape.
+- **Simple habits prevent it.**
+
+## How it works
+**The tools.**
+
+<Table title="Ways to take turns" columns={["Tool", "Picture", "Allows"]} rows={[["Lock (mutex)", "One key", "One at a time"], ["Semaphore", "A car park with N spaces", "Up to N at a time"], ["Condition", "A bell to wake waiters", "Waiting until something is true"], ["Queue", "A tray of work", "Safe hand-over"]]} hot={[0]} />
+
+<Cells title="A semaphore with 3 spaces: two taken" values={["car", "car", "free"]} hot={[2]} />
+
+**Four conditions for deadlock.** All four must hold.
+
+<Table title="Break any one to prevent it" columns={["Condition", "Meaning", "How to break it"]} rows={[["Mutual exclusion", "Only one can hold it", "Share it read-only"], ["Hold and wait", "Holding one, waiting for more", "Take all at once"], ["No preemption", "Cannot be taken away", "Give up after a time limit"], ["Circular wait", "A ring of waiting", "Always lock in the same order"]]} hot={[3]} />
+
+**Watch it happen.**
+
+<Stepper title="Opposite order, deadlock" frames={[
+  { say: "A takes lock 1. B takes lock 2.", cells: { values: ["lock 1: A", "lock 2: B"], hot: [0, 1] } },
+  { say: "A now asks for lock 2 and waits.", cells: { values: ["lock 1: A", "lock 2: B", "A waits"], hot: [2] } },
+  { say: "B asks for lock 1 and waits. Neither can ever continue.", cells: { values: ["lock 1: A", "lock 2: B", "A waits", "B waits"], hot: [2, 3] } },
+]} />
+
+<Stepper title="Same order, no deadlock" frames={[
+  { say: "A takes lock 1. B asks for lock 1 too, and waits without holding anything.", cells: { values: ["lock 1: A", "lock 2: free", "B waits"], hot: [0] } },
+  { say: "A takes lock 2, works, and releases both.", cells: { values: ["lock 1: A", "lock 2: A", "B waits"], hot: [1] } },
+  { say: "B now takes lock 1 then lock 2. Everyone finishes.", cells: { values: ["lock 1: B", "lock 2: B"], hot: [0, 1] } },
+]} />
+
+**Lock in a fixed order.** Give every lock a rank and always take the lower rank first. A ring of waiting becomes impossible.
+
+<Flow title="The rule" nodes={[{ label: "Need two locks" }, { label: "Sort them" }, { label: "Take lowest first" }, { label: "Take the next" }]} hot={1} />
+
+**Finding deadlocks.** Draw who waits for whom. A cycle means deadlock. This is the cycle detection you learned earlier.
+
+<Graph title="No cycle, no deadlock" directed nodes={[{ id: "T1", x: 90, y: 130 }, { id: "T2", x: 250, y: 130 }, { id: "T3", x: 410, y: 130 }]} edges={[{ from: "T1", to: "T2" }, { from: "T2", to: "T3" }]} caption="T3 is not waiting, so it finishes, then T2, then T1." />
+
+<Tube title="Threads queuing for one lock" kind="queue" items={["T2", "T3", "T4"]} hot={[0]} />
+
+**Other escapes.** Use a time limit when asking for a lock, or hold only one lock at a time.
+
+<Compare left={{ title: "Prevent", points: ["Fixed lock order", "One lock at a time"] }} right={{ title: "Recover", points: ["Time limits, then retry", "Databases abort one transaction"] }} />
+
+## Common misconceptions
+**"Deadlock shows an error message."** Usually the program just hangs.
+
+**"Adding more locks makes code safer."** More locks mean more chances to form a ring.
+
+**"Time limits solve it."** They let you recover, but threads can keep retrying and colliding (livelock).
+
+## Try it yourself
+About 30 minutes with Python 3. It cannot hang: it uses time limits.
+
+1. Save this as `dead.py`:
+
+```python
+import threading
+import time
+
+def run(same_order):
+    one, two = threading.Lock(), threading.Lock()
+    results = []
+
+    def worker(first, second):
+        with first:
+            time.sleep(0.1)
+            if second.acquire(timeout=0.5):
+                second.release()
+                results.append("done")
+            else:
+                results.append("stuck")
+
+    a = threading.Thread(target=worker, args=(one, two))
+    b = threading.Thread(target=worker, args=(one, two) if same_order else (two, one))
+    a.start()
+    b.start()
+    a.join()
+    b.join()
+    return sorted(results)
+
+print(run(True))
+print("stuck" in run(False))
+```
+
+2. Run `python dead.py`. You should see `['done', 'done']`, then `True`.
+3. The second run can end with one or both threads giving up, so we only check that at least one did.
+4. Remove the `timeout` and the second call can hang for ever. Stop it with Ctrl+C.
+5. Add a third lock and keep one fixed order for all.
+6. Challenge: use `threading.Semaphore(3)` and show that only three of ten threads are inside at once.
+
+## Going further
+(General background, not from our sources.) The dining philosophers puzzle is the classic illustration. The banker's algorithm avoids unsafe states by checking requests first. Read-write locks allow many readers or one writer. To go further, look up "dining philosophers", "banker's algorithm" and "livelock".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a deadlock?", options: ["A fast loop", "Threads waiting on each other for ever", "A full disk", "A syntax error"], answer: 1, why: "Nobody can proceed." },
+  { q: "Which breaks circular wait?", options: ["Add more threads", "Sleep longer", "Use bigger memory", "Always lock in the same order"], answer: 3, why: "A ring cannot form." },
+  { q: "A semaphore of 3 lets in", options: ["Nobody", "Everyone", "One at a time", "Up to three"], answer: 3, why: "It counts free places." },
+  { q: "In a who-waits-for-whom graph, deadlock shows as", options: ["One node", "A cycle", "A leaf", "A straight line"], answer: 1, why: "Each waits on the next around the ring." },
+  { q: "How many of the four conditions must hold?", options: ["One", "Two", "All four", "None"], answer: 2, why: "Breaking any one prevents it." },
+  { q: "What does a time limit on a lock allow?", options: ["Faster hardware", "No locks", "Sorted output", "Recovery instead of waiting for ever"], answer: 3, why: "The thread can give up and retry." },
+]} />

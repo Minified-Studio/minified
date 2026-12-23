@@ -1,0 +1,100 @@
+## In one minute
+A desk has a neat pile of forms where you add and remove only from the top, and a big storeroom where you can place a box anywhere and fetch it later. Programs use memory the same two ways. The <em>stack</em> is the neat pile: each function call gets a slice, removed when it returns. The <em>heap</em> is the storeroom: things stay until someone frees them. And the desk itself is an illusion: <em>virtual memory</em> gives each program its own private desk.
+
+<Layers title="A program's memory, roughly" layers={[{ label: "Stack", sub: "function calls, grows down" }, { label: "Free space" }, { label: "Heap", sub: "objects, grows up" }, { label: "Data and code", sub: "fixed parts" }]} />
+
+## Why you should care
+- **It explains stack overflow and memory leaks.**
+- **It affects speed.**
+- **It tells you how long your data lives.**
+
+## How it works
+**The stack.** Calling a function pushes a <em>frame</em> holding its local variables. Returning pops it.
+
+<Stepper title="main calls area, which calls square" frames={[
+  { say: "main runs.", stack: [{ name: "main" }] },
+  { say: "main calls area. A frame is pushed.", stack: [{ name: "area", detail: "w = 3" }, { name: "main" }] },
+  { say: "area calls square.", stack: [{ name: "square", detail: "x = 3" }, { name: "area", detail: "w = 3" }, { name: "main" }] },
+  { say: "square returns. Its frame is gone.", stack: [{ name: "area", detail: "w = 3" }, { name: "main" }] },
+  { say: "area returns too.", stack: [{ name: "main" }] },
+]} />
+
+**Too deep.** The stack has a limit. Endless recursion fills it.
+
+<Stack title="A runaway recursion" frames={[{ name: "f", detail: "n = 4" }, { name: "f", detail: "n = 3" }, { name: "f", detail: "n = 2" }, { name: "f", detail: "n = 1" }]} />
+
+<Table title="What a frame holds" columns={["Part", "Example"]} rows={[["Parameters", "w = 3"], ["Local variables", "result"], ["Where to return", "the line in main"]]} />
+
+**The heap.** For data that must outlive a function or has a size you only know while running.
+
+<Memory title="A name on the stack points into the heap" slots={[{ addr: "stack", name: "nums", value: "ref" }, { addr: "heap", value: "[1, 2, 3]" }]} arrows={[[0, 1]]} />
+
+<Table title="Stack and heap" columns={["", "Stack", "Heap"]} rows={[["Speed to allocate", "Very fast", "Slower"], ["Lifetime", "Until the function returns", "Until freed or collected"], ["Size", "Limited", "Large"], ["Who cleans up", "Automatic", "You, or a garbage collector"]]} hot={[1]} />
+
+**Names and references in Python.** A variable holds a reference to an object. Two names can point to one object.
+
+<Memory title="b = a: one list, two names" slots={[{ name: "a", value: "ref" }, { name: "b", value: "ref" }, { name: "list", value: "[1, 2, 9]" }]} arrows={[[0, 2], [1, 2]]} />
+
+**Virtual memory, briefly.** Each process sees its own addresses, and the hardware translates them to real RAM. Two programs can use the same address without clashing. A later lesson goes deeper.
+
+<Compare left={{ title: "Program A", points: ["Uses address 1000", "Sees only its own data"] }} right={{ title: "Program B", points: ["Also uses address 1000", "Maps to a different place in RAM"] }} />
+
+<Flow title="Turning an address into a place" nodes={[{ label: "Program address" }, { label: "Page table" }, { label: "Real RAM" }]} hot={1} />
+
+**Leaks.** Memory that is no longer needed but still referenced is never freed. A growing list that is never emptied is a common cause.
+
+<Dominoes title="A cache that only grows" n={5} labels={["1", "2", "3", "4", "..."]} />
+
+## Common misconceptions
+**"The stack and heap are different chips."** Both are regions in the same RAM.
+
+**"Garbage-collected languages cannot leak."** If you keep a reference, the object stays.
+
+**"Assigning copies the list."** It copies the reference.
+
+## Try it yourself
+About 25 minutes with Python 3. It is safe.
+
+1. Save this as `memory.py`:
+
+```python
+import sys
+
+a = [1, 2]
+b = a
+b.append(9)
+print(a, a is b)
+
+c = a[:]
+c.append(100)
+print(a, c, a is c)
+
+def depth(n):
+    return depth(n + 1)
+
+try:
+    depth(0)
+except RecursionError as error:
+    print(type(error).__name__)
+
+print(sys.getsizeof([]) < sys.getsizeof(list(range(1000))))
+```
+
+2. Run `python memory.py`. You should see `[1, 2, 9] True`, then `[1, 2, 9] [1, 2, 9, 100] False`, then `RecursionError`, then `True`.
+3. Python stops deep recursion at a limit before the real stack overflows.
+4. Predict, then check: `x = 5; y = x; y += 1` leaves `x` at 5, because numbers cannot change.
+5. Print `sys.getrecursionlimit()`.
+6. Challenge: write a function that keeps every result in a global list, and watch the list grow with each call.
+
+## Going further
+(General background, not from our sources.) Languages such as C require you to free heap memory yourself, and mistakes cause crashes or security holes. Rust checks ownership when compiling. The next lessons cover allocators, virtual memory and garbage collection. To go further, look up "buffer overflow", "ownership" and "reference counting".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Where do a function's local variables usually live?", options: ["On the stack", "On the disk", "In the BIOS", "In the network"], answer: 0, why: "Each call has a frame." },
+  { q: "What causes stack overflow?", options: ["Too many nested calls", "Too many names", "Slow disks", "A very large file"], answer: 0, why: "Each call takes a frame." },
+  { q: "After b = a for a list, appending to b changes", options: ["Neither", "Only a", "Only b", "Both, since they are one object"], answer: 3, why: "Two names, one list." },
+  { q: "What is a memory leak?", options: ["A full stack", "Water in the case", "Memory kept although no longer needed", "A fast cache"], answer: 2, why: "It is never freed." },
+  { q: "What does virtual memory give each process?", options: ["Its own address space", "A new CPU", "A new disk", "Extra screens"], answer: 0, why: "Addresses are private." },
+  { q: "Which copies a list?", options: ["b = a[:]", "b is a", "del a", "b = a"], answer: 0, why: "A slice makes a new list." },
+]} />

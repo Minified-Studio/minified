@@ -1,0 +1,103 @@
+## In one minute
+You look up a friend's number in a thick phone book. It takes a while. So you write the numbers you ring often on a sticky note by the phone. A processor does the same. Finding where a virtual page lives means reading the <em>page table</em> in RAM, which is slow. So it keeps recent answers in a tiny, fast cache called the <em>translation lookaside buffer</em>, or TLB.
+
+<Flow title="Look at the sticky note first" nodes={[{ label: "virtual page" }, { label: "in the TLB?" }, { label: "yes: use it" }, { label: "no: read page table" }, { label: "remember it" }]} hot={1} />
+
+## Why you should care
+- **Every memory access needs a translation.** Its speed matters everywhere.
+- **It explains why scattered access is slow.**
+- **It is a clean example of caching.**
+
+## How it works
+**Hit and miss.**
+
+<Compare left={{ title: "TLB hit", points: ["Translation already known", "Almost free"] }} right={{ title: "TLB miss", points: ["Walk the page table in RAM", "Several extra memory reads"] }} />
+
+**Page tables have levels.** One flat table for a huge address space would be enormous. So the table is a tree: the address is cut into pieces, and each piece picks the next branch.
+
+<Tree title="Only the used branches exist" root={{ v: "top", kids: [{ v: "mid A", kids: [{ v: "page 1" }, { v: "page 2" }] }, { v: "mid B", kids: [{ v: "page 9" }] }] }} walk={["top", "mid B", "page 9"]} />
+
+<Cells title="A common 48-bit split, in bits" values={[9, 9, 9, 9, 12]} hot={[4]} marks={{ 0: "level 1", 1: "level 2", 2: "level 3", 3: "level 4", 4: "offset" }} />
+
+The last 12 bits are the offset inside a 4,096 byte page, since 2 to the 12 is 4,096.
+
+**The TLB is small.** It holds only some entries, often from dozens to a few thousand. When full, something is replaced.
+
+<Stepper title="A TLB with 2 entries" frames={[
+  { say: "Ask for page 1: miss. Store it.", cells: { values: ["1", ""], hot: [0] } },
+  { say: "Ask for page 2: miss. Store it.", cells: { values: ["1", "2"], hot: [1] } },
+  { say: "Ask for page 1 again: hit.", cells: { values: ["1", "2"], hot: [0] } },
+  { say: "Ask for page 3: miss. Page 2 was used longest ago, so it goes.", cells: { values: ["1", "3"], hot: [1] } },
+]} />
+
+**Locality matters again.** Walking an array touches each page many times, so it misses rarely. Jumping one page at a time misses constantly.
+
+<Race title="TLB misses for 4,096 reads in a simulation" runners={[{ label: "Next item each time", value: 8, note: "misses" }, { label: "A new page each time", value: 4096, note: "misses" }]} hot={[1]} unit="misses" />
+
+**Page fault or TLB miss?** They are different.
+
+<Table title="Three outcomes" columns={["Outcome", "What happens", "Cost"]} rows={[["TLB hit", "Use the saved answer", "Tiny"], ["TLB miss", "Read the page table", "Moderate"], ["Page fault", "The page is not in RAM: the OS steps in", "Very large if disk is needed"]]} hot={[2]} />
+
+<Memory title="A tiny TLB" slots={[{ name: "page 1", value: "frame 5" }, { name: "page 7", value: "frame 2" }]} />
+
+**Switching processes.** Each process has its own table, so saved answers may be wrong after a switch. The processor either clears them or tags each with its owner.
+
+<Intervals title="After a switch, misses come first" items={[{ from: 0, to: 4, label: "process A" }, { from: 4, to: 8, label: "process B" }]} sweep />
+
+**Bigger pages.** A 2 megabyte page covers 512 times more memory with one TLB entry, which helps programs that use a lot of memory.
+
+<Bars title="Memory reached by 64 entries, in megabytes" bars={[{ label: "4 KB pages", value: 0.25 }, { label: "2 MB pages", value: 128 }]} />
+
+## Common misconceptions
+**"A TLB miss is a page fault."** A miss only means the translation was not cached.
+
+**"The TLB caches data."** It caches translations.
+
+**"Bigger pages are always better."** They can waste memory inside each page.
+
+## Try it yourself
+About 30 minutes with Python 3. It is a safe simulation.
+
+1. Save this as `tlb.py`:
+
+```python
+from collections import OrderedDict
+
+def misses(addresses, entries=64, page=4096):
+    tlb, count = OrderedDict(), 0
+    for a in addresses:
+        p = a // page
+        if p in tlb:
+            tlb.move_to_end(p)
+        else:
+            count += 1
+            tlb[p] = True
+            if len(tlb) > entries:
+                tlb.popitem(last=False)
+    return count
+
+N = 4096
+print(misses(i * 8 for i in range(N)))
+print(misses(i * 4096 for i in range(N)))
+print(misses((i * 4096 for i in range(N)), page=2 * 1024 * 1024))
+print(64 * 4096 // 1024, 64 * 2 // 1)
+```
+
+2. Run `python tlb.py`. You should see `8`, then `4096`, then `8`, and last `256 128`.
+3. The first reads 8 bytes apart: 4,096 reads cover 8 pages.
+4. With 2 MB pages the second pattern drops to 8 misses.
+5. Predict, then check: 16 bytes apart gives 16 misses.
+6. Challenge: loop over 65 pages again and again with 64 entries. Every access misses. Why?
+
+## Going further
+(General background, not from our sources.) Processors usually have separate first-level TLBs for code and data and a larger second level. When the OS changes a mapping it must make other cores forget the old one, known as a TLB shootdown. Inverted page tables are another design. To go further, look up "TLB shootdown", "huge pages" and "ASID".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does the TLB cache?", options: ["Files", "Recent address translations", "Web pages", "Passwords"], answer: 1, why: "Virtual page to physical frame." },
+  { q: "On a TLB miss, the processor", options: ["Reads the page table", "Clears RAM", "Restarts", "Crashes"], answer: 0, why: "It looks up the answer and saves it." },
+  { q: "Why are page tables trees?", options: ["To encrypt", "To sort files", "To save space for unused regions", "To look pretty"], answer: 2, why: "Only used branches exist." },
+  { q: "How many bytes does a 12-bit offset address?", options: ["65,536", "12", "1,024", "4,096"], answer: 3, why: "2 to the 12." },
+  { q: "Which has more TLB misses?", options: ["Walking an array in order", "Touching a new page every time", "Both the same", "Neither ever misses"], answer: 1, why: "No reuse." },
+  { q: "A benefit of huge pages is", options: ["Less RAM in total", "No page table", "No faults ever", "Each TLB entry covers more memory"], answer: 3, why: "Fewer entries are needed." },
+]} />

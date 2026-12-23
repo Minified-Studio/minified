@@ -1,0 +1,96 @@
+## In one minute
+A warehouse has thousands of numbered shelves. Without a catalogue, finding anything would be hopeless. A disk is the same: a long row of numbered blocks. A <em>file system</em> is the catalogue that turns those blocks into named files and folders.
+
+<Tree title="Folders form a tree" root={{ v: "/", kids: [{ v: "home", kids: [{ v: "sam", kids: [{ v: "notes.txt" }, { v: "photos" }] }] }, { v: "etc" }] }} walk={["/", "home", "sam", "notes.txt"]} />
+
+## Why you should care
+- **Every program reads and writes files.**
+- **Paths and permissions trip up beginners.**
+- **It explains why deleted data can sometimes be recovered.**
+
+## How it works
+**Paths.** An absolute path starts at the root. A relative path starts where you are.
+
+<Table title="Path words" columns={["Written", "Means"]} rows={[["/", "The root"], [".", "This folder"], ["..", "The parent folder"], ["~", "Your home folder"]]} />
+
+<Flow title="Following /home/sam/notes.txt" nodes={[{ label: "/" }, { label: "home" }, { label: "sam" }, { label: "notes.txt" }]} />
+
+**Blocks.** A file is stored in fixed-size blocks, not always next to each other.
+
+<Cells title="One file in three scattered blocks" values={["f", "x", "f", "y", "y", "f"]} hot={[0, 2, 5]} />
+
+<Table title="A simplified catalogue entry" columns={["Name", "Blocks"]} rows={[["notes.txt", "0, 2, 5"], ["photo.jpg", "3, 4"]]} />
+
+**Metadata.** Beside the content, the system records size, owner, permissions and times.
+
+<Table title="About a file" columns={["Item", "Example"]} rows={[["Size", "1,024 bytes"], ["Owner", "sam"], ["Permissions", "rw-r--r--"], ["Modified", "a date and time"]]} />
+
+<Cells title="rw-r--r-- read in threes" values={["rw-", "r--", "r--"]} marks={{ 0: "owner", 1: "group", 2: "others" }} />
+
+**Writing is not instant.** The system keeps new data in memory and writes it to disk a little later. A sudden power cut can lose it.
+
+<Stepper title="Saving a file" frames={[
+  { say: "Your program writes.", flow: { nodes: [{ label: "program" }, { label: "memory cache" }, { label: "disk" }], hot: 0 } },
+  { say: "Data sits in the kernel's cache.", flow: { nodes: [{ label: "program" }, { label: "memory cache" }, { label: "disk" }], hot: 1 } },
+  { say: "Later it reaches the disk. fsync asks for that to happen now.", flow: { nodes: [{ label: "program" }, { label: "memory cache" }, { label: "disk" }], hot: 2 } },
+]} />
+
+<Ssd title="Where it ends up" />
+
+**Deleting.** Removing a file usually removes its catalogue entry and marks the blocks as free. The bytes may remain until overwritten.
+
+**Common file systems.**
+
+<Table title="Names you will see" columns={["System", "Used by"]} rows={[["ext4", "Many Linux systems"], ["APFS", "Apple"], ["NTFS", "Windows"], ["FAT32 / exFAT", "USB sticks and cards"]]} />
+
+## Common misconceptions
+**"The extension decides what a file is."** It is only part of the name.
+
+**"Saved means safe."** It may still be in memory, and a disk can fail. Keep backups.
+
+**"Delete erases the data."** Often not at once.
+
+## Try it yourself
+About 25 minutes with Python 3. It works inside a temporary folder that is removed afterwards.
+
+1. Save this as `files.py`:
+
+```python
+import os
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as folder:
+    root = Path(folder)
+    (root / "home" / "sam").mkdir(parents=True)
+    note = root / "home" / "sam" / "notes.txt"
+    with open(note, "w") as f:
+        f.write("buy milk\n")
+        f.flush()
+        os.fsync(f.fileno())
+    print(note.stat().st_size)
+    print(note.relative_to(root).as_posix())
+    print(note.suffix, note.parent.name)
+    note.rename(note.with_name("done.txt"))
+    print(sorted(p.name for p in (root / "home" / "sam").iterdir()))
+    print(note.exists())
+```
+
+2. Run `python files.py`. You should see `9`, then `home/sam/notes.txt`, then `.txt sam`, then `['done.txt']`, and last `False`.
+3. The size is 9: eight characters and a newline (on Windows it is 10).
+4. Predict, then check: renaming to `done.md` changes only the name, not the content.
+5. Add `os.chmod(path, 0o400)` and try to write to the file.
+6. Challenge: walk the whole tree with `os.walk` and total the file sizes.
+
+## Going further
+(General background, not from our sources.) Journaling file systems note what they are about to do, so they can recover after a crash. Copy-on-write file systems never overwrite in place and can take snapshots. The next lesson looks inside: inodes and directories. To go further, look up "journaling", "inode" and "snapshot".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a file system do?", options: ["Cools the disk", "Organises blocks into named files and folders", "Runs the CPU", "Sends email"], answer: 1, why: "It is the catalogue." },
+  { q: "What does .. mean in a path?", options: ["The parent folder", "The root", "Home", "This folder"], answer: 0, why: "One level up." },
+  { q: "What does fsync ask for?", options: ["Delete", "Rename", "Encrypt", "Write cached data to disk now"], answer: 3, why: "It reduces the risk of loss." },
+  { q: "Deleting a file usually", options: ["Copies it", "Overwrites every byte", "Frees its entry and blocks", "Melts the disk"], answer: 2, why: "Data may linger until reused." },
+  { q: "In rw-r--r--, others can", options: ["Read only", "Write", "Run", "Nothing"], answer: 0, why: "The last group is r--." },
+  { q: "An absolute path starts at", options: ["The root", "The parent", "The newest file", "Where you are"], answer: 0, why: "It means the same from anywhere." },
+]} />

@@ -633,21 +633,21 @@
               "title": "Paging, page tables and the TLB",
               "summary": "How a virtual address becomes a physical one, and what a page fault is.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "garbage-collection",
               "title": "Garbage collection and memory safety",
               "summary": "Who frees memory, and what happens when nobody does.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "file-systems",
               "title": "File systems",
               "summary": "How a disk becomes folders and files.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "file-system-internals",

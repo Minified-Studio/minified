@@ -1,0 +1,109 @@
+## In one minute
+In a shared house, mugs pile up. Either everyone washes their own, and someone forgets, or a housemate collects the mugs nobody is using. A <em>garbage collector</em> is that housemate. It finds memory your program can no longer reach and takes it back, so you do not have to.
+
+<Compare left={{ title: "You free it (C)", points: ["Full control", "Forget: a leak", "Free too soon: a crash or a security hole"] }} right={{ title: "Collected (Python, Java, Go)", points: ["Much safer", "Costs some time", "Still leaks if you keep references"] }} />
+
+## Why you should care
+- **Most popular languages rely on it.**
+- **Pauses from collection can affect responsiveness.**
+- **It explains why some memory is never freed.**
+
+## How it works
+**Garbage means unreachable.** Start from the <em>roots</em>, such as global variables and the stack. Follow every reference. Whatever you never reach is garbage.
+
+<Graph title="C and D point to each other but nothing reaches them" directed nodes={[{ id: "root", x: 60, y: 60 }, { id: "A", x: 200, y: 60 }, { id: "B", x: 360, y: 60 }, { id: "C", x: 200, y: 210 }, { id: "D", x: 360, y: 210 }]} edges={[{ from: "root", to: "A" }, { from: "A", to: "B" }, { from: "C", to: "D" }, { from: "D", to: "C" }]} hot={["A", "B"]} dim={["C", "D"]} />
+
+<Memory title="Roots point into the heap" slots={[{ name: "x (root)", value: "ref" }, { name: "A", value: "kept" }, { name: "B", value: "garbage" }]} arrows={[[0, 1]]} />
+
+**Method 1: reference counting.** Each object counts how many references point to it. At zero it is freed at once.
+
+<Stepper title="Counting references" frames={[
+  { say: "x = a list. Count 1.", cells: { values: ["x", "list: 1"], hot: [1] } },
+  { say: "y = x. Count 2.", cells: { values: ["x, y", "list: 2"], hot: [1] } },
+  { say: "del x. Count 1.", cells: { values: ["y", "list: 1"], hot: [1] } },
+  { say: "del y. Count 0: freed.", cells: { values: ["", "freed"], hot: [1] } },
+]} />
+
+**The cycle problem.** Two objects pointing at each other never reach zero.
+
+<Graph title="Stuck at one each" directed nodes={[{ id: "C", x: 150, y: 130 }, { id: "D", x: 350, y: 130 }]} edges={[{ from: "C", to: "D" }, { from: "D", to: "C" }]} walk={["C", "D", "C"]} />
+
+**Method 2: mark and sweep.** Mark everything reachable from the roots, then sweep away the rest. Cycles are no problem.
+
+<Flow title="Two phases" nodes={[{ label: "start at roots" }, { label: "mark reachable" }, { label: "sweep the rest" }]} hot={1} />
+
+<Cells title="After marking: unmarked slots are freed" values={["A marked", "B marked", "C", "D"]} hot={[0, 1]} dim={[2, 3]} />
+
+**Method 3: generations.** Most objects die young. So check new ones often and old survivors rarely.
+
+<Bars title="Illustration: how often each group is checked" bars={[{ label: "young", value: 100 }, { label: "middle", value: 10 }, { label: "old", value: 1 }]} />
+
+CPython uses reference counting, plus a generational collector for cycles.
+
+**Trade-offs.**
+
+<Table title="Compare the methods" columns={["Method", "Good", "Cost"]} rows={[["Reference counting", "Frees promptly", "Work on every change; misses cycles"], ["Mark and sweep", "Handles cycles", "Pauses to trace"], ["Generational", "Less work overall", "More complex"]]} />
+
+<Dominoes title="Freeing one can free the next" n={4} labels={["A", "B", "C", "D"]} />
+
+## Common misconceptions
+**"Garbage collection stops all leaks."** A reachable object is never garbage, even if you will never use it.
+
+**"del frees memory immediately."** It removes a name. The object goes when no references remain.
+
+**"Collection is free."** It takes processor time.
+
+## Try it yourself
+About 25 minutes with Python 3 (CPython). It is safe.
+
+1. Save this as `gcdemo.py`:
+
+```python
+import gc
+import weakref
+
+class Box:
+    pass
+
+gc.disable()                      # so only we trigger the collector
+
+a = Box()
+probe = weakref.ref(a)
+del a
+print(probe() is None)
+
+c, d = Box(), Box()
+c.other, d.other = d, c
+probe = weakref.ref(c)
+del c, d
+print(probe() is None)
+gc.collect()
+print(probe() is None)
+
+keep = []
+e = Box()
+probe = weakref.ref(e)
+keep.append(e)
+del e
+gc.collect()
+print(probe() is None)
+```
+
+2. Run `python gcdemo.py`. You should see `True`, then `False`, then `True`, then `False`.
+3. The second line shows the cycle survives reference counting. The third shows the collector finding it.
+4. The last object is still in the list, so it is not garbage.
+5. Predict: after `keep.clear()`, is it freed? Yes.
+6. Challenge: use `sys.getrefcount` on an object and add names to it.
+
+## Going further
+(General background, not from our sources.) Concurrent collectors work while the program runs to shorten pauses. Compacting collectors move objects together to fight fragmentation. Rust avoids a collector by checking ownership during compiling. To go further, look up "tri-color marking", "G1" and "ownership".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is garbage?", options: ["Old files", "Objects that cannot be reached", "Large objects", "Errors"], answer: 1, why: "Nothing can use them again." },
+  { q: "What defeats plain reference counting?", options: ["Cycles", "Strings", "Loops in code", "Large numbers"], answer: 0, why: "Their counts never reach zero." },
+  { q: "Mark and sweep starts from", options: ["The disk", "The newest object", "The roots", "The largest object"], answer: 2, why: "Globals and the stack." },
+  { q: "The generational idea is that", options: ["Big objects are free", "Most objects die young", "Old objects die first", "All live for ever"], answer: 1, why: "So new ones are checked more often." },
+  { q: "Can a garbage-collected program leak?", options: ["Never", "Yes, by keeping references", "Only in C", "Only on Windows"], answer: 1, why: "Reachable means kept." },
+  { q: "In CPython, what does del x do?", options: ["Removes the name x", "Runs a full collection", "Deletes a file", "Frees the object for sure"], answer: 0, why: "The object stays while others refer to it." },
+]} />

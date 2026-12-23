@@ -1,0 +1,97 @@
+## In one minute
+The first time you cook a dish you follow the recipe line by line. After the twentieth time you know it by heart and move much faster. You did not memorise every recipe in the book, only the ones you cook often.
+
+A <em>just-in-time compiler</em> (JIT) does this. A program starts off being interpreted. The system watches which parts run often, the <em>hot</em> code, and compiles just those into machine code while the program is running.
+
+<Flow title="Interpret first, compile what is hot" nodes={[{ label: "interpret" }, { label: "count", sub: "how often?" }, { label: "compile hot code" }, { label: "run machine code" }]} hot={2} />
+
+## Why you should care
+It is why Java and JavaScript can run fast although they ship as bytecode or text. It explains why a program speeds up after a short while, and why a quick timing of one run can mislead you.
+
+## How it works
+**Three ways to run code.**
+
+<Table title="When is machine code made?" columns={["Method", "When", "Trade-off"]} rows={[["Ahead of time", "Before the program runs", "Fast from the start, built per processor"], ["Interpreter", "Never", "Starts at once, runs slowly"], ["JIT", "While it runs", "Slow start, fast later"]]} />
+
+**Finding the hot spots.** Most programs spend most of their time in a small part of the code. The system keeps a counter for each function or loop.
+
+<Stepper title="A counter with a threshold of 3" frames={[
+  { say: "First call: interpreted. Count 1.", cells: { values: ["call 1", "call 2", "call 3", "call 4"], hot: [0] } },
+  { say: "Second call: interpreted. Count 2.", cells: { values: ["call 1", "call 2", "call 3", "call 4"], hot: [1] } },
+  { say: "Third call: the count reaches the threshold. Compile the function.", cells: { values: ["call 1", "call 2", "call 3", "call 4"], hot: [2] } },
+  { say: "Fourth call: run the compiled version straight away.", cells: { values: ["call 1", "call 2", "call 3", "call 4"], hot: [3] } },
+]} />
+
+Real thresholds are far larger, often thousands.
+
+**It pays only if the code runs enough.** Compiling costs time. That cost is repaid a little on each later run.
+
+<Table title="Illustration: compile costs 100 units, a run costs 10 interpreted or 1 compiled" columns={["Runs", "Interpreted total", "Compiled total"]} rows={[[1, 10, 101], [5, 50, 105], [20, 200, 120], [1000, 10000, 1100]]} />
+
+**Guessing from what it has seen.** While watching, the JIT notices facts such as "both values here have always been whole numbers". It can then produce fast code for exactly that case, with a quick check in front.
+
+<Stepper title="Specialise, check, fall back" frames={[
+  { say: "add(a, b) has only ever received whole numbers.", flow: { nodes: [{ label: "observe" }, { label: "specialise" }, { label: "guard" }, { label: "fall back" }], hot: 0 } },
+  { say: "Make a fast version for whole numbers.", flow: { nodes: [{ label: "observe" }, { label: "specialise" }, { label: "guard" }, { label: "fall back" }], hot: 1 } },
+  { say: "Before using it, a guard checks that the values still are whole numbers.", flow: { nodes: [{ label: "observe" }, { label: "specialise" }, { label: "guard" }, { label: "fall back" }], hot: 2 } },
+  { say: "Someone passes text. The guard fails, and the system goes back to the general version. This is called deoptimization.", flow: { nodes: [{ label: "observe" }, { label: "specialise" }, { label: "guard" }, { label: "fall back" }], hot: 3 } },
+]} />
+
+<Graph title="The guard chooses the path" directed nodes={[{ id: "call", x: 70, y: 120 }, { id: "guard", x: 220, y: 120 }, { id: "fast code", x: 390, y: 50 }, { id: "slow path", x: 390, y: 190 }]} edges={[{ from: "call", to: "guard" }, { from: "guard", to: "fast code", label: "usual" }, { from: "guard", to: "slow path", label: "odd" }]} walk={["call", "guard", "fast code"]} />
+
+**Tiers.** Many systems have several levels: an interpreter, then a quick compiler that does little optimizing, then a slower, thorough one for the very hottest code.
+
+<Layers title="Hotter code moves up" layers={[{ label: "optimizing compiler", sub: "the hottest code" }, { label: "quick compiler", sub: "warm code" }, { label: "interpreter", sub: "everything at first" }]} />
+
+**Warm-up.** Because of all this, a program is slowest at the start. Measure the steady speed separately from the start-up.
+
+## Common misconceptions
+**"A JIT compiles the whole program before running."** It compiles selected parts, during the run.
+
+**"Interpreted languages can never be fast."** How a language runs is a property of the implementation, not only of the language.
+
+**"A JIT always helps."** For a short script that runs once, the compiling may not be repaid.
+
+## Try it yourself
+About 30 minutes with Python 3. It is a model of the idea.
+
+1. Save this as `jit.py`:
+
+```python
+class Jit:
+    def __init__(self, expression, threshold=3):
+        self.expression, self.threshold = expression, threshold
+        self.calls, self.compiled = 0, None
+
+    def run(self, x):
+        self.calls += 1
+        if self.compiled:
+            return self.compiled(x), "compiled"
+        if self.calls >= self.threshold:
+            self.compiled = eval("lambda x: " + self.expression)
+            return self.compiled(x), "compiling"
+        return eval(self.expression, {"x": x}), "interpreted"
+
+j = Jit("x * x + 1")
+for n in range(5):
+    print(*j.run(n))
+```
+
+2. Run `python jit.py`. You should see `1 interpreted`, `2 interpreted`, `5 compiling`, `10 compiled` and `17 compiled`.
+3. `eval` on a string parses it every time, like a very slow interpreter. The lambda is parsed once.
+4. Time both ways for a million calls with `timeit` and compare.
+5. Note that `eval` is unsafe with text from strangers. Use it only on your own.
+6. Challenge: add a guard that goes back to "interpreted" if `x` is not an `int`.
+
+## Going further
+(General background, not from our sources.) HotSpot for Java and V8 for JavaScript are well-known JIT systems. PyPy is a Python implementation with a JIT, and recent CPython versions have been adding specialising and JIT features. To go further, look up "tiered compilation", "inline caching" and "deoptimization".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a JIT compile?", options: ["Nothing", "Code that runs often, while the program runs", "Only comments", "The operating system"], answer: 1, why: "That is where the time goes." },
+  { q: "How does it find hot code?", options: ["By file size", "Alphabetically", "By asking the user", "By counting executions"], answer: 3, why: "Counters on functions and loops." },
+  { q: "Why is the first part of a run often slower?", options: ["Code is still being interpreted and compiled", "The screen is slow", "The disk is off", "Memory is empty of files"], answer: 0, why: "This is warm-up." },
+  { q: "What happens when a guard fails?", options: ["It falls back to the general version", "The program always crashes", "The computer restarts", "The value is changed"], answer: 0, why: "That is deoptimization." },
+  { q: "When may a JIT not pay off?", options: ["A server running for days", "A tiny script that runs once", "A long loop", "A hot function"], answer: 1, why: "The compile cost is not repaid." },
+  { q: "In the illustration, after 20 runs which total is smaller?", options: ["Interpreted, 200", "They are equal", "Neither is known", "Compiled, 120"], answer: 3, why: "100 for compiling plus 20." },
+]} />

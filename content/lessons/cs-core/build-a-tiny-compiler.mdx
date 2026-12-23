@@ -1,0 +1,138 @@
+## In one minute
+You have met the parts one at a time: the lexer finds words, the parser finds their shape, and the code generator writes instructions. Now you bolt them together.
+
+In this project you build a whole <em>compiler</em> for sums such as `2 + 3 * 4`. It translates them into instructions for a tiny <em>stack machine</em>, a pretend computer that keeps its values in a pile, and then runs them.
+
+<Flow title="The whole machine" nodes={[{ label: "text", sub: "2+3*4" }, { label: "lexer", sub: "tokens" }, { label: "parser", sub: "tree" }, { label: "generator", sub: "instructions" }, { label: "stack machine", sub: "14" }]} hot={2} />
+
+## Why you should care
+Building one removes the mystery. The same four stages sit inside real compilers, only larger. And the pattern of "read text, build a tree, walk the tree" appears in configuration files, query languages and templates.
+
+## How it works
+**Stage 1: tokens.** Cut the text into numbers and symbols. A final `end` mark saves the parser from running off the list.
+
+<Cells title="2+3*4 as tokens" values={["2", "+", "3", "*", "4", "end"]} hot={[0, 2, 4]} />
+
+**Stage 2: the tree.** One function for each level of priority: `expression` for + and −, `term` for * and /, and `factor` for numbers and brackets.
+
+<Tree title="The tree of 2+3*4" root={{ v: "+", kids: [{ v: 2 }, { v: "*", kids: [{ v: 3 }, { v: 4 }] }] }} />
+
+**Stage 3: instructions.** Walk the tree so that children come before their parent. For a number, emit PUSH. For an operator, first emit both sides, then the operation. This order is called <em>post-order</em>.
+
+<Stepper title="Emitting code from the tree" frames={[
+  { say: "Start at +. Do its left side first.", tree: { root: { v: "+", kids: [{ v: 2 }, { v: "*", kids: [{ v: 3 }, { v: 4 }] }] }, hot: ["+"] } },
+  { say: "The left side is 2: emit PUSH 2.", tree: { root: { v: "+", kids: [{ v: 2 }, { v: "*", kids: [{ v: 3 }, { v: 4 }] }] }, hot: [2] } },
+  { say: "The right side is *. Its children first: PUSH 3, PUSH 4.", tree: { root: { v: "+", kids: [{ v: 2 }, { v: "*", kids: [{ v: 3 }, { v: 4 }] }] }, hot: [3, 4] } },
+  { say: "Then emit MUL.", tree: { root: { v: "+", kids: [{ v: 2 }, { v: "*", kids: [{ v: 3 }, { v: 4 }] }] }, hot: ["*"] } },
+  { say: "Finally emit ADD for the top.", tree: { root: { v: "+", kids: [{ v: 2 }, { v: "*", kids: [{ v: 3 }, { v: 4 }] }] }, hot: ["+"] } },
+]} />
+
+**Stage 4: the machine.** Run the instructions in order.
+
+<Stepper title="The stack while running, top first" frames={[
+  { say: "PUSH 2, PUSH 3, PUSH 4.", stack: [{ name: "4" }, { name: "3" }, { name: "2" }] },
+  { say: "MUL: 3 * 4.", stack: [{ name: "12" }, { name: "2" }] },
+  { say: "ADD: 2 + 12. The one value left is the answer.", stack: [{ name: "14" }] },
+]} />
+
+<Graph title="Each stage hands a simpler thing to the next" directed nodes={[{ id: "text", x: 60, y: 60 }, { id: "tokens", x: 220, y: 60 }, { id: "tree", x: 390, y: 60 }, { id: "code", x: 390, y: 200 }, { id: "answer", x: 180, y: 200 }]} edges={[{ from: "text", to: "tokens" }, { from: "tokens", to: "tree" }, { from: "tree", to: "code" }, { from: "code", to: "answer" }]} walk={["text", "tokens", "tree", "code", "answer"]} />
+
+## Common misconceptions
+**"A compiler must produce machine code."** It translates from one form to another. Stack instructions are a fine target.
+
+**"The stages must be separate passes over files."** Here they are just functions.
+
+**"You need a special tool to write a parser."** A few short functions are enough for a small language.
+
+## Try it yourself
+About 60 minutes with Python 3.
+
+1. Save this as `tiny.py`:
+
+```python
+import re
+
+def lex(text):
+    return re.findall(r"\d+|[-+*/()]", text) + ["end"]
+
+def parse(tokens):
+    pos = 0
+
+    def take():
+        nonlocal pos
+        pos += 1
+        return tokens[pos - 1]
+
+    def binary(operators, lower):
+        node = lower()
+        while tokens[pos] in operators:
+            node = (take(), node, lower())
+        return node
+
+    def factor():
+        t = take()
+        if t == "(":
+            node = expression()
+            if take() != ")":
+                raise SyntaxError("expected )")
+            return node
+        return int(t)
+
+    def term():
+        return binary(("*", "/"), factor)
+
+    def expression():
+        return binary(("+", "-"), term)
+
+    return expression()
+
+NAMES = {"+": "ADD", "-": "SUB", "*": "MUL", "/": "DIV"}
+
+def generate(tree):
+    if isinstance(tree, int):
+        return [("PUSH", tree)]
+    op, left, right = tree
+    return generate(left) + generate(right) + [(NAMES[op],)]
+
+def run(code):
+    stack = []
+    for op, *args in code:
+        if op == "PUSH":
+            stack.append(args[0])
+            continue
+        b, a = stack.pop(), stack.pop()
+        if op == "ADD":
+            stack.append(a + b)
+        elif op == "SUB":
+            stack.append(a - b)
+        elif op == "MUL":
+            stack.append(a * b)
+        else:
+            stack.append(a // b)
+    return stack.pop()
+
+for source in ("2+3*4", "(2+3)*4", "20/2/5"):
+    code = generate(parse(lex(source)))
+    print(source, "->", " ".join(" ".join(map(str, i)) for i in code))
+    print(run(code))
+```
+
+2. Run `python tiny.py`. You should see `2+3*4 -> PUSH 2 PUSH 3 PUSH 4 MUL ADD`, `14`, `(2+3)*4 -> PUSH 2 PUSH 3 ADD PUSH 4 MUL`, `20`, `20/2/5 -> PUSH 20 PUSH 2 DIV PUSH 5 DIV` and `2`.
+3. Note that `/` here is whole-number division, and that this small lexer silently skips characters it does not know.
+4. Make the lexer raise an error on unknown characters.
+5. Add negative numbers such as `-3 + 5`.
+6. Add variables: `x = 4` and then `x * 2`, with `STORE` and `LOAD` instructions.
+7. Challenge: fold constants in the tree before generating code, so `2 * 3` becomes one PUSH.
+
+## Going further
+(General background, not from our sources.) Widely read introductions include "Crafting Interpreters" by Robert Nystrom. To target a real machine, you could generate C, WebAssembly or LLVM IR. To go further, look up "recursive descent", "post-order traversal" and "stack machine".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What comes out of the lexer?", options: ["A tree", "Tokens", "The answer", "Machine code"], answer: 1, why: "The words of the program." },
+  { q: "In which order is code emitted from the tree?", options: ["Parent first", "Random", "Right side before left", "Children before their parent"], answer: 3, why: "An operation needs its inputs ready." },
+  { q: "What is the code for 2+3?", options: ["PUSH 2 PUSH 3 ADD", "PUSH 5", "ADD PUSH 2 PUSH 3", "PUSH 2 ADD PUSH 3"], answer: 0, why: "Push both, then add." },
+  { q: "What gives * priority over + here?", options: ["The order in which the parser's functions call each other", "The stack", "The lexer", "The machine"], answer: 0, why: "term is below expression." },
+  { q: "What does 20/2/5 give?", options: ["50", "2", "4", "200"], answer: 1, why: "(20/2)/5, from left to right." },
+  { q: "Why add an end token?", options: ["To print it", "To end the lexer", "For speed", "So the parser can look ahead without running off the list"], answer: 3, why: "Every position then holds something." },
+]} />

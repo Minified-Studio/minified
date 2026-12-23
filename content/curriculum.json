@@ -762,14 +762,14 @@
               "title": "Just-in-time compilation",
               "summary": "Compiling hot code while the program runs.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "build-a-tiny-compiler",
               "title": "Project: build a tiny compiler",
               "summary": "Compile arithmetic to a stack machine, from lexer to output.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

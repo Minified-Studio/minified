@@ -1,0 +1,183 @@
+## In one minute
+Suppose someone asks you to add 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1. You count: eight. Now they write one more "+ 1" on the end and ask again. Do you start counting from the beginning? Of course not: you say "eight, so nine". You <em>remembered</em> the earlier answer. That is the whole idea of <em>dynamic programming</em>: when a big problem is made of smaller problems, and the same small problems come up again and again, solve each one once, write the answer down, and look it up next time. It can turn calculations that would take absurdly long into ones that finish in a blink. The name sounds grander than the idea: it is careful remembering.
+
+<Dominoes title="Each answer knocks over the next" n={7} labels={["f1", "f2", "f3", "f4", "f5", "f6", "f7"]} caption="Once the first answers are known, each new one is built from the two before it. Nothing is worked out twice." />
+
+## Why you should care
+- **It rescues problems where greedy fails.** Remember coins 4, 3 and 1? Dynamic programming gets the best answer there.
+- **It turns exponential work into small work.** The same problem can take over two and a half million steps one way and 31 the other.
+- **It is a pattern, not a trick.** Once you can spot it, it solves a whole family: paths, edit distance, knapsack, scheduling and text matching.
+
+## How it works
+**Start with the slow way.** The Fibonacci numbers go 0, 1, 1, 2, 3, 5, 8, 13, and each one is the sum of the two before it. A direct recipe is a function: fib(n) is fib(n − 1) plus fib(n − 2), with fib(0) = 0 and fib(1) = 1. It looks lovely. Watch what happens when it runs.
+
+<Tree title="Every call made by naive fib(5)" root={{"v": "f5", "kids": [{"v": "f4", "kids": [{"v": "f3·a", "kids": [{"v": "f2·a", "kids": [{"v": "f1·a"}, {"v": "f0·a"}]}, {"v": "f1·b"}]}, {"v": "f2·b", "kids": [{"v": "f1·c"}, {"v": "f0·b"}]}]}, {"v": "f3·b", "kids": [{"v": "f2·c", "kids": [{"v": "f1·d"}, {"v": "f0·c"}]}, {"v": "f1·e"}]}]}} hot={["f3·a","f3·b","f2·a","f2·b","f2·c"]} caption="Lit boxes are repeats: f3 is worked out twice and f2 three times, each from scratch. The tag after the dot only tells copies apart." />
+
+The same small answers are worked out again and again. The waste grows enormously as n grows.
+
+<Race title="Function calls made by naive fib" runners={[{ label: "fib(20)", value: 21891, note: "calls" }, { label: "fib(30)", value: 2692537, note: "calls" }]} hot={[1]} unit="calls" caption="Counted by running the code below. Ten more steps made it about 120 times worse. fib(50) would take billions of calls." />
+
+**Fix one: remember answers (memoization).** Before computing fib(n), check a notebook. If the answer is there, use it. If not, work it out, write it down, and return it. Now each fib(k) is calculated just once.
+
+<Table title="fib(30), two ways" columns={["Way", "Calls to the function", "Result"]} rows={[["Naive recursion", "2,692,537", 832040], ["With a notebook (memoization)", 31, 832040]]} hot={[1]} caption="Measured by the code below. Same answer, with about 87,000 times fewer calls." />
+
+**Fix two: build from the bottom (tabulation).** Instead of starting at the big problem and going down, start with the smallest problems and fill in a table going up. Each new cell is worked out from cells that are already filled.
+
+<Stepper title="Filling the fib table, left to right" frames={[
+  { say: "Fill a table where cell n holds fib(n). The first two cells are known: fib(0) = 0 and fib(1) = 1. Everything else starts empty.", cells: {"values": [0, 1, "", "", "", "", "", ""], "hot": [0, 1]} },
+  { say: "fib(2) = fib(1) + fib(0) = 1 + 0 = 1. Just look up two cells that are already filled: no repeated work.", cells: {"values": [0, 1, 1, "", "", "", "", ""], "hot": [2], "marks": {"1": "+", "0": "+"}} },
+  { say: "fib(3) = fib(2) + fib(1) = 1 + 1 = 2. Just look up two cells that are already filled: no repeated work.", cells: {"values": [0, 1, 1, 2, "", "", "", ""], "hot": [3], "marks": {"2": "+", "1": "+"}} },
+  { say: "fib(4) = fib(3) + fib(2) = 2 + 1 = 3. Just look up two cells that are already filled: no repeated work.", cells: {"values": [0, 1, 1, 2, 3, "", "", ""], "hot": [4], "marks": {"3": "+", "2": "+"}} },
+  { say: "fib(5) = fib(4) + fib(3) = 3 + 2 = 5. Just look up two cells that are already filled: no repeated work.", cells: {"values": [0, 1, 1, 2, 3, 5, "", ""], "hot": [5], "marks": {"4": "+", "3": "+"}} },
+  { say: "fib(6) = fib(5) + fib(4) = 5 + 3 = 8. Just look up two cells that are already filled: no repeated work.", cells: {"values": [0, 1, 1, 2, 3, 5, 8, ""], "hot": [6], "marks": {"5": "+", "4": "+"}} },
+  { say: "fib(7) = fib(6) + fib(5) = 8 + 5 = 13. Just look up two cells that are already filled: no repeated work.", cells: {"values": [0, 1, 1, 2, 3, 5, 8, 13], "hot": [7], "marks": {"6": "+", "5": "+"}} },
+]} />
+
+<Compare left={{ title: "Top-down: memoization", points: ["Write the natural recursive solution", "Add a notebook of answers already found", "Only solves the sub-problems it actually needs", "Uses the call stack, so very deep problems can overflow it"] }} right={{ title: "Bottom-up: tabulation", points: ["Fill a table from the smallest problem upward", "No recursion at all", "Solves every sub-problem in the table", "Often lets you keep only the last row or two"] }} caption="Same idea, two styles. Both give the same answers and the same speed-up." />
+
+**When does dynamic programming apply?** Two signs. First, <em>overlapping sub-problems</em>: the same smaller question appears many times. Second, <em>optimal substructure</em>: the best answer to the big problem is built from best answers to smaller ones.
+
+<Table title="The recipe for a dynamic programming solution" columns={["Step", "Question to ask", "For fib", "For coin change"]} rows={[["State", "What does one table cell stand for?", "fib(n)", "Fewest coins to make amount a"], ["Base", "What is already known?", "fib(0) = 0, fib(1) = 1", "0 coins make 0"], ["Transition", "How is a cell built from smaller ones?", "fib(n − 1) + fib(n − 2)", "1 + the best of the cells one coin below"], ["Order", "Which cells come first?", "Left to right", "Amounts upward from 0"], ["Answer", "Which cell do we want?", "The last", "The cell for the target amount"]]} hot={[2]} caption="Answer these five and the code almost writes itself." />
+
+**Example: climbing stairs.** You climb a staircase taking 1 or 2 steps at a time. How many different ways reach step n? To reach step n, your last move came from step n − 1 or step n − 2, so ways(n) = ways(n − 1) + ways(n − 2). That is the Fibonacci rule again.
+
+<Cells title="Ways to climb 1, 2, 3, … 8 stairs" values={[1, 2, 3, 5, 8, 13, 21, 34]} hot={[7]} caption="Computed by the code below. Eight stairs can be climbed in 34 different ways." />
+
+**Example: coin change, where greedy failed.** Coins 1, 5 and 6, and the goal is to make 10. Greedy takes 6, then four 1s: five coins. But 5 + 5 uses two. Dynamic programming finds the best. To make amount a, try each coin: use it, and add 1 to the best way of making what is left. Take the smallest.
+
+<Stepper title="Fewest coins for every amount up to 12, with coins 1, 5, 6" frames={[
+  { say: "Coins are 1, 5 and 6. Cell a will hold the fewest coins that make a. Making 0 takes 0 coins.", cells: {"values": [0, "", "", "", "", "", "", "", "", "", "", "", ""], "hot": [0]} },
+  { say: "Amount 1. Options: use a 1: 0 + 1 = 1. Take the smallest: 1.", cells: {"values": [0, 1, "", "", "", "", "", "", "", "", "", "", ""], "hot": [1], "marks": {"0": "-1"}} },
+  { say: "Amount 2. Options: use a 1: 1 + 1 = 2. Take the smallest: 2.", cells: {"values": [0, 1, 2, "", "", "", "", "", "", "", "", "", ""], "hot": [2], "marks": {"1": "-1"}} },
+  { say: "Amount 3. Options: use a 1: 2 + 1 = 3. Take the smallest: 3.", cells: {"values": [0, 1, 2, 3, "", "", "", "", "", "", "", "", ""], "hot": [3], "marks": {"2": "-1"}} },
+  { say: "Amount 4. Options: use a 1: 3 + 1 = 4. Take the smallest: 4.", cells: {"values": [0, 1, 2, 3, 4, "", "", "", "", "", "", "", ""], "hot": [4], "marks": {"3": "-1"}} },
+  { say: "Amount 5. Options: use a 1: 4 + 1 = 5; use a 5: 0 + 1 = 1. Take the smallest: 1.", cells: {"values": [0, 1, 2, 3, 4, 1, "", "", "", "", "", "", ""], "hot": [5], "marks": {"4": "-1", "0": "-5"}} },
+  { say: "Amount 6. Options: use a 1: 1 + 1 = 2; use a 5: 1 + 1 = 2; use a 6: 0 + 1 = 1. Take the smallest: 1.", cells: {"values": [0, 1, 2, 3, 4, 1, 1, "", "", "", "", "", ""], "hot": [6], "marks": {"5": "-1", "1": "-5", "0": "-6"}} },
+  { say: "Amount 7. Options: use a 1: 1 + 1 = 2; use a 5: 2 + 1 = 3; use a 6: 1 + 1 = 2. Take the smallest: 2.", cells: {"values": [0, 1, 2, 3, 4, 1, 1, 2, "", "", "", "", ""], "hot": [7], "marks": {"6": "-1", "2": "-5", "1": "-6"}} },
+  { say: "Amount 8. Options: use a 1: 2 + 1 = 3; use a 5: 3 + 1 = 4; use a 6: 2 + 1 = 3. Take the smallest: 3.", cells: {"values": [0, 1, 2, 3, 4, 1, 1, 2, 3, "", "", "", ""], "hot": [8], "marks": {"7": "-1", "3": "-5", "2": "-6"}} },
+  { say: "Amount 9. Options: use a 1: 3 + 1 = 4; use a 5: 4 + 1 = 5; use a 6: 3 + 1 = 4. Take the smallest: 4.", cells: {"values": [0, 1, 2, 3, 4, 1, 1, 2, 3, 4, "", "", ""], "hot": [9], "marks": {"8": "-1", "4": "-5", "3": "-6"}} },
+  { say: "Amount 10. Options: use a 1: 4 + 1 = 5; use a 5: 1 + 1 = 2; use a 6: 4 + 1 = 5. Take the smallest: 2.", cells: {"values": [0, 1, 2, 3, 4, 1, 1, 2, 3, 4, 2, "", ""], "hot": [10], "marks": {"9": "-1", "5": "-5", "4": "-6"}} },
+  { say: "Amount 11. Options: use a 1: 2 + 1 = 3; use a 5: 1 + 1 = 2; use a 6: 1 + 1 = 2. Take the smallest: 2.", cells: {"values": [0, 1, 2, 3, 4, 1, 1, 2, 3, 4, 2, 2, ""], "hot": [11], "marks": {"10": "-1", "6": "-5", "5": "-6"}} },
+  { say: "Amount 12. Options: use a 1: 2 + 1 = 3; use a 5: 2 + 1 = 3; use a 6: 1 + 1 = 2. Take the smallest: 2.", cells: {"values": [0, 1, 2, 3, 4, 1, 1, 2, 3, 4, 2, 2, 2], "hot": [12], "marks": {"11": "-1", "7": "-5", "6": "-6"}} },
+]} />
+
+<Table title="Greedy against dynamic programming, coins 1, 5, 6, amount 10" columns={["Method", "Coins used", "Which"]} rows={[["Greedy (biggest first)", 5, "6, 1, 1, 1, 1"], ["Dynamic programming", 2, "5, 5"]]} hot={[1]} caption="The table above shows 2 for amount 10. Greedy committed to the 6 and could not go back." />
+
+**Example: counting walks on a grid.** A robot at the top-left corner of a grid may move only right or down. How many walks reach the bottom-right? Any cell can only be entered from above or from the left, so ways(cell) = ways(above) + ways(left). The first row and column have just one way each.
+
+<Stepper title="Counting walks across a grid" frames={[
+  { say: "A robot walks from the top-left of a 4 by 5 grid to the bottom-right, moving only right or down. How many different walks? Each cell will hold the number of ways to reach it. The first row and first column each have just 1 way.", grid: {"rows": [[1, 1, 1, 1, 1], [1, "", "", "", ""], [1, "", "", "", ""], [1, "", "", "", ""]], "hot": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 0], [2, 0], [3, 0]]} },
+  { say: "Row 2, column 2: you can arrive from above (1) or from the left (1), so 1 + 1 = 2 ways.", grid: {"rows": [[1, 1, 1, 1, 1], [1, 2, "", "", ""], [1, "", "", "", ""], [1, "", "", "", ""]], "hot": [[1, 1], [0, 1], [1, 0]]} },
+  { say: "Row 2, column 3: you can arrive from above (1) or from the left (2), so 1 + 2 = 3 ways.", grid: {"rows": [[1, 1, 1, 1, 1], [1, 2, 3, "", ""], [1, "", "", "", ""], [1, "", "", "", ""]], "hot": [[1, 2], [0, 2], [1, 1]]} },
+  { say: "Row 2, column 4: you can arrive from above (1) or from the left (3), so 1 + 3 = 4 ways.", grid: {"rows": [[1, 1, 1, 1, 1], [1, 2, 3, 4, ""], [1, "", "", "", ""], [1, "", "", "", ""]], "hot": [[1, 3], [0, 3], [1, 2]]} },
+  { say: "Row 2, column 5: you can arrive from above (1) or from the left (4), so 1 + 4 = 5 ways.", grid: {"rows": [[1, 1, 1, 1, 1], [1, 2, 3, 4, 5], [1, "", "", "", ""], [1, "", "", "", ""]], "hot": [[1, 4], [0, 4], [1, 3]]} },
+  { say: "Row 3, column 2: you can arrive from above (2) or from the left (1), so 2 + 1 = 3 ways.", grid: {"rows": [[1, 1, 1, 1, 1], [1, 2, 3, 4, 5], [1, 3, "", "", ""], [1, "", "", "", ""]], "hot": [[2, 1], [1, 1], [2, 0]]} },
+  { say: "Row 3, column 3: you can arrive from above (3) or from the left (3), so 3 + 3 = 6 ways.", grid: {"rows": [[1, 1, 1, 1, 1], [1, 2, 3, 4, 5], [1, 3, 6, "", ""], [1, "", "", "", ""]], "hot": [[2, 2], [1, 2], [2, 1]]} },
+  { say: "Row 3, column 4: you can arrive from above (4) or from the left (6), so 4 + 6 = 10 ways.", grid: {"rows": [[1, 1, 1, 1, 1], [1, 2, 3, 4, 5], [1, 3, 6, 10, ""], [1, "", "", "", ""]], "hot": [[2, 3], [1, 3], [2, 2]]} },
+  { say: "Row 3, column 5: you can arrive from above (5) or from the left (10), so 5 + 10 = 15 ways.", grid: {"rows": [[1, 1, 1, 1, 1], [1, 2, 3, 4, 5], [1, 3, 6, 10, 15], [1, "", "", "", ""]], "hot": [[2, 4], [1, 4], [2, 3]]} },
+  { say: "Row 4, column 2: you can arrive from above (3) or from the left (1), so 3 + 1 = 4 ways.", grid: {"rows": [[1, 1, 1, 1, 1], [1, 2, 3, 4, 5], [1, 3, 6, 10, 15], [1, 4, "", "", ""]], "hot": [[3, 1], [2, 1], [3, 0]]} },
+  { say: "Row 4, column 3: you can arrive from above (6) or from the left (4), so 6 + 4 = 10 ways.", grid: {"rows": [[1, 1, 1, 1, 1], [1, 2, 3, 4, 5], [1, 3, 6, 10, 15], [1, 4, 10, "", ""]], "hot": [[3, 2], [2, 2], [3, 1]]} },
+  { say: "Row 4, column 4: you can arrive from above (10) or from the left (10), so 10 + 10 = 20 ways.", grid: {"rows": [[1, 1, 1, 1, 1], [1, 2, 3, 4, 5], [1, 3, 6, 10, 15], [1, 4, 10, 20, ""]], "hot": [[3, 3], [2, 3], [3, 2]]} },
+  { say: "Row 4, column 5: you can arrive from above (15) or from the left (20), so 15 + 20 = 35 ways.", grid: {"rows": [[1, 1, 1, 1, 1], [1, 2, 3, 4, 5], [1, 3, 6, 10, 15], [1, 4, 10, 20, 35]], "hot": [[3, 4], [2, 4], [3, 3]]} },
+]} />
+
+<Grid title="The finished 4 by 5 grid" rows={[[1, 1, 1, 1, 1], [1, 2, 3, 4, 5], [1, 3, 6, 10, 15], [1, 4, 10, 20, 35]]} hot={[[3, 4]]} caption="35 different walks. Looking at the numbers, you may spot Pascal's triangle from the maths lessons: this is the same pattern, tilted." />
+
+**What it costs.** The work is roughly the number of table cells, times the work to fill each cell. Memory is the table size, though often only the last row or two are needed.
+
+<Table title="Costs" columns={["Problem", "Table size", "Time", "Memory"]} rows={[["Fibonacci to n", "n", "O(n)", "O(1) if you keep only two values"], ["Coin change for amount A, with k coins", "A", "O(A × k)", "O(A)"], ["Grid walks, r by c", "r × c", "O(r × c)", "O(c) with one row at a time"]]} hot={[1]} caption="General background, not from our sources." />
+
+<Callout kind="tip" title="How to start on a new problem">First write the plain recursive solution, however slow. Then ask: do the same calls repeat? If so, add a notebook (memoization). Only after it works, think about turning it into a table.</Callout>
+
+## Common misconceptions
+**"Dynamic programming is a special algorithm."** It is a way of thinking: break into sub-problems, solve each once, reuse.
+
+**"It has something to do with 'dynamic' or 'programming' in the usual sense."** The name was picked in the 1950s and is mostly historical. Think of it as 'remembering sub-answers'.
+
+**"Memoization and caching are different."** Memoization is caching, applied to a function's results.
+
+**"It always makes things fast."** Only when the same sub-problems repeat. With no overlap, a notebook just wastes memory.
+
+## Try it yourself
+About 45 minutes with Python 3. It is entirely safe.
+
+1. Save this as `remember.py`:
+
+```python
+from functools import lru_cache
+
+calls = [0]
+
+def fib_naive(n):
+    calls[0] += 1
+    return n if n < 2 else fib_naive(n - 1) + fib_naive(n - 2)
+
+print(fib_naive(20), calls[0])
+calls[0] = 0
+fib_naive(30)
+print(calls[0])
+
+memo_calls = [0]
+
+@lru_cache(maxsize=None)                        # the notebook
+def fib_memo(n):
+    memo_calls[0] += 1
+    return n if n < 2 else fib_memo(n - 1) + fib_memo(n - 2)
+
+print(fib_memo(30), memo_calls[0])
+
+def fib_table(n):                               # bottom-up, keeping only two values
+    previous, current = 0, 1
+    for _ in range(n):
+        previous, current = current, previous + current
+    return previous
+
+print(fib_table(30), fib_table(90))
+
+def ways_to_climb(n):
+    ways = [1, 1]
+    for step in range(2, n + 1):
+        ways.append(ways[-1] + ways[-2])
+    return ways[n]
+
+print([ways_to_climb(n) for n in range(1, 9)])
+
+def fewest_coins(coins, amount):
+    best = [0] + [10**9] * amount
+    for a in range(1, amount + 1):
+        for coin in coins:
+            if coin <= a:
+                best[a] = min(best[a], best[a - coin] + 1)
+    return best
+
+print(fewest_coins([1, 5, 6], 12))
+
+def grid_walks(rows, cols):
+    ways = [[1] * cols for _ in range(rows)]
+    for r in range(1, rows):
+        for c in range(1, cols):
+            ways[r][c] = ways[r - 1][c] + ways[r][c - 1]
+    return ways
+
+print(grid_walks(4, 5))
+print(grid_walks(4, 5)[-1][-1])
+```
+
+2. Run `python remember.py`. You should see `6765 21891`, then `2692537`, then `832040 31`, then `832040 2880067194370816120`, then `[1, 2, 3, 5, 8, 13, 21, 34]`, then `[0, 1, 2, 3, 4, 1, 1, 2, 3, 4, 2, 2, 2]`, then the grid `[[1, 1, 1, 1, 1], [1, 2, 3, 4, 5], [1, 3, 6, 10, 15], [1, 4, 10, 20, 35]]`, and last `35`.
+3. Look at `fewest_coins([1, 5, 6], 12)`: the last entry is 2, which is 6 + 6. Change the coins to `[1, 3, 4]`, and the amount to 6. Predict, then check: the answer at the end is 2 (3 + 3), where greedy gave 3.
+4. Try `fib_naive(35)`. It takes a noticeable moment. Then try `fib_memo(35)`, and see the difference.
+5. Change `grid_walks` so that cells in one chosen position are blocked (set them to 0 and do not add into them). How does the count change?
+6. Challenge: how many ways can you climb 10 stairs if you may take 1, 2 or 3 steps at a time? Change the recipe to add three earlier cells.
+
+## Going further
+(General background, not from our sources.) Richard Bellman named dynamic programming in the 1950s. Many famous algorithms are dynamic programming in disguise: the Floyd-Warshall shortest paths, the Viterbi algorithm for speech and text, the edit distance behind spell checkers, and the sequence alignment used in genetics. Matrix exponentiation can compute fib(n) in about log n steps. The next lesson shows the common shapes of these problems. To go further, look up "Bellman equation", "Viterbi algorithm" and "edit distance".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is the core idea of dynamic programming?", options: ["Use randomness", "Solve each sub-problem once, remember the answer, and reuse it", "Always take the biggest choice", "Sort the input"], answer: 1, why: "Overlapping sub-problems are solved once and looked up afterwards." },
+  { q: "What is memoization?", options: ["Caching a function's results so repeated calls are looked up", "Using a stack", "Compressing data", "Sorting results"], answer: 0, why: "A notebook of earlier answers avoids repeating the same work." },
+  { q: "How many calls does naive fib(30) make, roughly?", options: ["About 2.7 million", "About 30 billion", "30", "About 900"], answer: 0, why: "Measured: 2,692,537. Memoized, it makes just 31." },
+  { q: "Which two features signal that dynamic programming may help?", options: ["Graphs and trees", "Sorted input and small size", "Overlapping sub-problems and optimal substructure", "Recursion and loops"], answer: 2, why: "The same smaller questions repeat, and the best big answer comes from best small answers." },
+  { q: "With coins 1, 5 and 6, what is the fewest coins to make 10?", options: ["1", "2", "4", "5"], answer: 1, why: "5 + 5 uses two coins. Greedy would take 6 + 1 + 1 + 1 + 1: five." },
+  { q: "In the grid walk, how is a cell's count built?", options: ["From the biggest neighbour", "By multiplying row and column", "Randomly", "From the cell above and the cell to the left added together"], answer: 3, why: "You can only enter a cell from above or from the left, so the ways add." },
+]} />

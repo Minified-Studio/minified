@@ -1,0 +1,182 @@
+## In one minute
+Imagine following signposts in a strange town. Each sign says "go to the next sign". Usually you reach a final destination. But sometimes the signs lead you in a circle, and you walk round and round for ever without noticing. A <em>cycle</em> is exactly that: a path that leads back to where it started. Programs hit cycles all the time. A linked list whose last node points back into the middle will make a loop run for ever. A set of tasks that wait on each other can never start. A spreadsheet cell that depends on itself can never be calculated. <em>Cycle detection</em> is the skill of noticing the circle without getting lost in it. There are three neat tricks, one for each kind of structure: a hare chasing a tortoise for linked lists, a "have I seen this before" check for undirected graphs, and three colours for directed graphs.
+
+<LinkedList title="A list that loops back on itself" items={[0, 1, 2, 3, 4, 5, 6, 7]} cycleTo={3} hot={[3, 4, 5, 6, 7]} walk caption="The last node should point to nothing. Here it points back to node 3, so anyone following the arrows goes round the lit loop for ever." />
+
+## Why you should care
+- **Loops that never end are a classic bug.** A cycle in a linked list, a graph or a chain of references makes a simple walk hang.
+- **Many systems forbid cycles.** Task orders, build rules, spreadsheet formulas and package dependencies all fail if they contain one.
+- **The tricks are small and clever.** Floyd's hare and tortoise finds a loop with almost no memory.
+
+## How it works
+**Three situations, three tools.**
+
+<Table title="Which method for which structure" columns={["Structure", "A cycle means", "Method"]} rows={[["Linked list or chain of pointers", "A node's next leads back to an earlier node", "Tortoise and hare (Floyd)"], ["Undirected graph", "A path that returns to its start without reusing a link", "Search, and spot a seen place that is not where you came from"], ["Directed graph", "Arrows that lead back to a place on the current path", "Depth-first search with three colours"]]} hot={[0]} caption="The same idea, 'did I come back to somewhere I already was?', but the careful answer differs by structure." />
+
+**Linked lists: the tortoise and the hare.** The simple way is to remember every node you visit and stop if you see one twice. That works, but needs memory for every node. Floyd's trick needs only two markers. Send a slow runner (the tortoise) one step at a time, and a fast runner (the hare) two steps at a time. If the list ends, the hare reaches the end and there is no cycle. If there is a loop, the hare enters it first and runs round, and the tortoise follows in later. Inside a loop, the hare gains one step on the tortoise each turn, so it must catch up. When they stand on the same node, there is a cycle.
+
+<Stepper title="Floyd's tortoise and hare" frames={[
+  { say: "A list of 8 nodes where the last one points back to node 3, a loop. Two runners start at node 0: the slow one steps 1 node at a time, the fast one 2.", list: {"items": [0, 1, 2, 3, 4, 5, 6, 7], "cycleTo": 3, "hot": [0], "marks": {"0": "slow, fast"}} },
+  { say: "Step 1: slow moves to node 1, fast moves to node 2.", list: {"items": [0, 1, 2, 3, 4, 5, 6, 7], "cycleTo": 3, "hot": [1, 2], "marks": {"1": "slow", "2": "fast"}} },
+  { say: "Step 2: slow moves to node 2, fast moves to node 4.", list: {"items": [0, 1, 2, 3, 4, 5, 6, 7], "cycleTo": 3, "hot": [2, 4], "marks": {"2": "slow", "4": "fast"}} },
+  { say: "Step 3: slow moves to node 3, fast moves to node 6.", list: {"items": [0, 1, 2, 3, 4, 5, 6, 7], "cycleTo": 3, "hot": [3, 6], "marks": {"3": "slow", "6": "fast"}} },
+  { say: "Step 4: slow moves to node 4, fast moves to node 3.", list: {"items": [0, 1, 2, 3, 4, 5, 6, 7], "cycleTo": 3, "hot": [4, 3], "marks": {"4": "slow", "3": "fast"}} },
+  { say: "Step 5: slow moves to node 5, fast moves to node 5. They are on the same node, so there must be a loop.", list: {"items": [0, 1, 2, 3, 4, 5, 6, 7], "cycleTo": 3, "hot": [5, 5], "marks": {"5": "both"}} },
+  { say: "Phase two, step 1: one runner restarted at node 0, the other stays where they met (node 5). Now both move 1 node at a time. Walker at 1, other at 6.", list: {"items": [0, 1, 2, 3, 4, 5, 6, 7], "cycleTo": 3, "hot": [1, 6], "marks": {"1": "walker", "6": "meeting"}} },
+  { say: "Phase two, step 2: one runner restarted at node 0, the other stays where they met (node 5). Now both move 1 node at a time. Walker at 2, other at 7.", list: {"items": [0, 1, 2, 3, 4, 5, 6, 7], "cycleTo": 3, "hot": [2, 7], "marks": {"2": "walker", "7": "meeting"}} },
+  { say: "Phase two, step 3: one runner restarted at node 0, the other stays where they met (node 5). Now both move 1 node at a time. Walker at 3, other at 3. They meet at node 3: the entry to the loop.", list: {"items": [0, 1, 2, 3, 4, 5, 6, 7], "cycleTo": 3, "hot": [3, 3], "marks": {"3": "both"}} },
+]} />
+
+**Why must they meet?** Once both runners are inside the loop, the gap between them, measured round the loop, shrinks by exactly 1 each turn (the hare gains 2 steps, the tortoise 1). A gap that shrinks by 1 each time must reach 0, so they meet. The hare cannot jump over the tortoise, because the gap changes by only 1.
+
+**Where does the loop start?** After they meet, put one runner back at the head and leave the other at the meeting place. Now move both one step at a time. They meet again exactly at the first node of the loop. The sum of the distances works out so that this is always true. In the example, the entry is node 3, the loop has 5 nodes, and the tail before it has 3.
+
+<Table title="Floyd's method, measured on that example list" columns={["What", "Value", "How it is found"]} rows={[["Is there a cycle?", "Yes", "The runners met at node 5"], ["Where does it start?", "Node 3", "Restart one runner at node 0, then both step by 1: they meet at node 3 after 3 steps"], ["Nodes before the loop (the tail)", 3, "The same 3 steps"], ["Length of the loop", 5, "From the entry, step round until back at it"]]} hot={[1]} caption="The code below computes exactly these three numbers (3 and 5 for the list, and a different pair for another sequence)." />
+
+<Compare left={{ title: "Remember every node seen", points: ["Easy to understand", "Needs memory for every node visited: O(n)", "Works for any structure", "Fine unless the list is huge"] }} right={{ title: "Tortoise and hare", points: ["Two markers only: O(1) memory", "Time still O(n)", "Needs a way to step 'next' only", "Also finds where the loop starts"] }} caption="Both take about n steps. The difference is memory." />
+
+**It works on more than lists.** Any sequence where each value determines the next one, like x becoming x × x + 1 (remainder 255), must eventually repeat, because there are only so many values. Floyd's trick finds when. Starting from 3, the sequence goes 3, 10, 101, 2, 5, 26, 167, 95, and then 101 again, so it settles into a loop of 6 values. Random number generators and hash-based puzzles are checked this way.
+
+<Table title="A number sequence that must loop" columns={["Rule", "Start", "Steps before the loop begins", "Length of the loop"]} rows={[["x becomes x × x + 1, remainder when divided by 255", 3, 2, 6]]} hot={[0]} caption="Found by running the code below. With only 255 possible values, a repeat is guaranteed within 256 steps." />
+
+**Undirected graphs.** In an undirected graph, every link goes both ways, so walking from A to B means B can see A as a neighbour. That is not a cycle. The rule: while searching, a cycle exists if you meet a place that is already seen, and is not the one you just came from.
+
+<Graph title="An undirected graph with one loop" nodes={[{ id: "A", x: 80, y: 60 }, { id: "B", x: 240, y: 60 }, { id: "C", x: 80, y: 200 }, { id: "D", x: 240, y: 200 }, { id: "E", x: 380, y: 60 }, { id: "F", x: 440, y: 200 }]} edges={[{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "D" }, { from: "E", to: "F" }]} hot={["A", "B", "C", "D"]} hotEdges={[0, 1, 2, 3]} walk={["A", "B", "D", "C", "A"]} caption="A, B, D, C form a loop (lit). E and F are a separate pair with no loop. A search must start from each piece to check them all." />
+
+<Table title="Search from A: when is a seen place a cycle?" columns={["Step", "At", "Looks at", "Seen before?", "Came from it?", "Cycle?"]} rows={[[1, "A", "B", "No", "-", "No: go to B"], [2, "B", "A", "Yes", "Yes, we came from A", "No: ignore"], [3, "B", "D", "No", "-", "No: go to D"], [4, "D", "C", "No", "-", "No: go to C"], [5, "C", "A", "Yes", "No, we came from D", "Yes: A, B, D, C, A"]]} hot={[4]} caption="Skipping the place you just came from is what stops two linked places looking like a loop." />
+
+A shortcut: a connected undirected graph with n places and no cycle has exactly n − 1 links, which is a tree. If it has more, it has a cycle. Union-find does the same job: if you add a link between two places already in the same group, that link closes a cycle.
+
+**Directed graphs: three colours.** In a directed graph, seeing a place twice is not enough. Two different roads can lead to the same place without any loop.
+
+<Graph title="Seen twice, but no cycle" directed nodes={[{ id: "A", x: 60, y: 130 }, { id: "B", x: 200, y: 50 }, { id: "C", x: 200, y: 210 }, { id: "D", x: 360, y: 130 }]} edges={[{ from: "A", to: "B" }, { from: "A", to: "C" }, { from: "B", to: "D" }, { from: "C", to: "D" }]} hot={["D"]} caption="D is reached by two routes, but every arrow points forward. No path ever comes back. A 'seen before' rule would wrongly cry cycle." />
+
+The fix is to track who is on the path you are walking now. Colour each place white (unseen), grey (on the current path: started but not finished) or black (finished, with everything beyond it explored). An arrow pointing to a grey place goes back to our own trail: a cycle. An arrow to a black place is harmless.
+
+<Stepper title="Looking for a loop with three colours" frames={[
+  { say: "Three colours. White: not seen yet. Grey: on the path we are walking now. Black: finished, safe. Everything starts white.", graph: { nodes: [{"id": "A", "x": 60, "y": 70}, {"id": "B", "x": 200, "y": 70}, {"id": "C", "x": 340, "y": 70}, {"id": "D", "x": 60, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "B", "to": "C"}, {"from": "C", "to": "A"}, {"from": "D", "to": "A"}], directed: true, hot: [], hotEdges: [], marks: {"A": "white", "B": "white", "C": "white", "D": "white"} } },
+  { say: "Start at A and turn it grey: it is on our path.", graph: { nodes: [{"id": "A", "x": 60, "y": 70}, {"id": "B", "x": 200, "y": 70}, {"id": "C", "x": 340, "y": 70}, {"id": "D", "x": 60, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "B", "to": "C"}, {"from": "C", "to": "A"}, {"from": "D", "to": "A"}], directed: true, hot: ["A"], hotEdges: [], marks: {"A": "grey", "B": "white", "C": "white", "D": "white"} } },
+  { say: "Follow A to B. B is grey too. The path is now A, B.", graph: { nodes: [{"id": "A", "x": 60, "y": 70}, {"id": "B", "x": 200, "y": 70}, {"id": "C", "x": 340, "y": 70}, {"id": "D", "x": 60, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "B", "to": "C"}, {"from": "C", "to": "A"}, {"from": "D", "to": "A"}], directed: true, hot: ["B"], hotEdges: [0], marks: {"A": "grey", "B": "grey", "C": "white", "D": "white"} } },
+  { say: "Follow B to C. C is grey. The path is A, B, C.", graph: { nodes: [{"id": "A", "x": 60, "y": 70}, {"id": "B", "x": 200, "y": 70}, {"id": "C", "x": 340, "y": 70}, {"id": "D", "x": 60, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "B", "to": "C"}, {"from": "C", "to": "A"}, {"from": "D", "to": "A"}], directed: true, hot: ["C"], hotEdges: [1], marks: {"A": "grey", "B": "grey", "C": "grey", "D": "white"} } },
+  { say: "C points to A. A is grey: it is on the path we are walking right now. We have come back to our own trail, so this is a cycle: A, B, C, A.", graph: { nodes: [{"id": "A", "x": 60, "y": 70}, {"id": "B", "x": 200, "y": 70}, {"id": "C", "x": 340, "y": 70}, {"id": "D", "x": 60, "y": 200}], edges: [{"from": "A", "to": "B"}, {"from": "B", "to": "C"}, {"from": "C", "to": "A"}, {"from": "D", "to": "A"}], directed: true, hot: ["A", "B", "C"], hotEdges: [0, 1, 2], marks: {"A": "grey", "B": "grey", "C": "grey", "D": "white"} } },
+]} />
+
+<Table title="The three colours" columns={["Colour", "Meaning", "If an arrow points to one"]} rows={[["White", "Not visited yet", "Go and visit it"], ["Grey", "On the path being walked now", "Cycle found"], ["Black", "Finished completely", "Fine: ignore it"]]} hot={[1]} caption="When a place's neighbours are all done, turn it black and step back." />
+
+The same walk can report the cycle itself: when you meet a grey place, the path from that place to here, plus the arrow back, is the loop. The code below prints `['A', 'B', 'C', 'A']`.
+
+This is closely linked to the last lesson. A topological sort exists exactly when the graph has no cycle, and Kahn's method reports a cycle by producing fewer places than the graph holds.
+
+<Table title="Cost" columns={["Method", "Time", "Extra memory"]} rows={[["Tortoise and hare", "O(n)", "O(1)"], ["Remember seen nodes (list)", "O(n)", "O(n)"], ["Undirected graph search", "O(n + m)", "O(n)"], ["Directed graph, three colours", "O(n + m)", "O(n)"]]} hot={[0]} caption="n places, m links. General background, not from our sources: the tortoise and hare bound is the standard result." />
+
+## Common misconceptions
+**"If I see a place twice, there is a cycle."** Not in a directed graph (two roads can lead to one place), and not in an undirected one if you just came from there.
+
+**"The hare could jump over the tortoise."** No. The gap shrinks by exactly 1 each turn, so it must land on 0.
+
+**"Cycle detection needs a lot of memory."** On a linked list, two markers are enough.
+
+**"A graph with a cycle is broken."** Many graphs, like road maps, are full of useful cycles. A cycle is a problem only where order or finishing matters.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `cycles.py`:
+
+```python
+# Undirected graph: is there a cycle?
+def undirected_has_cycle(graph):
+    seen = set()
+    for start in graph:
+        if start in seen:
+            continue
+        seen.add(start)
+        stack = [(start, None)]                    # (place, where we came from)
+        while stack:
+            place, came_from = stack.pop()
+            for neighbour in graph[place]:
+                if neighbour == came_from:
+                    continue
+                if neighbour in seen:
+                    return True
+                seen.add(neighbour)
+                stack.append((neighbour, place))
+    return False
+
+square = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D"], "D": ["B", "C"], "E": ["F"], "F": ["E"]}
+line = {"A": ["B"], "B": ["A", "C"], "C": ["B"]}
+print(undirected_has_cycle(square), undirected_has_cycle(line))
+
+# Directed graph: three colours. Returns the cycle, or None.
+def find_directed_cycle(graph):
+    colour = {node: "white" for node in graph}
+    path = []
+
+    def visit(node):
+        colour[node] = "grey"
+        path.append(node)
+        for nxt in graph[node]:
+            if colour[nxt] == "grey":
+                return path[path.index(nxt):] + [nxt]
+            if colour[nxt] == "white":
+                found = visit(nxt)
+                if found:
+                    return found
+        colour[node] = "black"
+        path.pop()
+        return None
+
+    for node in graph:
+        if colour[node] == "white":
+            found = visit(node)
+            if found:
+                return found
+    return None
+
+print(find_directed_cycle({"A": ["B"], "B": ["C"], "C": ["A"], "D": ["A"]}))
+print(find_directed_cycle({"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}))
+
+# Floyd's tortoise and hare: returns (steps before the loop, length of the loop)
+def floyd(step, start):
+    tortoise = hare = start
+    while True:
+        tortoise = step(tortoise)
+        hare = step(step(hare))
+        if tortoise == hare:
+            break
+    tortoise = start
+    before = 0
+    while tortoise != hare:                        # both walk 1 step: they meet at the loop's entry
+        tortoise = step(tortoise)
+        hare = step(hare)
+        before += 1
+    length = 1
+    hare = step(tortoise)
+    while hare != tortoise:
+        hare = step(hare)
+        length += 1
+    return before, length
+
+next_node = {0: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 3}
+print(floyd(lambda n: next_node[n], 0))
+print(floyd(lambda x: (x * x + 1) % 255, 3))
+```
+
+2. Run `python cycles.py`. You should see `True False`, then `['A', 'B', 'C', 'A']`, then `None`, then `(3, 5)`, and last `(2, 6)`.
+3. In `square`, delete the link between C and D (both directions). It becomes a path. Predict the answer, and check: `False`.
+4. Predict, then check: in `floyd`, change the start of the number sequence from 3 to 4. Does the loop length change? The loop itself is the same, so the length stays 6, but the steps before it become 3: `(3, 6)`.
+5. Add a second loop to the directed graph, and make `find_directed_cycle` return the first one it finds.
+6. Challenge: use the `floyd` function to find the loop in `x * 2 + 1 mod 100` starting at 1, and explain the numbers. You should get `(1, 20)`: the value 1 is visited once and never again, and then the sequence cycles through 20 values.
+
+## Going further
+(General background, not from our sources.) Brent's method is another cycle finder that is often faster in practice. Pollard's rho algorithm for factoring large numbers is Floyd's trick applied to a random-looking sequence. Garbage collectors must handle cycles, which is why simple reference counting leaks them. Operating systems detect deadlocks, where processes wait on each other in a circle, by finding a cycle in a "waits for" graph. To go further, look up "Brent's cycle detection", "Pollard's rho" and "deadlock detection".
+
+## Check yourself
+<Quiz questions={[
+  { q: "In Floyd's method, how fast does the hare move compared with the tortoise?", options: ["The same", "Twice as fast", "Half as fast", "Three times as fast"], answer: 1, why: "The hare takes two steps for each of the tortoise's one, so inside a loop it gains one step per turn." },
+  { q: "Why can the hare not jump past the tortoise inside a loop?", options: ["The gap shrinks by exactly 1 each turn, so it must hit 0", "It moves slowly", "They start together", "It is blocked"], answer: 0, why: "The gap changes by one each turn, so it passes through zero and the runners land on the same node." },
+  { q: "How much extra memory does the tortoise and hare method need?", options: ["O(1)", "O(log n)", "O(n)", "O(n squared)"], answer: 0, why: "Only two markers are kept, whatever the size of the list." },
+  { q: "In a directed graph, when does an arrow show a cycle?", options: ["It points to a white place", "It points to any seen place", "It points to a grey place, one on the path being walked now", "It points to a black place"], answer: 2, why: "A grey place is on the current trail, so the arrow leads back to it. A black place is finished and harmless." },
+  { q: "In an undirected graph search, why ignore the place you just came from?", options: ["It is slower", "The link you used goes both ways, and that is not a loop", "It has no neighbours", "It would be a tree"], answer: 1, why: "Each link appears from both ends, so the parent looks like a seen neighbour even without any cycle." },
+  { q: "A connected undirected graph with 6 places has 7 links. What must be true?", options: ["It has at least one cycle", "It is a tree", "It is directed", "It has no cycle"], answer: 0, why: "A connected graph with no cycle has exactly n - 1 = 5 links, so 7 means extras that close loops." },
+]} />

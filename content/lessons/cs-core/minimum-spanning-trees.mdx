@@ -1,0 +1,170 @@
+## In one minute
+A company needs to connect six towns with cable. Digging is expensive, and each possible link between two towns has its own price. Connecting every town to every other would cost a fortune and be wasteful, since most of the cables would be unnecessary. What you really want is the cheapest set of links that still lets everyone reach everyone else. That set is called a <em>minimum spanning tree</em>: a tree (no loops) that <em>spans</em> (reaches) every place, with the <em>minimum</em> total cost. It is used for cable and pipe layouts, road planning, network design and clustering data. The remarkable thing is that a simple greedy rule, always take the cheapest sensible link, gives the best answer.
+
+<Graph title="Six towns and the cost of laying a cable between some of them" nodes={[{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}]} edges={[{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}]} hot={["A"]} caption="We need every town connected, using the least total cable. Nine possible links cost 41 in all." />
+
+## Why you should care
+- **It is a real design problem.** Wiring a building, laying a network, connecting offices.
+- **It shows greedy working perfectly.** Many greedy ideas fail. This one is provably right, and knowing why helps you tell the difference.
+- **It reuses earlier tools.** Kruskal's method is a showcase for union-find, and Prim's for the priority queue.
+
+## How it works
+**What do we want?** Pick some of the links so that all places are connected, with no loops (a loop means one link was unnecessary), and the total cost is as small as possible. With n places, such a tree always has exactly n − 1 links. Here that is 5.
+
+<Table title="The words" columns={["Word", "Meaning", "In the cable picture"]} rows={[["Spanning", "Reaches every place", "Every town can be reached"], ["Tree", "Connected, with no loops", "No spare cables"], ["Weight", "The cost on a link", "The price of that cable"], ["Minimum spanning tree (MST)", "The spanning tree of least total weight", "The cheapest working network"], ["n − 1", "How many links a tree on n places has", "5 links for 6 towns"]]} hot={[3]} caption="If you add one more link to a tree you create a loop, and if you remove one you split it in two." />
+
+**Method one: Kruskal's, cheapest road first.** Sort all the links by cost. Go down the list. Take a link if it joins two places that are not yet connected, and skip it if they already are (taking it would make a loop). Stop when you have n − 1 links. To ask "already connected?" quickly, use union-find from the earlier lesson.
+
+<Stepper title="Kruskal: cheapest road first, skip any that close a loop" frames={[
+  { say: "Start with no roads chosen. Sort all 9 roads by cost: A-C 1, B-C 2, D-E 2, E-F 3, A-B 4, B-D 5, D-F 6, C-D 8, C-E 10.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": [], "hotEdges": []} },
+  { say: "A-C costs 1. A and C are in different groups, so take it.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": ["A", "C"], "hotEdges": [1]} },
+  { say: "B-C costs 2. B is alone, C is with A. Different groups: take it. Now A, B, C are one group.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": ["B", "C"], "hotEdges": [1, 2]} },
+  { say: "D-E costs 2. Both are alone. Take it: a second group, D and E.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": ["D", "E"], "hotEdges": [1, 2, 6]} },
+  { say: "E-F costs 3. F is alone, E is in the D-E group. Take it. Groups: A B C, and D E F.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": ["E", "F"], "hotEdges": [1, 2, 6, 8]} },
+  { say: "A-B costs 4. But A and B are already in the same group (through C). Taking it would close a loop. Skip it.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": ["A", "B"], "hotEdges": [1, 2, 6, 8]} },
+  { say: "B-D costs 5. B is in the first group, D in the second. Different groups: take it. Everything is now one group, with 5 roads.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": ["B", "D"], "hotEdges": [1, 2, 3, 6, 8]} },
+  { say: "The rest (D-F 6, C-D 8, C-E 10) all join places already connected, so each is skipped. Total cost: 1 + 2 + 2 + 3 + 5 = 13.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": [], "hotEdges": [1, 2, 3, 6, 8]} },
+]} />
+
+<Table title="Kruskal's decisions on the cable map" columns={["Link", "Cost", "Same group already?", "Decision"]} rows={[["A-C", 1, "No", "Take"], ["B-C", 2, "No", "Take"], ["D-E", 2, "No", "Take"], ["E-F", 3, "No", "Take"], ["A-B", 4, "Yes (through C)", "Skip"], ["B-D", 5, "No", "Take"], ["D-F", 6, "Yes", "Skip"], ["C-D", 8, "Yes", "Skip"], ["C-E", 10, "Yes", "Skip"]]} hot={[4, 5]} caption="Computed by the code below. Five links taken, four skipped." />
+
+**Method two: Prim's, grow one tree.** Start at any place. Look at all the links leaving your tree. Take the cheapest, which brings in one new place. Repeat until everything is in. A priority queue hands you the cheapest leaving link each time.
+
+<Stepper title="Prim: grow one tree, always adding the cheapest road leaving it" frames={[
+  { say: "Start at A. The tree so far is just A. Look at every road leaving the tree: A-B 4, A-C 1.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": ["A"], "hotEdges": []} },
+  { say: "The cheapest road leaving the tree is A-C (1). Take it. The tree is A, C.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": ["A", "C"], "hotEdges": [1]} },
+  { say: "Roads leaving the tree now: A-B 4, C-B 2, C-D 8, C-E 10. Cheapest is C-B (2). Take it.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": ["A", "C", "B"], "hotEdges": [1, 2]} },
+  { say: "Roads leaving: B-D 5, C-D 8, C-E 10 (A-B now joins two tree places, so it is ignored). Cheapest is B-D (5). Take it.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": ["A", "C", "B", "D"], "hotEdges": [1, 2, 3]} },
+  { say: "Roads leaving: D-E 2, D-F 6, C-E 10. Cheapest is D-E (2). Take it.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": ["A", "C", "B", "D", "E"], "hotEdges": [1, 2, 3, 6]} },
+  { say: "Roads leaving: D-F 6, E-F 3. Cheapest is E-F (3). Take it. Every place is in the tree, with total cost 13.", graph: {"nodes": [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}], "edges": [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}], "hot": ["A", "C", "B", "D", "E", "F"], "hotEdges": [1, 2, 3, 6, 8]} },
+]} />
+
+<Compare left={{ title: "Kruskal's method", points: ["Looks at links in order of cost, anywhere on the map", "Grows many small groups that merge", "Needs union-find to spot loops", "Time about O(m log m), from sorting the links"] }} right={{ title: "Prim's method", points: ["Grows a single tree from one place", "Always one connected piece", "Needs a priority queue of leaving links", "Time about O(m log n) with a heap"] }} caption="Both give a tree of the same total cost. The trees can differ when costs tie." />
+
+**The final network.**
+
+<Graph title="The cheapest way to connect everything" nodes={[{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 170, "y": 50}, {"id": "C", "x": 170, "y": 210}, {"id": "D", "x": 320, "y": 50}, {"id": "E", "x": 320, "y": 210}, {"id": "F", "x": 450, "y": 130}]} edges={[{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 1}, {"from": "B", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "E", "label": 2}, {"from": "D", "to": "F", "label": 6}, {"from": "E", "to": "F", "label": 3}]} hot={["A","B","C","D","E","F"]} hotEdges={[1,2,3,6,8]} caption="Five links, total cost 13. Every town is reachable, and there is no loop." />
+
+<Race title="Total cable cost" runners={[{ label: "Every possible link", value: 41, note: "all 9 links" }, { label: "Cheapest working network", value: 13, note: "5 links" }]} hot={[1]} unit="cost" caption="Connecting everything needs only 5 of the 9 links, and a third of the money." />
+
+**Why the greedy rule is right.** Take any way of splitting the places into two groups. Look at all the links that cross between the groups. The cheapest crossing link is always safe to use: some cheapest network includes it. Why? If a best network did not use it, it must connect the groups some other way, through a more expensive crossing link. Swap that one for the cheap link, and the cost does not go up. This is called the <em>cut property</em>, and both methods are just clever ways of repeatedly using it.
+
+<Table title="The cut property in action" columns={["Split into", "Links crossing the split", "Cheapest", "Safe to take?"]} rows={[["{A} and the rest", "A-B 4, A-C 1", "A-C (1)", "Yes"], ["{A, C} and the rest", "A-B 4, B-C 2, C-D 8, C-E 10", "B-C (2)", "Yes"], ["{D, E, F} and the rest", "B-D 5, C-D 8, C-E 10", "B-D (5)", "Yes"]]} hot={[2]} caption="Each row is a different way of cutting the map in two. In each, the cheapest crossing link ends up in the cheapest network." />
+
+**Checking by brute force.** Trying every way of choosing 5 links from 9, and keeping the ones that connect everything without loops, finds that 13 is the least possible. Kruskal's and Prim's both found 13.
+
+**When costs tie.** If two links cost the same, either can be chosen. The total cost is the same, but the actual set of links may differ. If all link costs are different, the cheapest network is unique.
+
+<Table title="Costs" columns={["Method", "Time", "What it uses"]} rows={[["Kruskal's", "O(m log m)", "Sorting, plus union-find"], ["Prim's with a heap", "O(m log n)", "A priority queue"], ["Checking every choice of n − 1 links", "Grows enormously with m", "Not practical"]]} hot={[0, 1]} caption="n places, m links. General background, not from our sources." />
+
+**Not the same as shortest paths.** A minimum spanning tree minimises the total cost of connecting everything. A shortest-path tree minimises the cost from one start place to each other place. They can be different trees. In the cable map, the MST uses the link B-D (5), but the cheapest route from A to D is A, C, B, D at cost 8, and these happen to agree. In general they do not always match, so use the right tool for the question.
+
+## Common misconceptions
+**"The MST gives the shortest route between places."** No. It gives the cheapest total network, and the route between two places inside it may be long.
+
+**"There is only one MST."** Only if all costs differ. Ties allow several.
+
+**"Just take the n − 1 cheapest links."** That can create loops and leave places disconnected. You must skip links that close a loop.
+
+**"Prim and Kruskal find different answers."** The trees may differ with ties, but the total cost is always the same.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `mst.py`:
+
+```python
+import heapq
+import itertools
+
+links = [("A", "B", 4), ("A", "C", 1), ("B", "C", 2), ("B", "D", 5), ("C", "D", 8),
+         ("C", "E", 10), ("D", "E", 2), ("D", "F", 6), ("E", "F", 3)]
+towns = "ABCDEF"
+
+def kruskal(towns, links):
+    parent = {town: town for town in towns}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    chosen, decisions = [], []
+    for a, b, cost in sorted(links, key=lambda link: link[2]):
+        root_a, root_b = find(a), find(b)
+        if root_a != root_b:
+            parent[root_a] = root_b
+            chosen.append((a, b, cost))
+            decisions.append((a, b, cost, "take"))
+        else:
+            decisions.append((a, b, cost, "skip"))
+    return chosen, decisions
+
+chosen, decisions = kruskal(towns, links)
+print(chosen, sum(cost for _, _, cost in chosen))
+print(decisions)
+
+def prim(towns, links, start):
+    neighbours = {town: [] for town in towns}
+    for a, b, cost in links:
+        neighbours[a].append((cost, b, a))
+        neighbours[b].append((cost, a, b))
+    in_tree = {start}
+    queue = list(neighbours[start])
+    heapq.heapify(queue)
+    chosen = []
+    while queue and len(in_tree) < len(towns):
+        cost, town, came_from = heapq.heappop(queue)
+        if town in in_tree:
+            continue
+        in_tree.add(town)
+        chosen.append((came_from, town, cost))
+        for link in neighbours[town]:
+            if link[1] not in in_tree:
+                heapq.heappush(queue, link)
+    return chosen
+
+grown = prim(towns, links, "A")
+print(grown, sum(cost for _, _, cost in grown))
+
+# Brute force: try every set of 5 links
+best = None
+for choice in itertools.combinations(links, len(towns) - 1):
+    parent = {town: town for town in towns}
+    def find(x):
+        while parent[x] != x:
+            x = parent[x]
+        return x
+    loop_free = True
+    for a, b, cost in choice:
+        root_a, root_b = find(a), find(b)
+        if root_a == root_b:
+            loop_free = False
+            break
+        parent[root_a] = root_b
+    if loop_free:
+        total = sum(cost for _, _, cost in choice)
+        if best is None or total < best:
+            best = total
+print("brute force:", best, "all links:", sum(cost for _, _, cost in links))
+```
+
+2. Run `python mst.py`. You should see `[('A', 'C', 1), ('B', 'C', 2), ('D', 'E', 2), ('E', 'F', 3), ('B', 'D', 5)] 13`, then the nine decisions (`('A', 'C', 1, 'take')` first, `('A', 'B', 4, 'skip')` fifth), then `[('A', 'C', 1), ('C', 'B', 2), ('B', 'D', 5), ('D', 'E', 2), ('E', 'F', 3)] 13`, and last `brute force: 13 all links: 41`.
+3. Change the cost of A-B from 4 to 1. Predict, then check: Kruskal's now takes A-B and A-C (both cost 1) and skips B-C, because A, B and C are already joined. The total drops to 12.
+4. Change the start of `prim` from "A" to "F". The total cost stays 13, though the order of choices changes.
+5. Remove the link B-D and rerun. The network must now use a different link to join the two halves. Which one, and what is the new total? It is C-D at cost 8, and the total becomes 16.
+6. Challenge: make `kruskal` stop as soon as it has n − 1 links, instead of reading the whole list.
+
+## Going further
+(General background, not from our sources.) Borůvka's method, the oldest of the three, lets every group pick its cheapest outgoing link at once, so it suits parallel computers. Clustering methods such as single-linkage clustering cut the longest links of an MST to split data into groups. The travelling salesman problem has an MST-based approximation that is never more than twice the best tour, under a normal distance condition. Network protocols like spanning tree in Ethernet switches use the idea to avoid loops. To go further, look up "Borůvka's algorithm", "single-linkage clustering" and "spanning tree protocol".
+
+## Check yourself
+<Quiz questions={[
+  { q: "How many links does a spanning tree of 10 places have?", options: ["8", "9", "10", "11"], answer: 1, why: "A tree on n places always has n - 1 links, so 9." },
+  { q: "In Kruskal's method, when do you skip a link?", options: ["When its two ends are already connected, because taking it makes a loop", "When it is the most expensive", "When it touches place A", "When it is the cheapest"], answer: 0, why: "A link between two already-connected places adds nothing but a loop." },
+  { q: "What data structure helps Kruskal's method check for loops quickly?", options: ["A trie", "A linked list", "A stack", "Union-find"], answer: 3, why: "Union-find answers 'are these two in the same group?' in nearly constant time." },
+  { q: "How does Prim's method grow the network?", options: ["It removes the most expensive link", "Many groups merge", "One tree grows by adding the cheapest link leaving it", "It sorts all links first and takes the first five"], answer: 2, why: "It starts at one place and each round brings in the cheapest-reachable new place." },
+  { q: "What does the cut property say?", options: ["Remove the cheapest link", "The cheapest link crossing any split of the places is safe to include in some cheapest network", "All links cost the same", "A tree has no leaves"], answer: 1, why: "If a best network skipped it, swapping in the cheap link keeps the connection and does not raise the cost." },
+  { q: "Is the minimum spanning tree the same as the cheapest route from one place to all the others?", options: ["No: it minimises total network cost, not each route", "Only for trees", "Only with ties", "Yes always"], answer: 0, why: "They answer different questions and can give different trees." },
+]} />

@@ -466,35 +466,35 @@
               "title": "Cycle detection",
               "summary": "Spotting loops in graphs and linked lists.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "shortest-paths",
               "title": "Shortest paths",
               "summary": "Dijkstra and the idea behind route finding.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "minimum-spanning-trees",
               "title": "Minimum spanning trees",
               "summary": "Connecting everything as cheaply as possible.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "greedy-and-backtracking",
               "title": "Greedy algorithms and backtracking",
               "summary": "Making the best local choice, or trying and undoing.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "dynamic-programming",
               "title": "Dynamic programming",
               "summary": "Remembering sub-answers instead of recomputing them.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "dp-patterns",

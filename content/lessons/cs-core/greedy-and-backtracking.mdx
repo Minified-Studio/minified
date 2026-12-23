@@ -1,0 +1,174 @@
+## In one minute
+Two ways to find your way through a problem. Think of packing a suitcase in a hurry: you grab the biggest thing first, then the next biggest, and so on, never changing your mind. That is <em>greedy</em>: at every step, take the choice that looks best right now, and never go back. It is fast and simple, and sometimes it gives the perfect answer. Now think of a maze with a dozen forks. You pick a path, walk until you hit a dead end, then walk back to the last fork and try another. That is <em>backtracking</em>: try a choice, see if it works out, and if not, undo it and try the next. It is slower, but it will find an answer if one exists. Learning when a greedy choice is safe, and when you need to be able to undo, is one of the most useful judgements in problem solving.
+
+<Cells title="Greedy making change for 63 pence" values={[25, 25, 10, 1, 1, 1]} hot={[0, 1, 2]} caption="Always take the biggest coin that still fits: 25, 25, 10, then three 1s. Six coins, and for these coins it is the best possible." />
+
+## Why you should care
+- **They are the first two strategies you reach for.** Greedy for speed, backtracking for completeness.
+- **They show up as puzzles and as real tasks.** Scheduling, change, routes, Sudoku, packing, and the placing of things that must not clash.
+- **Knowing the difference saves wasted effort.** Using greedy where it fails gives wrong answers, and using backtracking where greedy works wastes time.
+
+## How it works
+**Greedy: take the best-looking choice, never undo it.** The recipe: at each step, among the choices that are allowed, pick the one that looks best by some simple rule, commit, and carry on. There is no going back, so it is fast: usually just a sort followed by a single pass.
+
+<Table title="Greedy making change for 63 with coins 25, 10, 5, 1" columns={["Step", "Left to pay", "Biggest coin that fits", "After"]} rows={[[1, 63, 25, 38], [2, 38, 25, 13], [3, 13, 10, 3], [4, 3, 1, 2], [5, 2, 1, 1], [6, 1, 1, 0]]} hot={[5]} caption="Computed by the code below: [25, 25, 10, 1, 1, 1], six coins." />
+
+**You saw greedy already.** In the intervals lesson, picking the activity that ends first, again and again, gave the most activities. In the spanning trees lesson, taking the cheapest safe link gave the cheapest network.
+
+<Intervals title="Greedy by earliest finish: lit bars are the choices" items={[{ from: 1, to: 4 }, { from: 3, to: 5 }, { from: 0, to: 6 }, { from: 5, to: 7 }, { from: 3, to: 9 }, { from: 5, to: 9 }, { from: 6, to: 10 }, { from: 8, to: 11 }, { from: 8, to: 12 }, { from: 2, to: 14 }, { from: 12, to: 16 }]} hot={[0, 3, 7, 10]} sweep caption="Four activities, which is the most possible. The sweep marker shows time passing." />
+
+**But greedy can be wrong.** Change the coins to 4, 3 and 1, and pay 6. Greedy takes 4 (the biggest), then 1, then 1: three coins. But two coins of 3 make 6 exactly.
+
+<Compare left={{ title: "Greedy: biggest coin first", points: ["Takes 4, left to pay 2", "Takes 1, left to pay 1", "Takes 1, left to pay 0", "Three coins: 4, 1, 1"] }} right={{ title: "The best answer", points: ["Take 3, left to pay 3", "Take 3, left to pay 0", "Two coins: 3, 3", "Greedy never even considered it"] }} caption="Greedy committed to the 4 and could not undo it." />
+
+<Table title="When can you trust a greedy rule?" columns={["Problem", "Greedy rule", "Always right?"]} rows={[["Most activities that do not overlap", "Earliest finish first", "Yes (provable)"], ["Cheapest network joining all places", "Cheapest link that makes no loop", "Yes (the cut property)"], ["Change with coins 25, 10, 5, 1", "Biggest coin that fits", "Yes, for these coins"], ["Change with coins 4, 3, 1", "Biggest coin that fits", "No: 6 gives 3 coins, not 2"], ["Shortest route with non-negative costs", "Closest unsettled place first", "Yes (Dijkstra)"]]} hot={[3]} caption="General background, not from our sources. To trust greedy you need a reason, not just a feeling." />
+
+A test for greedy: after your first choice, is there still an optimal answer that includes it? If you can argue yes at every step, greedy is safe. If a counter-example, like coins 4, 3, 1, breaks it, you need something stronger. The next lesson, dynamic programming, solves exactly the cases where greedy fails.
+
+**Backtracking: try, check, undo.** Build the answer one choice at a time. After each choice, check whether it still can work. If it can, go on to the next choice. If it cannot, undo it and try another option. If you run out of options, undo the choice before that. It explores all the possibilities, but it gives up on a branch early, as soon as it is doomed.
+
+**Example: four queens.** Place 4 queens on a 4 by 4 chessboard so that no queen can capture another. A queen attacks along its row, its column and both diagonals. We place one queen per row, going down, and try each column in turn.
+
+<Stepper title="Four queens: try, check, back up" frames={[
+  { say: "Place 4 queens on a 4 by 4 board so that none can capture another: no two in the same row, column or diagonal. We place one queen per row, left to right, and back up whenever we get stuck.", grid: {"rows": [[".", ".", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."]], "hot": []} },
+  { say: "Row 1: try column 1. It is safe, so place a queen.", grid: {"rows": [["Q", ".", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."]], "hot": [[0, 0]]} },
+  { say: "Row 2: try column 3. It is safe, so place a queen.", grid: {"rows": [["Q", ".", ".", "."], [".", ".", "Q", "."], [".", ".", ".", "."], [".", ".", ".", "."]], "hot": [[0, 0], [1, 2]]} },
+  { say: "Row 2, column 3: this led to a dead end below. Take the queen off and try the next column.", grid: {"rows": [["Q", ".", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."]], "hot": [[0, 0]]} },
+  { say: "Row 2: try column 4. It is safe, so place a queen.", grid: {"rows": [["Q", ".", ".", "."], [".", ".", ".", "Q"], [".", ".", ".", "."], [".", ".", ".", "."]], "hot": [[0, 0], [1, 3]]} },
+  { say: "Row 3: try column 2. It is safe, so place a queen.", grid: {"rows": [["Q", ".", ".", "."], [".", ".", ".", "Q"], [".", "Q", ".", "."], [".", ".", ".", "."]], "hot": [[0, 0], [1, 3], [2, 1]]} },
+  { say: "Row 3, column 2: this led to a dead end below. Take the queen off and try the next column.", grid: {"rows": [["Q", ".", ".", "."], [".", ".", ".", "Q"], [".", ".", ".", "."], [".", ".", ".", "."]], "hot": [[0, 0], [1, 3]]} },
+  { say: "Row 2, column 4: this led to a dead end below. Take the queen off and try the next column.", grid: {"rows": [["Q", ".", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."]], "hot": [[0, 0]]} },
+  { say: "Row 1, column 1: this led to a dead end below. Take the queen off and try the next column.", grid: {"rows": [[".", ".", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."]], "hot": []} },
+  { say: "Row 1: try column 2. It is safe, so place a queen.", grid: {"rows": [[".", "Q", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."]], "hot": [[0, 1]]} },
+  { say: "Row 2: try column 4. It is safe, so place a queen.", grid: {"rows": [[".", "Q", ".", "."], [".", ".", ".", "Q"], [".", ".", ".", "."], [".", ".", ".", "."]], "hot": [[0, 1], [1, 3]]} },
+  { say: "Row 3: try column 1. It is safe, so place a queen.", grid: {"rows": [[".", "Q", ".", "."], [".", ".", ".", "Q"], ["Q", ".", ".", "."], [".", ".", ".", "."]], "hot": [[0, 1], [1, 3], [2, 0]]} },
+  { say: "Row 4: try column 3. It is safe, so place a queen.", grid: {"rows": [[".", "Q", ".", "."], [".", ".", ".", "Q"], ["Q", ".", ".", "."], [".", ".", "Q", "."]], "hot": [[0, 1], [1, 3], [2, 0], [3, 2]]} },
+  { say: "All four rows have a queen, and none attack each other. Solved: columns 2, 4, 1, 3.", grid: {"rows": [[".", "Q", ".", "."], [".", ".", ".", "Q"], ["Q", ".", ".", "."], [".", ".", "Q", "."]], "hot": [[0, 1], [1, 3], [2, 0], [3, 2]]} },
+]} />
+
+**Pruning is the whole trick.** A naive approach would place all 4 queens anywhere, then check. Backtracking checks after every placement and abandons doomed branches immediately. When the third queen has no safe column, the program does not bother with a fourth: it steps back at once.
+
+<Table title="Solving n queens: how many solutions, how many steps" columns={["Board", "Solutions", "Placements tried (all solutions)"]} rows={[["4 by 4", 2, 17], ["6 by 6", 4, 153], ["8 by 8", 92, 2057]]} hot={[2]} caption="Counted by running the code below. 'Placements tried' counts every call of the search, including dead ends." />
+
+<Race title="8 queens: ways to put a queen in every row, versus placements backtracking tried" runners={[{ label: "Every way to choose a column in each row", value: 16777216, note: "8 to the power 8" }, { label: "Backtracking, all 92 solutions", value: 2057, note: "calls made" }]} hot={[1]} unit="positions" caption="Backtracking looks at about 1 in 8,000 as many positions. Its bar is too thin to see." />
+
+<Grid title="One of the 92 solutions on 8 by 8" rows={[["Q", ".", ".", ".", ".", ".", ".", "."], [".", ".", ".", ".", "Q", ".", ".", "."], [".", ".", ".", ".", ".", ".", ".", "Q"], [".", ".", ".", ".", ".", "Q", ".", "."], [".", ".", "Q", ".", ".", ".", ".", "."], [".", ".", ".", ".", ".", ".", "Q", "."], [".", "Q", ".", ".", ".", ".", ".", "."], [".", ".", ".", "Q", ".", ".", ".", "."]]} hot={[[0, 0], [1, 4], [2, 7], [3, 5], [4, 2], [5, 6], [6, 1], [7, 3]]} caption="The first solution the code finds: queens in columns 1, 5, 8, 6, 3, 7, 2, 4 (counting from 1)." />
+
+**The backtracking pattern.** Almost every backtracking solution has the same shape:
+
+<Table title="The recipe" columns={["Step", "In words", "In the queens example"]} rows={[["Choose", "Pick the next option", "Put a queen in a column"], ["Check", "Is it still possible?", "Is it attacked by a queen above?"], ["Explore", "Go on to the next decision", "Move to the next row"], ["Undo", "Take the choice back", "Remove the queen, try the next column"], ["Stop", "A complete answer, or all options tried", "All rows filled, or the first row exhausted"]]} hot={[3]} caption="Choose, check, explore, undo. The 'undo' is what separates backtracking from greedy." />
+
+**Another example: subsets that add to a target.** Which of the numbers 2, 3, 5, 7 add up to 10? For each number, choose to include it or leave it out. Stop early if the total is already too big.
+
+<Table title="Subsets of 2, 3, 5, 7 adding to 10" columns={["Subset", "Total", "Result"]} rows={[["2, 3, 5", 10, "Found"], ["3, 7", 10, "Found"], ["2, 3, 7", 12, "Too big: stopped as soon as it passed 10"], ["5, 7", 12, "Too big"], ["2, 5, 7", 14, "Too big"]]} hot={[0, 1]} caption="Two answers exist: [2, 3, 5] and [3, 7], as the code below finds." />
+
+<Compare left={{ title: "Greedy", points: ["One choice per step, never undone", "Very fast: often a sort and one pass", "Gives the best answer only when you can prove it", "Cannot recover from a bad choice"] }} right={{ title: "Backtracking", points: ["Tries options, undoes dead ends", "Can be slow: the number of paths can explode", "Finds an answer if one exists, or all of them", "Pruning keeps it practical"] }} caption="If greedy fails but you need the best answer fast, the next lesson (dynamic programming) is often the cure." />
+
+<Callout kind="tip" title="Recursion does the undoing for you">When a recursive call returns, the program is back at the previous decision with everything as it was. That is why backtracking is almost always written with recursion: the call stack remembers where to go back to.</Callout>
+
+## Common misconceptions
+**"Greedy always gives the best answer."** Only when you can prove it. Coins 4, 3, 1 are the classic counter-example.
+
+**"Backtracking tries every possibility."** It tries every possibility that has not been ruled out. Pruning cuts away huge branches.
+
+**"Backtracking is just brute force."** Brute force builds whole answers and then checks. Backtracking checks as it builds and stops early.
+
+**"Greedy and backtracking are rivals."** They often work together: use a greedy order to try the most promising choices first.
+
+## Try it yourself
+About 45 minutes with Python 3. It is entirely safe.
+
+1. Save this as `choices.py`:
+
+```python
+def greedy_coins(coins, amount):
+    chosen = []
+    for coin in sorted(coins, reverse=True):
+        while amount >= coin:
+            chosen.append(coin)
+            amount -= coin
+    return chosen if amount == 0 else None
+
+print(greedy_coins([25, 10, 5, 1], 63))
+print(greedy_coins([4, 3, 1], 6))
+
+def fewest_coins(coins, amount):                  # the true best, by trying everything (a preview of the next lesson)
+    best = [0] + [10**9] * amount
+    for a in range(1, amount + 1):
+        for coin in coins:
+            if coin <= a:
+                best[a] = min(best[a], best[a - coin] + 1)
+    return best[amount]
+
+print("greedy for 4, 3, 1:", len(greedy_coins([4, 3, 1], 6)), "coins, best:", fewest_coins([4, 3, 1], 6))
+
+def most_activities(activities):
+    chosen, last_end = [], float("-inf")
+    for start, end in sorted(activities, key=lambda a: a[1]):
+        if start >= last_end:
+            chosen.append((start, end))
+            last_end = end
+    return chosen
+
+print(most_activities([(1, 4), (3, 5), (0, 6), (5, 7), (3, 9), (5, 9), (6, 10), (8, 11), (8, 12), (2, 14), (12, 16)]))
+
+def queens(n):
+    solutions, calls = [], [0]
+
+    def place(row, columns):
+        calls[0] += 1
+        if row == n:
+            solutions.append(columns[:])
+            return
+        for column in range(n):
+            safe = all(column != c and abs(column - c) != row - r for r, c in enumerate(columns))
+            if safe:
+                columns.append(column)            # choose
+                place(row + 1, columns)           # explore
+                columns.pop()                     # undo
+
+    place(0, [])
+    return solutions, calls[0]
+
+for n in (4, 6, 8):
+    solutions, calls = queens(n)
+    print(n, len(solutions), calls, solutions[0])
+
+def subsets_adding_to(numbers, target):
+    found = []
+
+    def go(i, chosen, total):
+        if total == target:
+            found.append(chosen[:])
+            return
+        if i == len(numbers) or total > target:       # prune
+            return
+        chosen.append(numbers[i])
+        go(i + 1, chosen, total + numbers[i])        # include it
+        chosen.pop()                                 # undo
+        go(i + 1, chosen, total)                     # leave it out
+
+    go(0, [], 0)
+    return found
+
+print(subsets_adding_to([2, 3, 5, 7], 10))
+```
+
+2. Run `python choices.py`. You should see `[25, 25, 10, 1, 1, 1]`, then `[4, 1, 1]`, then `greedy for 4, 3, 1: 3 coins, best: 2`, then `[(1, 4), (5, 7), (8, 11), (12, 16)]`, then `4 2 17 [1, 3, 0, 2]`, `6 4 153 [1, 3, 5, 0, 2, 4]` and `8 92 2057 [0, 4, 7, 5, 2, 6, 1, 3]`, and last `[[2, 3, 5], [3, 7]]`.
+3. Change the coins in the first line to `[25, 10, 1]` and pay 30. Predict, then check: greedy takes 25 then five 1s, six coins, but three 10s would do. Compare with `fewest_coins`.
+4. Remove the `if i == len(numbers) or total > target` pruning line's `total > target` part and rerun. The answers stay the same, but the search does more work.
+5. Add a counter to `subsets_adding_to` and see how many calls it makes with and without the `total > target` check.
+6. Challenge: change `queens` to stop at the first solution, and see how few calls that takes for n = 8.
+
+## Going further
+(General background, not from our sources.) Greedy is provably optimal when a problem has a structure called a matroid, which is how Kruskal's method is explained. Branch and bound is backtracking that also tracks the best answer so far, and prunes any branch that cannot beat it. Sudoku solvers, constraint solvers and many puzzle engines are backtracking with smart ordering and pruning. Heuristics for problems with no efficient exact answer, such as the travelling salesman, often use greedy as a starting point and then improve it. To go further, look up "matroid", "branch and bound" and "constraint satisfaction".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What defines a greedy algorithm?", options: ["It tries every possibility", "At each step it takes the best-looking choice and never undoes it", "It uses recursion only", "It sorts twice"], answer: 1, why: "Greedy commits to the locally best choice and moves on." },
+  { q: "With coins 4, 3 and 1, how many coins does greedy use to pay 6?", options: ["3", "4", "6", "2"], answer: 0, why: "It takes 4, 1 and 1, though 3 and 3 would need only two coins." },
+  { q: "What is the 'undo' step in backtracking for?", options: ["To sort the options", "To count solutions", "To save memory", "To take back a choice that led to a dead end and try another"], answer: 3, why: "When a branch fails, you return to the last decision and try its next option." },
+  { q: "What does pruning do?", options: ["Makes the program greedy", "Adds more choices", "Abandons a branch as soon as it cannot lead to an answer", "Sorts the output"], answer: 2, why: "Early rejection of doomed branches is what makes backtracking practical." },
+  { q: "Why is recursion natural for backtracking?", options: ["It is faster", "Returning from a call restores the earlier state, so the call stack remembers where to go back to", "It avoids loops", "It needs no memory"], answer: 1, why: "Each call is one decision, and returning from it is the undo." },
+  { q: "How can you be confident that a greedy rule is right?", options: ["Show that some optimal answer always includes the greedy choice", "Test it once", "Make it recursive", "It feels natural"], answer: 0, why: "A proof of that kind is what separates a safe greedy rule from a lucky one." },
+]} />

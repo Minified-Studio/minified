@@ -1,0 +1,145 @@
+## In one minute
+Your phone's map app asks a simple question: what is the quickest way from here to there? A road map is a graph. The places are nodes, the roads are links, and each road has a cost: minutes, kilometres, or toll fees. The <em>shortest path</em> is the route whose costs add up to the least. The last lesson found the route with the fewest roads, using breadth-first search. But fewest roads is not the same as cheapest. A motorway with three long stretches can beat a lane with two short ones that are slow. <em>Dijkstra's algorithm</em> fixes this with one beautiful idea: always settle the closest unsettled place next. Once you settle a place, its distance is final, and you never need to look at it again.
+
+<Graph title="A road map: numbers are the cost of each road" directed nodes={[{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 320, "y": 75}, {"id": "E", "x": 320, "y": 215}, {"id": "F", "x": 450, "y": 140}]} edges={[{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "B", "label": 1}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "F", "label": 2}, {"from": "E", "to": "D", "label": 3}, {"from": "E", "to": "F", "label": 6}]} hot={["A","F"]} caption="From A to F, which route is cheapest? The fewest roads is not always the cheapest." />
+
+## Why you should care
+- **Route finding is everywhere.** Maps, delivery vans, game characters, network packets and flight planners.
+- **It is the natural next step after breadth-first search.** Same walk, but with costs, and a priority queue in place of a plain queue.
+- **It shows how a greedy idea can be proved right.** Settling the closest place first is safe, and understanding why is a lesson in itself.
+
+## How it works
+**Fewest roads is not cheapest.** On the map above, going from A to F by the fewest roads takes 3 roads, A to B to D to F, and costs 4 + 5 + 2 = 11. Another route has 4 roads, A to C to B to D to F, and costs 2 + 1 + 5 + 2 = 10. Cheaper, even though it has more roads.
+
+<Table title="Two routes from A to F" columns={["Route", "Roads", "Cost"]} rows={[["A, B, D, F", 3, "4 + 5 + 2 = 11"], ["A, C, D, F", 3, "2 + 8 + 2 = 12"], ["A, C, B, D, F", 4, "2 + 1 + 5 + 2 = 10"]]} hot={[2]} caption="Breadth-first search would pick a three-road route. The cheapest has four." />
+
+**The idea of Dijkstra's algorithm.** Keep a number for each place: the cheapest cost found so far to reach it, starting at infinity (no route known), with 0 for the start. Then repeat: pick the unsettled place with the smallest number. That number is now final. Look along each of its roads: if going through this place gives a cheaper way to reach the neighbour, update the neighbour's number. Stop when everything is settled.
+
+The updating step is called <em>relaxing</em> a road. If a place has distance d, and a road of cost w leads to a neighbour, then the neighbour can be reached for d + w. Keep it if that beats the number written there.
+
+<Stepper title="Dijkstra from A: always settle the closest place next" frames={[
+  { say: "Every place starts at infinity (no route known), except the start, A, at 0. A priority queue will hand us the closest unsettled place each time.", graph: { nodes: [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 320, "y": 75}, {"id": "E", "x": 320, "y": 215}, {"id": "F", "x": 450, "y": 140}], edges: [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "B", "label": 1}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "F", "label": 2}, {"from": "E", "to": "D", "label": 3}, {"from": "E", "to": "F", "label": 6}], directed: true, hot: [], hotEdges: [], dim: [], marks: {"A": "0", "B": "∞", "C": "∞", "D": "∞", "E": "∞", "F": "∞"} } },
+  { say: "Settle A (distance 0): it is the closest. Look along its roads: B is 0 + 4 = 4, and C is 0 + 2 = 2. Both beat infinity, so write them in.", graph: { nodes: [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 320, "y": 75}, {"id": "E", "x": 320, "y": 215}, {"id": "F", "x": 450, "y": 140}], edges: [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "B", "label": 1}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "F", "label": 2}, {"from": "E", "to": "D", "label": 3}, {"from": "E", "to": "F", "label": 6}], directed: true, hot: ["A"], hotEdges: [0, 1], dim: [], marks: {"A": "0 ✓", "B": "4", "C": "2", "D": "∞", "E": "∞", "F": "∞"} } },
+  { say: "Next closest is C (2). Settle it. C to B costs 1, so B could be 2 + 1 = 3, better than 4: update it. C to D: 2 + 8 = 10. C to E: 2 + 10 = 12.", graph: { nodes: [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 320, "y": 75}, {"id": "E", "x": 320, "y": 215}, {"id": "F", "x": 450, "y": 140}], edges: [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "B", "label": 1}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "F", "label": 2}, {"from": "E", "to": "D", "label": 3}, {"from": "E", "to": "F", "label": 6}], directed: true, hot: ["C"], hotEdges: [3, 4, 5], dim: [], marks: {"A": "0 ✓", "B": "3", "C": "2 ✓", "D": "10", "E": "12", "F": "∞"} } },
+  { say: "Next closest is B (3). Settle it. B to D costs 5, so D could be 3 + 5 = 8, better than 10: update it.", graph: { nodes: [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 320, "y": 75}, {"id": "E", "x": 320, "y": 215}, {"id": "F", "x": 450, "y": 140}], edges: [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "B", "label": 1}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "F", "label": 2}, {"from": "E", "to": "D", "label": 3}, {"from": "E", "to": "F", "label": 6}], directed: true, hot: ["B"], hotEdges: [2], dim: [], marks: {"A": "0 ✓", "B": "3 ✓", "C": "2 ✓", "D": "8", "E": "12", "F": "∞"} } },
+  { say: "Next closest is D (8). Settle it. D to F costs 2, so F is 8 + 2 = 10.", graph: { nodes: [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 320, "y": 75}, {"id": "E", "x": 320, "y": 215}, {"id": "F", "x": 450, "y": 140}], edges: [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "B", "label": 1}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "F", "label": 2}, {"from": "E", "to": "D", "label": 3}, {"from": "E", "to": "F", "label": 6}], directed: true, hot: ["D"], hotEdges: [6], dim: [], marks: {"A": "0 ✓", "B": "3 ✓", "C": "2 ✓", "D": "8 ✓", "E": "12", "F": "10"} } },
+  { say: "Next closest is F (10). Settle it. F has no roads out, so nothing changes.", graph: { nodes: [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 320, "y": 75}, {"id": "E", "x": 320, "y": 215}, {"id": "F", "x": 450, "y": 140}], edges: [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "B", "label": 1}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "F", "label": 2}, {"from": "E", "to": "D", "label": 3}, {"from": "E", "to": "F", "label": 6}], directed: true, hot: ["F"], hotEdges: [], dim: [], marks: {"A": "0 ✓", "B": "3 ✓", "C": "2 ✓", "D": "8 ✓", "E": "12", "F": "10 ✓"} } },
+  { say: "Last is E (12). Its roads to D (12 + 3 = 15) and F (12 + 6 = 18) are worse than what we have. Done: A to F costs 10, by the route A, C, B, D, F.", graph: { nodes: [{"id": "A", "x": 50, "y": 130}, {"id": "B", "x": 180, "y": 55}, {"id": "C", "x": 180, "y": 205}, {"id": "D", "x": 320, "y": 75}, {"id": "E", "x": 320, "y": 215}, {"id": "F", "x": 450, "y": 140}], edges: [{"from": "A", "to": "B", "label": 4}, {"from": "A", "to": "C", "label": 2}, {"from": "B", "to": "D", "label": 5}, {"from": "C", "to": "B", "label": 1}, {"from": "C", "to": "D", "label": 8}, {"from": "C", "to": "E", "label": 10}, {"from": "D", "to": "F", "label": 2}, {"from": "E", "to": "D", "label": 3}, {"from": "E", "to": "F", "label": 6}], directed: true, hot: ["F"], hotEdges: [1, 3, 2, 6], dim: [], marks: {"A": "0 ✓", "B": "3 ✓", "C": "2 ✓", "D": "8 ✓", "E": "12 ✓", "F": "10 ✓"} } },
+]} />
+
+<Race title="Cheapest cost from A to each place" runners={[{ label: "A", value: 0, note: "start" }, { label: "C", value: 2, note: "A, C" }, { label: "B", value: 3, note: "A, C, B" }, { label: "D", value: 8, note: "A, C, B, D" }, { label: "F", value: 10, note: "A, C, B, D, F" }, { label: "E", value: 12, note: "A, C, E" }]} hot={[4]} unit="cost" caption="Dijkstra settles places in exactly this order, nearest first. Note that B, reached first at cost 4, was improved to 3 once C was settled." />
+
+**Why settling the closest is safe.** Suppose the closest unsettled place X has a number 8. Could there be a cheaper way to X that we missed? Any such route must leave the settled region by some road to an unsettled place, and every unsettled place has a number of at least 8 (since X is the smallest). Adding more road costs can only make it more, so the route is at least 8. Roads never cost less than zero, so nothing can beat 8. That is why X's number is final.
+
+<Table title="The argument in miniature" columns={["Fact", "Why it holds"]} rows={[["X has the smallest number among unsettled places", "That is how we chose it"], ["Any other route to X passes through some other unsettled place first", "It must leave the settled area"], ["That place already costs at least as much as X", "X had the smallest number"], ["Extra roads add zero or more", "Costs are never negative"], ["So no other route is cheaper", "X's number is final"]]} hot={[3]} caption="The third-to-last line is where negative costs would break the proof." />
+
+**Finding the route, not just the cost.** Each time you improve a neighbour's number, note which place you came from. At the end, follow those notes back from the destination. For F: F came from D, D from B, B from C, C from A. Reversed, the route is A, C, B, D, F.
+
+**What holds the unsettled places?** Each round needs the unsettled place with the smallest number, and numbers change as roads are relaxed. A priority queue (a heap, from the earlier lesson) serves exactly this: push a new entry whenever a number improves, and pop the smallest. Old entries that are out of date are simply skipped when popped, if their number is bigger than the current best.
+
+<Table title="Dijkstra's cost with a heap" columns={["Part", "How often", "Cost each"]} rows={[["Pop the closest place", "At most once per road pushed", "O(log m)"], ["Relax a road", "Once per road", "O(1), plus a push of O(log m)"], ["Total", "", "O(m log n), roughly (n places, m roads)"]]} hot={[2]} caption="General background, not from our sources. With a plain list instead of a heap, finding the smallest each time costs O(n), giving O(n squared) overall." />
+
+<Compare left={{ title: "Breadth-first search", points: ["Counts roads, not costs", "A plain queue", "Every road counts as 1", "Finds the fewest-roads route"] }} right={{ title: "Dijkstra's algorithm", points: ["Adds up road costs", "A priority queue, closest first", "Roads can cost different amounts", "Finds the cheapest route (costs not negative)"] }} caption="If every road costs 1, Dijkstra does the same job as breadth-first search." />
+
+<Table title="Another small example: why a cheap detour wins" columns={["Roads", "Direct A to C", "Via B"]} rows={[["A to B costs 1, B to C costs 1, A to C costs 10", 10, "1 + 1 = 2"]]} hot={[0]} caption="Dijkstra gives A: 0, B: 1, C: 2. One road is not always the shortest route." />
+
+**When some costs are negative.** Imagine a road that pays you: a cost of −1. Now the proof above fails, because a longer route can come out cheaper. Dijkstra is no longer reliable. The <em>Bellman-Ford</em> method copes. Relax every road, over and over, n − 1 times, where n is the number of places. A cheapest route has at most n − 1 roads, so n − 1 rounds are enough. If a further round still improves anything, there is a negative cycle: a loop you could go round for ever, earning more each time, so no cheapest route exists.
+
+<Table title="Bellman-Ford on four places" columns={["Roads", "Result"]} rows={[["A to B: 4, A to C: 2, C to B: −1, B to D: 3", "A 0, B 1, C 2, D 4: the cheapest way to B is through C, at 2 − 1 = 1"], ["Add D to C: −5", "A loop B, D, C, B costs 3 − 5 − 1 = −3: a negative cycle, detected"]]} hot={[1]} caption="Checked by running the code below. Bellman-Ford costs O(n × m), slower than Dijkstra, but handles negatives." />
+
+<Table title="Choosing a method" columns={["Situation", "Use", "Cost"]} rows={[["Every road costs the same", "Breadth-first search", "O(n + m)"], ["Costs vary, none negative", "Dijkstra", "O(m log n)"], ["Some costs are negative", "Bellman-Ford", "O(n × m)"], ["A graph with no loops and any costs", "Process places in topological order", "O(n + m)"], ["Shortest paths between every pair", "Floyd-Warshall, or Dijkstra from each place", "O(n cubed) for Floyd-Warshall"]]} hot={[1]} caption="General background, not from our sources." />
+
+**Real routing.** Map apps do not use plain Dijkstra on the whole world. They add a guess of the distance still to go (A* search) so the search heads towards the goal, and they precompute shortcuts over big roads. The core idea is the same: settle the closest first.
+
+## Common misconceptions
+**"The shortest path is the one with the fewest roads."** Only when every road costs the same.
+
+**"Dijkstra works with any costs."** Not negative ones. Use Bellman-Ford for those.
+
+**"Dijkstra checks every possible route."** It does not. It settles each place once, which is why it is fast.
+
+**"A settled place may need updating later."** Never, as long as costs are not negative. That is the whole point.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `paths.py`:
+
+```python
+import heapq
+
+roads = {
+    "A": {"B": 4, "C": 2},
+    "B": {"D": 5},
+    "C": {"B": 1, "D": 8, "E": 10},
+    "D": {"F": 2},
+    "E": {"D": 3, "F": 6},
+    "F": {},
+}
+
+def dijkstra(graph, start):
+    cost = {place: float("inf") for place in graph}
+    cost[start] = 0
+    came_from = {start: None}
+    queue = [(0, start)]
+    settled = []
+    while queue:
+        so_far, place = heapq.heappop(queue)
+        if so_far > cost[place]:                    # an out-of-date entry: skip it
+            continue
+        settled.append((place, so_far))
+        for neighbour, road in graph[place].items():
+            if so_far + road < cost[neighbour]:     # relax the road
+                cost[neighbour] = so_far + road
+                came_from[neighbour] = place
+                heapq.heappush(queue, (so_far + road, neighbour))
+    return cost, came_from, settled
+
+cost, came_from, settled = dijkstra(roads, "A")
+print(cost)
+print(settled)
+
+def route(came_from, target):
+    path = []
+    while target:
+        path.append(target)
+        target = came_from[target]
+    return path[::-1]
+
+print(route(came_from, "F"))
+
+def bellman_ford(places, edges, start):
+    cost = {place: float("inf") for place in places}
+    cost[start] = 0
+    for _ in range(len(places) - 1):
+        for a, b, road in edges:
+            if cost[a] + road < cost[b]:
+                cost[b] = cost[a] + road
+    negative_cycle = any(cost[a] + road < cost[b] for a, b, road in edges)
+    return cost, negative_cycle
+
+edges = [("A", "B", 4), ("A", "C", 2), ("C", "B", -1), ("B", "D", 3)]
+print(bellman_ford("ABCD", edges, "A"))
+print(bellman_ford("ABCD", edges + [("D", "C", -5)], "A")[1])
+
+print(dijkstra({"A": {"B": 1, "C": 10}, "B": {"C": 1}, "C": {}}, "A")[0])
+```
+
+2. Run `python paths.py`. You should see `{'A': 0, 'B': 3, 'C': 2, 'D': 8, 'E': 12, 'F': 10}`, then `[('A', 0), ('C', 2), ('B', 3), ('D', 8), ('F', 10), ('E', 12)]`, then `['A', 'C', 'B', 'D', 'F']`, then `({'A': 0, 'B': 1, 'C': 2, 'D': 4}, False)`, then `True`, and last `{'A': 0, 'B': 1, 'C': 2}`.
+3. Change the road from C to B from 1 to 5. Predict, then check: the cost of B returns to 4, because the direct road from A is now cheaper.
+4. Make every road cost 1, and compare the settled order with the breadth-first order from the previous lesson. The places come out nearest first in both.
+5. Print the length of `queue` each time you pop, to watch how the heap grows and shrinks.
+6. Challenge: change `dijkstra` to stop as soon as the target is settled. It still gives the right answer for that target, and does less work.
+
+## Going further
+(General background, not from our sources.) A* search guides Dijkstra with an estimate of the remaining distance, and is the standard for games and maps. Contraction hierarchies and other precomputation make continent-wide routes answerable in a blink. Bidirectional search runs from both ends and meets in the middle. Johnson's algorithm finds all-pairs shortest paths efficiently in sparse graphs, even with negative roads. Currency exchange can be modelled as a graph, where a negative cycle is an arbitrage chance. To go further, look up "A* search", "contraction hierarchies" and "Johnson's algorithm".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Which place does Dijkstra's algorithm settle next?", options: ["The one added most recently", "The unsettled place with the smallest known cost", "The one with most roads", "Alphabetically the next"], answer: 1, why: "Settling the closest first means its cost is final, since any other route would have to pass through something at least as far." },
+  { q: "What does 'relaxing' a road mean?", options: ["Checking whether going through here gives a cheaper way to the neighbour, and updating if so", "Doubling its cost", "Skipping it", "Removing it"], answer: 0, why: "If the current cost plus the road's cost beats the neighbour's number, the neighbour's number improves." },
+  { q: "Why does Dijkstra need a priority queue?", options: ["To count roads", "To reverse the route", "To sort the roads by name", "To get the smallest-cost unsettled place quickly each time"], answer: 3, why: "A heap gives the smallest entry in O(log n), which is faster than scanning every place." },
+  { q: "What goes wrong with Dijkstra if some roads have negative cost?", options: ["It finds the longest route", "Nothing", "A settled place's cost might not be final, since a longer route can end up cheaper", "It runs forever always"], answer: 2, why: "The proof that the closest place is final relies on extra roads never reducing the cost." },
+  { q: "Which method finds a negative cycle?", options: ["Breadth-first search", "Dijkstra", "Bellman-Ford, by seeing an improvement after n - 1 rounds", "Binary search"], answer: 2, why: "A cheapest route has at most n - 1 roads, so any later improvement means a loop that keeps lowering the cost." },
+  { q: "If every road costs 1, what does Dijkstra's algorithm reduce to?", options: ["Breadth-first search", "Binary search", "Merge sort", "Depth-first search"], answer: 0, why: "Closest-first with equal costs visits places in rings of the fewest roads, which is breadth-first order." },
+]} />

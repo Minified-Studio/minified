@@ -668,14 +668,14 @@
               "title": "Device drivers",
               "summary": "The kernel code that speaks each device's language.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "users-and-permissions",
               "title": "Users, permissions and access control",
               "summary": "Who may do what, and how the OS enforces it.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "virtualization-basics",

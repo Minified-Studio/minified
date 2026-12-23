@@ -1,0 +1,110 @@
+## In one minute
+In an office, your badge opens some doors and not others. A visitor's badge opens fewer. The building manager's opens everything. The door does not care how nice you are. It checks the badge.
+
+An operating system does the same. Every program runs as some <em>user</em>, and every file says who may do what with it. Deciding whether an action is allowed is called <em>access control</em>.
+
+<Flow title="Every request is checked" nodes={[{ label: "program", sub: "runs as sam" }, { label: "asks", sub: "read notes.txt" }, { label: "kernel checks", sub: "may sam read it?" }, { label: "allow or refuse" }]} hot={2} />
+
+## Why you should care
+"Permission denied" is one of the first errors every beginner meets. Permissions stop a mistake, or a bad program, from damaging other people's files or the system. And the same ideas return in web apps, databases and cloud services.
+
+## How it works
+**Two questions.** First, who are you? That is <em>authentication</em>, for example by password. Second, what may you do? That is <em>authorisation</em>.
+
+<Compare left={{ title: "Authentication", points: ["Proves who you are", "Password, key, fingerprint"] }} right={{ title: "Authorisation", points: ["Decides what you may do", "Read this, not that"] }} />
+
+**Users and groups.** Each user has a number. Users can belong to <em>groups</em>, so access can be given to a whole team at once.
+
+<Venn title="A file shared with a group" a="developers" b="designers" aOnly={["li"]} both={["sam"]} bOnly={["raj"]} />
+
+**Owner, group, others.** On Unix-like systems each file has an owner and a group, and three sets of permissions: read, write and run.
+
+<Cells title="rwxr-x--- in three parts" values={["rwx", "r-x", "---"]} marks={{ 0: "owner", 1: "group", 2: "others" }} hot={[0]} />
+
+**The numbers.** Read counts 4, write 2, run 1. Add them for each part. So `rwx` is 7, `r-x` is 5 and `---` is 0: the whole is 750.
+
+<Stepper title="Reading 640" frames={[
+  { say: "6 = 4 + 2. The owner may read and write.", cells: { values: ["6", "4", "0"], hot: [0] } },
+  { say: "4. The group may only read.", cells: { values: ["6", "4", "0"], hot: [1] } },
+  { say: "0. Everyone else may do nothing.", cells: { values: ["6", "4", "0"], hot: [2] } },
+  { say: "Written out, 640 is rw-r-----.", cells: { values: ["rw-", "r--", "---"], hot: [0, 1, 2] } },
+]} />
+
+**Which part applies.** The system picks exactly one. If you are the owner, only the owner part counts. Otherwise, if you are in the file's group, the group part. Otherwise, others.
+
+<Stepper title="May li write to a file owned by sam, group dev, mode 640?" frames={[
+  { say: "Is li the owner? No, sam is.", flow: { nodes: [{ label: "owner?" }, { label: "in group?" }, { label: "others" }, { label: "answer" }], hot: 0 } },
+  { say: "Is li in the group dev? Yes. So only the group part counts: r--.", flow: { nodes: [{ label: "owner?" }, { label: "in group?" }, { label: "others" }, { label: "answer" }], hot: 1 } },
+  { say: "Write is not in r--, so the answer is no.", flow: { nodes: [{ label: "owner?" }, { label: "in group?" }, { label: "others" }, { label: "answer" }], hot: 3 } },
+]} />
+
+<Graph title="The check, as a path" directed nodes={[{ id: "request", x: 60, y: 60 }, { id: "owner?", x: 200, y: 60 }, { id: "group?", x: 340, y: 60 }, { id: "others", x: 450, y: 60 }, { id: "owner bits", x: 200, y: 190 }, { id: "group bits", x: 340, y: 190 }]} edges={[{ from: "request", to: "owner?" }, { from: "owner?", to: "group?", label: "no" }, { from: "group?", to: "others", label: "no" }, { from: "owner?", to: "owner bits", label: "yes" }, { from: "group?", to: "group bits", label: "yes" }]} walk={["request", "owner?", "group?", "group bits"]} hot={["group bits"]} caption="li is not the owner but is in the group, so the path ends at the group bits." />
+
+**Folders.** On a folder the letters mean something a little different: r lists the names, w adds or removes entries, and x lets you pass through to what is inside.
+
+<Table title="The same letters, on a file and on a folder" columns={["Letter", "File", "Folder"]} rows={[["r", "Read the contents", "List the names"], ["w", "Change the contents", "Add, remove or rename entries"], ["x", "Run it", "Enter and reach things inside"]]} />
+
+So deleting a file needs write permission on its folder, not on the file.
+
+**The superuser.** One account, called <em>root</em>, is allowed almost everything. Ordinary work should be done without it. `sudo` runs a single command with more power, and records that you did.
+
+<Flow title="Borrowing power for one command" nodes={[{ label: "you" }, { label: "sudo command" }, { label: "checked and logged" }, { label: "runs as root" }]} />
+
+**Least privilege.** Give each person and program only what the job needs. Then a mistake or a break-in can do less harm.
+
+<Compare left={{ title: "A web server run as root", points: ["A flaw exposes the whole machine"] }} right={{ title: "Run as its own limited user", points: ["A flaw exposes only what that user can reach"] }} />
+
+**Finer control.** An <em>access control list</em> (ACL) names extra users or groups one by one. <em>Role-based</em> access gives permissions to roles, and roles to people.
+
+<Table title="An access list for one report" columns={["Who", "Read", "Write"]} rows={[["sam", "yes", "yes"], ["auditors", "yes", "no"], ["everyone else", "no", "no"]]} />
+
+## Common misconceptions
+**"A program can only do what I meant it to do."** A program you start runs with your rights, and can do anything you could.
+
+**"Permissions protect files if someone takes the disk."** The checks are made by the running system. Protection on a stolen disk needs encryption.
+
+**"chmod 777 fixes permission errors."** It lets everyone change the file. Find out who actually needs access instead.
+
+## Try it yourself
+About 30 minutes with Python 3. The first part is a model that works anywhere.
+
+1. Save this as `access.py`:
+
+```python
+import stat
+
+def may(user, groups, owner, group, mode, want):
+    if user == owner:
+        bits = mode >> 6
+    elif group in groups:
+        bits = mode >> 3
+    else:
+        bits = mode
+    return bool(bits & {"r": 4, "w": 2, "x": 1}[want])
+
+print(stat.filemode(0o100640))
+print(may("sam", ["dev"], "sam", "dev", 0o640, "w"))
+print(may("li", ["dev"], "sam", "dev", 0o640, "r"))
+print(may("li", ["dev"], "sam", "dev", 0o640, "w"))
+print(may("zed", [], "sam", "dev", 0o640, "r"))
+print(may("sam", [], "sam", "dev", 0o044, "r"))
+```
+
+2. Run `python access.py`. You should see `-rw-r-----`, then `True`, `True`, `False`, `False`, `False`, each on its own line.
+3. Look at the last line. Everyone else may read that file, yet its owner may not, because only the owner part is checked.
+4. On macOS or Linux, run `ls -l` to see real permissions, and `id` to see your user and groups.
+5. In an empty folder of your own, run `echo hi > f`, then `chmod 400 f`, then `echo more >> f`. You should be refused. Run `chmod 600 f` to undo it.
+6. Challenge: extend `may` with a list of extra users who may read.
+
+## Going further
+(General background, not from our sources.) Linux can split root's power into separate "capabilities", and tools such as SELinux and AppArmor add rules that even the owner cannot override. Windows uses access control lists throughout. To go further, look up "Linux capabilities", "setuid" and "mandatory access control".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is authorisation?", options: ["Proving who you are", "Deciding what you may do", "Encrypting a disk", "Creating a user"], answer: 1, why: "Authentication comes first and proves identity." },
+  { q: "What does mode 750 give the group?", options: ["Everything", "Nothing", "Write only", "Read and run"], answer: 3, why: "5 is 4 plus 1." },
+  { q: "You own a file with mode 044. Can you read it?", options: ["No, the owner part applies", "Only on Sundays", "Yes, others can", "Only as a guest"], answer: 0, why: "Exactly one part is checked." },
+  { q: "What lets you delete a file?", options: ["Write permission on its folder", "Read on the file", "Run on the file", "Owning a group"], answer: 0, why: "Deleting changes the folder." },
+  { q: "What is least privilege?", options: ["Everyone is root", "Only the access the job needs", "No passwords", "The smallest file"], answer: 1, why: "It limits the damage." },
+  { q: "A thief takes your disk. What protects the data?", options: ["chmod", "A group", "A file name", "Encryption"], answer: 3, why: "Permissions are enforced by your running system." },
+]} />

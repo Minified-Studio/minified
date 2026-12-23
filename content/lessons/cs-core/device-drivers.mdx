@@ -1,0 +1,109 @@
+## In one minute
+You are abroad and speak only English. To order food you need someone who speaks both English and the local language. You say what you want, and they say it the way the kitchen understands.
+
+A <em>device driver</em> is that interpreter. It is a piece of code, usually part of the kernel, that knows how to talk to one kind of device. The rest of the system asks for simple things, such as "read this block" or "send these bytes", and the driver turns each into the exact steps that device needs.
+
+<Flow title="Where the driver sits" nodes={[{ label: "program", sub: "read this file" }, { label: "kernel", sub: "general rules" }, { label: "driver", sub: "device's language" }, { label: "device" }]} hot={2} />
+
+## Why you should care
+When a printer, a graphics card or a Wi-Fi chip misbehaves, the driver is the first suspect. Drivers are also a large share of the code in an operating system, and a mistake in one can stop the whole machine. And they are a clear example of an idea you will use everywhere: agree on an interface, then swap what is behind it.
+
+## How it works
+**One shape for many devices.** The kernel cannot know every keyboard and disk ever made. So it asks every driver of a kind to offer the same small set of operations.
+
+<Table title="A shared set of operations" columns={["Operation", "Disk driver", "Serial port driver"]} rows={[["open", "Get the disk ready", "Set the speed"], ["read", "Fetch a block", "Collect the bytes received"], ["write", "Store a block", "Send bytes"], ["close", "Finish pending work", "Release the port"]]} />
+
+<Compare left={{ title: "Without a common interface", points: ["Every program knows every device", "New hardware means new programs"] }} right={{ title: "With drivers", points: ["Programs know read and write", "New hardware means one new driver"] }} />
+
+**Following one write.** A program saving a file never mentions the disk's maker. The request passes down through layers, each knowing less about files and more about hardware.
+
+<Stepper title="One write on its way down" frames={[
+  { say: "Your program calls write with some bytes.", flow: { nodes: [{ label: "program" }, { label: "file system" }, { label: "driver" }, { label: "device" }], hot: 0 } },
+  { say: "The file system works out which blocks of the disk those bytes belong in.", flow: { nodes: [{ label: "program" }, { label: "file system" }, { label: "driver" }, { label: "device" }], hot: 1 } },
+  { say: "The driver writes the command into the controller's registers and points it at the data in RAM.", flow: { nodes: [{ label: "program" }, { label: "file system" }, { label: "driver" }, { label: "device" }], hot: 2 } },
+  { say: "The device does the work, then raises an interrupt. The driver's handler reports success upwards.", flow: { nodes: [{ label: "program" }, { label: "file system" }, { label: "driver" }, { label: "device" }], hot: 3 } },
+]} />
+
+<Layers title="Each layer speaks to the one below" layers={[{ label: "program", sub: "files and bytes" }, { label: "file system", sub: "blocks" }, { label: "driver", sub: "registers and commands" }, { label: "hardware", sub: "signals" }]} />
+
+<Graph title="One request, routed to one driver" directed nodes={[{ id: "program", x: 60, y: 130 }, { id: "kernel", x: 200, y: 130 }, { id: "disk driver", x: 360, y: 45 }, { id: "serial driver", x: 360, y: 130 }, { id: "null driver", x: 360, y: 215 }]} edges={[{ from: "program", to: "kernel" }, { from: "kernel", to: "disk driver" }, { from: "kernel", to: "serial driver" }, { from: "kernel", to: "null driver" }]} walk={["program", "kernel", "disk driver"]} hot={["disk driver"]} caption="The program says write. The kernel passes it to whichever driver looks after that device." />
+
+**Finding the right driver.** A device announces numbers that identify its maker and model. The system looks them up and loads a matching driver. (General background, not from our sources.)
+
+<Stepper title="You plug something in" frames={[
+  { say: "The bus notices a new device.", cells: { values: ["notice", "identify", "match", "load"], hot: [0] } },
+  { say: "The device reports its identifying numbers.", cells: { values: ["notice", "identify", "match", "load"], hot: [1] } },
+  { say: "The system searches its list for a driver that claims those numbers.", cells: { values: ["notice", "identify", "match", "load"], hot: [2] } },
+  { say: "That driver is loaded and takes charge. Many common devices follow a standard, so one built-in driver serves them all.", cells: { values: ["notice", "identify", "match", "load"], hot: [3] } },
+]} />
+
+**Why a bad driver is so dangerous.** Code in the kernel can touch all memory. A faulty program only crashes itself. A faulty kernel driver can bring everything down, which is the usual "blue screen" or "kernel panic".
+
+<Compare left={{ title: "Program crashes", points: ["One process ends", "The rest carries on"] }} right={{ title: "Kernel driver crashes", points: ["It shares the kernel's memory", "The whole machine may stop"] }} />
+
+So some drivers run as ordinary programs instead, with only the access they need. A crash then ends that one process, at the price of more switching in and out of the kernel.
+
+**Devices that look like files.** Unix-like systems show many devices as files under `/dev`. Reading and writing them calls the driver.
+
+<Table title="Some device files on Unix-like systems" columns={["File", "What it does"]} rows={[["/dev/null", "Swallows whatever you write"], ["/dev/zero", "Gives endless zero bytes"], ["/dev/urandom", "Gives random bytes"]]} />
+
+The first two have no hardware behind them at all. That shows how much a driver is defined by the interface it offers.
+
+## Common misconceptions
+**"Drivers are part of the device."** A driver is software that runs on your computer. The device may also have its own built-in software, called <em>firmware</em>.
+
+**"A newer driver is always better."** It usually fixes faults, and can also bring new ones.
+
+**"Every device needs a download."** Many work with drivers already included with the system.
+
+## Try it yourself
+About 25 minutes with Python 3. The first part is a safe model that works anywhere.
+
+1. Save this as `drivers.py`:
+
+```python
+class NullDriver:
+    def write(self, data):
+        return len(data)
+    def read(self, n):
+        return b""
+
+class ZeroDriver:
+    def write(self, data):
+        return len(data)
+    def read(self, n):
+        return b"\x00" * n
+
+class MemoryDisk:
+    def __init__(self):
+        self.data = bytearray()
+    def write(self, data):
+        self.data += data
+        return len(data)
+    def read(self, n):
+        return bytes(self.data[:n])
+
+drivers = {"null": NullDriver(), "zero": ZeroDriver(), "disk": MemoryDisk()}
+
+for name, driver in drivers.items():
+    print(name, driver.write(b"hi"), driver.read(3))
+```
+
+2. Run `python drivers.py`. You should see `null 2 b''`, then `zero 2 b'\x00\x00\x00'`, and last `disk 2 b'hi'`.
+3. The loop never asks which driver it has. That is the whole point of a shared interface.
+4. Add an `UpperDriver` that stores what you write in capitals. The loop needs no change.
+5. On macOS or Linux, try `head -c 4 /dev/zero | xxd`, which prints four zero bytes.
+6. On Linux, `lsmod` lists the loaded kernel modules, many of them drivers. On macOS, `kmutil showloaded` does a similar job.
+
+## Going further
+(General background, not from our sources.) Linux drivers are often loaded as modules, so the kernel carries only what is needed. Microkernels push drivers out of the kernel for safety. Rust is now being used for some Linux drivers to prevent memory mistakes. To go further, look up "loadable kernel module", "device tree" and "user-space driver".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a device driver?", options: ["A kind of cable", "Code that lets the system talk to a particular device", "The device's case", "A user account"], answer: 1, why: "It is the interpreter." },
+  { q: "Why do drivers offer the same operations?", options: ["To make devices faster", "To save electricity", "So they cannot fail", "So the rest of the system can use any device the same way"], answer: 3, why: "New hardware then needs only a new driver." },
+  { q: "Why can a driver crash the whole machine?", options: ["It often runs in the kernel with access to all memory", "It uses the screen", "It is large", "It is written in Python"], answer: 0, why: "There is no wall around it." },
+  { q: "What is a benefit of running a driver as an ordinary program?", options: ["A crash is contained", "It is always faster", "It needs no code", "It can touch all memory"], answer: 0, why: "Only that process ends." },
+  { q: "What does writing to /dev/null do?", options: ["Saves to disk", "Discards the data", "Prints it", "Sends it on the network"], answer: 1, why: "It swallows everything." },
+  { q: "Software built into the device itself is called", options: ["A shell", "A process", "An inode", "Firmware"], answer: 3, why: "The driver runs on your computer instead." },
+]} />

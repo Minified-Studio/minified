@@ -54,6 +54,10 @@ export function Graph({
   caption?: string;
 }) {
   const r = 18;
+  // A circle holds three characters; longer names get a box wide enough for them.
+  const halfWidth = (n: { id: string; label?: string | number }) => Math.max(r, (String(n.label ?? n.id).length * 8.4 + 16) / 2);
+  // How far from a node's centre an edge must stop, travelling in direction (ux, uy).
+  const reach = (n: { id: string; label?: string | number }, ux: number, uy: number) => (halfWidth(n) === r ? r : Math.min(halfWidth(n) / Math.abs(ux || 1e-9), r / Math.abs(uy || 1e-9)));
   const at = (id: string) => nodes.find((n) => n.id === id)!;
   const path = walk && walk.length > 1 ? walk.map((id, i) => `${i ? "L" : "M"}${at(id).x} ${at(id).y}`).join(" ") : null;
   const dur = walk ? Math.max(walk.length - 1, 1) * 1.1 : 0;
@@ -74,10 +78,11 @@ export function Graph({
           const dx = b.x - a.x;
           const dy = b.y - a.y;
           const len = Math.hypot(dx, dy) || 1;
-          const x1 = a.x + (dx / len) * r;
-          const y1 = a.y + (dy / len) * r;
-          const x2 = b.x - (dx / len) * (r + (directed ? 3 : 0));
-          const y2 = b.y - (dy / len) * (r + (directed ? 3 : 0));
+          const x1 = a.x + (dx / len) * reach(a, dx / len, dy / len);
+          const y1 = a.y + (dy / len) * reach(a, dx / len, dy / len);
+          const stop = reach(b, dx / len, dy / len) + (directed ? 3 : 0);
+          const x2 = b.x - (dx / len) * stop;
+          const y2 = b.y - (dy / len) * stop;
           const on = hotEdges.includes(i);
           return (
             <g key={i}>
@@ -103,7 +108,7 @@ export function Graph({
           const off = dim.includes(n.id);
           return (
             <g key={n.id} opacity={off ? 0.4 : 1}>
-              <circle cx={n.x} cy={n.y} r={r} className={`fill-ink ${on ? "stroke-lime" : "stroke-graphite"}`} strokeWidth="3" />
+              <rect x={n.x - halfWidth(n)} y={n.y - r} width={halfWidth(n) * 2} height={r * 2} rx={r} className={`fill-ink ${on ? "stroke-lime" : "stroke-graphite"}`} strokeWidth="3" />
               <text x={n.x} y={n.y + 5} textAnchor="middle" fontSize="14" className={`${T} ${on ? "fill-lime" : "fill-paper"}`}>
                 {n.label ?? n.id}
               </text>

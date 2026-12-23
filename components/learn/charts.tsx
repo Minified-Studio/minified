@@ -41,7 +41,7 @@ export function LineChart({
   caption?: string;
 }) {
   const L = 52;
-  const R = 90;
+  const R = Math.max(90, ...series.map((s) => s.name.length * 7.3 + 12));
   const Tp = 16;
   const B = 40;
   const W = 500;
@@ -50,6 +50,14 @@ export function LineChart({
   const maxY = Math.max(...series.flatMap((s) => s.points.map((p) => p[1])), 1);
   const x = (v: number) => L + (v / maxX) * (W - L - R);
   const y = (v: number) => H - B - (v / maxY) * (H - B - Tp);
+  // Number the x axis at the data points, skipping any number that would run into the one before it.
+  const xTicks = [...new Set(series.flatMap((s) => s.points.map((p) => p[0])))]
+    .sort((a, b) => a - b)
+    .reduce<number[]>((kept, v) => {
+      const last = kept.at(-1);
+      const room = last === undefined || x(v) - x(last) >= (String(v).length + String(last).length) * 3.5 + 8;
+      return room ? [...kept, v] : kept;
+    }, []);
   const d = (pts: [number, number][]) => pts.map(([a, b], i) => `${i ? "L" : "M"}${x(a).toFixed(1)} ${y(b).toFixed(1)}`).join(" ");
   const line = (s: (typeof series)[number], i: number, animate: boolean) => (
     <path
@@ -79,6 +87,16 @@ export function LineChart({
             {yLabel}
           </text>
         )}
+        {xTicks.map((v) => (
+          <text key={`x${v}`} x={x(v)} y={H - B + 15} textAnchor="middle" fontSize="11" className={`${T} fill-slate`}>
+            {v}
+          </text>
+        ))}
+        {[0, maxY].map((v) => (
+          <text key={`y${v}`} x={L - 7} y={y(v) + 4} textAnchor="end" fontSize="11" className={`${T} fill-slate`}>
+            {v}
+          </text>
+        ))}
         <Animated still={series.map((s, i) => line(s, i, false))}>{series.map((s, i) => line(s, i, true))}</Animated>
         {series.map((s, i) => {
           const [lx, ly] = s.points[s.points.length - 1];

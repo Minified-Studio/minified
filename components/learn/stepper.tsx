@@ -5,7 +5,7 @@ import { Cells, Flow, Stack } from "./visuals";
 import { Memory } from "./memory";
 import { Graph, Grid, Hanoi } from "./graphs";
 import { HashTable, LinkedList, Ring, Tree, Tube } from "./structures";
-import { Gantt, Intervals, Levels, Tiles } from "./charts";
+import { Gantt, Intervals, Levels, Tiles, Darts } from "./charts";
 
 type Frame = {
   say: string;
@@ -23,6 +23,7 @@ type Frame = {
   intervals?: React.ComponentProps<typeof Intervals>;
   gantt?: React.ComponentProps<typeof Gantt>;
   levels?: React.ComponentProps<typeof Levels>;
+  darts?: React.ComponentProps<typeof Darts>;
   tiles?: React.ComponentProps<typeof Tiles>;
   flow?: { nodes: { label: string; sub?: string; arrow?: string }[]; hot?: number };
 };
@@ -57,6 +58,7 @@ export function Stepper({ frames, title }: { frames: Frame[]; title?: string }) 
         {f.intervals && <Intervals {...f.intervals} />}
         {f.gantt && <Gantt {...f.gantt} />}
         {f.levels && <Levels {...f.levels} />}
+        {f.darts && <Darts {...f.darts} />}
         {f.tiles && <Tiles {...f.tiles} />}
       </div>
       <div className="mt-4 flex gap-3">

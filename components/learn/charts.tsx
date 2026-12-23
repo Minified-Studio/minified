@@ -526,3 +526,43 @@ export function Tiles({ w, h, upto, title, caption }: { w: number; h: number; up
     </Figure>
   );
 }
+
+/* ---------- Darts ---------- */
+
+/** Seeded, so the server draws the same dots every time. */
+function dartPoints(n: number) {
+  const points: { x: number; y: number; inside: boolean }[] = [];
+  let state = 7;
+  const next = () => (state = (state * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) {
+    const x = next();
+    const y = next();
+    points.push({ x, y, inside: x * x + y * y <= 1 });
+  }
+  return points;
+}
+
+/**
+ * Estimating pi by chance: n random points in a square, those inside the quarter circle lit. The points
+ * are the same on every load, and a larger n keeps the smaller one's points. The count and the
+ * estimate under the picture are worked out from the dots drawn. Keep n at 2000 or fewer.
+ */
+export function Darts({ n, title, caption }: { n: number; title?: string; caption?: string }) {
+  const points = dartPoints(n);
+  const inside = points.filter((p) => p.inside).length;
+  const side = 260;
+  return (
+    <Figure title={title} caption={caption}>
+      <svg viewBox="0 0 500 310" className="mx-auto w-full max-w-xl" role="img" aria-label={`${inside} of ${n} points fell inside the quarter circle`}>
+        <rect x="120" y="10" width={side} height={side} className="fill-carbon stroke-slate" />
+        <path d={`M 120 10 A ${side} ${side} 0 0 1 ${120 + side} ${10 + side}`} className="fill-none stroke-paper" strokeWidth="1.5" />
+        {points.map((p, i) => (
+          <circle key={i} cx={120 + p.x * side} cy={10 + side - p.y * side} r={n > 500 ? 1.6 : 2.6} className={p.inside ? "fill-lime" : "fill-ice"} />
+        ))}
+        <text x="250" y="296" textAnchor="middle" fontSize="13" className={`${T} fill-paper`}>
+          {inside} of {n} inside, so pi is about 4 × {inside} ÷ {n} = {((4 * inside) / n).toFixed(3)}
+        </text>
+      </svg>
+    </Figure>
+  );
+}

@@ -1,57 +1,62 @@
 ## In one minute
-You want to know how much of a big jar of beads is red. You could count every bead. Or you could shake it, scoop a handful, and look. The handful is not exact, but it is quick, and a bigger handful is closer. Or think of a queue where people arrive in height order and you must split it fairly: pick someone at random, and no arrangement of the queue can fool you every time. A <em>randomized algorithm</em> flips coins while it works. The randomness is not sloppiness. It is used to be <em>fast on average</em>, <em>simple</em>, or <em>good enough with high probability</em>.
+A jar holds thousands of beads and you want to know what share are red. You could count every one. Or you could shake the jar, scoop a handful and count that. The handful will not be exact, but it takes a minute, and a bigger handful gets closer.
 
-<Dice title="The algorithm rolls dice as it runs" values={[4, 2, 6]} />
+A <em>randomized algorithm</em> does the same kind of thing: it makes random choices while it runs, as if rolling dice. That is not carelessness. The dice buy something: speed on average, much simpler code, or an answer that is very probably right.
+
+<Dice title="The algorithm rolls dice as it runs" values={[4, 2, 6]} roll />
 
 ## Why you should care
-- **It defeats bad inputs.** A random choice means no particular input is always slow.
-- **It can be far simpler.** Some random methods are a few lines where the exact one is pages.
-- **It is used in real systems.** Sorting libraries, load balancing, sampling and cryptography.
+If a program always makes the same choice, someone can build the input that makes that choice a bad one. A random choice cannot be prepared for. Randomness also turns some hard calculations into a few lines of sampling. It is used in sorting libraries, in spreading work across servers, in surveys of huge data and in cryptography.
 
 ## How it works
-**Two kinds.** A <em>Las Vegas</em> algorithm always gives the right answer, but its running time varies. A <em>Monte Carlo</em> algorithm runs for a set time, but its answer may be slightly wrong.
+**Two kinds of gamble.** You can gamble with time or with the answer. A <em>Las Vegas</em> algorithm is always right, but how long it takes depends on luck. A <em>Monte Carlo</em> algorithm takes a set amount of work, but its answer may be off.
 
-<Compare left={{ title: "Las Vegas", points: ["Answer always correct", "Time is random", "Example: quicksort with a random pivot"] }} right={{ title: "Monte Carlo", points: ["Time is fixed", "Answer may be approximate or wrong", "Example: estimating by sampling"] }} />
+<Compare left={{ title: "Las Vegas: the time is a gamble", points: ["The answer is always correct", "Example: quicksort with a random pivot"] }} right={{ title: "Monte Carlo: the answer is a gamble", points: ["The work is fixed in advance", "Example: estimating by sampling"] }} />
 
-**Random pivots rescue quicksort.** If you always take the first item as the pivot, an already sorted list is the worst case. A random pivot makes that trap very unlikely.
+**A random pivot rescues quicksort.** Quicksort picks one item, the <em>pivot</em>, and splits the rest into smaller and larger. It is fast when the two sides are about equal. If you always take the first item and the list is already sorted, every split is as lopsided as it can be.
 
-<Race title="Comparisons to sort 1,000 already-sorted numbers" runners={[{ label: "First item as pivot", value: 499500, note: "comparisons" }, { label: "Random pivot", value: 10652, note: "comparisons" }]} hot={[1]} unit="comparisons" caption="Counted by a seeded run of the code below. The exact random figure changes with the seed." />
+<Tree title="First item as pivot, on sorted data: a long chain" root={{ v: 1, kids: [null, { v: 2, kids: [null, { v: 3, kids: [null, { v: 4, kids: [null, { v: 5 }] }] }] }] }} walk={[1, 2, 3, 4, 5]} />
 
-<Tree title="First-item pivot on sorted data: a chain" root={{ v: 1, kids: [null, { v: 2, kids: [null, { v: 3, kids: [null, { v: 4, kids: [null, { v: 5 }] }] }] }] }} walk={[1, 2, 3, 4, 5]} />
+Choose the pivot at random and a long run of bad luck becomes very unlikely. Most splits are reasonably even.
 
-<Tree title="A lucky pivot: balanced halves" root={{ v: 3, kids: [{ v: 2, kids: [{ v: 1 }, null] }, { v: 5, kids: [{ v: 4 }, null] }] }} />
+<Tree title="A lucky middle pivot: two balanced halves" root={{ v: 3, kids: [{ v: 2, kids: [{ v: 1 }, null] }, { v: 5, kids: [{ v: 4 }, null] }] }} />
 
-**Estimating by sampling.** Throw darts at a square that holds a quarter circle. The share landing inside the circle is about a quarter of pi, so multiply by 4.
+<Race title="Comparisons to sort 1,000 numbers that are already in order" runners={[{ label: "First item", value: 499500 }, { label: "Random pivot", value: 10652 }]} hot={[1]} unit="comparisons" caption="Counted by the program below. The random figure changes a little with the seed." />
 
-<Table title="Estimates of pi" columns={["Darts", "Estimate"]} rows={[["100", 3.2], ["10,000", 3.1416], ["1,000,000", 3.14138]]} hot={[2]} caption="Seeded run. The middle row is closer than the last by luck: more darts is closer on average, not every time." />
+**Estimating by throwing darts.** Draw a square with a quarter circle in it. The quarter circle covers pi ÷ 4 of the square, about 0.785. So throw darts at random, find the share that lands inside, and multiply by 4. Step up the number of darts.
 
-<Bars title="Distance from pi (3.14159), in ten-thousandths" bars={[{ label: "100", value: 584 }, { label: "10,000", value: 0.1 }, { label: "1,000,000", value: 2 }]} />
-
-As a rule of thumb, to halve the typical error you need about four times as many samples.
-
-**Shuffling fairly.** To shuffle, walk from the last position down. Swap each with a random position at or before it. This is the Fisher-Yates shuffle.
-
-<Stepper title="Shuffling A B C D" frames={[
-  { say: "Position 3: pick a random spot from 0 to 3. Say 1. Swap.", cells: { values: ["A", "D", "C", "B"], hot: [1, 3] } },
-  { say: "Position 2: pick from 0 to 2. Say 0. Swap.", cells: { values: ["C", "D", "A", "B"], hot: [0, 2], dim: [3] } },
-  { say: "Position 1: pick from 0 to 1. Say 1: it stays.", cells: { values: ["C", "D", "A", "B"], hot: [1], dim: [2, 3] } },
-  { say: "Done. Every one of the 24 orders was equally likely.", cells: { values: ["C", "D", "A", "B"] } },
+<Stepper title="More darts, a steadier estimate of pi (3.14159...)" frames={[
+  { say: "20 darts. So few that one dart moves the answer by 0.2.", darts: { n: 20 } },
+  { say: "100 darts. The shape of the circle begins to show.", darts: { n: 100 } },
+  { say: "500 darts.", darts: { n: 500 } },
+  { say: "2000 darts. Closer, though luck still plays a part.", darts: { n: 2000 } },
 ]} />
 
-A tempting shortcut, swapping every position with any position, is biased.
+More darts is closer on average, not every single time. As a rule of thumb, halving the typical error takes four times as many samples, so each extra digit of accuracy costs about a hundred times more work.
 
-<Table title="Shuffling 1 2 3: how often each order came up" columns={["Order", "Fisher-Yates (60,000 runs)", "Swap with any (27,000 runs)"]} rows={[["123", 9879, 3975], ["132", 9998, 4897], ["213", 9952, 5049], ["231", 9984, 5006], ["312", 10029, 4028], ["321", 10158, 4045]]} hot={[1, 2, 3]} caption="Fair would be about 10,000 and 4,500. The shortcut favours 132, 213 and 231." />
+**Shuffling fairly.** A fair shuffle gives every order the same chance. The <em>Fisher-Yates</em> shuffle does it in one pass: start at the last position, swap it with a random position at or before it, then move one place left.
 
-The shortcut has 3 × 3 × 3 = 27 equally likely paths, and 27 cannot be shared evenly among 6 orders.
+<Stepper title="Shuffling A B C D" frames={[
+  { say: "Position 3: pick a random spot from 0 to 3. Say 1. Swap them.", cells: { values: ["A", "D", "C", "B"], hot: [1, 3] } },
+  { say: "Position 3 is now fixed. Position 2: pick from 0 to 2. Say 0. Swap.", cells: { values: ["C", "D", "A", "B"], hot: [0, 2], dim: [3] } },
+  { say: "Position 1: pick from 0 to 1. Say 1, so it stays.", cells: { values: ["C", "D", "A", "B"], hot: [1], dim: [2, 3] } },
+  { say: "Done. There were 4 × 3 × 2 = 24 possible sets of choices, one for each of the 24 orders.", cells: { values: ["C", "D", "A", "B"] } },
+]} />
 
-**Reducing the chance of being wrong.** If one check is wrong at most half the time, and each check is independent, ten checks are all wrong at most 1 time in 1,024.
+A tempting shortcut is to swap every position with any position. It looks just as random and is not fair. With 3 items it has 3 × 3 × 3 = 27 equally likely paths, and 27 cannot be shared evenly among 6 orders.
 
-<Table title="Repeating a check" columns={["Checks", "Chance all are wrong, at most"]} rows={[[1, "1 in 2"], [10, "about 1 in 1,000"], [20, "about 1 in a million"]]} />
+<Bars title="Of the shortcut's 27 paths, how many end in each order" bars={[{ label: "123", value: 4 }, { label: "132", value: 5 }, { label: "213", value: 5 }, { label: "231", value: 5 }, { label: "312", value: 4 }, { label: "321", value: 4 }]} unit="paths" caption="A fair shuffle would give each order the same share. Three orders come up a quarter more often than the other three." />
+
+**Buying certainty by repeating.** Suppose a check can be fooled at most half the time, and each try is independent of the others. To be fooled overall, it must be fooled every time. Halve the chance once for each try.
+
+<Table title="Repeating a check that is wrong at most half the time" columns={["Tries", "Chance all are fooled, at most"]} rows={[[1, "1 in 2"], [2, "1 in 4"], [10, "1 in 1,024"], [20, "about 1 in a million"]]} hot={[3]} />
+
+This is how a test with a real chance of error can be made more reliable than the computer it runs on. (General background, not from our sources.)
 
 ## Common misconceptions
-**"Random means unreliable."** The chance of failure can be made tiny and measured.
+**"Random means unreliable."** The chance of failure can be measured and made tiny.
 
-**"Any shuffle that looks mixed is fair."** The table above shows a biased one that looks fine.
+**"Any shuffle that looks mixed is fair."** The shortcut above looks fine and favours some orders.
 
 **"`random` is safe for passwords."** It is predictable. Use the `secrets` module for anything secret.
 
@@ -101,12 +106,25 @@ for _ in range(60_000):
     order = fisher_yates([1, 2, 3], r)
     counts[order] = counts.get(order, 0) + 1
 print(sorted(counts.items()))
+
+def swap_with_any(items, r):           # the tempting shortcut
+    for i in range(len(items)):
+        j = r.randint(0, len(items) - 1)
+        items[i], items[j] = items[j], items[i]
+    return tuple(items)
+
+r = random.Random(1)
+counts = {}
+for _ in range(27_000):
+    order = swap_with_any([1, 2, 3], r)
+    counts[order] = counts.get(order, 0) + 1
+print([n for _, n in sorted(counts.items())])
 ```
 
 2. Run `python chance.py`. You should see `100 3.2`, then `10000 3.1416`, then `1000000 3.14138`, then `499500 10652`, and last the six orders with counts `9879, 9998, 9952, 9984, 10029, 10158`.
 3. Change the seed and run again. The estimates and counts move, but stay close.
 4. Predict, then check: with a random pivot, does sorted input still matter? No: the count is near 11,000 for any order.
-5. Change `fisher_yates` to use `r.randint(0, len(items) - 1)` and watch the counts turn uneven.
+5. Compare the last line with the paths picture. With 27,000 runs a fair shuffle would give about 4,500 each; the shortcut gives some orders about 4,000 and others about 5,000.
 6. Challenge: pick one line at random from a file of unknown length, keeping only one line in memory. Replace the kept line with line number k with chance 1 in k.
 
 ## Going further
@@ -115,9 +133,9 @@ print(sorted(counts.items()))
 ## Check yourself
 <Quiz questions={[
   { q: "What is true of a Las Vegas algorithm?", options: ["Answer may be wrong", "Answer is correct, time varies", "Time is fixed", "It uses no randomness"], answer: 1, why: "Only the running time depends on luck." },
-  { q: "Why pick a random pivot in quicksort?", options: ["So no particular input is reliably slow", "To keep items stable", "To avoid comparisons", "To use less memory"], answer: 0, why: "The bad case depends on the choices, not the data." },
-  { q: "To halve the typical error of a sampling estimate you need about", options: ["The same samples", "Ten times fewer", "Twice the samples", "Four times the samples"], answer: 3, why: "Error shrinks with the square root of the sample count." },
-  { q: "What makes Fisher-Yates fair?", options: ["It runs twice", "It swaps with any position", "Each position picks only from those not yet fixed", "It sorts first"], answer: 2, why: "That gives exactly one path to every order." },
+  { q: "Why pick a random pivot in quicksort?", options: ["To keep items stable", "To avoid comparisons", "To use less memory", "So no particular input is reliably slow"], answer: 3, why: "The bad case depends on the choices, not the data." },
+  { q: "To halve the typical error of a sampling estimate you need about", options: ["Twice the samples", "Four times the samples", "The same samples", "Ten times fewer"], answer: 1, why: "Error shrinks with the square root of the sample count." },
+  { q: "What makes Fisher-Yates fair?", options: ["It sorts first", "It runs twice", "It swaps with any position", "Each position picks only from those not yet fixed"], answer: 3, why: "That gives exactly one path to every order." },
   { q: "A check errs at most half the time. Ten independent checks all err at most", options: ["1 in 10", "1 in 20", "1 in 1,024", "1 in 2"], answer: 2, why: "Half multiplied by itself ten times." },
-  { q: "Which should you use to make a password?", options: ["secrets", "A seeded generator", "The time", "random"], answer: 0, why: "secrets is designed to be unpredictable." },
+  { q: "Which should you use to make a password?", options: ["A seeded generator", "The time", "random", "secrets"], answer: 3, why: "secrets is designed to be unpredictable." },
 ]} />

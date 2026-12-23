@@ -1,50 +1,51 @@
 ## In one minute
-Two offices in separate buildings cannot just shout to each other. They can send notes through a tube, pin things on a shared noticeboard, ring a bell, or phone. Processes are like those offices: each has private memory, so to cooperate they need a channel the operating system provides. This is <em>inter-process communication</em>, or IPC.
+Two offices in separate buildings cannot just shout to each other. They can push notes through a tube, pin things to a board both can see, ring a bell, or pick up the phone.
 
-<Table title="Four channels" columns={["Channel", "Office picture", "Good for"]} rows={[["Pipe", "A tube carrying notes one way", "Passing output to the next program"], ["Signal", "A bell", "Saying that something happened"], ["Shared memory", "A noticeboard both can see", "Lots of data, fast"], ["Socket", "A telephone", "Talking both ways, even across machines"]]} />
+Processes are like those offices. Each has private memory, so one cannot simply read another's variables. To work together they need a channel that the operating system provides. This is <em>inter-process communication</em>, or IPC.
+
+<Table title="Four channels" columns={["Channel", "Office picture", "Good for"]} rows={[["Pipe", "A tube carrying notes one way", "Passing output to the next program"], ["Signal", "A bell", "Saying that something happened"], ["Shared memory", "A board both can see", "Lots of data, fast"], ["Socket", "A telephone", "Talking both ways, even between machines"]]} />
 
 ## Why you should care
-- **Shell commands like `ls | wc` are IPC.**
-- **Web servers, databases and browsers are teams of processes.**
-- **Sockets are how the internet works.**
+Every time you write `ls | wc` you are using IPC. Web servers, databases and browsers are built as teams of processes that talk. And sockets, the last channel here, are how programs talk across the internet.
 
 ## How it works
-**Pipes.** One process writes bytes into one end, another reads them from the other, in the same order.
+**Pipes.** A <em>pipe</em> is a short queue of bytes held by the kernel. One process writes into one end, another reads from the other, and the bytes arrive in the order they were sent.
 
-<Tube title="A pipe is a queue of bytes" kind="queue" items={["h", "e", "l", "l", "o"]} hot={[0]} />
+<Tube title="Bytes waiting in a pipe: the first in is the first out" kind="queue" items={["h", "e", "l", "l", "o"]} hot={[0]} />
 
-<Flow title="ls | wc -l" nodes={[{ label: "ls" }, { label: "pipe" }, { label: "wc -l" }, { label: "screen" }]} hot={1} />
+In a shell, the `|` symbol makes one. The output of the program on the left becomes the input of the program on the right. Neither program needs to know the other exists.
 
-<Terminal title="Joining two programs" lines={[{ text: "printf 'a\\nb\\nc\\n' | wc -l", kind: "cmd" }, { text: "3", kind: "out" }]} caption="Some systems pad the number with spaces." />
+<Terminal title="Joining two programs" lines={[{ text: "printf 'a\\nb\\nc\\n' | wc -l", kind: "cmd" }, { text: "3", kind: "out" }]} caption="printf writes three lines and wc -l counts them. Some systems pad the number with spaces." />
 
-**If the pipe is full or empty.** The writer waits when it is full. The reader waits when it is empty. That keeps fast and slow sides in step.
+**A full pipe makes the writer wait.** The queue has a limited size. If it is full, the writer is paused until the reader takes something. If it is empty, the reader is paused. So a fast program and a slow one stay in step without either of them managing it.
 
-<Stepper title="A fast writer and a slow reader" frames={[
-  { say: "The writer adds. There is room.", cells: { values: ["1", "2", "", ""], hot: [0, 1] } },
-  { say: "The buffer is full. The writer must wait.", cells: { values: ["1", "2", "3", "4"], hot: [0, 1, 2, 3] } },
-  { say: "The reader takes one. Space appears and the writer continues.", cells: { values: ["2", "3", "4", "5"], hot: [3] } },
+<Stepper title="A pipe with room for four, fast writer and slow reader" frames={[
+  { say: "The writer adds 1 and 2. The reader has not started.", tube: { kind: "queue", items: ["1", "2"] } },
+  { say: "3 and 4 go in. The pipe is full, so the writer is paused when it tries to add 5.", tube: { kind: "queue", items: ["1", "2", "3", "4"] } },
+  { say: "The reader takes 1. There is room again.", tube: { kind: "queue", items: ["2", "3", "4"] } },
+  { say: "The writer wakes and adds 5.", tube: { kind: "queue", items: ["2", "3", "4", "5"] } },
 ]} />
 
-<Compare left={{ title: "Pipe", points: ["One direction", "Same machine", "Simple"] }} right={{ title: "Socket", points: ["Both directions", "Same or different machines", "More setup"] }} />
+**A pipe has no idea about messages.** It carries a stream of bytes. Send "ping" and then "pong" and the other side may receive "pingpong" in one go. So the two ends agree on a marker, often a new line, that ends each message.
 
-**Signals.** A small message saying that an event happened. Pressing Ctrl+C sends an interrupt signal to the program in front.
+<Compare left={{ title: "Without a marker", points: ["Send: ping, pong", "Read: pingpong", "Where does one end?"] }} right={{ title: "With a new line", points: ["Send: ping⏎ pong⏎", "Read: ping⏎pong⏎", "Split at each ⏎"] }} />
 
-<Table title="Common Unix signals" columns={["Signal", "Meaning", "Can the program catch it?"]} rows={[["SIGINT", "Interrupt (Ctrl+C)", "yes"], ["SIGTERM", "Please stop", "yes"], ["SIGKILL", "Stop now", "no"]]} hot={[2]} />
+**Signals.** A <em>signal</em> is a tap on the shoulder: a numbered notice that something happened, with almost no other information. Pressing Ctrl+C sends an interrupt signal to the program in front. A program may choose what to do for most signals, but not all.
 
-**Shared memory.** Two processes map the same area. Nothing is copied, so it is fast, but they must agree who writes when.
+<Table title="Three common Unix signals" columns={["Signal", "Meaning", "Can the program catch it?"]} rows={[["SIGINT", "Interrupt, from Ctrl+C", "yes"], ["SIGTERM", "Please finish up and stop", "yes"], ["SIGKILL", "Stop now", "no"]]} hot={[2]} />
 
-<Memory title="One area, two views" slots={[{ name: "process A", value: "sees board" }, { name: "shared", value: "data" }, { name: "process B", value: "sees board" }]} hot={[1]} />
+**Shared memory.** Two processes ask the kernel to show the same patch of memory to both. After that, what one writes the other sees, with no copying through the kernel. That makes it fast. The price is that they must agree whose turn it is to write, the subject of the next two lessons.
 
-**Sockets.** Two-way channels, identified on a network by an address and a port. The same code can work on one machine or across the world.
+<Graph title="Through the kernel, or around it" directed nodes={[{ id: "A", x: 80, y: 130, label: "A" }, { id: "kernel", x: 250, y: 50, label: "kernel" }, { id: "board", x: 250, y: 210, label: "shared" }, { id: "B", x: 420, y: 130, label: "B" }]} edges={[{ from: "A", to: "kernel" }, { from: "kernel", to: "B" }, { from: "A", to: "board" }, { from: "board", to: "B" }]} walk={["A", "board", "B"]} caption="A pipe or socket copies the data into the kernel and out again (top). Shared memory is read in place (bottom)." />
+
+**Sockets.** A <em>socket</em> is one end of a two-way channel. On a network it is found by an address, which names the machine, and a port number, which names the program on it. The same program can talk to a neighbour on one machine or a server across the world.
 
 <NetworkPath title="Across a network" devices={[{ kind: "laptop", label: "Client" }, { kind: "router", label: "Router" }, { kind: "server", label: "Server" }]} both />
 
-<Race title="Copies of the data per message, simplified" runners={[{ label: "Shared memory", value: 0.1, note: "almost none" }, { label: "Pipe or socket", value: 2, note: "in and out of the kernel" }]} unit="copies" />
-
 ## Common misconceptions
-**"Processes can share variables like threads."** They cannot unless they set up shared memory.
+**"Processes can share variables like threads do."** Not unless they set up shared memory.
 
-**"A pipe keeps messages separate."** It carries a stream of bytes, so you must mark where messages end.
+**"A pipe keeps messages separate."** It carries a stream of bytes. You mark where messages end.
 
 **"Signals carry data."** They carry little more than which signal it is.
 
@@ -89,9 +90,9 @@ b.close()
 ## Check yourself
 <Quiz questions={[
   { q: "Which channel carries bytes one way, in order?", options: ["Signal", "Pipe", "Shared memory", "Timer"], answer: 1, why: "Write one end, read the other." },
-  { q: "Which is usually fastest for lots of data on one machine?", options: ["Signals", "Shared memory", "Email", "Sockets"], answer: 1, why: "No copying through the kernel." },
-  { q: "Which signal cannot be caught?", options: ["SIGKILL", "All can", "SIGINT", "SIGTERM"], answer: 0, why: "It stops the process at once." },
-  { q: "What happens when a reader reads an empty pipe?", options: ["It deletes the pipe", "It crashes", "It waits for data", "It gets random data"], answer: 2, why: "Reading blocks until data arrives or the writer closes." },
+  { q: "Which is usually fastest for lots of data on one machine?", options: ["Shared memory", "Email", "Sockets", "Signals"], answer: 0, why: "No copying through the kernel." },
+  { q: "Which signal cannot be caught?", options: ["SIGINT", "SIGTERM", "SIGKILL", "All can"], answer: 2, why: "It stops the process at once." },
+  { q: "What happens when a reader reads an empty pipe?", options: ["It gets random data", "It deletes the pipe", "It crashes", "It waits for data"], answer: 3, why: "Reading blocks until data arrives or the writer closes." },
   { q: "Why mark the end of messages?", options: ["A stream has no built-in message boundaries", "To save memory", "To encrypt", "To sort"], answer: 0, why: "Bytes may arrive joined or split." },
-  { q: "Which works across machines?", options: ["Sockets", "Signals", "Stack", "Shared memory"], answer: 0, why: "Sockets use addresses and ports." },
+  { q: "Which works across machines?", options: ["Signals", "Stack", "Shared memory", "Sockets"], answer: 3, why: "Sockets use addresses and ports." },
 ]} />

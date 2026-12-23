@@ -1,0 +1,90 @@
+## In one minute
+A panel of judges scores a dance. Each judge weighs what they care about, and a head judge combines their scores. No single judge decides.
+
+A <em>neural network</em> is built like that. Each small unit, called a <em>neuron</em>, multiplies its inputs by <em>weights</em>, adds them up with a <em>bias</em>, and passes the total through a simple function. Units are arranged in <em>layers</em>.
+
+<Graph title="Two inputs, two hidden units, one output" directed nodes={[{ id: "x1", x: 60, y: 50 }, { id: "x2", x: 60, y: 190 }, { id: "h1", x: 240, y: 50 }, { id: "h2", x: 240, y: 190 }, { id: "out", x: 420, y: 120 }]} edges={[{ from: "x1", to: "h1" }, { from: "x1", to: "h2" }, { from: "x2", to: "h1" }, { from: "x2", to: "h2" }, { from: "h1", to: "out" }, { from: "h2", to: "out" }]} walk={["x1", "h1", "out"]} />
+
+## Why you should care
+Networks sit behind image recognition, speech, translation and chat assistants. The large ones are the same small unit repeated a great many times.
+
+## How it works
+(General background, not from our sources.)
+
+**One neuron.** Inputs 1 and 0, weights 1 and 1, bias −0.5.
+
+<Flow title="Inside one neuron" nodes={[{ label: "inputs 1, 0" }, { label: "1×1 + 0×1 − 0.5" }, { label: "total 0.5" }, { label: "above 0? output 1" }]} hot={1} />
+
+The final rule is the <em>activation function</em>. Here it is a simple step: 1 if the total is above 0.
+
+**One neuron draws one straight line.** It can say "either input is on". It cannot say "exactly one is on", which is called XOR.
+
+<Grid title="XOR: the pattern one line cannot separate" colHeads={["x2 = 0", "x2 = 1"]} rowHeads={["x1 = 0", "x1 = 1"]} rows={[[0, 1], [1, 0]]} hot={[[0, 1], [1, 0]]} />
+
+**Add a hidden layer.** One unit detects "either", another "both", and the output says "either but not both".
+
+<Table title="The three neurons" columns={["unit", "weights", "bias", "means"]} rows={[["h1", "1, 1", "−0.5", "either is on"], ["h2", "1, 1", "−1.5", "both are on"], ["out", "1, −1", "−0.5", "h1 and not h2"]]} />
+
+<Stepper title="Input 1, 1 flowing forward" frames={[
+  { say: "The inputs arrive.", memory: { slots: [{ name: "x1", value: "1" }, { name: "x2", value: "1" }] } },
+  { say: "h1: 1 + 1 − 0.5 is above 0. It outputs 1.", memory: { slots: [{ name: "h1", value: "1" }, { name: "h2", value: "?" }], hot: [0] } },
+  { say: "h2: 1 + 1 − 1.5 is above 0. It outputs 1.", memory: { slots: [{ name: "h1", value: "1" }, { name: "h2", value: "1" }], hot: [1] } },
+  { say: "out: 1 − 1 − 0.5 is below 0. Output 0, which is correct for XOR.", memory: { slots: [{ name: "out", value: "0" }] } },
+]} />
+
+Passing values from inputs to output is the <em>forward pass</em>.
+
+**Layers build on layers.** Later layers combine what earlier ones found. In pictures, the pattern often goes from simple to complex.
+
+<Layers title="A typical picture, simplified" layers={[{ label: "output", sub: "cat" }, { label: "later layers", sub: "faces, shapes" }, { label: "early layers", sub: "edges, colours" }, { label: "input", sub: "pixels" }]} />
+
+**Weights are learned,** not written by hand as we did here. Training adjusts them to reduce the error.
+
+<Graph title="How the weights are found" directed nodes={[{ id: "forward", x: 90, y: 60 }, { id: "error", x: 360, y: 60 }, { id: "adjust", x: 225, y: 190 }]} edges={[{ from: "forward", to: "error" }, { from: "error", to: "adjust" }, { from: "adjust", to: "forward" }]} walk={["forward", "error", "adjust", "forward"]} />
+
+**Counting parameters.** A layer with 100 inputs and 10 outputs has 100 × 10 weights and 10 biases.
+
+<Race title="Parameters in three fully connected layers" runners={[{ label: "2 → 2", value: 6 }, { label: "100 → 10", value: 1010 }, { label: "1000 → 1000", value: 1001000 }]} hot={[2]} />
+
+## Common misconceptions
+**"It works like a brain."** The name was inspired by neurons. The resemblance is loose.
+
+**"More layers are always better."** They need more data and care.
+
+**"We can read its reasoning from the weights."** Usually not easily.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `xor.py`:
+
+```python
+def step(total):
+    return 1 if total > 0 else 0
+
+def xor(x1, x2):
+    h1 = step(x1 + x2 - 0.5)
+    h2 = step(x1 + x2 - 1.5)
+    return step(h1 - h2 - 0.5)
+
+for x1 in (0, 1):
+    for x2 in (0, 1):
+        print(x1, x2, xor(x1, x2))
+```
+
+2. Run `python xor.py`. You should see `0 0 0`, `0 1 1`, `1 0 1` and `1 1 0`.
+3. Change the bias of `h2` to `-0.5`. Which outputs change, and why?
+4. Design weights for a single neuron that computes AND.
+
+## Going further
+(General background, not from our sources.) The 3Blue1Brown videos on neural networks are a clear visual introduction. To go further, look up "multilayer perceptron", "forward pass" and "universal approximation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A neuron computes", options: ["A sorted list", "A weighted sum plus bias, then a function", "A hash", "Only an average of pictures"], answer: 1, why: "That is the basic unit." },
+  { q: "A hidden layer is", options: ["The screen", "A deleted layer", "The dataset", "Between input and output"], answer: 3, why: "Its values are internal." },
+  { q: "Which needs more than one neuron?", options: ["XOR", "Copying an input", "OR", "AND"], answer: 0, why: "One straight line cannot separate it." },
+  { q: "The forward pass is", options: ["Passing inputs through to get an output", "Training the weights", "Saving a file", "Deleting neurons"], answer: 0, why: "Layer by layer." },
+  { q: "Parameters in a 100 to 10 layer", options: ["110", "1,010", "1,000", "10"], answer: 1, why: "1,000 weights and 10 biases." },
+  { q: "The weights are usually", options: ["Typed by hand", "Random forever", "Always 1", "Learned from data"], answer: 3, why: "Training sets them." },
+]} />

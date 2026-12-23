@@ -1,0 +1,98 @@
+## In one minute
+Good cooks have habits that have nothing to do with the recipe: preheat the oven, chop before you start, taste as you go. Each removes a way to fail.
+
+Training deep networks has habits like that. <em>Batching</em>, <em>normalisation</em>, <em>dropout</em> and a few others make training faster, steadier and less likely to memorise.
+
+<Layers title="A toolbox" layers={[{ label: "against memorising", sub: "dropout, augmentation" }, { label: "for steadiness", sub: "normalisation, clipping" }, { label: "for speed", sub: "batches" }, { label: "for a good start", sub: "initial weights" }]} />
+
+## Why you should care
+The same network with and without these can be the difference between learning and not learning.
+
+## How it works
+(General background, not from our sources.)
+
+**Batches.** Instead of one example at a time, average the slope over a handful. It is smoother, and hardware does many at once.
+
+<Gantt title="Eight examples, one at a time or four at once (illustration)" rows={[{ label: "one by one", runs: [[0, 8]] }, { label: "batches of 4", runs: [[0, 1], [1, 2]] }]} until={8} waits={false} play />
+
+<Table title="Batch size trade-off" columns={["batch", "direction", "memory"]} rows={[["small", "noisy", "little"], ["large", "smooth", "a lot"]]} />
+
+**Normalisation** rescales values to have mean 0 and spread 1, so later layers see a steady range.
+
+<Stepper title="Normalising 2, 4, 6" frames={[
+  { say: "The mean is 4.", cells: { values: [2, 4, 6], hot: [1] } },
+  { say: "Subtract it.", cells: { values: [-2, 0, 2] } },
+  { say: "Divide by the standard deviation, about 1.63.", cells: { values: ["−1.22", "0", "1.22"], hot: [0, 2] } },
+]} />
+
+<Compare left={{ title: "Batch normalisation", points: ["Uses the other examples in the batch", "Common in image models"] }} right={{ title: "Layer normalisation", points: ["Uses the values of one example", "Common in language models"] }} />
+
+**Dropout** switches units off at random while training. The survivors are scaled up, so the usual total stays the same.
+
+<Stepper title="Dropout of one half" frames={[
+  { say: "Outputs of four units.", cells: { values: [2, 4, 6, 8] } },
+  { say: "Two are switched off at random.", cells: { values: [2, 0, 6, 0], hot: [1, 3] } },
+  { say: "The survivors are doubled. At test time nothing is dropped.", cells: { values: [4, 0, 12, 0], hot: [0, 2] } },
+]} />
+
+**Augmentation** makes new examples from old ones: flip, crop or brighten a photo. The label stays.
+
+<Graph title="One photo, several examples" directed nodes={[{ id: "cat photo", x: 80, y: 110 }, { id: "flipped", x: 370, y: 40 }, { id: "cropped", x: 370, y: 115 }, { id: "darker", x: 370, y: 190 }]} edges={[{ from: "cat photo", to: "flipped" }, { from: "cat photo", to: "cropped" }, { from: "cat photo", to: "darker" }]} walk={["cat photo", "flipped"]} />
+
+Check that the change keeps the meaning: flipping the digit 2 does not give a 2.
+
+**Gradient clipping** caps a very large slope, so one odd batch cannot wreck the weights.
+
+<Race title="A spike is cut to the limit of 5" runners={[{ label: "usual slope", value: 2 }, { label: "spike", value: 90 }, { label: "after clipping", value: 5 }]} hot={[2]} />
+
+**Starting weights** must be small and random. If all start equal, the units stay identical.
+
+<Compare left={{ title: "All zeros", points: ["Every unit computes the same", "They never differ"] }} right={{ title: "Small random values", points: ["Units learn different things"] }} />
+
+**Shortcuts.** A <em>residual connection</em> adds a layer's input to its output, giving the slope a direct way back.
+
+<Graph title="The shortcut goes round" directed nodes={[{ id: "input", x: 60, y: 160 }, { id: "layer", x: 230, y: 60 }, { id: "add", x: 410, y: 160 }]} edges={[{ from: "input", to: "layer" }, { from: "layer", to: "add" }, { from: "input", to: "add" }]} walk={["input", "add"]} />
+
+## Common misconceptions
+**"Use every trick at once."** Add one and measure.
+
+**"Dropout runs when the model is used."** Normally only during training.
+
+**"A bigger batch is always better."** It needs more memory and may not generalise better.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `tricks.py`:
+
+```python
+import statistics
+
+values = [2, 4, 6]
+mean, spread = statistics.mean(values), statistics.pstdev(values)
+print([round((v - mean) / spread, 2) for v in values])
+
+outputs, keep = [2, 4, 6, 8], [1, 0, 1, 0]
+print([o * k / 0.5 for o, k in zip(outputs, keep)])
+
+def clip(g, limit=5):
+    return max(-limit, min(limit, g))
+
+print(clip(2), clip(90), clip(-90))
+```
+
+2. Run `python tricks.py`. You should see `[-1.22, 0.0, 1.22]`, then `[4.0, 0.0, 12.0, 0.0]`, then `2 5 -5`.
+3. Make the dropout random with `random.random() > 0.5`, run it many times, and average. What do you find?
+
+## Going further
+(General background, not from our sources.) To go further, look up "batch normalization", "dropout", "residual connections" and "weight initialization".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A batch is", options: ["One weight", "A group of examples processed together", "A layer", "A file type"], answer: 1, why: "Their slopes are averaged." },
+  { q: "Normalisation aims to", options: ["Delete outliers", "Add labels", "Encrypt weights", "Keep values in a steady range"], answer: 3, why: "Mean 0 and spread 1." },
+  { q: "Dropout is used mainly", options: ["During training", "To load data", "At test time", "For storage"], answer: 0, why: "It discourages memorising." },
+  { q: "Augmentation should", options: ["Keep the meaning of the example", "Change the label", "Remove examples", "Use the test set"], answer: 0, why: "A flipped cat is still a cat." },
+  { q: "Why not start all weights at zero?", options: ["It is too slow to type", "Units would stay identical", "Zero is not a number", "It uses more memory"], answer: 1, why: "Symmetry is never broken." },
+  { q: "Gradient clipping", options: ["Cuts images", "Removes layers", "Shortens training data", "Caps very large slopes"], answer: 3, why: "It prevents wild updates." },
+]} />

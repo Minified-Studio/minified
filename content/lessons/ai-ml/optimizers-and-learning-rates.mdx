@@ -1,0 +1,91 @@
+## In one minute
+A ball rolling down a valley does not stop to think at every point. It builds up speed in a steady direction and slows where the ground flattens.
+
+An <em>optimizer</em> is the rule that turns slopes into weight changes. <em>SGD</em> takes a plain step. <em>Momentum</em> remembers the direction it was going. <em>Adam</em> also adjusts the step size for each weight.
+
+<Flow title="Where the optimizer sits" nodes={[{ label: "backpropagation", sub: "slopes" }, { label: "optimizer", sub: "how to step" }, { label: "new weights" }]} hot={1} />
+
+## Why you should care
+The optimizer and its <em>learning rate</em> often decide whether training works at all.
+
+## How it works
+(General background, not from our sources.)
+
+**The test problem.** Loss (w − 3)², starting at w = 0. The best weight is 3.
+
+<LineChart title="The loss to walk down" xLabel="w" yLabel="loss" series={[{ name: "(w − 3)²", points: [[0, 9], [1, 4], [2, 1], [3, 0], [4, 1], [5, 4], [6, 9]] }]} />
+
+**SGD:** w = w − rate × slope.
+
+<Stepper title="SGD, rate 0.1" frames={[
+  { say: "Step 1: slope −6, so w = 0.6.", memory: { slots: [{ name: "w", value: "0.6" }] } },
+  { say: "Step 2: w = 1.08.", memory: { slots: [{ name: "w", value: "1.08" }] } },
+  { say: "Step 3: w = 1.46. Steps shrink as the slope does.", memory: { slots: [{ name: "w", value: "1.46" }] } },
+]} />
+
+**Momentum** keeps part of the previous step and adds the new slope.
+
+<Flow title="Velocity" nodes={[{ label: "old velocity × 0.5" }, { label: "+ new slope" }, { label: "step by that" }]} hot={1} />
+
+<Table title="Where w is after each step (keep 0.5)" columns={["step", "SGD", "momentum", "Adam"]} rows={[[1, 0.6, 0.6, 0.1], [2, 1.08, 1.38, 0.2], [3, 1.46, 2.09, 0.3], [10, 2.68, 3.1, 0.99]]} />
+
+Momentum arrives sooner and overshoots slightly. Momentum also smooths out the jitter of small batches.
+
+<Compare left={{ title: "Zigzag valley, plain SGD", points: ["Bounces from wall to wall", "Slow along the floor"] }} right={{ title: "With momentum", points: ["Side bounces cancel", "Steady motion adds up"] }} />
+
+**Adam** divides by the recent size of the slopes, so its first steps are about the learning rate whatever the slope. That is why it moves 0.1 each time above.
+
+<Race title="First step with slope −6 and rate 0.1" runners={[{ label: "SGD", value: 0.6 }, { label: "Adam", value: 0.1 }]} hot={[1]} />
+
+It copes well when different weights have very different slopes.
+
+<Table title="Which to try" columns={["situation", "a common first choice"]} rows={[["a new problem, little time", "Adam"], ["image models, careful tuning", "SGD with momentum"], ["large language models", "AdamW, a variant of Adam"]]} />
+
+**The learning rate** matters most.
+
+<Compare left={{ title: "Too small", points: ["Loss creeps down", "Wastes time"] }} right={{ title: "Too large", points: ["Loss jumps or becomes huge"] }} />
+
+**Schedules** change it during training: often a short warm-up, then a slow decrease.
+
+<LineChart title="A warm-up and decay schedule (shape only)" xLabel="training progress" yLabel="rate" series={[{ name: "rate", points: [[0, 0], [1, 10], [2, 9.5], [3, 8], [4, 6], [5, 4], [6, 2], [7, 0.5]] }]} />
+
+## Common misconceptions
+**"Adam needs no tuning."** The rate still matters.
+
+**"The newest optimizer is best."** It depends on the problem.
+
+**"A falling training loss means all is well."** Watch held-back data too.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `optim.py`:
+
+```python
+def run(steps, keep):
+    w, velocity = 0.0, 0.0
+    for _ in range(steps):
+        velocity = keep * velocity + 2 * (w - 3)
+        w -= 0.1 * velocity
+    return round(w, 2)
+
+for keep in (0, 0.5):
+    print(keep, [run(n, keep) for n in (1, 2, 3, 10)])
+```
+
+2. Run `python optim.py`. You should see `0 [0.6, 1.08, 1.46, 2.68]`, then `0.5 [0.6, 1.38, 2.09, 3.1]`. A `keep` of 0 is plain SGD.
+3. Try `keep = 0.9`. What happens?
+4. Halve the rate and compare.
+
+## Going further
+(General background, not from our sources.) Adam was introduced by Kingma and Ba in 2014. To go further, look up "momentum", "Adam optimizer" and "learning rate schedule".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An optimizer decides", options: ["The labels", "How slopes change the weights", "The data format", "The screen size"], answer: 1, why: "It is the update rule." },
+  { q: "Momentum", options: ["Deletes slopes", "Uses no learning rate", "Freezes weights", "Carries part of the previous direction"], answer: 3, why: "Like a rolling ball." },
+  { q: "Adam also", options: ["Adapts the step for each weight", "Sorts the data", "Removes layers", "Skips backpropagation"], answer: 0, why: "Using recent slope sizes." },
+  { q: "A rate that is too large causes", options: ["The loss to jump or blow up", "Very slow but steady progress", "No change", "Smaller files"], answer: 0, why: "It overshoots." },
+  { q: "A warm-up", options: ["Heats the GPU", "Starts with a small rate and raises it", "Adds data", "Ends training"], answer: 1, why: "It steadies the start." },
+  { q: "With slope −6 and rate 0.1, plain SGD moves w by", options: ["0.1", "6", "0.06", "0.6"], answer: 3, why: "Rate times slope." },
+]} />

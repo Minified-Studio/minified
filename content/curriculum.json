@@ -2071,35 +2071,35 @@
               "title": "Neural networks",
               "summary": "Neurons, layers and weights.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "backpropagation",
               "title": "Backpropagation",
               "summary": "How the error flows back to fix the weights.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "activation-functions-and-layers",
               "title": "Activations and layers",
               "summary": "The pieces of a network.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "optimizers-and-learning-rates",
               "title": "Optimizers and learning rates",
               "summary": "SGD, Adam and tuning.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "training-tricks",
               "title": "Training tricks",
               "summary": "Batching, normalisation and dropout.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "cnn-and-vision",

@@ -1,0 +1,94 @@
+## In one minute
+A meal comes out too salty. You trace it back: the soup was salty because the stock was, and the stock was because of one spoonful too many. Each step passes some of the blame backwards.
+
+<em>Backpropagation</em> does that for a neural network. It starts with the error at the end and works back, finding how much each weight contributed, so each can be nudged the right way.
+
+<Flow title="Forward, then backward" nodes={[{ label: "input" }, { label: "weights", sub: "forward" }, { label: "output" }, { label: "error" }, { label: "blame", sub: "backward" }]} hot={4} />
+
+## Why you should care
+It is what makes training large networks practical. It finds the slope for every weight in roughly the time of a couple of forward passes, however many weights there are.
+
+## How it works
+(General background, not from our sources.)
+
+**A tiny network.** Two weights in a row: a = w1 × x, then y = w2 × a. We want y to equal the target.
+
+<Graph title="The chain" directed nodes={[{ id: "x = 2", x: 50, y: 110 }, { id: "a", x: 180, y: 110 }, { id: "y", x: 310, y: 110 }, { id: "loss", x: 440, y: 110 }]} edges={[{ from: "x = 2", to: "a", label: "w1" }, { from: "a", to: "y", label: "w2" }, { from: "y", to: "loss" }]} walk={["x = 2", "a", "y", "loss"]} />
+
+**Forward** with x = 2, w1 = 1, w2 = 3, target 8. The loss is the squared difference.
+
+<Table title="Forward pass" columns={["value", "working", "result"]} rows={[["a", "1 × 2", 2], ["y", "3 × 2", 6], ["loss", "(6 − 8)²", 4]]} />
+
+**Backward.** Ask at each step: if this value rose a little, how would the loss change? Multiply the slopes as you go, which is the chain rule.
+
+<Stepper title="Walking the blame back" frames={[
+  { say: "Loss against y: 2 × (6 − 8) = −4. Raising y lowers the loss.", cells: { values: ["y: −4", "w2: ?", "a: ?", "w1: ?"], hot: [0] } },
+  { say: "w2: y = w2 × a, so multiply by a = 2. Slope −8.", cells: { values: ["y: −4", "w2: −8", "a: ?", "w1: ?"], hot: [1] } },
+  { say: "a: multiply −4 by w2 = 3. Slope −12.", cells: { values: ["y: −4", "w2: −8", "a: −12", "w1: ?"], hot: [2] } },
+  { say: "w1: a = w1 × x, so multiply by x = 2. Slope −24.", cells: { values: ["y: −4", "w2: −8", "a: −12", "w1: −24"], hot: [3] } },
+]} />
+
+**Update** each weight against its slope, with a rate of 0.01.
+
+<Compare left={{ title: "Before", points: ["w1 = 1, w2 = 3", "y = 6, loss 4"] }} right={{ title: "After one step", points: ["w1 = 1.24, w2 = 3.08", "y about 7.64, loss about 0.13"] }} />
+
+<Race title="Loss before and after one step" runners={[{ label: "before", value: 4 }, { label: "after", value: 0.13 }]} hot={[1]} />
+
+**Why backward and not one weight at a time?** Each slope reuses the one after it. Nothing is computed twice.
+
+<Compare left={{ title: "Nudge each weight", points: ["One forward pass per weight", "A million weights, a million passes"] }} right={{ title: "Backpropagation", points: ["One forward, one backward", "All slopes at once"] }} />
+
+**The price is memory.** The forward values must be kept for the backward pass.
+
+<Stack title="Values remembered on the way forward, used in reverse" frames={[{ name: "y", detail: "used first going back" }, { name: "a", detail: "then this" }, { name: "x", detail: "last" }]} />
+
+**When slopes fade.** Multiplying many small numbers gives almost nothing, so early layers barely learn. This is the <em>vanishing gradient</em>.
+
+<LineChart title="A slope of 0.25 multiplied layer after layer" xLabel="layers" yLabel="size" series={[{ name: "slope", points: [[0, 1], [1, 0.25], [2, 0.0625], [3, 0.0156], [4, 0.0039], [5, 0.001]] }]} />
+
+## Common misconceptions
+**"Backpropagation updates the weights."** It finds the slopes. An optimizer then updates.
+
+**"You must derive it by hand."** Libraries do it automatically.
+
+**"It is how brains learn."** That is not established.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `backprop.py`:
+
+```python
+x, target = 2, 8
+w1, w2 = 1.0, 3.0
+
+a = w1 * x
+y = w2 * a
+loss = (y - target) ** 2
+print(a, y, loss)
+
+dy = 2 * (y - target)
+dw2 = dy * a
+dw1 = dy * w2 * x
+print(dw1, dw2)
+
+w1, w2 = w1 - 0.01 * dw1, w2 - 0.01 * dw2
+print(round(w1, 2), round(w2, 2), round((w2 * w1 * x - target) ** 2, 4))
+```
+
+2. Run `python backprop.py`. You should see `2.0 6.0 4.0`, then `-24.0 -8.0`, then `1.24 3.08 0.1308`.
+3. Check `dw1` by nudging `w1` by 0.001 and measuring how the loss changes.
+4. Change the rate to 0.1. What happens?
+
+## Going further
+(General background, not from our sources.) The general technique is called automatic differentiation. To go further, look up "computational graph", "autograd" and "vanishing gradient".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Backpropagation finds", options: ["The labels", "How the loss changes with each weight", "The data size", "New neurons"], answer: 1, why: "The slopes." },
+  { q: "It works from", options: ["The input only", "A random layer", "The file system", "The output back towards the input"], answer: 3, why: "Blame flows back." },
+  { q: "It relies on which rule?", options: ["The chain rule", "The pigeonhole rule", "Bayes", "Ohm"], answer: 0, why: "Slopes multiply." },
+  { q: "Why is it efficient?", options: ["Intermediate results are reused", "It skips weights", "It guesses", "It uses no memory"], answer: 0, why: "One backward pass covers all." },
+  { q: "Vanishing gradients mean", options: ["The data is deleted", "Early layers get almost no signal", "The model is perfect", "Loss is negative"], answer: 1, why: "Small numbers multiply." },
+  { q: "Who changes the weights?", options: ["The labels", "The user by hand", "Nobody", "The optimizer, using the slopes"], answer: 3, why: "Backpropagation supplies the slopes." },
+]} />

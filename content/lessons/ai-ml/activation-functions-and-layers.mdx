@@ -1,0 +1,96 @@
+## In one minute
+A stack of clear glass panes is still clear. However many you add, you get nothing new. Add one bent pane and the view changes.
+
+Layers that only multiply and add are those flat panes: stacked, they behave like a single one. An <em>activation function</em> puts a bend between them, so a network can learn curves and complicated shapes.
+
+<Compare left={{ title: "No activation", points: ["Layer after layer is still a straight line"] }} right={{ title: "With activation", points: ["Layers can build curves"] }} />
+
+## Why you should care
+These are the parts you choose when you build a network, and a poor choice can stop it learning.
+
+## How it works
+(General background, not from our sources.)
+
+**Why straight lines stack to a straight line.** Multiply by 2, add 1, then multiply by 3: that is just multiply by 6, add 3.
+
+<Flow title="Two layers that could be one" nodes={[{ label: "x" }, { label: "2x + 1" }, { label: "3 × (2x + 1)" }, { label: "= 6x + 3" }]} hot={3} />
+
+**Three common bends.**
+
+<Table title="What each does" columns={["name", "rule", "output range", "used in"]} rows={[["ReLU", "negative to 0, else unchanged", "0 upwards", "hidden layers"], ["sigmoid", "S-shaped squash", "0 to 1", "yes or no outputs"], ["tanh", "S-shaped, centred on 0", "−1 to 1", "some recurrent nets"]]} />
+
+<Stepper title="The same inputs through ReLU" frames={[
+  { say: "Raw totals from a layer.", cells: { values: [-3, -1, 0, 2, 5] } },
+  { say: "ReLU sets the negative ones to 0.", cells: { values: [0, 0, 0, 2, 5], hot: [0, 1] } },
+  { say: "Positive ones pass unchanged.", cells: { values: [0, 0, 0, 2, 5], hot: [3, 4] } },
+]} />
+
+<LineChart title="Sigmoid, shown for scores shifted by 6" xLabel="score + 6" yLabel="output %" series={[{ name: "sigmoid", points: [[0, 0.2], [2, 1.8], [4, 11.9], [6, 50], [8, 88.1], [10, 98.2], [12, 99.8]] }]} />
+
+**Why ReLU is popular.** It is cheap, and for positive values its slope is 1, so the signal does not shrink on the way back.
+
+<Race title="Slope after 5 layers" runners={[{ label: "sigmoid, at most 0.25 each", value: 0.001 }, { label: "ReLU, positive side", value: 1 }]} hot={[1]} />
+
+A ReLU unit whose input is always negative gets no slope and stops learning.
+
+<Graph title="A dead unit" directed nodes={[{ id: "always negative", x: 90, y: 110 }, { id: "ReLU gives 0", x: 260, y: 110 }, { id: "no slope", x: 420, y: 110 }]} edges={[{ from: "always negative", to: "ReLU gives 0" }, { from: "ReLU gives 0", to: "no slope" }]} walk={["always negative", "ReLU gives 0", "no slope"]} />
+
+**Softmax** is for choosing one of several classes. It turns scores into probabilities that add to 1.
+
+<Stepper title="Scores 2, 1, 0" frames={[
+  { say: "Raw scores for cat, dog, bird.", cells: { values: [2, 1, 0] } },
+  { say: "Raise e to each, so that all are positive.", cells: { values: ["7.39", "2.72", "1.00"] } },
+  { say: "Divide by their sum, about 11.11.", cells: { values: ["0.67", "0.24", "0.09"], hot: [0] } },
+]} />
+
+**Kinds of layer.**
+
+<Layers title="Common building blocks" layers={[{ label: "dense", sub: "every input to every output" }, { label: "convolutional", sub: "small windows, for images" }, { label: "attention", sub: "relates items to each other" }, { label: "normalisation", sub: "keeps values in a steady range" }]} />
+
+**The output layer matches the task.**
+
+<Table title="Pick the last step" columns={["task", "final activation"]} rows={[["yes or no", "sigmoid"], ["one of many", "softmax"], ["any number", "none"]]} />
+
+## Common misconceptions
+**"The activation is a minor detail."** Without one, depth is pointless.
+
+**"Sigmoid is best because it gives probabilities."** Inside deep networks it often slows learning.
+
+**"Softmax outputs are true probabilities."** They add to 1, but may be overconfident.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `act.py`:
+
+```python
+import math
+
+def relu(x):
+    return max(0, x)
+
+def softmax(scores):
+    e = [math.exp(s) for s in scores]
+    return [round(v / sum(e), 3) for v in e]
+
+print([relu(x) for x in (-3, -1, 0, 2, 5)])
+print(softmax([2, 1, 0]))
+print(softmax([20, 10, 0]))
+```
+
+2. Run `python act.py`. You should see `[0, 0, 0, 2, 5]`, then `[0.665, 0.245, 0.09]`, then `[1.0, 0.0, 0.0]`.
+3. Scaling the scores by 10 changed the answer a great deal. Why?
+4. Write `sigmoid` and check that it gives 0.5 at 0.
+
+## Going further
+(General background, not from our sources.) Variants such as leaky ReLU and GELU are common. To go further, look up "activation functions", "softmax" and "dying ReLU".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Without activations, many layers", options: ["Learn curves better", "Act like a single linear layer", "Cannot run", "Become a tree"], answer: 1, why: "Straight lines compose to a straight line." },
+  { q: "ReLU of −4 is", options: ["4", "−4", "1", "0"], answer: 3, why: "Negatives become 0." },
+  { q: "Softmax outputs", options: ["Add to 1", "Add to 100", "Are all equal", "Can be negative"], answer: 0, why: "They form a distribution." },
+  { q: "For a yes or no answer, use", options: ["Sigmoid", "Softmax over 1000", "No output", "A tree"], answer: 0, why: "A number from 0 to 1." },
+  { q: "A dead ReLU unit", options: ["Has a huge slope", "Gets no slope because its input stays negative", "Is deleted by Python", "Outputs 1"], answer: 1, why: "It stops learning." },
+  { q: "For predicting a price, the final activation is usually", options: ["Softmax", "Sigmoid", "Step", "None"], answer: 3, why: "Any number must be possible." },
+]} />

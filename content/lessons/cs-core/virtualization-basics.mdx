@@ -1,0 +1,99 @@
+## In one minute
+A block of flats shares one plot of land, one water supply and one roof. Yet each flat has its own front door, and you cannot walk into your neighbour's kitchen. One building behaves like many homes.
+
+<em>Virtualization</em> does this with a computer. One physical machine is made to behave like several separate ones. A <em>virtual machine</em> (VM) is one of those pretend computers: it has its own operating system and thinks it has its own hardware.
+
+<Flow title="One real machine, several pretend ones" nodes={[{ label: "hardware", sub: "one real computer" }, { label: "hypervisor", sub: "shares it out" }, { label: "VM 1", sub: "its own OS" }, { label: "VM 2", sub: "its own OS" }]} hot={1} />
+
+## Why you should care
+Almost every cloud server you rent is a virtual machine. Virtual machines let you run Linux on a Mac or a Windows laptop. And containers, their lighter cousin, are how much of today's software is packaged and shipped.
+
+## How it works
+**The hypervisor.** The software that creates and runs virtual machines is the <em>hypervisor</em>. It gives each machine a share of the processor, memory and disk, and keeps them apart. The real machine is the <em>host</em>, and each virtual one is a <em>guest</em>.
+
+<Compare left={{ title: "Type 1: on the bare hardware", points: ["The hypervisor is the first thing running", "Common in data centres"] }} right={{ title: "Type 2: on top of an ordinary OS", points: ["The hypervisor is an app", "Common on laptops"] }} />
+
+**How a guest is kept in its place.** A guest's ordinary instructions run directly on the processor, at nearly full speed. When the guest tries something that would affect the whole machine, such as changing hardware settings, the processor stops and hands control to the hypervisor. The hypervisor imitates the result for that guest alone.
+
+<Stepper title="A guest tries to touch the hardware" frames={[
+  { say: "The guest's program adds numbers. This runs straight on the processor.", flow: { nodes: [{ label: "guest runs" }, { label: "trap" }, { label: "hypervisor imitates" }, { label: "guest resumes" }], hot: 0 } },
+  { say: "The guest's kernel tries to change a hardware setting. The processor traps: control leaves the guest.", flow: { nodes: [{ label: "guest runs" }, { label: "trap" }, { label: "hypervisor imitates" }, { label: "guest resumes" }], hot: 1 } },
+  { say: "The hypervisor updates the guest's pretend hardware, not the real one.", flow: { nodes: [{ label: "guest runs" }, { label: "trap" }, { label: "hypervisor imitates" }, { label: "guest resumes" }], hot: 2 } },
+  { say: "The guest carries on, believing it did it itself.", flow: { nodes: [{ label: "guest runs" }, { label: "trap" }, { label: "hypervisor imitates" }, { label: "guest resumes" }], hot: 3 } },
+]} />
+
+Modern processors have special support for this, which makes it far cheaper. (General background, not from our sources.)
+
+**Emulation is different.** An <em>emulator</em> pretends to be a different kind of processor, translating instructions one after another. It can run code made for other hardware, and it is much slower.
+
+<Table title="Three ways of pretending" columns={["Method", "What is pretended", "Speed"]} rows={[["Emulator", "A whole processor, maybe a different kind", "Slow"], ["Virtual machine", "A whole computer of the same kind", "Near full"], ["Container", "A private view of one operating system", "Full"]]} />
+
+**Containers.** A <em>container</em> does not bring its own operating system. All containers on a host share the host's kernel. Each just sees its own files, processes and network, and may be limited in how much it can use.
+
+<Layers title="Virtual machines: an OS each" layers={[{ label: "app A  ·  app B", sub: "one per machine" }, { label: "guest OS  ·  guest OS", sub: "a full copy each" }, { label: "hypervisor", sub: "keeps them apart" }, { label: "hardware", sub: "real" }]} />
+
+<Layers title="Containers: one shared kernel" layers={[{ label: "app A  ·  app B", sub: "with their libraries" }, { label: "container engine", sub: "sets up the views" }, { label: "one host kernel", sub: "shared by all" }, { label: "hardware", sub: "real" }]} />
+
+That difference explains nearly everything else.
+
+<Race title="Rough time to start, in seconds" runners={[{ label: "Container", value: 1 }, { label: "Virtual machine", value: 30 }]} hot={[1]} unit="s" caption="General background: typical orders of magnitude. A VM has a whole operating system to boot." />
+
+<Compare left={{ title: "Choose a VM when", points: ["You need a different operating system", "You do not trust what runs inside", "You want a strong wall"] }} right={{ title: "Choose a container when", points: ["The same kind of kernel is fine", "You want many, started quickly", "You want the same setup everywhere"] }} />
+
+The wall around a container is thinner: a flaw in the shared kernel affects every container on it. That is why clouds often place containers from different customers inside separate virtual machines.
+
+<Graph title="The two are often used together" directed nodes={[{ id: "hardware", x: 70, y: 120 }, { id: "VM one", x: 230, y: 60 }, { id: "VM two", x: 230, y: 190 }, { id: "box a", x: 400, y: 30 }, { id: "box b", x: 400, y: 110 }, { id: "box c", x: 400, y: 200 }]} edges={[{ from: "hardware", to: "VM one" }, { from: "hardware", to: "VM two" }, { from: "VM one", to: "box a" }, { from: "VM one", to: "box b" }, { from: "VM two", to: "box c" }]} walk={["hardware", "VM one", "box b"]} caption="One real machine holds two virtual machines, and they hold containers." />
+
+## Common misconceptions
+**"A container is a small virtual machine."** It has no operating system kernel of its own. It is an ordinary process with a restricted view.
+
+**"Containers run Linux programs natively on a Mac."** Tools on macOS and Windows start a small Linux virtual machine and run the containers inside it.
+
+**"A Python virtual environment is a virtual machine."** It only gives a project its own set of installed packages.
+
+## Try it yourself
+About 20 minutes with Python 3. It is a safe model of trapping.
+
+1. Save this as `vm.py`:
+
+```python
+class Hypervisor:
+    def __init__(self):
+        self.screen = {}
+
+    def run(self, name, program):
+        total, traps = 0, 0
+        for op, value in program:
+            if op == "add":          # harmless: runs directly
+                total += value
+            elif op == "out":        # touches hardware: trapped
+                traps += 1
+                self.screen.setdefault(name, []).append(value)
+        return total, traps
+
+hv = Hypervisor()
+program = [("add", 5), ("add", 3), ("out", "hi"), ("add", 2)]
+
+print(hv.run("vm1", program))
+print(hv.run("vm2", [("out", "yo")]))
+print(hv.screen)
+```
+
+2. Run `python vm.py`. You should see `(10, 1)`, then `(0, 1)`, and last `{'vm1': ['hi'], 'vm2': ['yo']}`.
+3. Each guest wrote to its own screen. Neither could see the other's.
+4. Add a `"halt"` instruction that stops one guest without stopping the hypervisor.
+5. If you have Docker installed, run `docker run --rm alpine uname -r`. It prints the kernel version the container shares. On a Mac this is the kernel of Docker's hidden Linux machine, not of macOS.
+6. Challenge: count how long a program with many `out` steps takes compared with many `add` steps in your model. Why would real traps make the gap larger?
+
+## Going further
+(General background, not from our sources.) KVM, Hyper-V, Xen and VMware are well-known hypervisors. MicroVMs such as Firecracker aim for the wall of a VM with start times close to a container's. The next lesson looks inside containers. To go further, look up "hardware-assisted virtualization", "microVM" and "OCI container".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a hypervisor do?", options: ["Edits files", "Creates virtual machines and shares hardware among them", "Speeds up the network", "Compiles code"], answer: 1, why: "It also keeps them apart." },
+  { q: "What do containers on one host share?", options: ["Nothing", "One process", "A password", "The kernel"], answer: 3, why: "Each only gets its own view." },
+  { q: "Why does a container start faster than a VM?", options: ["There is no operating system to boot", "It has no files", "It is encrypted", "It uses a faster disk"], answer: 0, why: "It is an ordinary process being started." },
+  { q: "What happens when a guest tries to change hardware settings?", options: ["The processor traps to the hypervisor", "The host restarts", "The guest is deleted", "The real hardware changes"], answer: 0, why: "The hypervisor imitates the result." },
+  { q: "You need to run a different operating system. Choose", options: ["A container", "A virtual machine", "A thread", "A virtual environment"], answer: 1, why: "A container shares the host's kernel." },
+  { q: "An emulator differs because it", options: ["Is always faster", "Needs no software", "Shares the kernel", "Can pretend to be a different kind of processor"], answer: 3, why: "It translates instructions, which costs speed." },
+]} />

@@ -682,14 +682,14 @@
               "title": "Virtual machines and containers",
               "summary": "Isolating programs, from hypervisors to containers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "containers-and-namespaces",
               "title": "Containers, namespaces and cgroups",
               "summary": "How one kernel fakes many separate machines.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

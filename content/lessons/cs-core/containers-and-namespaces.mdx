@@ -1,0 +1,100 @@
+## In one minute
+In an open office you can give someone their own cubicle. The walls mean they see only their own desk, and a rule says how much of the printer paper they may use. They still share the building.
+
+A Linux <em>container</em> is a cubicle for programs. It is built from two kernel features. <em>Namespaces</em> are the walls: they limit what a process can see. <em>cgroups</em> (control groups) are the rule about paper: they limit how much it can use.
+
+<Compare left={{ title: "Namespaces", points: ["What can you see?", "Processes, files, network, names"] }} right={{ title: "cgroups", points: ["How much can you use?", "Memory, processor time, number of processes"] }} />
+
+## Why you should care
+Containers are how a great deal of software is now built, tested and run. Knowing they are ordinary processes with walls explains their behaviour: why they start fast, why they share a kernel, and why data can vanish when one is removed.
+
+## How it works
+**A namespace gives a private view.** Inside its own process namespace, your program can be process number 1 and see no other programs, while the host sees it as an ordinary process with some other number.
+
+<Table title="One process, two views" columns={["Seen from", "Its number", "What else is visible"]} rows={[["Inside the container", 1, "Only the container's processes"], ["On the host", 4812, "Everything, including this one"]]} />
+
+<Graph title="The host sees all; each container sees its own" directed nodes={[{ id: "host", x: 240, y: 35 }, { id: "box A", x: 110, y: 120 }, { id: "box B", x: 370, y: 120 }, { id: "web", x: 50, y: 215 }, { id: "worker", x: 170, y: 215 }, { id: "database", x: 370, y: 215 }]} edges={[{ from: "host", to: "box A" }, { from: "host", to: "box B" }, { from: "box A", to: "web" }, { from: "box A", to: "worker" }, { from: "box B", to: "database" }]} walk={["host", "box A", "web"]} dim={["box B", "database"]} caption="From inside box A, box B and its database do not exist." />
+
+**There are several kinds of wall.** Each hides one kind of thing, and a container usually uses all of them.
+
+<Table title="Some kinds of namespace" columns={["Namespace", "Gives its own"]} rows={[["PID", "Process numbers"], ["Mount", "Set of mounted folders"], ["Network", "Network devices, addresses and ports"], ["UTS", "Host name"], ["User", "User and group numbers"]]} />
+
+Because each has its own network namespace, two containers can both listen on port 80 without clashing.
+
+**cgroups set limits.** The kernel counts what a group of processes uses and enforces a ceiling.
+
+<Stepper title="A container limited to 100 MB of memory" frames={[
+  { say: "It uses 40 MB. All is well.", cells: { values: ["40 MB", "limit 100"], hot: [0] } },
+  { say: "It grows to 90 MB. Still allowed.", cells: { values: ["90 MB", "limit 100"], hot: [0] } },
+  { say: "It asks for more than 100 MB. The kernel tries to reclaim some memory first.", cells: { values: ["100 MB", "limit 100"], hot: [0, 1] } },
+  { say: "Nothing more can be reclaimed, so the kernel kills a process in the group. The rest of the machine is unaffected.", cells: { values: ["killed", "limit 100"], hot: [0] } },
+]} />
+
+A processor limit behaves differently. A group over its share is not killed. It is made to wait, so it runs slower.
+
+<Gantt title="Limited to half a processor: run, then wait" rows={[{ label: "box", runs: [[0, 1], [2, 3], [4, 5], [6, 7]] }]} until={8} waits={false} play caption="It gets every other slice." />
+
+**Images: the files a container starts with.** An <em>image</em> is a read-only package holding a program and everything it needs. It is made of layers stacked on one another. A running container adds a thin layer on top for its changes.
+
+<Layers title="A container's files" layers={[{ label: "writable layer", sub: "this container's changes" }, { label: "your code", sub: "read only" }, { label: "Python and libraries", sub: "read only" }, { label: "base system files", sub: "read only" }]} />
+
+Ten containers from one image share the read-only layers, so they cost little extra disk. Remove a container and its writable layer goes with it. Data you want to keep belongs in a <em>volume</em>, a folder stored outside the container.
+
+<Stepper title="From a recipe to a running container" frames={[
+  { say: "A recipe (such as a Dockerfile) lists the steps.", flow: { nodes: [{ label: "recipe" }, { label: "image" }, { label: "registry" }, { label: "container" }], hot: 0 } },
+  { say: "Building it produces an image, one layer for each file-changing step.", flow: { nodes: [{ label: "recipe" }, { label: "image" }, { label: "registry" }, { label: "container" }], hot: 1 } },
+  { say: "The image can be uploaded to a registry, a shared store.", flow: { nodes: [{ label: "recipe" }, { label: "image" }, { label: "registry" }, { label: "container" }], hot: 2 } },
+  { say: "Another machine downloads it and starts a container: namespaces, a cgroup, then your program.", flow: { nodes: [{ label: "recipe" }, { label: "image" }, { label: "registry" }, { label: "container" }], hot: 3 } },
+]} />
+
+## Common misconceptions
+**"A container has its own kernel."** It uses the host's. That is the main difference from a virtual machine.
+
+**"Root inside a container is harmless."** Without extra protection it can be far too powerful. Run programs as an ordinary user.
+
+**"Changes inside a container are saved."** They last only as long as that container. Use a volume.
+
+## Try it yourself
+About 25 minutes with Python 3. The first part is a safe model that works anywhere.
+
+1. Save this as `box.py`:
+
+```python
+host = {4812: "web", 4813: "worker", 5100: "database"}
+
+def view(members):
+    """Number a container's own processes from 1."""
+    return {i + 1: host[pid] for i, pid in enumerate(members)}
+
+def charge(used, ask, limit):
+    if used + ask > limit:
+        return used, "refused"
+    return used + ask, "ok"
+
+print(view([4812, 4813]))
+print(view([5100]))
+
+used = 0
+for ask in (40, 50, 20, 10):
+    used, result = charge(used, ask, 100)
+    print(used, result)
+```
+
+2. Run `python box.py`. You should see `{1: 'web', 2: 'worker'}`, then `{1: 'database'}`, then `40 ok`, `90 ok`, `90 refused` and `100 ok`.
+3. Both containers have a process number 1, and neither can name the other's processes.
+4. The model refuses the request. A real cgroup is harsher: it may kill a process.
+5. On Linux, run `ls -l /proc/self/ns` to see which namespaces your shell is in.
+6. If you have Docker, run `docker run --rm alpine ps`. You should see very few processes, with `ps` itself as number 1.
+
+## Going further
+(General background, not from our sources.) Docker and Podman are tools that set all this up, and Kubernetes runs containers across many machines. Extra protections such as seccomp restrict which system calls a container may make. To go further, look up "cgroups v2", "overlay file system" and "rootless containers".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What do namespaces control?", options: ["How fast the processor is", "What a process can see", "The disk's size", "The user's password"], answer: 1, why: "They give a private view." },
+  { q: "What do cgroups control?", options: ["Which names it sees", "The file format", "The network cable", "How much a group may use"], answer: 3, why: "Memory, processor time and more." },
+  { q: "Why can two containers both use port 80?", options: ["Each has its own network namespace", "One is ignored", "They take turns", "Port 80 is special"], answer: 0, why: "Each has its own set of ports." },
+  { q: "A container passes its memory limit and nothing can be reclaimed. Then", options: ["The kernel kills a process in that group", "The host restarts", "The disk fills", "All containers stop"], answer: 0, why: "The rest of the machine carries on." },
+  { q: "What is an image?", options: ["A picture", "A read-only package of files to start from", "A running program", "A virtual processor"], answer: 1, why: "Containers are started from it." },
+  { q: "Where should data that must survive be kept?", options: ["In the writable layer", "In memory", "In the image name", "In a volume"], answer: 3, why: "A volume lives outside the container." },
+]} />

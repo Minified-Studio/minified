@@ -8,7 +8,7 @@ export function EpisodeList({ episodes }: { episodes: Episode[] }) {
     <ul className="border-t border-graphite">
       {episodes.map((episode) => (
         <li key={episode.slug} className="border-b border-graphite">
-          <Link href={`/episodes/${episode.slug}`} className="group block py-6">
+          <Link href={`/episodes/${episode.slug}`} className="group block py-6 transition-[padding] hover:pl-3">
             <p className="font-mono text-xs text-slate">
               {getSeries(episode.series)?.name} {"//"} {formatDate(episode.date)} {"//"}{" "}
               {formatDuration(episode.durationSeconds)}

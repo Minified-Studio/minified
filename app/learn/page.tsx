@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Meter } from "@/components/ui/meter";
 import { PageHeader } from "@/components/ui/page-header";
 import { domainProgress, domainTopics, domains } from "@/lib/curriculum";
 
@@ -19,14 +20,14 @@ export default function LearnPage() {
         still marked planned.
       </PageHeader>
 
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="mn-stagger grid gap-4 sm:grid-cols-2">
         {domains.map((domain) => {
           const progress = domainProgress(domain);
           return (
             <li key={domain.slug}>
               <Link
                 href={`/learn/${domain.slug}`}
-                className="flex h-full flex-col border border-graphite bg-carbon p-6 hover:border-slate"
+                className="mn-card flex h-full flex-col border border-graphite bg-carbon p-6"
               >
                 <h2 className="text-2xl">{domain.name}</h2>
                 <p className="mt-2 text-slate">{domain.summary}</p>
@@ -35,6 +36,11 @@ export default function LearnPage() {
                   {domain.modules.length} modules · {progress.total} topics · {progress.published}{" "}
                   lessons ready
                 </p>
+                <Meter
+                  ready={progress.published}
+                  drafting={progress.drafting}
+                  total={progress.total}
+                />
               </Link>
             </li>
           );

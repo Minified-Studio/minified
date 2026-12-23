@@ -227,12 +227,12 @@ export function Seesaw({
     <g transform={animate ? undefined : `rotate(${tilt} 250 110)`}>
       {animate && <animateTransform attributeName="transform" type="rotate" values={`${tilt - 4} 250 110;${tilt + 4} 250 110;${tilt - 4} 250 110`} dur="4s" repeatCount="indefinite" />}
       <rect x="60" y="104" width="380" height="12" rx="4" className="fill-slate" />
-      <rect x="60" y="64" width="110" height="40" className="fill-carbon stroke-ice" strokeWidth="2" />
-      <text x="115" y="89" textAnchor="middle" fontSize="13" className={`${T} fill-paper`}>
+      <rect x="50" y="64" width="140" height="40" className="fill-carbon stroke-ice" strokeWidth="2" />
+      <text x="120" y="89" textAnchor="middle" fontSize="13" className={`${T} fill-paper`}>
         {left}
       </text>
-      <rect x="330" y="64" width="110" height="40" className="fill-carbon stroke-lime" strokeWidth="2" />
-      <text x="385" y="89" textAnchor="middle" fontSize="13" className={`${T} fill-paper`}>
+      <rect x="310" y="64" width="140" height="40" className="fill-carbon stroke-lime" strokeWidth="2" />
+      <text x="380" y="89" textAnchor="middle" fontSize="13" className={`${T} fill-paper`}>
         {right}
       </text>
     </g>

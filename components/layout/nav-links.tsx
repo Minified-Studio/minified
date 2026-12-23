@@ -15,7 +15,9 @@ export function NavList({ pathname }: { pathname?: string }) {
               <Link
                 href={href}
                 aria-current={pathname === href ? "page" : undefined}
-                className={active ? "text-lime" : "text-slate hover:text-paper"}
+                className={`relative py-1 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-lime after:transition-transform ${
+                  active ? "text-lime after:scale-x-100" : "text-slate after:scale-x-0 hover:text-paper hover:after:scale-x-100"
+                }`}
               >
                 {label}
               </Link>

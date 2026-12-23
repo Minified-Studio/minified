@@ -53,3 +53,146 @@
 @media (prefers-reduced-motion: reduce) {
   .mn-still { display: block; }
 }
+
+/* ---------- Site motion and polish. Everything that moves sits inside "no-preference". ---------- */
+
+html {
+  scroll-padding-top: 6rem;
+}
+
+/* The mono font would join <= or != into one symbol, which confuses someone learning to type them. */
+pre,
+code {
+  font-variant-ligatures: none;
+}
+
+@layer base {
+  body {
+    /* A faint dot grid, so large empty areas have some depth. */
+    background-image: radial-gradient(var(--color-graphite) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-attachment: fixed;
+  }
+}
+
+/* Cards that lead somewhere lift a little and light their edge. */
+.mn-card {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.mn-card:hover,
+.mn-card:focus-visible {
+  border-color: var(--color-lime);
+  box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--color-lime) 35%, transparent);
+}
+
+/* Lesson section headings get a short lime rule above them. */
+.mn-lesson > h2::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin-bottom: 0.75rem;
+  background: var(--color-lime);
+}
+
+.mn-lesson figure {
+  transition: border-color 0.2s ease;
+}
+.mn-lesson > figure:hover {
+  border-color: var(--color-slate);
+}
+.mn-lesson tbody tr {
+  transition: background-color 0.15s ease;
+}
+.mn-lesson tbody tr:hover {
+  background: color-mix(in srgb, var(--color-graphite) 55%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .mn-card:hover {
+    transform: translateY(-4px);
+  }
+
+  @keyframes mn-rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes mn-grow-x {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes mn-blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+  }
+
+  /* One-off entrance. Stagger with style={{ animationDelay }} or .mn-stagger on the parent. */
+  .mn-rise {
+    animation: mn-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .mn-stagger > * {
+    animation: mn-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .mn-stagger > :nth-child(2) { animation-delay: 0.08s; }
+  .mn-stagger > :nth-child(3) { animation-delay: 0.16s; }
+  .mn-stagger > :nth-child(4) { animation-delay: 0.24s; }
+  .mn-stagger > :nth-child(5) { animation-delay: 0.32s; }
+  .mn-stagger > :nth-child(n + 6) { animation-delay: 0.4s; }
+
+  .mn-grow {
+    transform-origin: left;
+    animation: mn-grow-x 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .mn-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mn-blink 5s infinite;
+  }
+
+  /* Scroll-linked effects. Browsers without scroll timelines simply show the finished page. */
+  @supports (animation-timeline: view()) {
+    .mn-lesson > figure,
+    .mn-lesson > aside,
+    .mn-lesson > div,
+    .mn-reveal {
+      animation: mn-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 25%;
+    }
+    .mn-lesson figure .mn-bar {
+      transform-origin: left;
+      animation: mn-grow-x linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .mn-progress {
+      transform-origin: left;
+      animation: mn-grow-x linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* Without scroll timelines the reading bar has nothing to show. */
+@supports not (animation-timeline: scroll()) {
+  .mn-progress { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mn-progress { display: none; }
+}
+
+/* The live mascot face appears once its random expression is painted. Without scripts it just shows. */
+.mn-live-face {
+  transition: opacity 0.3s ease;
+}
+@media (scripting: enabled) {
+  .mn-live-face:not([data-ready]) { opacity: 0; }
+}

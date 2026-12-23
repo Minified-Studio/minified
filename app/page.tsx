@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <>
       <section className="grid items-center gap-10 py-20 md:grid-cols-[3fr_2fr]">
-        <div>
+        <div className="mn-stagger">
           <Label>ai, software, security</Label>
           <h1 className="mt-4 text-5xl sm:text-7xl">{site.tagline}</h1>
           <p className="mt-6 max-w-xl text-lg text-slate">{site.mission}</p>
@@ -27,7 +27,7 @@ export default function Home() {
             </Link>
           </div>
         </div>
-        <BraceBuddy className="mx-auto w-48 md:w-full md:max-w-xs" title="Brace Buddy, the Minified mascot" />
+        <BraceBuddy live className="mx-auto w-48 md:w-full md:max-w-xs" title="Brace Buddy, the Minified mascot" />
       </section>
 
       {episodes.length > 0 && (
@@ -56,7 +56,7 @@ export default function Home() {
       <section className="py-12">
         <Label>series</Label>
         <h2 className="mt-3 mb-8 text-3xl">Four series, one rhythm.</h2>
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="mn-reveal grid gap-4 sm:grid-cols-2">
           {series.map((item) => (
             <li key={item.slug}>
               <SeriesCard series={item} />

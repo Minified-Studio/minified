@@ -23,8 +23,8 @@ type Frame = {
   intervals?: React.ComponentProps<typeof Intervals>;
   gantt?: React.ComponentProps<typeof Gantt>;
   levels?: React.ComponentProps<typeof Levels>;
-  darts?: React.ComponentProps<typeof Darts>;
   tiles?: React.ComponentProps<typeof Tiles>;
+  darts?: React.ComponentProps<typeof Darts>;
   flow?: { nodes: { label: string; sub?: string; arrow?: string }[]; hot?: number };
 };
 
@@ -41,7 +41,15 @@ export function Stepper({ frames, title }: { frames: Frame[]; title?: string }) 
       <p className="font-mono text-xs text-slate">
         {title ? `${title} · ` : ""}step {i + 1} of {frames.length}
       </p>
-      <p className="mt-3 font-display font-bold">{f.say}</p>
+      <div className="mt-2 h-1 bg-graphite" aria-hidden>
+        <div
+          className="h-full bg-lime transition-[width] duration-300"
+          style={{ width: `${((i + 1) / frames.length) * 100}%` }}
+        />
+      </div>
+      <p key={`say-${i}`} aria-live="polite" className="mn-rise mt-3 font-display font-bold">
+        {f.say}
+      </p>
       <div className="[&_figure]:border-0 [&_figure]:bg-transparent [&_figure]:p-0">
         {f.cells && <Cells {...f.cells} />}
         {f.stack && <Stack frames={f.stack} title=" " />}
@@ -58,8 +66,8 @@ export function Stepper({ frames, title }: { frames: Frame[]; title?: string }) 
         {f.intervals && <Intervals {...f.intervals} />}
         {f.gantt && <Gantt {...f.gantt} />}
         {f.levels && <Levels {...f.levels} />}
-        {f.darts && <Darts {...f.darts} />}
         {f.tiles && <Tiles {...f.tiles} />}
+        {f.darts && <Darts {...f.darts} />}
       </div>
       <div className="mt-4 flex gap-3">
         <button

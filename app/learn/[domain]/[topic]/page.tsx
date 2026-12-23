@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BraceBuddy } from "@/components/brand/brace-buddy";
+import { Toc } from "@/components/learn/toc";
 import { VideoSlot } from "@/components/learn/video-slot";
 import { StatusChip } from "@/components/learn/status-chip";
 import { Label } from "@/components/ui/label";
@@ -55,6 +56,7 @@ export default async function TopicPage({
 
   return (
     <>
+      <div aria-hidden className="mn-progress fixed inset-x-0 top-0 z-50 h-1 bg-lime" />
       <p className="pt-10 font-mono text-sm">
         <Link href="/learn" className="text-slate hover:text-paper">
           Learn
@@ -73,12 +75,12 @@ export default async function TopicPage({
       >
         {topic.summary}
       </PageHeader>
-      <div className="-mt-8 mb-10">
+      <div className="mn-rise -mt-8 mb-10">
         <StatusChip status={topic.status} />
       </div>
 
       {(previous || needs.length > 0) && (
-        <section className="mb-8 border border-graphite bg-carbon p-5">
+        <section className="mn-rise mb-8 border border-graphite bg-carbon p-5 lg:mr-[14.5rem]">
           <Label>know this first</Label>
           <ul className="mt-3 space-y-1">
             {previous && (
@@ -108,7 +110,8 @@ export default async function TopicPage({
       )}
 
       {Lesson ? (
-        <article className="max-w-3xl">
+        <div data-lesson className="lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-10">
+        <article className="mn-lesson min-w-0">
           <VideoSlot video={topic.video} title={topic.title} />
           {topic.status !== "published" && (
             <p className="mb-6 border border-ice p-3 font-mono text-sm text-ice">
@@ -118,6 +121,8 @@ export default async function TopicPage({
           )}
           <Lesson />
         </article>
+        <Toc />
+        </div>
       ) : (
         <section className="border border-graphite bg-carbon p-10 text-center">
           <BraceBuddy expression="deadpan" className="mx-auto h-20 w-auto" />
@@ -160,7 +165,7 @@ export default async function TopicPage({
         {previous ? (
           <Link
             href={`/learn/${domain.slug}/${previous.slug}`}
-            className="border border-graphite p-4 hover:border-slate"
+            className="mn-card border border-graphite bg-carbon p-4"
           >
             <span className="block font-mono text-xs text-slate">Previous</span>
             <span className="font-display font-bold">{previous.title}</span>
@@ -171,7 +176,7 @@ export default async function TopicPage({
         {next && (
           <Link
             href={`/learn/${domain.slug}/${next.slug}`}
-            className="border border-graphite p-4 text-right hover:border-slate"
+            className="mn-card border border-graphite bg-carbon p-4 text-right"
           >
             <span className="block font-mono text-xs text-slate">Next</span>
             <span className="font-display font-bold">{next.title}</span>

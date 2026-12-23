@@ -140,11 +140,11 @@ export function Cells({
     <Figure title={title} caption={caption}>
       <div className="flex flex-wrap gap-1 overflow-x-auto">
         {values.map((v, i) => (
-          <div key={i} className="flex w-12 flex-col items-center">
+          <div key={i} className="flex min-w-14 flex-col items-center">
             <div
-              className={`flex h-12 w-full items-center justify-center border font-mono text-sm ${
+              className={`flex h-14 w-full items-center justify-center whitespace-nowrap border px-2 font-mono text-base transition-colors duration-300 ${
                 hot.includes(i)
-                  ? "border-lime text-lime"
+                  ? "border-lime bg-lime/10 text-lime"
                   : dim.includes(i)
                     ? "border-graphite text-slate opacity-50"
                     : "border-graphite"
@@ -341,7 +341,7 @@ export function Bars({
             </div>
             <div className="mt-1 h-3 w-full bg-ink">
               <div
-                className={`h-3 ${i === hot ? "bg-lime" : "bg-ice"}`}
+                className={`mn-bar h-3 ${i === hot ? "bg-lime" : "bg-ice"}`}
                 style={{ width: `${Math.max((b.value / max) * 100, 1.5)}%` }}
               />
             </div>

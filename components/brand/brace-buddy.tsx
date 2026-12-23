@@ -1,3 +1,5 @@
+import { LiveFace } from "./live-face";
+
 export type Expression = "deadpan" | "skeptical" | "panic" | "done" | "pleased";
 
 /* Face parts stay separate from the braces so expressions can be swapped. */
@@ -43,11 +45,14 @@ const brace =
 export function BraceBuddy({
   expression = "deadpan",
   face = true,
+  live = false,
   className,
   title,
 }: {
   expression?: Expression;
   face?: boolean;
+  /** Start on a random expression and change mood now and then (live-face.tsx). Ignores `expression`. */
+  live?: boolean;
   className?: string;
   title?: string;
 }) {
@@ -66,11 +71,14 @@ export function BraceBuddy({
         <path d={brace} />
         <path d={brace} transform="matrix(-1 0 0 1 113 0)" />
       </g>
-      {face && (
-        <g className="text-paper" stroke="currentColor" strokeWidth="3">
-          {faces[expression]}
-        </g>
-      )}
+      {face &&
+        (live ? (
+          <LiveFace />
+        ) : (
+          <g className="mn-blink text-paper" stroke="currentColor" strokeWidth="3">
+            {faces[expression]}
+          </g>
+        ))}
     </svg>
   );
 }

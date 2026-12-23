@@ -7,7 +7,7 @@ export function PostList({ posts }: { posts: Post[] }) {
     <ul className="border-t border-graphite">
       {posts.map(({ section, slug, title, date, summary }) => (
         <li key={`${section}/${slug}`} className="border-b border-graphite">
-          <Link href={`/${section}/${slug}`} className="group block py-6">
+          <Link href={`/${section}/${slug}`} className="group block py-6 transition-[padding] hover:pl-3">
             <p className="font-mono text-xs text-slate">
               {sections[section].title} {"//"} {formatDate(date)}
             </p>

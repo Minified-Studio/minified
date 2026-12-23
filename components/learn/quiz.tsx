@@ -28,9 +28,9 @@ export function Quiz({ questions }: { questions: Question[] }) {
               return (
                 <li key={option}>
                   <label
-                    className={`flex cursor-pointer items-start gap-3 border p-3 ${
+                    className={`flex cursor-pointer items-start gap-3 border p-3 transition-colors ${
                       correct
-                        ? "border-lime"
+                        ? "border-lime bg-lime/10"
                         : wrong
                           ? "border-slate"
                           : "border-graphite hover:border-slate"
@@ -59,7 +59,7 @@ export function Quiz({ questions }: { questions: Question[] }) {
               );
             })}
           </ul>
-          {checked && <p className="mt-3 text-sm text-slate">{item.why}</p>}
+          {checked && <p className="mn-rise mt-3 text-sm text-slate">{item.why}</p>}
         </fieldset>
       ))}
       <div className="flex flex-wrap items-center gap-4">

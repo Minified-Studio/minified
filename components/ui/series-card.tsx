@@ -6,7 +6,7 @@ export function SeriesCard({ series }: { series: Series }) {
   return (
     <Link
       href={`/series/${series.slug}`}
-      className="flex h-full flex-col border border-graphite bg-carbon p-6 hover:border-slate"
+      className="mn-card flex h-full flex-col border border-graphite bg-carbon p-6"
     >
       <BraceBuddy expression={series.expression} className="h-12 w-auto self-start" />
       <h3 className="mt-5 text-2xl">{series.name}</h3>

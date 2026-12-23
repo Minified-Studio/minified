@@ -748,14 +748,14 @@
               "title": "Linking and loading",
               "summary": "Object files, symbols, static and dynamic libraries, and the loader.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "bytecode-and-virtual-machines",
               "title": "Bytecode and virtual machines",
               "summary": "Stack machines, the JVM and the Python interpreter loop.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "jit-compilation",

@@ -1,0 +1,100 @@
+## In one minute
+Several people write chapters of a book at once. One writes "see the recipe on page ?" because that page does not exist yet. At the end an editor puts the chapters together and fills in every page number.
+
+A compiler translates one source file at a time, into an <em>object file</em> that still has such blanks. The <em>linker</em> joins the object files and fills the blanks. Later, when you run the program, the <em>loader</em> copies it into memory and starts it.
+
+<Flow title="From source files to a running program" nodes={[{ label: "source files" }, { label: "object files", sub: "with blanks" }, { label: "linker", sub: "fills blanks" }, { label: "program" }, { label: "loader", sub: "into memory" }]} hot={2} />
+
+## Why you should care
+"Undefined reference", "symbol not found" and "missing DLL" are linking and loading errors, and they confuse people who do not know these steps exist. It also explains why a program that runs on your machine can fail on another.
+
+## How it works
+**Symbols.** A <em>symbol</em> is a name that code can refer to, usually a function or a global variable. Each object file says which symbols it <em>defines</em> and which it <em>needs</em>.
+
+<Table title="Two object files" columns={["File", "Defines", "Needs"]} rows={[["main.o", "main", "area"], ["shapes.o", "area", "none"]]} />
+
+**Resolving.** The linker matches each need with a definition. It then decides where everything will sit and writes the real addresses into the blanks. Those corrections are called <em>relocations</em>.
+
+<Stepper title="Linking main.o and shapes.o" frames={[
+  { say: "main.o contains a call to area, with the address left blank.", memory: { slots: [{ name: "main", value: "call ?" }, { name: "area", value: "?" }], hot: [0] } },
+  { say: "The linker places main at address 100 and area at 160.", memory: { slots: [{ name: "main @100", value: "call ?" }, { name: "area @160", value: "code" }], hot: [0, 1] } },
+  { say: "It writes 160 into the blank. This is a relocation.", memory: { slots: [{ name: "main @100", value: "call 160" }, { name: "area @160", value: "code" }], hot: [0] } },
+]} />
+
+<Graph title="Every need must find exactly one definition" directed nodes={[{ id: "main.o", x: 90, y: 60 }, { id: "needs area", x: 260, y: 60 }, { id: "shapes.o", x: 90, y: 200 }, { id: "defines area", x: 260, y: 200 }]} edges={[{ from: "main.o", to: "needs area" }, { from: "needs area", to: "defines area" }, { from: "shapes.o", to: "defines area" }]} walk={["main.o", "needs area", "defines area"]} />
+
+**Two errors you will meet.**
+
+<Compare left={{ title: "Undefined symbol", points: ["Something is needed", "No file defines it"] }} right={{ title: "Duplicate symbol", points: ["Two files define the same name", "The linker cannot choose"] }} />
+
+**Libraries.** A <em>library</em> is a bundle of ready-made object code. There are two ways to use one.
+
+<Compare left={{ title: "Static linking", points: ["The code is copied into your program", "Bigger file, nothing extra needed"] }} right={{ title: "Dynamic linking", points: ["Your program holds a reference", "The library is loaded when it runs"] }} />
+
+<Table title="Shared library file names" columns={["System", "Ending"]} rows={[["Linux", ".so"], ["macOS", ".dylib"], ["Windows", ".dll"]]} />
+
+One copy of a shared library in RAM can serve many programs, and fixing it fixes them all. The risk is that the program finds a missing or incompatible version.
+
+**Loading.** When you start a program, the loader reads the file, sets up memory for code and data, loads the shared libraries it names, fixes up their addresses, and jumps to the start.
+
+<Stepper title="Starting a program" frames={[
+  { say: "The kernel creates a process and maps the program file into memory.", cells: { values: ["code", "data", "libraries", "stack"], hot: [0, 1] } },
+  { say: "The dynamic loader finds each shared library the program names and maps it in.", cells: { values: ["code", "data", "libraries", "stack"], hot: [2] } },
+  { say: "It fills in the addresses of library functions, some only when first used.", cells: { values: ["code", "data", "libraries", "stack"], hot: [0, 2] } },
+  { say: "The stack is ready, and execution jumps to the entry point, which soon calls main.", cells: { values: ["code", "data", "libraries", "stack"], hot: [3] } },
+]} />
+
+<Layers title="A running program's memory, simplified" layers={[{ label: "stack", sub: "calls in progress" }, { label: "shared libraries", sub: "mapped in" }, { label: "heap", sub: "made while running" }, { label: "data", sub: "global variables" }, { label: "code", sub: "instructions" }]} />
+
+## Common misconceptions
+**"The compiler makes the program."** Often a separate linker does the final step, run for you by the compiler command.
+
+**"Declaring a function is enough."** A declaration promises it exists somewhere. The linker needs the definition.
+
+**"Python has no linking."** It finds names while running, and many of its modules are dynamic libraries underneath.
+
+## Try it yourself
+About 35 minutes with Python 3. It models a linker.
+
+1. Save this as `linker.py`:
+
+```python
+def link(files):
+    address, table = 100, {}
+    for name, f in files.items():
+        for symbol, size in f["defines"].items():
+            if symbol in table:
+                return "duplicate symbol: " + symbol
+            table[symbol] = address
+            address += size
+    for name, f in files.items():
+        for symbol in f["needs"]:
+            if symbol not in table:
+                return "undefined symbol: %s (needed by %s)" % (symbol, name)
+    return table
+
+main = {"defines": {"main": 60}, "needs": ["area"]}
+shapes = {"defines": {"area": 40}, "needs": []}
+
+print(link({"main.o": main, "shapes.o": shapes}))
+print(link({"main.o": main}))
+print(link({"a.o": shapes, "b.o": shapes}))
+```
+
+2. Run `python linker.py`. You should see `{'main': 100, 'area': 160}`, then `undefined symbol: area (needed by main.o)`, and last `duplicate symbol: area`.
+3. With a C compiler, split a program over two files and compile one with `cc -c`. Then link without the other and read the error.
+4. On macOS run `otool -L /bin/ls`, on Linux `ldd /bin/ls`, to list the shared libraries a program needs.
+5. Predict, then check: in the model, listing `shapes.o` first changes the addresses to `area: 100` and `main: 140`.
+
+## Going further
+(General background, not from our sources.) Object and program files have formats such as ELF on Linux, Mach-O on macOS and PE on Windows. Address space layout randomization loads things at different places each run, which makes attacks harder. To go further, look up "ELF", "relocation" and "ASLR".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a linker do?", options: ["Splits files", "Joins object files and fills in addresses", "Runs the program", "Edits source"], answer: 1, why: "It resolves symbols." },
+  { q: "An undefined symbol means", options: ["A file is too big", "Two definitions exist", "A type is wrong", "Something needed has no definition"], answer: 3, why: "The linker cannot fill the blank." },
+  { q: "With static linking, library code is", options: ["Copied into the program", "Kept in the kernel", "Downloaded each run", "Ignored"], answer: 0, why: "So the program stands alone." },
+  { q: "A benefit of shared libraries is", options: ["One copy can serve many programs", "Bigger programs", "They never break", "No loader is needed"], answer: 0, why: "And one fix reaches them all." },
+  { q: "Which puts a program into memory to run?", options: ["The lexer", "The loader", "The editor", "The parser"], answer: 1, why: "It also loads shared libraries." },
+  { q: "What is in an object file?", options: ["Only source text", "A running process", "A picture", "Compiled code with blanks to fill"], answer: 3, why: "Addresses are not yet final." },
+]} />

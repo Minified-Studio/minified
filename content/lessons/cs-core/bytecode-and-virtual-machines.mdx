@@ -1,0 +1,94 @@
+## In one minute
+A music box plays whatever pins are on its drum. Make a new drum and you get a new tune. The box itself never changes.
+
+A <em>bytecode</em> program is the drum: a list of simple instructions for a machine that does not physically exist. A <em>virtual machine</em> is the box: a program that reads those instructions and carries them out. (This is a different meaning from the virtual machines that run whole operating systems.)
+
+<Flow title="Compile once, run anywhere there is a VM" nodes={[{ label: "source" }, { label: "compiler" }, { label: "bytecode" }, { label: "virtual machine", sub: "one per platform" }]} hot={2} />
+
+## Why you should care
+Python, Java, C# and many others run this way. It explains `.pyc` files and `.class` files, why the same Java program runs on different computers, and why such languages often run slower than C.
+
+## How it works
+**A stack machine.** Many virtual machines keep their working values on a <em>stack</em>: a pile where you add and remove only at the top. Instructions push values on, or take some off and push the answer.
+
+<Table title="Bytecode for (2 + 3) * 4" columns={["Instruction", "Effect on the stack"]} rows={[["PUSH 2", "2"], ["PUSH 3", "2, 3"], ["ADD", "5"], ["PUSH 4", "5, 4"], ["MUL", "20"]]} />
+
+<Stepper title="Running it, top of the stack first" frames={[
+  { say: "PUSH 2.", stack: [{ name: "2" }] },
+  { say: "PUSH 3. It goes on top.", stack: [{ name: "3" }, { name: "2" }] },
+  { say: "ADD takes the top two and pushes their sum.", stack: [{ name: "5" }] },
+  { say: "PUSH 4.", stack: [{ name: "4" }, { name: "5" }] },
+  { say: "MUL takes two and pushes the product: 20.", stack: [{ name: "20" }] },
+]} />
+
+No instruction says where its inputs are. They are always at the top, which keeps the code short and easy to generate.
+
+**The interpreter loop.** At heart the virtual machine is one loop: fetch the next instruction, work out which it is, do it, repeat.
+
+<Graph title="The loop every interpreter runs" directed nodes={[{ id: "fetch", x: 230, y: 40 }, { id: "decode", x: 380, y: 190 }, { id: "execute", x: 80, y: 190 }]} edges={[{ from: "fetch", to: "decode" }, { from: "decode", to: "execute" }, { from: "execute", to: "fetch" }]} walk={["fetch", "decode", "execute", "fetch"]} />
+
+**Why this is slower than machine code.** For each tiny instruction the loop also has to fetch and decode. A processor running machine code does that in hardware.
+
+<Compare left={{ title: "Compiled to machine code", points: ["The processor runs it directly", "Built for one kind of processor"] }} right={{ title: "Bytecode on a VM", points: ["The VM reads and performs each step", "Runs wherever the VM runs"] }} />
+
+**Portability.** The work of supporting a new computer is done once, in the virtual machine. Every program in that language then runs there.
+
+<Layers title="The same bytecode on three systems" layers={[{ label: "your program's bytecode", sub: "identical" }, { label: "VM for Linux · VM for macOS · VM for Windows", sub: "different" }, { label: "their processors", sub: "different" }]} />
+
+**Python's case.** CPython compiles your file to bytecode when you run it, and saves imported modules in `__pycache__` so it can skip that step next time. The instructions change between Python versions.
+
+<Stepper title="What python does with your file" frames={[
+  { say: "Read the source and parse it into a tree.", flow: { nodes: [{ label: "source" }, { label: "tree" }, { label: "bytecode" }, { label: "run" }], hot: 1 } },
+  { say: "Compile the tree to bytecode.", flow: { nodes: [{ label: "source" }, { label: "tree" }, { label: "bytecode" }, { label: "run" }], hot: 2 } },
+  { say: "The interpreter loop runs it.", flow: { nodes: [{ label: "source" }, { label: "tree" }, { label: "bytecode" }, { label: "run" }], hot: 3 } },
+]} />
+
+## Common misconceptions
+**"Python is not compiled."** It is compiled to bytecode, and the bytecode is interpreted.
+
+**"Bytecode is machine code."** No processor runs it directly in the ordinary case.
+
+**"Every VM is a stack machine."** Some, such as Lua's, use registers.
+
+## Try it yourself
+About 35 minutes with Python 3.
+
+1. Save this as `vm.py`:
+
+```python
+def run(code):
+    stack = []
+    for op, *args in code:
+        if op == "PUSH":
+            stack.append(args[0])
+        elif op == "ADD":
+            stack.append(stack.pop() + stack.pop())
+        elif op == "MUL":
+            stack.append(stack.pop() * stack.pop())
+        elif op == "SUB":
+            b, a = stack.pop(), stack.pop()
+            stack.append(a - b)
+        print(op, *args, "->", stack)
+    return stack.pop()
+
+print(run([("PUSH", 2), ("PUSH", 3), ("ADD",), ("PUSH", 4), ("MUL",)]))
+```
+
+2. Run `python vm.py`. You should see five lines ending in `[2]`, `[2, 3]`, `[5]`, `[5, 4]` and `[20]`, and then `20`.
+3. See why `SUB` pops into `b` first: the value on top was pushed last, so it is the right-hand side.
+4. Run `python -c "import dis; dis.dis('a * b + c')"` to read real CPython bytecode.
+5. Write the bytecode for `10 - 3 - 2` and run it. You should get 5.
+6. Challenge: add a `JUMP_IF_ZERO` instruction and write a countdown loop.
+
+## Going further
+(General background, not from our sources.) The Java Virtual Machine and .NET's runtime check bytecode before running it. WebAssembly is a compact bytecode that browsers run. The next lesson shows how hot bytecode is turned into machine code while running. To go further, look up "JVM bytecode", "WebAssembly" and "register VM".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is bytecode?", options: ["Source text", "Simple instructions for a virtual machine", "Raw electricity", "A file system"], answer: 1, why: "A VM carries them out." },
+  { q: "In a stack machine, ADD", options: ["Adds all values", "Removes the stack", "Reads a file", "Takes the top two values and pushes the sum"], answer: 3, why: "Its inputs are implied." },
+  { q: "Why is bytecode portable?", options: ["Each platform supplies a VM that runs it", "It runs on the disk", "It is tiny", "It has no instructions"], answer: 0, why: "Only the VM differs." },
+  { q: "What is in __pycache__?", options: ["Saved bytecode", "Your source", "Test results", "Passwords"], answer: 0, why: "So compiling can be skipped." },
+  { q: "Why is interpretation slower than machine code?", options: ["Files are larger", "Each instruction must also be fetched and decoded in software", "Python is old", "There is no memory"], answer: 1, why: "That overhead is repeated for every step." },
+  { q: "After PUSH 10, PUSH 3, SUB the stack holds", options: ["-7", "13", "30", "7"], answer: 3, why: "10 minus 3, in that order." },
+]} />

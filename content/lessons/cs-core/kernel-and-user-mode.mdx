@@ -11,7 +11,7 @@ In a bank, customers stand at the counter and ask. Only staff go into the vault.
 ## How it works
 **A switch in the processor.** The processor keeps track of the current mode. In user mode, a forbidden instruction does not run. The processor stops the program and hands control to the kernel.
 
-<Cpu title="One core, one mode at a time" cores={2} active={[0]} />
+<Cpu title="One core, one mode at a time" cores={1} active={[0]} />
 
 <Stepper title="Trying something forbidden" frames={[
   { say: "A program runs in user mode.", flow: { nodes: [{ label: "Program" }, { label: "Processor" }, { label: "Kernel" }], hot: 0 } },

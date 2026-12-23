@@ -30,7 +30,7 @@ function Packets({ path, n = 2, dur = 2, reverse = false }: { path: string; n?: 
 
 /* ---------- CPU ---------- */
 
-/** A processor in its package: pins, a die with a grid of cores. active lists the cores (0-based, row by row) that are working. */
+/** A processor in its package: pins, a die holding `cores` cores (1 to 16). active lists the cores (0-based, row by row) that are working. */
 export function Cpu({
   cores = 2,
   active = [0],
@@ -38,10 +38,13 @@ export function Cpu({
   title,
   caption,
 }: Common & { cores?: number; active?: number[]; label?: string }) {
-  const n = Math.min(Math.max(cores, 1), 4);
+  const count = Math.min(Math.max(cores, 1), 16);
+  const n = Math.ceil(Math.sqrt(count));
+  const rows = Math.ceil(count / n);
   const die = 108;
   const gap = 6;
   const cell = (die - gap * (n + 1)) / n;
+  const height = (die - gap * (rows + 1)) / rows;
   const pins = Array.from({ length: 10 }, (_, i) => 44 + i * 16);
   return (
     <Figure title={title} caption={caption}>
@@ -56,19 +59,19 @@ export function Cpu({
         ))}
         <rect x="34" y="34" width="172" height="172" rx="8" className="fill-carbon stroke-slate" strokeWidth="2" />
         <rect x="66" y="66" width={die + 12} height={die + 12} rx="4" className="fill-ink stroke-graphite" strokeWidth="2" />
-        {Array.from({ length: n * n }, (_, i) => {
+        {Array.from({ length: count }, (_, i) => {
           const x = 72 + gap + (i % n) * (cell + gap);
-          const y = 72 + gap + Math.floor(i / n) * (cell + gap);
+          const y = 72 + gap + Math.floor(i / n) * (height + gap);
           const on = active.includes(i);
           return (
             <g key={i}>
-              <rect x={x} y={y} width={cell} height={cell} rx="3" className="fill-graphite" />
+              <rect x={x} y={y} width={cell} height={height} rx="3" className="fill-graphite" />
               {on && (
-                <rect x={x} y={y} width={cell} height={cell} rx="3" className="fill-lime">
+                <rect x={x} y={y} width={cell} height={height} rx="3" className="fill-lime">
                   <animate attributeName="opacity" values="0.15;1;0.15" dur="1.6s" begin={`${i * 0.25}s`} repeatCount="indefinite" />
                 </rect>
               )}
-              <text x={x + cell / 2} y={y + cell / 2 + 3} textAnchor="middle" className={`${T} ${on ? "fill-ink" : "fill-slate"}`} fontSize="9">
+              <text x={x + cell / 2} y={y + height / 2 + 3} textAnchor="middle" className={`${T} ${on ? "fill-ink" : "fill-slate"}`} fontSize="9">
                 core {i + 1}
               </text>
             </g>

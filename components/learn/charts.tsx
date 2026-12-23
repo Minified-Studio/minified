@@ -318,3 +318,88 @@ export function Intervals({
     </Figure>
   );
 }
+
+/* ---------- Gantt ---------- */
+
+/**
+ * Who runs when. One row per job; lime blocks are time running, a dashed line is time spent waiting.
+ * rows are { label, arrive?, runs: [[from, to], ...] }. until is the right-hand end of the time axis
+ * (give the same value in every frame of a Stepper so the scale stays still). now draws the chart only
+ * up to that moment. play sends a time marker across, repeatedly. Keep to five rows.
+ */
+export function Gantt({
+  rows,
+  until,
+  now,
+  play = false,
+  title,
+  caption,
+}: {
+  rows: { label: string; arrive?: number; runs: [number, number][] }[];
+  until?: number;
+  now?: number;
+  play?: boolean;
+  title?: string;
+  caption?: string;
+}) {
+  const end = until ?? Math.max(...rows.flatMap((r) => r.runs.map((x) => x[1])));
+  const clip = now ?? end;
+  const left = 56;
+  const right = 440;
+  const X = (n: number) => left + (n / Math.max(end, 1)) * (right - left);
+  const rowH = 34;
+  const H = rows.length * rowH + 40;
+  const marker = (
+    <line x1={left} x2={left} y1="4" y2={rows.length * rowH + 4} className="stroke-ice" strokeWidth="2">
+      <animate attributeName="x1" values={`${left};${X(end)}`} dur="8s" repeatCount="indefinite" />
+      <animate attributeName="x2" values={`${left};${X(end)}`} dur="8s" repeatCount="indefinite" />
+    </line>
+  );
+  return (
+    <Figure title={title} caption={caption}>
+      <svg
+        viewBox={`0 0 500 ${H}`}
+        className="mx-auto w-full max-w-2xl"
+        role="img"
+        aria-label={rows.map((r) => `${r.label} runs ${r.runs.map((x) => `${x[0]} to ${x[1]}`).join(", ")}`).join("; ")}
+      >
+        {Array.from({ length: end + 1 }, (_, t) => (
+          <g key={t}>
+            <line x1={X(t)} x2={X(t)} y1="4" y2={rows.length * rowH + 4} className="stroke-graphite" />
+            <text x={X(t)} y={rows.length * rowH + 20} textAnchor="middle" fontSize="10" className={`${T} fill-slate`}>
+              {t}
+            </text>
+          </g>
+        ))}
+        {rows.map((r, i) => {
+          const y = 8 + i * rowH;
+          const finish = Math.max(...r.runs.map((x) => x[1]), r.arrive ?? 0);
+          const done = finish <= clip;
+          const waited = finish - (r.arrive ?? 0) - r.runs.reduce((sum, x) => sum + x[1] - x[0], 0);
+          return (
+            <g key={r.label}>
+              <text x="8" y={y + 17} fontSize="13" className={`${T} fill-paper`}>
+                {r.label}
+              </text>
+              {(r.arrive ?? 0) <= clip && (
+                <line x1={X(r.arrive ?? 0)} x2={X(Math.min(finish, clip))} y1={y + 13} y2={y + 13} className="stroke-slate" strokeWidth="2" strokeDasharray="3 4" />
+              )}
+              {r.runs
+                .filter((x) => x[0] < clip)
+                .map(([from, to]) => (
+                  <rect key={from} x={X(from) + 1} y={y + 2} width={Math.max(X(Math.min(to, clip)) - X(from) - 2, 2)} height="22" rx="3" className="fill-lime" />
+                ))}
+              {done && (
+                <text x="494" y={y + 17} textAnchor="end" fontSize="10" className={`${T} fill-ice`}>
+                  waited {waited}
+                </text>
+              )}
+            </g>
+          );
+        })}
+        {now !== undefined && <line x1={X(now)} x2={X(now)} y1="4" y2={rows.length * rowH + 4} className="stroke-ice" strokeWidth="2" />}
+        {play && <Animated still={null}>{marker}</Animated>}
+      </svg>
+    </Figure>
+  );
+}

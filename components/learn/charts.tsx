@@ -371,7 +371,9 @@ export function Gantt({
         role="img"
         aria-label={rows.map((r) => `${r.label} runs ${r.runs.map((x) => `${x[0]} to ${x[1]}`).join(", ")}`).join("; ")}
       >
-        {Array.from({ length: end + 1 }, (_, t) => (
+        {Array.from({ length: end + 1 }, (_, t) => t)
+          .filter((t) => t % Math.max(1, Math.ceil(end / 20)) === 0)
+          .map((t) => (
           <g key={t}>
             <line x1={X(t)} x2={X(t)} y1="4" y2={rows.length * rowH + 4} className="stroke-graphite" />
             <text x={X(t)} y={rows.length * rowH + 20} textAnchor="middle" fontSize="10" className={`${T} fill-slate`}>

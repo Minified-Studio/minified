@@ -327,13 +327,14 @@ export function Intervals({
  * Who runs when. One row per job; lime blocks are time running, a dashed line is time spent waiting.
  * rows are { label, arrive?, runs: [[from, to], ...] }. until is the right-hand end of the time axis
  * (give the same value in every frame of a Stepper so the scale stays still). now draws the chart only
- * up to that moment. play sends a time marker across, repeatedly. Keep to five rows.
+ * up to that moment. play sends a time marker across, repeatedly. waits={false} hides the waiting totals. Keep to five rows.
  */
 export function Gantt({
   rows,
   until,
   now,
   play = false,
+  waits = true,
   title,
   caption,
 }: {
@@ -341,6 +342,7 @@ export function Gantt({
   until?: number;
   now?: number;
   play?: boolean;
+  waits?: boolean;
   title?: string;
   caption?: string;
 }) {
@@ -391,7 +393,7 @@ export function Gantt({
                 .map(([from, to]) => (
                   <rect key={from} x={X(from) + 1} y={y + 2} width={Math.max(X(Math.min(to, clip)) - X(from) - 2, 2)} height="22" rx="3" className="fill-lime" />
                 ))}
-              {done && (
+              {done && waits && (
                 <text x="494" y={y + 17} textAnchor="end" fontSize="10" className={`${T} fill-ice`}>
                   waited {waited}
                 </text>

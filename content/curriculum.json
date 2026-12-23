@@ -2106,35 +2106,35 @@
               "title": "Convolutional networks and vision",
               "summary": "How models learn to see.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "sequence-models",
               "title": "Sequence models",
               "summary": "Handling text and time, before transformers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "autoencoders-and-gans",
               "title": "Autoencoders and GANs",
               "summary": "Generating by learning to compress or compete.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "pytorch-basics",
               "title": "PyTorch basics",
               "summary": "Building and training a small network.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "gpus",
               "title": "GPUs and why AI needs them",
               "summary": "Why graphics hardware trains models.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

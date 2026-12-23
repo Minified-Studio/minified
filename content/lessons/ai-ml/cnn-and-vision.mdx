@@ -1,0 +1,96 @@
+## In one minute
+To find a friend in a group photo you do not take in the whole picture at once. Your eye moves across it, looking for a familiar shape wherever it may be.
+
+A <em>convolutional neural network</em>, or CNN, looks at pictures that way. A small grid of weights, called a <em>filter</em>, slides across the image and reports where its pattern appears.
+
+<Grid title="An image is a grid of numbers: 0 dark, 9 bright" rows={[[0, 0, 9, 9], [0, 0, 9, 9], [0, 0, 9, 9], [0, 0, 9, 9]]} hot={[[0, 2], [1, 2], [2, 2], [3, 2]]} />
+
+## Why you should care
+CNNs made computers good at recognising images, and they are still widely used in cameras, medical imaging and factory inspection.
+
+## How it works
+(General background, not from our sources.)
+
+**The problem with dense layers.** A small 200 × 200 colour photo has 120,000 numbers. Joining them all to 1,000 units needs about 120 million weights.
+
+<Race title="Weights needed" runners={[{ label: "dense layer", value: 120000000 }, { label: "64 filters of 3 × 3 × 3", value: 1728 }]} hot={[1]} />
+
+**A filter** is a tiny grid. This one reacts to a change from dark on the left to bright on the right.
+
+<Grid title="A vertical edge filter" rows={[[-1, 1], [-1, 1]]} />
+
+**Slide it and add up.** At each position, multiply the matching numbers and sum them.
+
+<Stepper title="The filter moving along the top two rows" frames={[
+  { say: "Over dark, dark: result 0.", grid: { rows: [[0, 0, 9, 9], [0, 0, 9, 9]], hot: [[0, 0], [0, 1], [1, 0], [1, 1]] } },
+  { say: "Over dark, bright: 9 + 9 = 18. An edge.", grid: { rows: [[0, 0, 9, 9], [0, 0, 9, 9]], hot: [[0, 1], [0, 2], [1, 1], [1, 2]] } },
+  { say: "Over bright, bright: −9 + 9, twice. Result 0.", grid: { rows: [[0, 0, 9, 9], [0, 0, 9, 9]], hot: [[0, 2], [0, 3], [1, 2], [1, 3]] } },
+]} />
+
+**The result is a map** of where the pattern was found.
+
+<Grid title="Feature map: high only at the edge" rows={[[0, 18, 0], [0, 18, 0], [0, 18, 0]]} hot={[[0, 1], [1, 1], [2, 1]]} />
+
+**The same weights everywhere.** An edge is an edge wherever it sits, so one filter serves the whole picture. That is why there are so few weights.
+
+**Pooling** shrinks the map by keeping the strongest value in each small block.
+
+<Stepper title="Max pooling in 2 × 2 blocks" frames={[
+  { say: "A 4 × 4 map.", grid: { rows: [[1, 3, 0, 2], [5, 2, 1, 1], [0, 1, 7, 4], [2, 0, 3, 8]] } },
+  { say: "Each block keeps its largest value.", grid: { rows: [[1, 3, 0, 2], [5, 2, 1, 1], [0, 1, 7, 4], [2, 0, 3, 8]], hot: [[1, 0], [0, 3], [3, 0], [3, 3]] } },
+  { say: "A 2 × 2 map remains.", grid: { rows: [[5, 2], [2, 8]] } },
+]} />
+
+**Stacked layers** see more and more.
+
+<Flow title="From pixels to a label" nodes={[{ label: "pixels" }, { label: "edges" }, { label: "corners, textures" }, { label: "parts" }, { label: "cat" }]} hot={1} />
+
+The filters are not designed by hand. Training finds them.
+
+<Compare left={{ title: "Vision tasks", points: ["Classify: what is it?", "Detect: what, and where?", "Segment: which pixels?"] }} right={{ title: "Also used now", points: ["Vision transformers cut the image into patches", "They often need more data or pretraining"] }} />
+
+**Do not start from nothing.** <em>Transfer learning</em> takes a network trained on many images and retrains the last part on yours.
+
+<Graph title="Reusing a trained network" directed nodes={[{ id: "millions of images", x: 90, y: 60 }, { id: "trained layers", x: 340, y: 60 }, { id: "your new head", x: 340, y: 180 }, { id: "your few photos", x: 90, y: 180 }]} edges={[{ from: "millions of images", to: "trained layers" }, { from: "trained layers", to: "your new head" }, { from: "your few photos", to: "your new head" }]} walk={["millions of images", "trained layers", "your new head"]} />
+
+## Common misconceptions
+**"A CNN sees as people do."** It can be fooled by changes a person would not notice.
+
+**"You need millions of photos."** Not with transfer learning.
+
+**"Filters are written by programmers."** They are learned.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `conv.py`:
+
+```python
+image = [[0, 0, 9, 9]] * 4
+edge = [[-1, 1], [-1, 1]]
+
+for r in range(3):
+    row = []
+    for c in range(3):
+        patch = [image[r][c], image[r][c + 1], image[r + 1][c], image[r + 1][c + 1]]
+        weights = edge[0] + edge[1]
+        row.append(sum(w * p for w, p in zip(weights, patch)))
+    print(row)
+```
+
+2. Run `python conv.py`. You should see `[0, 18, 0]` three times.
+3. Change the image so the bright side is on the left. What sign do you get?
+4. Write a filter that finds horizontal edges and test it.
+
+## Going further
+(General background, not from our sources.) Deep CNNs became famous after a large image contest in 2012. To go further, look up "convolution", "max pooling" and "transfer learning".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A filter is", options: ["A large dataset", "A small grid of weights slid over the image", "A photo editor", "A loss function"], answer: 1, why: "It looks for one pattern." },
+  { q: "Why so few weights?", options: ["Images are tiny", "Weights are deleted", "It skips pixels", "The same filter is reused everywhere"], answer: 3, why: "This is weight sharing." },
+  { q: "Max pooling keeps", options: ["The largest value in each block", "The smallest", "The average", "Every value"], answer: 0, why: "It shrinks the map." },
+  { q: "Early layers usually find", options: ["Edges", "Whole animals", "Sentences", "Labels"], answer: 0, why: "Simple patterns come first." },
+  { q: "Transfer learning", options: ["Copies files", "Reuses a trained network for a new task", "Deletes layers at random", "Needs no data"], answer: 1, why: "Only part is retrained." },
+  { q: "In the example, the filter gave 18", options: ["In the flat dark area", "In the flat bright area", "Nowhere", "Where dark met bright"], answer: 3, why: "That is the edge." },
+]} />

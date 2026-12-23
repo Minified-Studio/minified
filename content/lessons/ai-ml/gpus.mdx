@@ -1,0 +1,90 @@
+## In one minute
+One brilliant cook can make any dish, one after another. A hundred kitchen helpers can each peel a potato at the same moment. For a mountain of potatoes, take the helpers.
+
+A <em>CPU</em> is like the cook: a few powerful cores. A <em>GPU</em> (graphics processing unit) is like the helpers: thousands of simpler cores working at once. Neural networks are mostly potatoes.
+
+<Compare left={{ title: "CPU", points: ["A few strong cores", "Good at varied, step-by-step work"] }} right={{ title: "GPU", points: ["Thousands of simple cores", "Good at the same sum many times"] }} />
+
+## Why you should care
+The hardware decides how large a model you can train, how long it takes and what it costs.
+
+## How it works
+(General background, not from our sources.)
+
+**The main job is multiplying grids of numbers,** called <em>matrix multiplication</em>. A layer's forward pass is exactly this.
+
+<Table title="[[1, 2], [3, 4]] times [[5, 6], [7, 8]]: four separate sums" columns={["result", "sum", "value"]} rows={[["top left", "1×5 + 2×7", 19], ["top right", "1×6 + 2×8", 22], ["bottom left", "3×5 + 4×7", 43], ["bottom right", "3×6 + 4×8", 50]]} />
+
+**Independent means parallel.** None of the four results waits for another.
+
+<Gantt title="Four results (illustration)" rows={[{ label: "one core", runs: [[0, 4]] }, { label: "core 1", runs: [[0, 1]] }, { label: "core 2", runs: [[0, 1]] }, { label: "core 3", runs: [[0, 1]] }, { label: "core 4", runs: [[0, 1]] }]} until={4} waits={false} play />
+
+**The work grows fast.** Two square grids of side n need n × n × n multiplications.
+
+<LineChart title="Multiplications for two n × n grids" xLabel="n" yLabel="millions" series={[{ name: "n³", points: [[0, 0], [100, 1], [200, 8], [300, 27], [400, 64]] }]} />
+
+**Feeding the cores.** A GPU has its own fast memory, called <em>VRAM</em>. The model and the batch must fit in it.
+
+<Flow title="The route of the data" nodes={[{ label: "disk" }, { label: "main memory", sub: "CPU side" }, { label: "VRAM", sub: "GPU side" }, { label: "GPU cores" }]} hot={2} />
+
+**Will it fit?** Multiply the number of weights by the bytes for each.
+
+<Table title="Memory for 7 billion weights, weights only" columns={["number format", "bytes each", "about"]} rows={[["FP32", 4, "28 GB"], ["FP16 or BF16", 2, "14 GB"], ["INT8", 1, "7 GB"]]} />
+
+<Race title="The same model in three formats" runners={[{ label: "FP32", value: 28 }, { label: "FP16", value: 14 }, { label: "INT8", value: 7 }]} unit="GB" />
+
+**Training needs much more** than the weights: slopes, optimizer state and saved values from the forward pass.
+
+<Layers title="What sits in memory during training" layers={[{ label: "saved activations", sub: "grows with batch size" }, { label: "optimizer state", sub: "Adam keeps two numbers per weight" }, { label: "gradients", sub: "one per weight" }, { label: "weights" }]} />
+
+**Out of memory?**
+
+<Stepper title="Common fixes, cheapest first" frames={[
+  { say: "Lower the batch size.", flow: { nodes: [{ label: "batch" }, { label: "precision" }, { label: "checkpointing" }, { label: "more GPUs" }], hot: 0 } },
+  { say: "Use 16-bit numbers.", flow: { nodes: [{ label: "batch" }, { label: "precision" }, { label: "checkpointing" }, { label: "more GPUs" }], hot: 1 } },
+  { say: "Recompute some values instead of storing them.", flow: { nodes: [{ label: "batch" }, { label: "precision" }, { label: "checkpointing" }, { label: "more GPUs" }], hot: 2 } },
+  { say: "Split the work over several GPUs.", flow: { nodes: [{ label: "batch" }, { label: "precision" }, { label: "checkpointing" }, { label: "more GPUs" }], hot: 3 } },
+]} />
+
+**Other chips.** <em>TPUs</em> and other accelerators are built for the same kind of sum.
+
+<Graph title="Ways to get one" directed nodes={[{ id: "you", x: 70, y: 110 }, { id: "own card", x: 370, y: 40 }, { id: "rent in cloud", x: 370, y: 115 }, { id: "free notebook", x: 370, y: 190 }]} edges={[{ from: "you", to: "own card" }, { from: "you", to: "rent in cloud" }, { from: "you", to: "free notebook" }]} walk={["you", "free notebook"]} />
+
+## Common misconceptions
+**"A GPU makes all code faster."** Only work that splits into many similar pieces.
+
+**"More cores mean proportionally faster."** Moving data can be the limit.
+
+**"You need one to learn."** The examples in these lessons run on a laptop.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `memory_need.py`:
+
+```python
+def gigabytes(weights, bytes_each):
+    return weights * bytes_each / 1e9
+
+for name, size in (("fp32", 4), ("fp16", 2), ("int8", 1)):
+    print(name, gigabytes(7e9, size))
+
+print("multiplications:", 400 ** 3)
+```
+
+2. Run `python memory_need.py`. You should see `fp32 28.0`, `fp16 14.0`, `int8 7.0` and `multiplications: 64000000`.
+3. How much memory do the weights of a 70 billion weight model need in FP16?
+4. Which of your own computer's parts has the most cores? Look up your graphics chip.
+
+## Going further
+(General background, not from our sources.) Chips and prices change quickly, so check current specifications. To go further, look up "matrix multiplication on GPU", "VRAM" and "mixed precision".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A GPU is especially good at", options: ["One long chain of decisions", "Many similar calculations at once", "Storing files", "Network cables"], answer: 1, why: "Parallel work." },
+  { q: "VRAM is", options: ["A kind of disk", "A Python library", "A loss function", "The GPU's own memory"], answer: 3, why: "Model and batch must fit." },
+  { q: "7 billion weights at 2 bytes need about", options: ["14 GB", "2 GB", "7 GB", "28 GB"], answer: 0, why: "Weights times bytes." },
+  { q: "Training needs more memory than using because of", options: ["Slopes, optimizer state and saved values", "Longer file names", "The screen", "The labels only"], answer: 0, why: "All are stored." },
+  { q: "A first fix for out of memory is", options: ["A bigger batch", "A smaller batch", "More layers", "FP64 numbers"], answer: 1, why: "Less to hold at once." },
+  { q: "Why can matrix multiplication run in parallel?", options: ["It needs no numbers", "It is done once", "It skips rows", "Each result can be computed independently"], answer: 3, why: "Nothing waits." },
+]} />

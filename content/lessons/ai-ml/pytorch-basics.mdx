@@ -1,0 +1,108 @@
+## In one minute
+A kitchen with good appliances lets you think about the dish, not about making fire.
+
+<em>PyTorch</em> is that kitchen for neural networks. It is a Python library that holds numbers in <em>tensors</em>, works out slopes for you, and gives you ready-made layers and optimizers.
+
+<Layers title="What it gives you" layers={[{ label: "optimizers", sub: "torch.optim" }, { label: "layers and losses", sub: "torch.nn" }, { label: "automatic slopes", sub: "autograd" }, { label: "tensors", sub: "on CPU or GPU" }]} />
+
+## Why you should care
+It is one of the most widely used tools for research and for building models, and much published code uses it.
+
+## How it works
+(General background, not from our sources.)
+
+**A tensor** is a grid of numbers with any number of dimensions.
+
+<Table title="Shapes" columns={["example", "shape"]} rows={[["one number", "()"], ["a list of 3", "(3,)"], ["4 examples of 2 features", "(4, 2)"], ["a batch of colour images", "(batch, 3, height, width)"]]} />
+
+<Grid title="Our inputs: a (4, 2) tensor" rows={[[0, 0], [0, 1], [1, 0], [1, 1]]} />
+
+**Autograd** records each operation, then <code>backward()</code> finds the slopes.
+
+<Stepper title="w = 1, loss = (3 × 2w − 8)²" frames={[
+  { say: "Forward: 2w = 2.", cells: { values: ["2", "?", "?", "?"], hot: [0] } },
+  { say: "Times 3 gives 6.", cells: { values: ["2", "6", "?", "?"], hot: [1] } },
+  { say: "Loss: (6 − 8)² = 4.", cells: { values: ["2", "6", "4", "?"], hot: [2] } },
+  { say: "backward() sets w.grad to −24.", cells: { values: ["2", "6", "4", "−24"], hot: [3] } },
+]} />
+
+**A model** is layers in order. Ours takes 2 numbers, has 8 hidden units, and gives 1.
+
+<Flow title="The network" nodes={[{ label: "Linear(2, 8)", sub: "24 parameters" }, { label: "Tanh" }, { label: "Linear(8, 1)", sub: "9 parameters" }]} hot={0} />
+
+<Race title="Where the 33 parameters are" runners={[{ label: "first layer", value: 24 }, { label: "second layer", value: 9 }]} />
+
+**The training loop** is the heart. Four lines, repeated.
+
+<Graph title="One step" directed nodes={[{ id: "loss", x: 90, y: 50 }, { id: "zero_grad", x: 370, y: 50 }, { id: "backward", x: 370, y: 190 }, { id: "step", x: 90, y: 190 }]} edges={[{ from: "loss", to: "zero_grad" }, { from: "zero_grad", to: "backward" }, { from: "backward", to: "step" }, { from: "step", to: "loss" }]} walk={["loss", "zero_grad", "backward", "step", "loss"]} />
+
+<Table title="What each line does" columns={["line", "job"]} rows={[["loss_fn(model(x), y)", "predict and measure"], ["optimizer.zero_grad()", "clear old slopes"], ["loss.backward()", "find new slopes"], ["optimizer.step()", "change the weights"]]} />
+
+**Why clear the slopes?** PyTorch adds new slopes to the old ones unless you do.
+
+<Compare left={{ title: "With zero_grad", points: ["Each step uses this step's slope"] }} right={{ title: "Without", points: ["Slopes pile up", "Steps go wrong"] }} />
+
+**Using the model.** Switch off slope tracking with <code>torch.no_grad()</code>. For layers such as dropout, also call <code>model.eval()</code>.
+
+<Compare left={{ title: "Training", points: ["model.train()", "slopes tracked"] }} right={{ title: "Using", points: ["model.eval()", "inside no_grad"] }} />
+
+**Moving to a GPU** means moving both the model and the data with <code>.to(device)</code>.
+
+<Flow title="Both must be on the same device" nodes={[{ label: "model.to(device)" }, { label: "x.to(device)" }, { label: "compute there" }]} hot={2} />
+
+## Common misconceptions
+**"PyTorch trains the model by itself."** You write the loop, or use a helper library.
+
+**"The loss function and optimizer are the same."** One measures, the other updates.
+
+**"The same seed gives identical results everywhere."** Not guaranteed across machines and versions.
+
+## Try it yourself
+About 40 minutes. You need Python and PyTorch (`pip install torch`). This was checked with PyTorch 2.8.
+
+1. Save this as `xor_torch.py`:
+
+```python
+import torch
+from torch import nn
+
+torch.manual_seed(0)
+x = torch.tensor([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [1.0, 1.0]])
+y = torch.tensor([[0.0], [1.0], [1.0], [0.0]])
+
+model = nn.Sequential(nn.Linear(2, 8), nn.Tanh(), nn.Linear(8, 1))
+loss_fn = nn.BCEWithLogitsLoss()
+optimizer = torch.optim.Adam(model.parameters(), lr=0.05)
+
+for step in range(500):
+    loss = loss_fn(model(x), y)
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+
+with torch.no_grad():
+    print((torch.sigmoid(model(x)) > 0.5).int().flatten().tolist())
+print("loss below 0.01:", loss.item() < 0.01)
+print(sum(p.numel() for p in model.parameters()))
+
+w = torch.tensor(1.0, requires_grad=True)
+((3 * (w * 2) - 8) ** 2).backward()
+print(w.grad.item())
+```
+
+2. Run `python xor_torch.py`. You should see `[0, 1, 1, 0]`, `loss below 0.01: True`, `33` and `-24.0`.
+3. Delete `optimizer.zero_grad()` and print the loss every 50 steps. What changes?
+4. Replace `nn.Tanh()` with `nn.Identity()`. Can it still learn XOR? Why not?
+
+## Going further
+(General background, not from our sources.) The official PyTorch tutorials are a good next step. To go further, look up "autograd", "nn.Module" and "DataLoader".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A tensor is", options: ["A kind of loss", "A grid of numbers with any number of dimensions", "A GPU brand", "A text file"], answer: 1, why: "The basic data type." },
+  { q: "loss.backward() does what?", options: ["Updates the weights", "Loads data", "Saves the model", "Computes the slopes"], answer: 3, why: "Autograd." },
+  { q: "optimizer.step() does what?", options: ["Changes the weights", "Moves to a GPU", "Computes the loss", "Clears slopes"], answer: 0, why: "Using the slopes." },
+  { q: "Why call zero_grad?", options: ["Because slopes otherwise add up", "To delete the model", "To speed up printing", "To set weights to zero"], answer: 0, why: "They accumulate." },
+  { q: "Linear(2, 8) has how many parameters?", options: ["16", "24", "10", "33"], answer: 1, why: "16 weights and 8 biases." },
+  { q: "When using a trained model, you normally", options: ["Keep training it", "Delete the weights", "Add dropout", "Turn off slope tracking"], answer: 3, why: "no_grad saves memory and time." },
+]} />

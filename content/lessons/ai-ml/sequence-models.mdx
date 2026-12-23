@@ -1,0 +1,94 @@
+## In one minute
+You understand "the dog bit the man" differently from "the man bit the dog". Same words, different order. As you read, you keep a running idea of what has happened so far.
+
+A <em>sequence model</em> handles data where order matters: text, sound, prices over time. A <em>recurrent neural network</em>, or RNN, reads one item at a time and carries a memory forward.
+
+<Graph title="One step feeds the next" directed nodes={[{ id: "the", x: 70, y: 190 }, { id: "dog", x: 230, y: 190 }, { id: "bit", x: 390, y: 190 }, { id: "h1", x: 70, y: 60 }, { id: "h2", x: 230, y: 60 }, { id: "h3", x: 390, y: 60 }]} edges={[{ from: "the", to: "h1" }, { from: "dog", to: "h2" }, { from: "bit", to: "h3" }, { from: "h1", to: "h2" }, { from: "h2", to: "h3" }]} walk={["the", "h1", "h2", "h3"]} />
+
+## Why you should care
+Transformers have replaced these for most language work, but the problems they met explain why transformers look the way they do. RNNs are still handy for small, streaming tasks.
+
+## How it works
+(General background, not from our sources.)
+
+**The memory** is a list of numbers called the <em>hidden state</em>. Each step mixes the old state with the new item.
+
+<Flow title="One step" nodes={[{ label: "old memory" }, { label: "+ new item" }, { label: "new memory" }, { label: "output" }]} hot={2} />
+
+**A toy version.** New memory = half the old memory + the input.
+
+<Stepper title="Reading 8, 0, 0, 0" frames={[
+  { say: "Input 8. Memory 8.", memory: { slots: [{ name: "input", value: "8" }, { name: "memory", value: "8" }], hot: [1] } },
+  { say: "Input 0. Memory 4.", memory: { slots: [{ name: "input", value: "0" }, { name: "memory", value: "4" }], hot: [1] } },
+  { say: "Input 0. Memory 2.", memory: { slots: [{ name: "input", value: "0" }, { name: "memory", value: "2" }], hot: [1] } },
+  { say: "Input 0. Memory 1. The first item is fading.", memory: { slots: [{ name: "input", value: "0" }, { name: "memory", value: "1" }], hot: [1] } },
+]} />
+
+**The same weights** are used at every step, so sequences of any length work.
+
+**Forgetting.** What came long ago gets faint.
+
+<LineChart title="What is left of the first item" xLabel="steps later" yLabel="memory" series={[{ name: "trace", points: [[0, 8], [1, 4], [2, 2], [3, 1], [4, 0.5], [5, 0.25]] }]} />
+
+In training this is the vanishing gradient again: it is hard to learn links across long gaps.
+
+<Flow title="A long gap" nodes={[{ label: "The keys" }, { label: "that I left on the table yesterday" }, { label: "are (not is)" }]} hot={2} />
+
+**Gates.** <em>LSTM</em> and <em>GRU</em> units add small learned switches that decide what to keep, what to forget and what to output.
+
+<Table title="The gates of an LSTM" columns={["gate", "decides"]} rows={[["forget", "how much old memory to drop"], ["input", "how much new information to store"], ["output", "how much memory to show"]]} />
+
+**Several shapes of task.**
+
+<Table title="Inputs and outputs" columns={["shape", "example"]} rows={[["many to one", "is this review positive?"], ["one to many", "a caption for a picture"], ["many to many", "translation"]]} />
+
+**The bottleneck.** Early translation models squeezed a whole sentence into one memory before writing the other language. <em>Attention</em> let the writer look back at every input word instead.
+
+<Compare left={{ title: "One summary", points: ["Long sentences lose detail"] }} right={{ title: "Attention", points: ["Looks back at the words it needs"] }} />
+
+**One at a time is slow.** Step 100 must wait for step 99.
+
+<Gantt title="Six words (illustration)" rows={[{ label: "RNN", runs: [[0, 6]] }, { label: "parallel", runs: [[0, 1]] }]} until={6} waits={false} play />
+
+Transformers process the words together during training, which suits GPUs.
+
+## Common misconceptions
+**"RNNs are obsolete."** Rarer, but still used.
+
+**"LSTMs remember everything."** They remember longer, with limits.
+
+**"Order does not matter if the words are the same."** It changes the meaning.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `memory.py`:
+
+```python
+def read(items, keep=0.5):
+    memory, history = 0, []
+    for x in items:
+        memory = keep * memory + x
+        history.append(memory)
+    return history
+
+print(read([8, 0, 0, 0]))
+print(read([0, 0, 0, 8]))
+```
+
+2. Run `python memory.py`. You should see `[8.0, 4.0, 2.0, 1.0]`, then `[0.0, 0.0, 0.0, 8.0]`.
+3. Try `keep=0.9` and `keep=1.0`. What changes?
+4. Add a gate: only keep the old memory when the input is not `-1`.
+
+## Going further
+(General background, not from our sources.) The LSTM was introduced by Hochreiter and Schmidhuber in 1997. To go further, look up "recurrent neural network", "LSTM" and "sequence to sequence".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A sequence model is for data where", options: ["Everything is a number", "Order matters", "There are no labels", "Files are large"], answer: 1, why: "Text, sound, time." },
+  { q: "The hidden state is", options: ["The password", "The test set", "A hidden file", "The memory carried forward"], answer: 3, why: "It summarises what was read." },
+  { q: "Plain RNNs struggle with", options: ["Links across long gaps", "Any output", "Short inputs", "Numbers"], answer: 0, why: "The signal fades." },
+  { q: "LSTM gates", options: ["Decide what to keep and forget", "Block the internet", "Sort words", "Remove weights"], answer: 0, why: "Learned switches." },
+  { q: "Attention helps translation by", options: ["Using fewer words", "Looking back at the input words", "Skipping the output", "Shuffling words"], answer: 1, why: "No single bottleneck." },
+  { q: "With keep 0.5, a first input of 8 after two more steps is", options: ["8", "4", "0", "2"], answer: 3, why: "8, 4, 2." },
+]} />

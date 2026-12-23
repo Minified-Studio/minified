@@ -1,0 +1,94 @@
+## In one minute
+Ask a friend to describe a face in ten words, then have someone draw it from those words. Only what matters most gets through. Or picture a forger and a detective, each getting better because of the other.
+
+These are two ways to make a network that <em>generates</em>. An <em>autoencoder</em> squeezes data into a short code and rebuilds it. A <em>GAN</em> (generative adversarial network) pits a maker against a judge.
+
+<Flow title="Autoencoder: squeeze and rebuild" nodes={[{ label: "picture", sub: "784 numbers" }, { label: "encoder" }, { label: "code", sub: "32 numbers" }, { label: "decoder" }, { label: "rebuilt", sub: "784 numbers" }]} hot={2} />
+
+## Why you should care
+These ideas underlie tools that remove noise, spot unusual items and create images. They also explain where convincing fakes come from.
+
+## How it works
+(General background, not from our sources.)
+
+**No labels needed.** The target is the input itself. The error is how different the rebuilt version is.
+
+**A tiny example.** Keep only the average of two pairs of numbers, then expand it again.
+
+<Stepper title="Squeezing 8, 6, 2, 4" frames={[
+  { say: "The input.", cells: { values: [8, 6, 2, 4] } },
+  { say: "Encode: keep the average of each pair.", cells: { values: [7, 3], hot: [0, 1] } },
+  { say: "Decode: repeat each average.", cells: { values: [7, 7, 3, 3] } },
+  { say: "Each value is off by 1. Small loss, half the numbers.", cells: { values: [1, 1, 1, 1], hot: [0, 1, 2, 3] } },
+]} />
+
+A real autoencoder learns what to keep.
+
+<Race title="Numbers to store for one 28 × 28 image" runners={[{ label: "pixels", value: 784 }, { label: "code", value: 32 }]} hot={[1]} />
+
+**Uses.**
+
+<Table title="What the bottleneck is good for" columns={["use", "how"]} rows={[["denoising", "give noisy input, ask for the clean one"], ["spotting oddities", "unusual items rebuild badly"], ["compact features", "use the code as input elsewhere"]]} />
+
+<Race title="Rebuild error (invented)" runners={[{ label: "normal part", value: 2 }, { label: "normal part", value: 3 }, { label: "cracked part", value: 19 }]} hot={[2]} />
+
+**To generate,** a <em>variational</em> autoencoder arranges the codes smoothly, so that a random code still decodes into something sensible.
+
+<Graph title="Pick a code, decode something new" directed nodes={[{ id: "random code", x: 90, y: 110 }, { id: "decoder", x: 260, y: 110 }, { id: "new picture", x: 420, y: 110 }]} edges={[{ from: "random code", to: "decoder" }, { from: "decoder", to: "new picture" }]} walk={["random code", "decoder", "new picture"]} />
+
+**GANs** have two networks. The <em>generator</em> makes fakes from random numbers. The <em>discriminator</em> guesses real or fake.
+
+<Graph title="The contest" directed nodes={[{ id: "noise", x: 60, y: 60 }, { id: "generator", x: 210, y: 60 }, { id: "discriminator", x: 390, y: 130 }, { id: "real photos", x: 130, y: 200 }, { id: "feedback", x: 390, y: 30 }]} edges={[{ from: "noise", to: "generator" }, { from: "generator", to: "discriminator" }, { from: "real photos", to: "discriminator" }, { from: "discriminator", to: "feedback" }, { from: "feedback", to: "generator" }]} walk={["noise", "generator", "discriminator", "feedback", "generator"]} />
+
+<Timeline title="How the contest goes, ideally" events={[{ when: "early", what: "Fakes are noise, easy to catch" }, { when: "middle", what: "Each improves in turn" }, { when: "late", what: "The judge can barely tell" }]} />
+
+**GANs are hard to train.** The generator may produce only a few kinds of output, called <em>mode collapse</em>.
+
+<Compare left={{ title: "Healthy", points: ["Many different faces"] }} right={{ title: "Collapsed", points: ["The same few faces again and again"] }} />
+
+**Today,** many image generators use <em>diffusion</em> instead: they learn to remove noise step by step.
+
+<Flow title="Diffusion, in outline" nodes={[{ label: "pure noise" }, { label: "less noisy" }, { label: "shapes" }, { label: "image" }]} hot={0} />
+
+## Common misconceptions
+**"An autoencoder compresses any file."** It works on data like its training data, and loses detail.
+
+**"The generator copies the training images."** It learns patterns, though some models can repeat examples.
+
+**"Fakes are always easy to spot."** Often they are not. Check the source.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `squeeze.py`:
+
+```python
+def encode(v):
+    return [(v[i] + v[i + 1]) / 2 for i in range(0, len(v), 2)]
+
+def decode(code):
+    return [c for c in code for _ in range(2)]
+
+def error(v):
+    return sum((a - b) ** 2 for a, b in zip(v, decode(encode(v)))) / len(v)
+
+print(encode([8, 6, 2, 4]))
+print(error([8, 6, 2, 4]), error([9, 1, 2, 4]))
+```
+
+2. Run `python squeeze.py`. You should see `[7.0, 3.0]`, then `1.0 8.5`.
+3. Why is the second error so much larger? What does that suggest about spotting oddities?
+4. Find an input that is rebuilt perfectly.
+
+## Going further
+(General background, not from our sources.) GANs were introduced by Goodfellow and colleagues in 2014. To go further, look up "variational autoencoder", "generative adversarial network" and "diffusion model".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An autoencoder's target is", options: ["A class label", "Its own input", "A random number", "The test set"], answer: 1, why: "It learns to rebuild." },
+  { q: "The bottleneck forces the network to", options: ["Run faster only", "Copy everything", "Delete the data", "Keep what matters most"], answer: 3, why: "There is little room." },
+  { q: "In a GAN, the discriminator", options: ["Judges real or fake", "Picks the learning rate", "Makes images", "Stores files"], answer: 0, why: "It is the judge." },
+  { q: "Mode collapse means", options: ["Little variety in the outputs", "Training is perfect", "The computer crashes", "The judge is removed"], answer: 0, why: "The same few results." },
+  { q: "A cracked part tends to rebuild", options: ["Perfectly", "Badly, giving a high error", "As a label", "Faster"], answer: 1, why: "It was not seen in training." },
+  { q: "Diffusion models generate by", options: ["Sorting pixels", "Averaging two photos", "Guessing one word", "Removing noise step by step"], answer: 3, why: "Noise becomes an image." },
+]} />

@@ -1,0 +1,90 @@
+## In one minute
+In a video game you save before the hard fight. If it goes badly, you load the save and try again, and nothing is lost.
+
+<em>Git</em> gives your project save points. Each one is called a <em>commit</em>: a snapshot of your files, with a short message saying why. You can look back, compare, try ideas on the side and return.
+
+<Timeline title="Three save points" events={[{ when: "1", what: "Start the project" }, { when: "2", what: "Add the menu" }, { when: "3", what: "Fix a price" }]} />
+
+## Why you should care
+Almost every software team uses it. Without it, people keep folders named `final`, `final2` and `really_final`, and overwrite each other's work.
+
+## How it works
+**Three places.** You edit files in the <em>working folder</em>, choose changes for the next commit in the <em>staging area</em>, and then commit them to the <em>repository</em>.
+
+<Flow title="The path of a change" nodes={[{ label: "working folder", sub: "you edit" }, { label: "staging area", sub: "git add" }, { label: "repository", sub: "git commit" }]} hot={1} />
+
+The staging area lets you commit one finished thing while another is half done.
+
+<Stepper title="Two edits, one commit" frames={[
+  { say: "You changed two files.", cells: { values: ["menu.py (edited)", "price.py (edited)"], hot: [0, 1] } },
+  { say: "git add price.py stages only the fix.", cells: { values: ["menu.py (edited)", "price.py (staged)"], hot: [1] } },
+  { say: "git commit saves the fix. menu.py is still waiting.", cells: { values: ["menu.py (edited)", "price.py (saved)"], hot: [0] } },
+]} />
+
+**Commits form a chain.** Each one points back to the one before. Each has an identifier, a long string of letters and digits worked out from its contents.
+
+<Graph title="Each commit remembers its parent" directed nodes={[{ id: "c3", x: 400, y: 100 }, { id: "c2", x: 240, y: 100 }, { id: "c1", x: 80, y: 100 }]} edges={[{ from: "c3", to: "c2" }, { from: "c2", to: "c1" }]} walk={["c3", "c2", "c1"]} />
+
+**A branch** is a movable label on a commit. Making one is cheap, so try ideas on a branch and keep `main` working.
+
+<Graph title="Work on the side" directed nodes={[{ id: "A", x: 80, y: 70 }, { id: "B", x: 220, y: 70 }, { id: "C (main)", x: 390, y: 70 }, { id: "D (idea)", x: 390, y: 180 }]} edges={[{ from: "C (main)", to: "B" }, { from: "D (idea)", to: "B" }, { from: "B", to: "A" }]} />
+
+**Merging** brings the branches together. If both changed the same lines, Git cannot choose, and marks a <em>conflict</em> for you to settle.
+
+<Compare left={{ title: "Different lines", points: ["Git combines them", "Nothing for you to do"] }} right={{ title: "Same line", points: ["Git marks both versions", "You pick or rewrite, then commit"] }} />
+
+**Sharing.** A <em>remote</em> is a copy of the repository somewhere else, often on a hosting site. `git push` sends your commits there; `git pull` brings others' down.
+
+<Flow title="Between your machine and the team" nodes={[{ label: "your repository" }, { label: "remote", sub: "push and pull" }, { label: "a teammate's repository" }]} hot={1} />
+
+**Undoing.** Pick the gentlest tool that does the job.
+
+<Table title="Ways back" columns={["You want to", "Command", "Care"]} rows={[["Unstage a file", "git restore --staged f", "safe"], ["Undo a shared commit", "git revert id", "safe: adds a new commit"], ["Throw away edits", "git restore f", "the edits are gone"]]} />
+
+## Common misconceptions
+**"Git and GitHub are the same."** Git is the tool. GitHub is one place to host repositories.
+
+**"A commit is sent to the team."** It stays on your machine until you push.
+
+**"Deleting a password in a new commit removes it."** It stays in history. Treat it as leaked and change it.
+
+## Try it yourself
+About 30 minutes. Use a new, empty folder.
+
+1. Save this as `demo.sh` and run `sh demo.sh`:
+
+```bash
+set -e
+git init -q -b main repo
+cd repo
+git config user.name Learner
+git config user.email learner@example.com
+echo "tea 2" > menu.txt
+git add menu.txt
+git commit -q -m "Add menu"
+git switch -q -c idea
+echo "cake 4" >> menu.txt
+git commit -q -am "Add cake"
+git switch -q main
+cat menu.txt
+git merge -q idea
+cat menu.txt
+git log --format=%s
+```
+
+2. You should see `tea 2`, then `tea 2` and `cake 4`, then `Add cake` and `Add menu`.
+3. Change the same line on two branches, merge, and settle the conflict.
+4. Run `git status` after each step and read what it tells you.
+
+## Going further
+(General background, not from our sources.) Git stores files and snapshots as objects named by a hash of their contents. To go further, look up "git objects", "git rebase" and "git reflog".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a commit?", options: ["A file upload", "A snapshot with a message", "A branch", "A conflict"], answer: 1, why: "It is a save point." },
+  { q: "What does git add do?", options: ["Sends to the server", "Creates a repository", "Deletes a file", "Stages changes for the next commit"], answer: 3, why: "It chooses what goes in." },
+  { q: "What is a branch?", options: ["A movable label on a commit", "A backup disk", "A copy of the computer", "A folder"], answer: 0, why: "That is why it is cheap." },
+  { q: "When does a conflict happen?", options: ["When both sides changed the same lines", "Every merge", "When you push", "When files are large"], answer: 0, why: "Git cannot choose for you." },
+  { q: "A safe way to undo a shared commit is", options: ["Delete the repository", "git revert", "Edit the hash", "Turn off Git"], answer: 1, why: "It adds a new commit that reverses it." },
+  { q: "A password was committed and pushed. You should", options: ["Just delete the line", "Rename the file", "Do nothing", "Change the password"], answer: 3, why: "History still holds it." },
+]} />

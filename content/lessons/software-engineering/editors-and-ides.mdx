@@ -1,0 +1,85 @@
+## In one minute
+A carpenter does not look for the hammer before every nail. It hangs in the same place, and the hand goes there by itself.
+
+A <em>code editor</em> is a text editor built for code. An <em>IDE</em>, short for integrated development environment, adds tools around it, such as running and debugging. Working fast in either means letting the tool do the dull parts.
+
+<Layers title="What sits around the text" layers={[{ label: "Run and debug", sub: "start the program, pause it" }, { label: "Code intelligence", sub: "jump, rename, complete" }, { label: "Editing", sub: "colours, search, shortcuts" }, { label: "Plain text files", sub: "what is really saved" }]} />
+
+## Why you should care
+You spend hours a day here. A few habits save a little time on every action, and they keep your attention on the problem instead of the tool.
+
+## How it works
+**Syntax highlighting** colours words by their job, so a missing quote shows at once.
+
+<Compare left={{ title: "Plain editor", points: ["All one colour", "Mistakes found when you run it"] }} right={{ title: "Code editor", points: ["Colours by meaning", "Mistakes underlined as you type"] }} />
+
+**Code intelligence** understands the code, not just the letters. Many editors get it from a <em>language server</em>, a helper program that knows one language.
+
+<Graph title="The editor asks, the server answers" directed={false} nodes={[{ id: "editor", x: 100, y: 110 }, { id: "language server", x: 380, y: 110 }]} edges={[{ from: "editor", to: "language server" }]} walk={["editor", "language server", "editor"]} caption="One server can serve many editors." />
+
+**Jump to definition** goes from a use of a name to where it was made.
+
+<Stepper title="Following a name" frames={[
+  { say: "You see total = price_with_tax(20) and wonder what it does.", cells: { values: ["def price_with_tax", "...", "total = price_with_tax(20)"], hot: [2] } },
+  { say: "One shortcut jumps to the definition.", cells: { values: ["def price_with_tax", "...", "total = price_with_tax(20)"], hot: [0] } },
+  { say: "Another takes you back to where you were.", cells: { values: ["def price_with_tax", "...", "total = price_with_tax(20)"], hot: [2] } },
+]} />
+
+**Rename, not find and replace.** A rename that understands code changes only that one thing.
+
+<Table title="Renaming the variable 'id'" columns={["Text", "Find and replace", "Smart rename"]} rows={[["id = 7", "changed", "changed"], ["print(id)", "changed", "changed"], ["width = 3", "broken: the id inside changes too", "left alone"]]} />
+
+**The keyboard.** Learn the few actions you repeat most.
+
+<Table title="Worth learning first (names vary by editor)" columns={["Action", "What it saves"]} rows={[["Open a file by name", "hunting through folders"], ["Search the whole project", "opening files one by one"], ["Command palette", "hunting through menus"], ["Move or copy a line", "selecting with the mouse"]]} />
+
+**The debugger** pauses a running program so you can look at its values.
+
+<Memory title="Paused inside price_with_tax(20)" slots={[{ name: "price", value: "20" }, { name: "rate", value: "0.5" }, { name: "result", value: "?" }]} hot={[0, 1]} />
+
+**Choosing one.** Any mainstream editor will do. Learn one well before trying another.
+
+<Flow title="Getting comfortable" nodes={[{ label: "pick one" }, { label: "learn 5 shortcuts" }, { label: "turn on a formatter" }, { label: "add 5 more later" }]} hot={1} />
+
+A <em>formatter</em> rewrites spacing and line breaks in one standard style, so you never argue about it.
+
+## Common misconceptions
+**"Real programmers use a particular editor."** Good work is done in all of them.
+
+**"More extensions, more speed."** Each one can slow the editor and runs code on your machine. Install what you need, from sources you trust.
+
+**"The IDE writes correct code."** A suggestion is a guess until you have read and tested it.
+
+## Try it yourself
+About 30 minutes, with any code editor and Python 3.
+
+1. Save this as `shop.py` and open it:
+
+```python
+def price_with_tax(price, rate=0.5):
+    result = price + price * rate
+    return result
+
+width = 3
+total = price_with_tax(20)
+print(total, width)
+```
+
+2. Run `python shop.py`. You should see `30.0 3`.
+3. Put the cursor on `price_with_tax` in the call and use "go to definition".
+4. Use "rename symbol" on `price_with_tax`. Both places change. Run it again: the output is the same.
+5. Set a breakpoint on the `return` line, start the debugger, and read `result`.
+6. Write down three actions you did with the mouse and find their shortcuts.
+
+## Going further
+(General background, not from our sources.) The Language Server Protocol is the shared way many editors talk to language servers. To go further, look up "Language Server Protocol", "modal editing" and "EditorConfig".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does an IDE add to an editor?", options: ["A faster computer", "Tools such as running and debugging", "A new language", "Internet access"], answer: 1, why: "They surround the text." },
+  { q: "What is a language server?", options: ["A web host", "A translator of human languages", "A database", "A helper that understands one language for the editor"], answer: 3, why: "It answers questions about the code." },
+  { q: "Why prefer smart rename to find and replace?", options: ["It changes only the thing you meant", "It needs no editor", "It is prettier", "It renames files only"], answer: 0, why: "Text replace also hits lookalikes." },
+  { q: "What does a debugger let you do?", options: ["Pause a program and look at values", "Delete bugs automatically", "Write tests", "Compile faster"], answer: 0, why: "You watch it run." },
+  { q: "What does a formatter do?", options: ["Fixes logic", "Sets a standard style", "Formats the disk", "Names variables"], answer: 1, why: "It handles spacing and line breaks." },
+  { q: "A good way to get faster is", options: ["Switch editors weekly", "Install everything", "Never use the keyboard", "Learn a few shortcuts at a time"], answer: 3, why: "Habits build gradually." },
+]} />

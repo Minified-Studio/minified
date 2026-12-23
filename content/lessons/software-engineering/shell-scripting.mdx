@@ -1,0 +1,93 @@
+## In one minute
+A morning routine is easier with a list on the fridge: kettle, toast, feed the cat. You stop deciding each step and simply follow it.
+
+A <em>shell script</em> is that list for your computer. It is a text file of commands that the <em>shell</em>, the program that reads what you type in a terminal, runs one after another.
+
+<Flow title="From typing to a script" nodes={[{ label: "type commands", sub: "one at a time" }, { label: "save them in a file" }, { label: "run the file" }, { label: "same steps every time" }]} hot={1} />
+
+## Why you should care
+Any chore you do twice is a candidate: renaming photos, backing up a folder, setting up a project. Build servers run scripts too, so you will read them whether you write them or not.
+
+## How it works
+**The first script.** The top line, called the <em>shebang</em>, says which program should run the file.
+
+<Cells title="A three-line script, line by line" values={["#!/bin/sh", "name=Ada", "echo hello $name"]} marks={{ 0: "which shell", 1: "store a value", 2: "print it" }} />
+
+**Variables** hold text. Write `name=Ada` with no spaces around the equals sign, and read it back with `$name`. Put quotes around it, `"$name"`, so a value with spaces stays in one piece.
+
+<Compare left={{ title: "No quotes: $file", points: ["The value is 'my notes.txt'", "The shell splits it at the space", "The command sees two names"] }} right={{ title: "Quotes: \"$file\"", points: ["The value stays whole", "The command sees one name"] }} />
+
+**Arguments** are the words typed after the script name. Inside the script, `$1` is the first and `$#` is how many there are.
+
+<Memory title="sh greet.sh Ada Linus" slots={[{ name: "$0", value: "greet.sh" }, { name: "$1", value: "Ada" }, { name: "$2", value: "Linus" }, { name: "$#", value: "2" }]} hot={[1]} />
+
+**Exit codes.** Every command ends by handing back a number. Zero means success, anything else means something went wrong. `if` and `&&` act on that number.
+
+<Graph title="The number decides what happens next" directed nodes={[{ id: "command", x: 80, y: 110 }, { id: "code 0?", x: 240, y: 110 }, { id: "carry on", x: 420, y: 50 }, { id: "handle it", x: 420, y: 180 }]} edges={[{ from: "command", to: "code 0?" }, { from: "code 0?", to: "carry on", label: "yes" }, { from: "code 0?", to: "handle it", label: "no" }]} walk={["command", "code 0?", "carry on"]} />
+
+**Loops** repeat a step for each item.
+
+<Stepper title="for f in a.txt b.txt c.txt" frames={[
+  { say: "First turn: f is a.txt.", cells: { values: ["a.txt", "b.txt", "c.txt"], hot: [0] } },
+  { say: "Second turn: f is b.txt.", cells: { values: ["a.txt", "b.txt", "c.txt"], hot: [1] } },
+  { say: "Third turn: f is c.txt. Then the loop ends.", cells: { values: ["a.txt", "b.txt", "c.txt"], hot: [2] } },
+]} />
+
+**Pipes** join small tools. The `|` sends what one command prints into the next.
+
+<Flow title="printf | sort | uniq -c" nodes={[{ label: "printf", sub: "pear, fig, pear" }, { label: "sort", sub: "fig, pear, pear" }, { label: "uniq -c", sub: "1 fig, 2 pear" }]} hot={1} />
+
+**Stop on trouble.** By default a script carries on after a failed command. The line `set -e` makes it stop for most failures.
+
+<Gantt title="Three steps, the second fails" rows={[{ label: "without", runs: [[0, 3]] }, { label: "set -e", runs: [[0, 2]] }]} until={3} waits={false} play />
+
+## Common misconceptions
+**"Spaces do not matter."** `name = Ada` tries to run a command called `name`.
+
+**"If it printed something, it worked."** Check the exit code.
+
+**"Big programs belong in shell."** When you need real data structures, use a language such as Python.
+
+## Try it yourself
+About 30 minutes on macOS or Linux. On Windows use WSL.
+
+1. In an empty folder, save this as `count.sh`:
+
+```bash
+#!/bin/sh
+set -e
+echo "got $# arguments"
+for word in "$@"; do
+  echo "- $word"
+done
+printf 'pear\nfig\npear\n' | sort | uniq -c | awk '{print $1, $2}'
+false
+echo "never printed"
+```
+
+2. Run `sh count.sh apple "green tea"`. You should see:
+
+```text
+got 2 arguments
+- apple
+- green tea
+1 fig
+2 pear
+```
+
+3. Run `echo $?`. It shows `1`, the exit code of `false`, which stopped the script.
+4. Remove the quotes around `$@` and run again. How many lines start with a dash now?
+5. Write a script that makes a dated folder and copies your notes into it. Try it on copies first.
+
+## Going further
+(General background, not from our sources.) `shellcheck` is a tool that warns about common mistakes, such as missing quotes. To go further, look up "shellcheck", "bash strict mode" and "cron".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a shell script?", options: ["A compiled program", "A file of commands run in order", "A type of terminal", "A kind of folder"], answer: 1, why: "It is a saved list of commands." },
+  { q: "What does exit code 0 mean?", options: ["Failure", "Nothing ran", "No output", "Success"], answer: 3, why: "Any other number signals a problem." },
+  { q: "What is $1?", options: ["The first argument", "A price", "The script name", "The number of arguments"], answer: 0, why: "Arguments are numbered from 1." },
+  { q: "Why quote a variable?", options: ["So a value with spaces stays whole", "To make it faster", "To hide it", "To make it a number"], answer: 0, why: "Unquoted values are split." },
+  { q: "What does | do?", options: ["Saves to a file", "Sends one command's output into the next", "Runs both at random", "Comments out a line"], answer: 1, why: "That is a pipe." },
+  { q: "What does set -e do?", options: ["Prints every line", "Sets a variable named e", "Ends the terminal", "Stops the script on most failed commands"], answer: 3, why: "It avoids carrying on after an error." },
+]} />

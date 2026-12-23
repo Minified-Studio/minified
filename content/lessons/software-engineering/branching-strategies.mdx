@@ -1,0 +1,83 @@
+## In one minute
+A shared kitchen needs rules. Does everyone cook on the one stove and tidy as they go, or prepare at their own table and bring finished dishes over?
+
+A <em>branching strategy</em> is a team's rule for where work happens and when it joins the shared line of code, usually called `main`. Three common ones are <em>trunk-based</em> development, <em>feature branches</em> and <em>release branches</em>.
+
+<Flow title="The question every strategy answers" nodes={[{ label: "start work" }, { label: "where does it live?" }, { label: "when does it join main?" }, { label: "how is it released?" }]} hot={2} />
+
+## Why you should care
+The choice decides how often you fight merge conflicts and how quickly a fix reaches users. You will meet one on your first day.
+
+## How it works
+**Why long branches hurt.** While you work alone, `main` moves on. The longer you wait, the more the two differ.
+
+<Gantt title="Days apart before merging" rows={[{ label: "short", runs: [[0, 1]] }, { label: "long", runs: [[0, 10]] }]} until={10} waits={false} play />
+
+<Stepper title="Drifting apart" frames={[
+  { say: "Day 0: you branch. Both are the same.", cells: { values: ["main: 0 new", "yours: 0 new"] } },
+  { say: "Day 3: others have merged. You have not seen it.", cells: { values: ["main: 9 new", "yours: 4 new"], hot: [0] } },
+  { say: "Day 10: many changes to reconcile at once.", cells: { values: ["main: 30 new", "yours: 12 new"], hot: [0, 1] } },
+]} />
+
+**Trunk-based development.** Everyone merges small changes into `main` often, at least daily. Unfinished work is hidden behind a <em>feature flag</em>, a switch in the code that keeps it off.
+
+<Compare left={{ title: "Flag off", points: ["The new code is merged", "Users see the old page"] }} right={{ title: "Flag on", points: ["The same code runs", "Users see the new page"] }} />
+
+**Feature branches.** Each task gets a branch, merged after review. Keep it short.
+
+<Graph title="Branch, review, merge" directed nodes={[{ id: "main", x: 70, y: 60 }, { id: "branch", x: 190, y: 180 }, { id: "review", x: 330, y: 180 }, { id: "main again", x: 420, y: 60 }]} edges={[{ from: "main", to: "branch" }, { from: "branch", to: "review" }, { from: "review", to: "main again" }]} walk={["main", "branch", "review", "main again"]} />
+
+**Release branches.** When old versions stay in use, such as a phone app, a branch is cut for each release and only fixes go in.
+
+<Timeline title="One release line and its fix" events={[{ when: "first", what: "Cut the 2.0 release branch" }, { when: "later", what: "A bug is found in 2.0" }, { when: "then", what: "Ship 2.0.1 with only the fix" }]} />
+
+A fix made there must also reach `main`, or the next release brings the bug back.
+
+<Graph title="The fix goes both ways" directed nodes={[{ id: "fix", x: 90, y: 110 }, { id: "release 2.0", x: 350, y: 50 }, { id: "main", x: 350, y: 180 }]} edges={[{ from: "fix", to: "release 2.0" }, { from: "fix", to: "main" }]} walk={["fix", "release 2.0", "fix", "main"]} />
+
+**Choosing.**
+
+<Table title="A rough guide" columns={["If your team", "Consider"]} rows={[["deploys many times a day", "trunk-based"], ["wants review before every merge", "short feature branches"], ["supports several released versions", "release branches"]]} />
+
+These mix. Many teams use short feature branches and cut a release branch when needed.
+
+## Common misconceptions
+**"More branches are safer."** Unmerged work is work nobody has tested together.
+
+**"Trunk-based means no review."** Small changes are quick to review.
+
+**"Feature flags are free."** Old flags pile up and must be removed.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. A feature flag is just a condition. Save this as `flag.py`:
+
+```python
+FLAGS = {"new_greeting": False}
+
+def greet(name, flags):
+    if flags["new_greeting"]:
+        return f"Hello there, {name}!"
+    return f"Hi {name}"
+
+print(greet("Ada", FLAGS))
+print(greet("Ada", {"new_greeting": True}))
+```
+
+2. Run `python flag.py`. You should see `Hi Ada`, then `Hello there, Ada!`.
+3. In a test Git repository, make a branch, commit on both it and `main`, and merge. Then look at `git log --graph --oneline`.
+4. Which strategy fits a website you deploy daily? A game sold on discs? Say why.
+
+## Going further
+(General background, not from our sources.) "Git flow" and "GitHub flow" are two named sets of branch rules. To go further, look up "trunk-based development", "feature toggles" and "cherry-pick".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is main?", options: ["The first file", "The shared line of code", "A server", "A release note"], answer: 1, why: "Work joins it." },
+  { q: "Why do long branches hurt?", options: ["They use much disk", "Git deletes them", "They cannot be merged ever", "They drift further from main"], answer: 3, why: "More differences to reconcile." },
+  { q: "What is a feature flag?", options: ["A switch that keeps code off or on", "A country setting", "A Git branch", "A bug label"], answer: 0, why: "It hides unfinished work." },
+  { q: "Trunk-based development means", options: ["Small changes merged into main often", "One commit per year", "No shared branch", "Only release branches"], answer: 0, why: "Integration happens continually." },
+  { q: "When are release branches useful?", options: ["Never", "When several released versions need fixes", "When there is one user", "To avoid testing"], answer: 1, why: "Each version keeps its own line." },
+  { q: "A fix on a release branch should also", options: ["Be deleted", "Be hidden", "Wait a year", "Reach main"], answer: 3, why: "Or the bug returns." },
+]} />

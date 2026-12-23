@@ -893,28 +893,28 @@
               "title": "Shell scripting",
               "summary": "Automating small jobs with scripts.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "editors-and-ides",
               "title": "Editors and IDEs",
               "summary": "Working fast in your tools.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "git",
               "title": "Git",
               "summary": "Saving history, working in branches and undoing mistakes.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "branching-strategies",
               "title": "Branching strategies",
               "summary": "Trunk-based, feature branches and release flows.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "pull-requests",

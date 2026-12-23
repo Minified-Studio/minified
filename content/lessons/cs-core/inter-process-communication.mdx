@@ -1,0 +1,95 @@
+## In one minute
+Two offices in separate buildings cannot just shout to each other. They can send notes through a tube, pin things on a shared noticeboard, ring a bell, or phone. Processes are like those offices: each has private memory, so to cooperate they need a channel the operating system provides. This is <em>inter-process communication</em>, or IPC.
+
+<Table title="Four channels" columns={["Channel", "Office picture", "Good for"]} rows={[["Pipe", "A tube carrying notes one way", "Passing output to the next program"], ["Signal", "A bell", "Saying that something happened"], ["Shared memory", "A noticeboard both can see", "Lots of data, fast"], ["Socket", "A telephone", "Talking both ways, even across machines"]]} />
+
+## Why you should care
+- **Shell commands like `ls | wc` are IPC.**
+- **Web servers, databases and browsers are teams of processes.**
+- **Sockets are how the internet works.**
+
+## How it works
+**Pipes.** One process writes bytes into one end, another reads them from the other, in the same order.
+
+<Tube title="A pipe is a queue of bytes" kind="queue" items={["h", "e", "l", "l", "o"]} hot={[0]} />
+
+<Flow title="ls | wc -l" nodes={[{ label: "ls" }, { label: "pipe" }, { label: "wc -l" }, { label: "screen" }]} hot={1} />
+
+<Terminal title="Joining two programs" lines={[{ text: "printf 'a\\nb\\nc\\n' | wc -l", kind: "cmd" }, { text: "3", kind: "out" }]} caption="Some systems pad the number with spaces." />
+
+**If the pipe is full or empty.** The writer waits when it is full. The reader waits when it is empty. That keeps fast and slow sides in step.
+
+<Stepper title="A fast writer and a slow reader" frames={[
+  { say: "The writer adds. There is room.", cells: { values: ["1", "2", "", ""], hot: [0, 1] } },
+  { say: "The buffer is full. The writer must wait.", cells: { values: ["1", "2", "3", "4"], hot: [0, 1, 2, 3] } },
+  { say: "The reader takes one. Space appears and the writer continues.", cells: { values: ["2", "3", "4", "5"], hot: [3] } },
+]} />
+
+**Signals.** A small message saying that an event happened. Pressing Ctrl+C sends an interrupt signal to the program in front.
+
+<Table title="Common Unix signals" columns={["Signal", "Meaning", "Can the program catch it?"]} rows={[["SIGINT", "Interrupt (Ctrl+C)", "yes"], ["SIGTERM", "Please stop", "yes"], ["SIGKILL", "Stop now", "no"]]} hot={[2]} />
+
+**Shared memory.** Two processes map the same area. Nothing is copied, so it is fast, but they must agree who writes when.
+
+<Memory title="One area, two views" slots={[{ name: "process A", value: "sees board" }, { name: "shared", value: "data" }, { name: "process B", value: "sees board" }]} hot={[1]} />
+
+**Sockets.** Two-way channels, identified on a network by an address and a port. The same code can work on one machine or across the world.
+
+<NetworkPath title="Across a network" devices={[{ kind: "laptop", label: "Client" }, { kind: "router", label: "Router" }, { kind: "server", label: "Server" }]} both />
+
+<Race title="Copies of the data per message, simplified" runners={[{ label: "Shared memory", value: 0.1, note: "almost none" }, { label: "Pipe or socket", value: 2, note: "in and out of the kernel" }]} unit="copies" />
+
+## Common misconceptions
+**"Processes can share variables like threads."** They cannot unless they set up shared memory.
+
+**"A pipe keeps messages separate."** It carries a stream of bytes, so you must mark where messages end.
+
+**"Signals carry data."** They carry little more than which signal it is.
+
+## Try it yourself
+About 30 minutes with Python 3. It is safe and stays on your machine.
+
+1. Save this as `talk.py`:
+
+```python
+import socket
+import subprocess
+import sys
+
+child = subprocess.run(
+    [sys.executable, "-c", "import sys; print(sys.stdin.read().upper(), end='')"],
+    input="hello", capture_output=True, text=True,
+)
+print(child.stdout)
+
+a, b = socket.socketpair()
+a.sendall(b"ping\n")
+a.sendall(b"pong\n")
+received = b""
+while received.count(b"\n") < 2:
+    received += b.recv(100)
+print(received)
+print(received.split())
+a.close()
+print(b.recv(100))
+b.close()
+```
+
+2. Run `python talk.py`. You should see `HELLO`, then `b'ping\npong\n'`, then `[b'ping', b'pong']`, and last `b''`.
+3. The newline marks where each message ends. Without it you would see `b'pingpong'`.
+4. The empty bytes mean the other side closed.
+5. In a terminal, run `sleep 100` and press Ctrl+C: that is SIGINT.
+6. Challenge: use `multiprocessing.Queue` to send a list between two processes.
+
+## Going further
+(General background, not from our sources.) Message queues keep whole messages, and some live on other machines, such as RabbitMQ or Kafka. Remote procedure calls make a network request look like a function call. Unix domain sockets are sockets for one machine only and are commonly used by databases. To go further, look up "Unix domain socket", "message queue" and "RPC".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Which channel carries bytes one way, in order?", options: ["Signal", "Pipe", "Shared memory", "Timer"], answer: 1, why: "Write one end, read the other." },
+  { q: "Which is usually fastest for lots of data on one machine?", options: ["Signals", "Shared memory", "Email", "Sockets"], answer: 1, why: "No copying through the kernel." },
+  { q: "Which signal cannot be caught?", options: ["SIGKILL", "All can", "SIGINT", "SIGTERM"], answer: 0, why: "It stops the process at once." },
+  { q: "What happens when a reader reads an empty pipe?", options: ["It deletes the pipe", "It crashes", "It waits for data", "It gets random data"], answer: 2, why: "Reading blocks until data arrives or the writer closes." },
+  { q: "Why mark the end of messages?", options: ["A stream has no built-in message boundaries", "To save memory", "To encrypt", "To sort"], answer: 0, why: "Bytes may arrive joined or split." },
+  { q: "Which works across machines?", options: ["Sockets", "Signals", "Stack", "Shared memory"], answer: 0, why: "Sockets use addresses and ports." },
+]} />

@@ -591,14 +591,14 @@
               "title": "Talking between processes",
               "summary": "Pipes, signals, shared memory and sockets.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "concurrency",
               "title": "Concurrency and race conditions",
               "summary": "What goes wrong when two things touch the same data.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "synchronization-and-deadlocks",

@@ -1,0 +1,105 @@
+## In one minute
+Two people share one bank account with 100 in it. Both check the balance at the same moment, both see 100, and both take out 80. The bank hands out 160. Nothing was broken on its own. The trouble was the timing. A <em>race condition</em> is when the result depends on who happens to go first, and <em>concurrency</em> is the situation that allows it: several jobs in progress at once, touching the same data.
+
+<Compare left={{ title: "What each person does", points: ["Read the balance", "Check there is enough", "Write the new balance"] }} right={{ title: "What can go wrong", points: ["Another person acts between the steps", "Decisions rest on old information", "One update overwrites the other"] }} />
+
+## Why you should care
+- **These bugs appear rarely and are hard to repeat.**
+- **They can lose money or corrupt data.**
+- **Web servers handle many requests at once**, so it matters even in ordinary apps.
+
+## How it works
+**A simple line is several steps.** `count += 1` reads, adds, then writes.
+
+<Stepper title="Two threads add 1 to count = 5" frames={[
+  { say: "Thread A reads 5.", cells: { values: ["count 5", "A has 5", "B has -"], hot: [1] } },
+  { say: "Thread B reads 5 as well, before A writes.", cells: { values: ["count 5", "A has 5", "B has 5"], hot: [2] } },
+  { say: "A writes 6.", cells: { values: ["count 6", "A has 5", "B has 5"], hot: [0] } },
+  { say: "B writes 6, not 7. One update is lost.", cells: { values: ["count 6", "A has 5", "B has 5"], hot: [0, 2] } },
+]} />
+
+<Intervals title="The two threads overlap" items={[{ from: 1, to: 4, label: "A: read, add, write" }, { from: 2, to: 5, label: "B: read, add, write" }]} sweep />
+
+**The critical section.** The stretch of code that must not be interrupted by another thread using the same data.
+
+<Flow title="Keep it to one at a time" nodes={[{ label: "Take the key" }, { label: "Read" }, { label: "Change" }, { label: "Write" }, { label: "Give back the key" }]} hot={0} />
+
+**A lock is that key.** Only the thread holding it may enter. The others wait.
+
+<Tube title="Threads waiting for the lock" kind="queue" items={["B", "C", "D"]} hot={[0]} />
+
+<Table title="The bank account, with and without a lock" columns={["", "Without", "With"]} rows={[["Two withdrawals of 80 from 100", "Both may succeed", "One succeeds"], ["Balance at the end", "20, after paying out 160", "20, after paying out 80"]]} hot={[0]} />
+
+<Layers title="Defences, from best to last resort" layers={[{ label: "Do not share", sub: "each thread has its own data" }, { label: "Pass messages", sub: "through a queue" }, { label: "Lock", sub: "one at a time" }]} hot={0} />
+
+**Other kinds of trouble.**
+
+<Table title="Names to know" columns={["Problem", "What happens"]} rows={[["Race condition", "Result depends on timing"], ["Deadlock", "Each waits for the other, for ever"], ["Starvation", "One never gets a turn"]]} />
+
+<Dice title="Timing is like a roll: you cannot count on it" values={[2, 5]} />
+
+**Avoiding races.** Do not share data if you can avoid it. Pass messages through a queue instead. If you must share, lock every access, and keep the locked part short.
+
+<Seesaw left="safety" right="speed" title="Larger locked parts are safer but slower" />
+
+## Common misconceptions
+**"It worked a thousand times, so it is correct."** A race can hide for a long time.
+
+**"The GIL makes Python threads safe."** It does not make multi-step updates safe.
+
+**"Locks make code fast."** They make it correct, often at some cost in speed.
+
+## Try it yourself
+About 30 minutes with Python 3. It is safe.
+
+1. Save this as `race.py`:
+
+```python
+import threading
+import time
+
+def run(use_lock):
+    balance = [100]
+    paid = []
+    lock = threading.Lock()
+
+    def withdraw(amount):
+        if balance[0] >= amount:
+            time.sleep(0.05)              # make the gap big enough to see
+            balance[0] -= amount
+            paid.append(amount)
+
+    def safe(amount):
+        with lock:
+            withdraw(amount)
+
+    target = safe if use_lock else withdraw
+    threads = [threading.Thread(target=target, args=(80,)) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return balance[0], sum(paid)
+
+print(run(False))
+print(run(True))
+```
+
+2. Run `python race.py`. You should almost always see `(-60, 160)` for the first line, and always `(20, 80)` for the second.
+3. The sleep widens the gap so the problem shows. Without it, the bug is still there but seldom appears.
+4. Predict, then check: with three withdrawals and a lock, only one still succeeds.
+5. Move the `if` check outside the lock and see the bug return.
+6. Challenge: replace the lock with a single worker thread that takes requests from a `queue.Queue`.
+
+## Going further
+(General background, not from our sources.) Atomic operations complete in one indivisible step. Databases protect shared data with transactions. Some languages, such as Rust, stop many data races at compile time, and others prefer message passing over shared memory. To go further, look up "atomic operations", "transaction isolation" and "actor model".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a race condition?", options: ["A fast program", "A result that depends on timing", "A sorting method", "A full disk"], answer: 1, why: "Different orderings give different outcomes." },
+  { q: "Why can count += 1 lose an update?", options: ["Addition is random", "It uses no memory", "It is too slow", "It is read, add, write: three steps"], answer: 3, why: "Another thread can act between the steps." },
+  { q: "What is a critical section?", options: ["An error handler", "A comment", "Any loop", "Code that must be run by one thread at a time"], answer: 3, why: "It touches shared data." },
+  { q: "What does a lock do?", options: ["Deletes data", "Encrypts data", "Lets only its holder enter", "Makes threads faster"], answer: 2, why: "Others wait their turn." },
+  { q: "A way to avoid shared data is to", options: ["Pass messages through a queue", "Add more threads", "Sleep longer", "Print more"], answer: 0, why: "One owner, others ask it." },
+  { q: "Passing tests many times proves no race?", options: ["No", "Only on Linux", "Only with two threads", "Yes"], answer: 0, why: "Timing may simply not have gone wrong." },
+]} />

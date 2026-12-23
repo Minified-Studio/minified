@@ -120,6 +120,8 @@ export function Race({
   // Shorten the bars when a value and its note would run off the right edge (about 7.2 units a character).
   const text = (r: (typeof runners)[number]) => `${r.value}${unit ? ` ${unit}` : ""}${r.note ? ` · ${r.note}` : ""}`;
   const bw = Math.max(60, Math.min(300, ...runners.map((r) => (570 - lw - 12 - text(r).length * 7.2) / Math.max(r.value / top, 0.01))));
+  // Bars stop shrinking at 60, so widen the whole picture if a long value still would not fit.
+  const width = Math.max(570, ...runners.map((r) => lw + Math.max((r.value / top) * bw, 2) + 12 + text(r).length * 7.2));
   const rowH = 36;
   const H = runners.length * rowH + 8;
   const total = runners.length * 0.6 + 3;
@@ -146,7 +148,7 @@ export function Race({
   };
   return (
     <Figure title={title} caption={caption}>
-      <svg viewBox={`0 0 570 ${H}`} className="mx-auto w-full max-w-2xl" role="img" aria-label="Bars showing the work done in each case">
+      <svg viewBox={`0 0 ${width} ${H}`} className="mx-auto w-full max-w-2xl" role="img" aria-label="Bars showing the work done in each case">
         <Animated still={runners.map((r, i) => bar(r, i, false))}>{runners.map((r, i) => bar(r, i, true))}</Animated>
       </svg>
     </Figure>
@@ -349,7 +351,8 @@ export function Gantt({
 }) {
   const end = until ?? Math.max(...rows.flatMap((r) => r.runs.map((x) => x[1])));
   const clip = now ?? end;
-  const left = 56;
+  // Widen the label column for long row names, so they do not run into the chart.
+  const left = Math.max(56, ...rows.map((r) => r.label.length * 7.8 + 20));
   const right = 440;
   const X = (n: number) => left + (n / Math.max(end, 1)) * (right - left);
   const rowH = 34;

@@ -1960,28 +1960,28 @@
               "title": "Data, features and labels",
               "summary": "What a model actually looks at.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "data-cleaning",
               "title": "Data cleaning",
               "summary": "Missing values, outliers and leakage.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "train-test-split-and-validation",
               "title": "Train, validation and test sets",
               "summary": "Measuring honestly.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "supervised-and-unsupervised",
               "title": "Supervised and unsupervised learning",
               "summary": "Learning with answers, and without them.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "logistic-regression",

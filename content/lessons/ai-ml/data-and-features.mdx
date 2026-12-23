@@ -1,0 +1,87 @@
+## In one minute
+An estate agent guessing a house price asks a few things: how big, how many bedrooms, which area. They do not ask what colour the doorbell is.
+
+A model also sees only what you give it. Each thing it looks at is a <em>feature</em>. The answer you want it to predict is the <em>label</em>. One row of features with its label is an <em>example</em>.
+
+<Flow title="From a thing to a prediction" nodes={[{ label: "a house" }, { label: "features", sub: "90 m², 2 bedrooms, centre" }, { label: "model" }, { label: "label", sub: "price" }]} hot={1} />
+
+## Why you should care
+If the useful information is not in the features, no model can find it. Choosing what to feed in often matters more than which model you use.
+
+## How it works
+(General background, not from our sources.)
+
+**The table.** Rows are examples. Columns are features, with the label set apart.
+
+<Table title="Houses (invented)" columns={["size m²", "bedrooms", "area", "price (label)"]} rows={[[50, 1, "edge", 100], [90, 2, "centre", 250], [120, 4, "edge", 220]]} />
+
+**Features must be numbers.** Text has to be turned into numbers. Giving areas the codes 1, 2, 3 suggests an order that does not exist, so use one column per area instead. This is <em>one-hot encoding</em>.
+
+<Grid title="One-hot: one column per area" colHeads={["centre", "edge", "village"]} rowHeads={["house 1", "house 2", "house 3"]} rows={[[0, 1, 0], [1, 0, 0], [0, 1, 0]]} hot={[[0, 1], [1, 0], [2, 1]]} />
+
+**Scale.** Size runs into the hundreds and bedrooms stay in single figures. Some models then pay too much attention to the big numbers. Rescaling each to the range 0 to 1 is one cure.
+
+<Stepper title="Scale sizes 50, 90, 120 to 0..1" frames={[
+  { say: "Subtract the smallest, 50.", cells: { values: [0, 40, 70] } },
+  { say: "Divide by the range, 70.", cells: { values: ["0.00", "0.57", "1.00"], hot: [1] } },
+]} />
+
+<Compare left={{ title: "Raw", points: ["size 120, bedrooms 4", "size looks 30 times bigger"] }} right={{ title: "Scaled", points: ["size 1.00, bedrooms 1.00", "both on the same footing"] }} />
+
+**Making features.** You can build a more useful column from others, such as price per square metre, or "is it a weekend?" from a date.
+
+<Flow title="A date hides useful facts" nodes={[{ label: "2026-03-14" }, { label: "extract" }, { label: "month 3, Saturday, weekend yes" }]} hot={1} />
+
+**Leakage.** A feature must be something you will know when you make the prediction. "Agent's final fee" is set after the sale, so it gives the price away.
+
+<Timeline title="What is known when" events={[{ when: "before the sale", what: "Size, bedrooms, area: safe to use" }, { when: "you predict here", what: "The price is still unknown" }, { when: "after the sale", what: "Final fee: using it is cheating" }]} />
+
+**The label** can be a number, as here (<em>regression</em>), or a category such as spam or not (<em>classification</em>).
+
+<Graph title="The label decides the kind of task" directed nodes={[{ id: "label?", x: 80, y: 110 }, { id: "number", x: 260, y: 50 }, { id: "category", x: 260, y: 185 }, { id: "regression", x: 430, y: 50 }, { id: "classify", x: 430, y: 185 }]} edges={[{ from: "label?", to: "number" }, { from: "label?", to: "category" }, { from: "number", to: "regression" }, { from: "category", to: "classify" }]} walk={["label?", "number", "regression"]} />
+
+## Common misconceptions
+**"More features are always better."** Useless ones add noise and can mislead a model.
+
+**"The model will work out the units."** Many models care a lot about scale.
+
+**"Labels are the truth."** People label them, and people make mistakes.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `features.py`:
+
+```python
+areas = ["centre", "edge", "village"]
+sizes = [50, 90, 120]
+
+def one_hot(area):
+    return [1 if area == a else 0 for a in areas]
+
+def scale(values):
+    low, high = min(values), max(values)
+    return [round((v - low) / (high - low), 2) for v in values]
+
+print(one_hot("edge"))
+print(scale(sizes))
+print(one_hot("moon"))
+```
+
+2. Run `python features.py`. You should see `[0, 1, 0]`, then `[0.0, 0.57, 1.0]`, then `[0, 0, 0]`.
+3. What does the last line tell you about new, unseen categories?
+4. What happens to `scale` if all values are equal? Fix it.
+5. List five features for predicting whether you will be late. Which would you know in advance?
+
+## Going further
+(General background, not from our sources.) Libraries such as scikit-learn have tools for encoding and scaling that remember the training values and reuse them later. To go further, look up "feature engineering" and "data leakage".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A label is", options: ["A column name", "The answer the model should predict", "A file tag", "A kind of model"], answer: 1, why: "Features go in, the label comes out." },
+  { q: "One-hot encoding turns a category into", options: ["A single large number", "A picture", "A sentence", "One column per option, holding 0 or 1"], answer: 3, why: "It avoids a false order." },
+  { q: "Why scale features?", options: ["So large-numbered ones do not dominate", "To add labels", "To delete data", "To make files smaller only"], answer: 0, why: "Some models are sensitive to size." },
+  { q: "Leakage means", options: ["Using information you would not have when predicting", "Memory running out", "A missing row", "A slow model"], answer: 0, why: "Results look better than they are." },
+  { q: "Predicting a price is", options: ["Classification", "Regression", "Clustering", "Encoding"], answer: 1, why: "The label is a number." },
+  { q: "If a useful fact is missing from the features, the model", options: ["Invents it correctly", "Asks you", "Works the same", "Cannot use it"], answer: 3, why: "It only sees what you give." },
+]} />

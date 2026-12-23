@@ -1,0 +1,89 @@
+## In one minute
+A student who sees the exam questions in advance can score full marks and understand nothing. To find out what they know, the exam must be new to them.
+
+So we split the data. The model learns from the <em>training set</em>. We compare choices on the <em>validation set</em>. We keep a <em>test set</em> locked away for one honest final score.
+
+<Race title="A common split of 1,000 examples (not a rule)" runners={[{ label: "training", value: 700 }, { label: "validation", value: 150 }, { label: "test", value: 150 }]} hot={[0]} />
+
+## Why you should care
+A score measured on the training data is nearly meaningless. Many disappointing models looked excellent because they were tested on things they had already seen.
+
+## How it works
+(General background, not from our sources.)
+
+**Three jobs, three sets.**
+
+<Flow title="Who is used when" nodes={[{ label: "training set", sub: "learn" }, { label: "validation set", sub: "choose" }, { label: "test set", sub: "report, once" }]} hot={1} />
+
+**Why not just two?** If you try twenty models and keep the one with the best test score, you have chosen it using the test set. Its score is now partly luck.
+
+<Stepper title="Picking with validation" frames={[
+  { say: "Model A: 90% on training, 78% on validation.", cells: { values: ["A 78", "B ?", "C ?"], hot: [0] } },
+  { say: "Model B: 85% and 82%.", cells: { values: ["A 78", "B 82", "C ?"], hot: [1] } },
+  { say: "Model C: 99% and 70%. It memorised.", cells: { values: ["A 78", "B 82", "C 70"], hot: [2] } },
+  { say: "Choose B. Only now open the test set.", cells: { values: ["A 78", "B 82", "C 70"], hot: [1] } },
+]} />
+
+<Compare left={{ title: "Model C", points: ["Training 99%", "Validation 70%", "Large gap: memorising"] }} right={{ title: "Model B", points: ["Training 85%", "Validation 82%", "Small gap: learning"] }} />
+
+**Shuffle before splitting** if the order carries meaning you do not want, such as all the spam at the end.
+
+<Cells title="Unshuffled data split at the end" values={["ok", "ok", "ok", "ok", "spam", "spam"]} hot={[4, 5]} marks={{ 4: "test" }} caption="Training never sees spam" />
+
+**Except over time.** To predict next month, train on the past and test on later data. Shuffling would let the model peek at the future.
+
+<Timeline title="Split by time" events={[{ when: "January to August", what: "Train" }, { when: "September", what: "Validate" }, { when: "October", what: "Test" }]} />
+
+**Cross-validation** helps when data is scarce. Cut it into parts, hold out one part at a time, and average the scores.
+
+<Stepper title="3-fold cross-validation" frames={[
+  { say: "Round 1: hold out part 1.", cells: { values: ["part 1", "part 2", "part 3"], hot: [0] } },
+  { say: "Round 2: hold out part 2.", cells: { values: ["part 1", "part 2", "part 3"], hot: [1] } },
+  { say: "Round 3: hold out part 3. Average the three scores.", cells: { values: ["part 1", "part 2", "part 3"], hot: [2] } },
+]} />
+
+**Related rows stay together.** Ten photos of the same person should all go in one set.
+
+<Graph title="The same person on both sides inflates the score" directed nodes={[{ id: "person X", x: 80, y: 110 }, { id: "train", x: 320, y: 50 }, { id: "test", x: 320, y: 185 }]} edges={[{ from: "person X", to: "train" }, { from: "person X", to: "test" }]} walk={["person X", "train", "person X", "test"]} />
+
+## Common misconceptions
+**"A high training score means a good model."** It may only be memory.
+
+**"I can tune on the test set a few times."** Each look uses up its honesty.
+
+**"Split percentages are fixed."** With millions of examples, a small fraction is plenty for testing.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `split.py`:
+
+```python
+import random
+
+data = list(range(1, 11))
+random.seed(0)
+random.shuffle(data)
+
+train, val, test = data[:7], data[7:8], data[8:]
+print(len(train), len(val), len(test))
+print(sorted(train + val + test) == list(range(1, 11)))
+print(set(train) & set(test))
+```
+
+2. Run `python split.py`. You should see `7 1 2`, then `True`, then `set()`, which means no item is in both.
+3. A model that memorises the training items scores 100% on them. What would it score on `test`?
+4. Write code for 5-fold cross-validation that prints which items are held out each round.
+
+## Going further
+(General background, not from our sources.) Kaggle-style contests keep a private test set for this reason. To go further, look up "cross-validation", "data leakage" and "stratified split".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The training set is used to", options: ["Report the final score", "Fit the model", "Delete bad models", "Store labels only"], answer: 1, why: "It learns from it." },
+  { q: "Why keep a test set untouched?", options: ["To save time", "It has no labels", "It is larger", "For an honest final estimate"], answer: 3, why: "It has not influenced any choice." },
+  { q: "99% on training and 70% on validation suggests", options: ["Memorising", "A broken computer", "A perfect model", "Too little code"], answer: 0, why: "A large gap." },
+  { q: "For forecasting, you should split", options: ["By time", "At random", "By file size", "Alphabetically"], answer: 0, why: "Do not peek at the future." },
+  { q: "Cross-validation is useful when", options: ["Data is unlimited", "Data is scarce", "There are no labels at all", "The model is fixed"], answer: 1, why: "Every example gets used for checking." },
+  { q: "Photos of one person should be", options: ["Spread across sets", "Deleted", "Turned into text", "Kept in the same set"], answer: 3, why: "Or the test is too easy." },
+]} />

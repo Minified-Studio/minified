@@ -1,0 +1,89 @@
+## In one minute
+Before cooking, you wash the vegetables and throw out the bad ones. The best recipe cannot rescue a rotten potato.
+
+Real data arrives with gaps, typos, duplicates and strange values. <em>Data cleaning</em> is finding and dealing with them before a model learns from them.
+
+<Flow title="Clean before you learn" nodes={[{ label: "raw data" }, { label: "look" }, { label: "fix or remove" }, { label: "record what you did" }, { label: "train" }]} hot={2} />
+
+## Why you should care
+A model learns whatever is in the data, mistakes included. A great deal of the work in real projects is this, and errors here are hard to spot later.
+
+## How it works
+(General background, not from our sources.)
+
+**Look first.** Count rows, find the smallest and largest values, and read a sample.
+
+<Table title="Raw ages (invented)" columns={["person", "age"]} rows={[["A", 31], ["B", "(blank)"], ["C", 29], ["D", 290], ["C", 29]]} hot={[1, 3, 4]} />
+
+**Missing values.** Drop the row, or <em>impute</em>, which means filling in a sensible value such as the middle one. Sometimes "missing" is itself informative, so keep a flag.
+
+<Stepper title="Filling the gap for B" frames={[
+  { say: "Known ages: 31, 29, 290.", cells: { values: [31, "?", 29, 290], hot: [1] } },
+  { say: "The mean of the known ones is about 117: ruined by 290.", cells: { values: [31, 117, 29, 290], hot: [1, 3] } },
+  { say: "The median is 31: much less disturbed.", cells: { values: [31, 31, 29, 290], hot: [1] } },
+]} />
+
+**Outliers** are values far from the rest. Some are errors (an age of 290). Some are real and important (a very large payment may be fraud). Ask before deleting.
+
+<Compare left={{ title: "Probably an error", points: ["Age 290", "Negative height", "A date in the future"] }} right={{ title: "Unusual but possible", points: ["A very large order", "A 101-year-old customer"] }} />
+
+**Duplicates** count the same thing twice.
+
+<Graph title="The same row, twice" directed nodes={[{ id: "C, 29", x: 90, y: 50 }, { id: "C, 29 again", x: 90, y: 185 }, { id: "keep one", x: 370, y: 115 }]} edges={[{ from: "C, 29", to: "keep one" }, { from: "C, 29 again", to: "keep one" }]} walk={["C, 29 again", "keep one"]} />
+
+**Consistency.** "UK", "U.K." and "United Kingdom" must become one spelling, and units must match.
+
+<Cells title="One country, three spellings" values={["UK", "U.K.", "United Kingdom"]} />
+
+**Leakage from cleaning.** Work out your fill-in values from the training data only. If the test data influences them, the test is no longer a fair surprise.
+
+<Flow title="Fit on training data, apply to both" nodes={[{ label: "training data", sub: "compute the median" }, { label: "median = 31" }, { label: "fill training and test" }]} hot={1} />
+
+**Write it down.** Keep the raw data untouched and do the cleaning in code, so it can be repeated.
+
+<Layers title="Keep every stage" layers={[{ label: "clean data", sub: "made by the script" }, { label: "cleaning script", sub: "reviewable" }, { label: "raw data", sub: "never edited" }]} />
+
+## Common misconceptions
+**"Delete anything unusual."** You may delete the very cases you care about.
+
+**"Filling gaps with zero is harmless."** Zero is a value, and the model will believe it.
+
+**"Cleaning is done once."** New data brings new problems.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `clean.py`:
+
+```python
+import statistics
+
+raw = [("A", 31), ("B", None), ("C", 29), ("D", 290), ("C", 29)]
+
+rows = list(dict.fromkeys(raw))
+rows = [(p, None if age is not None and age > 120 else age) for p, age in rows]
+known = [age for p, age in rows if age is not None]
+middle = statistics.median(known)
+clean = [(p, middle if age is None else age) for p, age in rows]
+
+print(len(raw), len(rows))
+print(middle)
+print(clean)
+```
+
+2. Run `python clean.py`. You should see `5 4`, then `30.0`, then `[('A', 31), ('B', 30.0), ('C', 29), ('D', 30.0)]`.
+3. Add a flag saying which ages were filled in.
+4. When would removing exact duplicates be a mistake? Think of two people with the same name and age.
+
+## Going further
+(General background, not from our sources.) pandas has `isna`, `fillna` and `drop_duplicates` for these jobs. To go further, look up "imputation", "outlier detection" and "data validation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Imputing means", options: ["Deleting the table", "Filling in a missing value", "Encrypting data", "Sorting rows"], answer: 1, why: "With a sensible estimate." },
+  { q: "Which is less disturbed by an extreme value?", options: ["The mean", "The sum", "The maximum", "The median"], answer: 3, why: "It depends on order." },
+  { q: "An unusual value should be", options: ["Investigated", "Turned into zero", "Always deleted", "Always kept"], answer: 0, why: "It may be real." },
+  { q: "Fill-in values should be computed from", options: ["The training data only", "The test data", "All data together", "Random numbers"], answer: 0, why: "So the test stays fair." },
+  { q: "Why keep the raw data unchanged?", options: ["To use more space", "So cleaning can be checked and repeated", "Models need it raw", "It is faster"], answer: 1, why: "You can redo the steps." },
+  { q: "Duplicates can", options: ["Fill gaps", "Fix typos", "Improve every model", "Make some cases count too much"], answer: 3, why: "They are counted twice." },
+]} />

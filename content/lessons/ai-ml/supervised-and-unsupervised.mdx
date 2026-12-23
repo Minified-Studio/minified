@@ -1,0 +1,92 @@
+## In one minute
+Sorting fruit with a teacher is one thing: they say "apple", "pear", and you learn the names. Sorting a box of unfamiliar buttons alone is another: nobody names them, yet you still make piles that look alike.
+
+<em>Supervised learning</em> learns from examples that come with answers. <em>Unsupervised learning</em> gets no answers and looks for structure.
+
+<Compare left={{ title: "Supervised", points: ["Data with answers", "Learns to predict the answer", "Spam or not"] }} right={{ title: "Unsupervised", points: ["Data without answers", "Finds groups or patterns", "Kinds of customer"] }} />
+
+## Why you should care
+The first question in any project is whether you have answers. It decides what you can do and how you will know it worked.
+
+## How it works
+(General background, not from our sources.)
+
+**The same points, two questions.** Here are six animals by weight in kilograms: three are about 4, three about 30.
+
+<Cells title="Weights" values={[3, 4, 5, 28, 30, 32]} />
+
+**Supervised:** each comes with "cat" or "dog", and we learn a boundary.
+
+<Stepper title="With labels" frames={[
+  { say: "Three are labelled cat.", cells: { values: [3, 4, 5, 28, 30, 32], hot: [0, 1, 2] } },
+  { say: "Three are labelled dog.", cells: { values: [3, 4, 5, 28, 30, 32], hot: [3, 4, 5] } },
+  { say: "Put the boundary half way between 5 and 28: at 16.5.", cells: { values: [3, 4, 5, 28, 30, 32], hot: [2, 3] } },
+]} />
+
+**Unsupervised:** no names. We can still see two clumps, but not that one is "cat".
+
+<Graph title="Two groups emerge" walk={["3", "4", "5", "4", "3"]} directed={false} nodes={[{ id: "3", x: 60, y: 60 }, { id: "4", x: 130, y: 120 }, { id: "5", x: 60, y: 180 }, { id: "28", x: 340, y: 60 }, { id: "30", x: 420, y: 120 }, { id: "32", x: 340, y: 180 }]} edges={[{ from: "3", to: "4" }, { from: "4", to: "5" }, { from: "28", to: "30" }, { from: "30", to: "32" }]} />
+
+**Supervised has two kinds.** A category is <em>classification</em>; a number is <em>regression</em>.
+
+<Table title="Which is it?" columns={["Question", "Kind"]} rows={[["Is this email spam?", "classification"], ["What will this house sell for?", "regression"], ["Which customers behave alike?", "clustering (unsupervised)"], ["Which transactions look odd?", "anomaly detection"]]} />
+
+**Unsupervised has several uses:** grouping, spotting the unusual, and squeezing many columns into few.
+
+<Flow title="Fewer columns" nodes={[{ label: "100 features" }, { label: "find what varies together" }, { label: "2 features", sub: "can be plotted" }]} hot={1} />
+
+**In between.** <em>Self-supervised</em> learning makes its own answers from the data: hide a word and predict it. Language models are trained this way.
+
+<Stepper title="Making labels from text" frames={[
+  { say: "Take a sentence.", cells: { values: ["the", "cat", "sat", "down"] } },
+  { say: "Show the first three words. The next word is the answer.", cells: { values: ["the", "cat", "sat", "?"], hot: [3] } },
+  { say: "No person had to label anything.", cells: { values: ["the", "cat", "sat", "down"], hot: [3] } },
+]} />
+
+**Judging results.** With answers you can count mistakes. Without them you must ask whether the groups are useful.
+
+<Compare left={{ title: "Checking supervised", points: ["Compare with known answers", "A clear score"] }} right={{ title: "Checking unsupervised", points: ["Look at the groups", "Ask whether they help a decision"] }} />
+
+## Common misconceptions
+**"Unsupervised needs no human."** Someone chooses the features and interprets the result.
+
+**"Clusters are real categories."** An algorithm will produce groups even from noise.
+
+**"Labels are free."** Labelling is often the expensive part.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `two_ways.py`:
+
+```python
+weights = [3, 4, 5, 28, 30, 32]
+labels = ["cat", "cat", "cat", "dog", "dog", "dog"]
+
+cats = [w for w, name in zip(weights, labels) if name == "cat"]
+dogs = [w for w, name in zip(weights, labels) if name == "dog"]
+boundary = (max(cats) + min(dogs)) / 2
+print("supervised:", boundary)
+
+values = sorted(weights)
+gaps = [b - a for a, b in zip(values, values[1:])]
+cut = gaps.index(max(gaps)) + 1
+print("unsupervised:", values[:cut], values[cut:])
+```
+
+2. Run `python two_ways.py`. You should see `supervised: 16.5`, then `unsupervised: [3, 4, 5] [28, 30, 32]`.
+3. Add a small dog of 6 kg, labelled dog. Which result changes, and how?
+4. Why can the second half never say "cat"?
+
+## Going further
+(General background, not from our sources.) Reinforcement learning, a third kind, learns from rewards for actions. To go further, look up "semi-supervised learning" and "self-supervised learning".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Supervised learning needs", options: ["No data", "Examples with answers", "Only rewards", "A robot"], answer: 1, why: "It learns to reproduce them." },
+  { q: "Grouping customers without labels is", options: ["Supervised", "Regression", "Classification", "Unsupervised"], answer: 3, why: "No answers are given." },
+  { q: "Predicting tomorrow's temperature is", options: ["Regression", "Unsupervised", "Clustering", "Classification"], answer: 0, why: "The answer is a number." },
+  { q: "Self-supervised learning", options: ["Creates its answers from the data itself", "Needs hand labels for everything", "Uses no data", "Is only for images"], answer: 0, why: "Such as predicting the next word." },
+  { q: "A clustering algorithm run on random noise", options: ["Refuses", "Will still produce groups", "Finds the truth", "Gives labels"], answer: 1, why: "Check that groups mean something." },
+  { q: "How do you score a classifier?", options: ["Count its parameters", "By file size", "You cannot", "Compare its guesses with known answers"], answer: 3, why: "You have the labels." },
+]} />

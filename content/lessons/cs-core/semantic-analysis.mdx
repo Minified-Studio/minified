@@ -1,0 +1,111 @@
+## In one minute
+"The number seven drinks the colour Tuesday." The grammar is perfect and the sentence is nonsense. Code can be like that too: `total + name` may be a correct shape that means nothing.
+
+After the parser has built the tree, the compiler checks that it makes sense. Is every name defined? Are the kinds of values compatible? This meaning pass is called <em>semantic analysis</em>. ("Semantic" means to do with meaning.)
+
+<Flow title="Where this pass sits" nodes={[{ label: "lexer", sub: "words" }, { label: "parser", sub: "shape" }, { label: "semantic analysis", sub: "meaning" }, { label: "code", sub: "translation" }]} hot={2} />
+
+## Why you should care
+The errors you meet most, such as "undefined variable" and "type mismatch", come from here. Editors use the same information to complete names and jump to definitions. And it explains what a type system actually does.
+
+## How it works
+**The symbol table.** To check names, the compiler keeps a list of every name it has seen and what it is. This is the <em>symbol table</em>.
+
+<Table title="After reading: age = 30 and name = 'Sam'" columns={["Name", "Type", "Defined on line"]} rows={[["age", "number", 1], ["name", "text", 2]]} />
+
+It walks the tree. A definition adds a row. A use looks the name up. No row means an error.
+
+<Stepper title="Checking three lines" frames={[
+  { say: "Line 1: x = 5. Add x, a number.", cells: { values: ["x: number"], hot: [0] } },
+  { say: "Line 2: y = x + 1. x is in the table, so this is fine. Add y.", cells: { values: ["x: number", "y: number"], hot: [1] } },
+  { say: "Line 3: z = y + w. Look up y: found. Look up w: not found. Report it.", cells: { values: ["x: number", "y: number", "w ?"], hot: [2] } },
+]} />
+
+**Scopes.** A name defined inside a function is not visible outside it. Each such region is a <em>scope</em>, with its own little table. To look a name up, start in the innermost scope and move outwards.
+
+<Tree title="Scopes nest inside one another" root={{ v: "global: x", kids: [{ v: "f: a, x", kids: [{ v: "block: b" }] }, { v: "g: c" }] }} walk={["block: b", "f: a, x", "global: x"]} />
+
+<Stepper title="Looking up x from the block inside f" frames={[
+  { say: "Is x in the block's own table? It only has b.", stack: [{ name: "block", detail: "b" }, { name: "f", detail: "a, x" }, { name: "global", detail: "x" }] },
+  { say: "Go out one level. f has its own x, so this is the one that is used.", stack: [{ name: "f", detail: "a, x" }, { name: "global", detail: "x" }] },
+  { say: "The global x is never reached. The inner name hides it. This is called shadowing.", stack: [{ name: "f", detail: "a, x (this one wins)" }, { name: "global", detail: "x (hidden)" }] },
+]} />
+
+**Types.** A <em>type</em> says what kind of value something is, and so what you may do with it. The checker works out the type of each part of the tree from the parts below it.
+
+<Stepper title="Typing: (1 + 2) < 10" frames={[
+  { say: "The leaves are numbers.", tree: { root: { v: "<", kids: [{ v: "+", kids: [{ v: 1 }, { v: 2 }] }, { v: 10 }] }, hot: [1, 2, 10] } },
+  { say: "Number + number gives a number.", tree: { root: { v: "<", kids: [{ v: "+", kids: [{ v: 1 }, { v: 2 }] }, { v: 10 }] }, hot: ["+"] } },
+  { say: "Number < number gives true or false. The whole expression has that type.", tree: { root: { v: "<", kids: [{ v: "+", kids: [{ v: 1 }, { v: 2 }] }, { v: 10 }] }, hot: ["<"] } },
+]} />
+
+<Table title="Rules the checker applies" columns={["Expression", "Result"]} rows={[["number + number", "number"], ["text + text", "text"], ["number + text", "error"], ["number < number", "true or false"]]} />
+
+**When is it checked?** A <em>statically typed</em> language checks before the program runs. A <em>dynamically typed</em> one checks as each line runs.
+
+<Compare left={{ title: "Static (Java, C, Rust)", points: ["Found before running", "Types are declared or worked out"] }} right={{ title: "Dynamic (Python, JavaScript)", points: ["Found when the line runs", "A rarely run line can hide an error"] }} />
+
+**Type inference.** Many static languages work out types for you. From `let n = 5`, the compiler knows `n` is a number without being told.
+
+<Graph title="One fact leads to the next" directed nodes={[{ id: "n = 5", x: 80, y: 120 }, { id: "n number", x: 240, y: 120 }, { id: "n * 2", x: 400, y: 50 }, { id: "n < 9", x: 400, y: 190 }]} edges={[{ from: "n = 5", to: "n number" }, { from: "n number", to: "n * 2" }, { from: "n number", to: "n < 9" }]} walk={["n = 5", "n number", "n * 2"]} caption="Once n is known to be a number, every use of it can be checked." />
+
+## Common misconceptions
+**"No errors from the compiler means the program is right."** It means the names and types are consistent. The logic can still be wrong.
+
+**"Dynamic means no types."** Every value still has a type. It is checked later.
+
+**"A variable's scope is the whole file."** It depends on where it is defined.
+
+## Try it yourself
+About 35 minutes with Python 3.
+
+1. Save this as `check.py`:
+
+```python
+import ast
+
+def type_of(node, table):
+    if isinstance(node, ast.Constant):
+        return type(node.value).__name__
+    if isinstance(node, ast.Name):
+        if node.id not in table:
+            raise NameError(node.id + " is not defined")
+        return table[node.id]
+    if isinstance(node, ast.BinOp):
+        left = type_of(node.left, table)
+        right = type_of(node.right, table)
+        if left != right:
+            raise TypeError("cannot combine %s and %s" % (left, right))
+        return left
+    raise ValueError("unsupported")
+
+def check(source):
+    table = {}
+    for line in ast.parse(source).body:
+        try:
+            table[line.targets[0].id] = type_of(line.value, table)
+        except (NameError, TypeError) as e:
+            print("line %d: %s" % (line.lineno, e))
+    return table
+
+print(check("x = 5\ny = x + 1\nz = y + w\ns = 'hi' + x"))
+```
+
+2. Run `python check.py`. You should see `line 3: w is not defined`, then `line 4: cannot combine str and int`, and last `{'x': 'int', 'y': 'int'}`.
+3. The checker never ran the code. It only read the tree.
+4. Predict, then check: `check("a = 1.5 + 2")` reports a float and int clash in this strict checker, although Python itself allows it. Add a rule to permit it.
+5. Make `*` accept a text and a number.
+6. Challenge: add functions, each with its own table that falls back to the outer one.
+
+## Going further
+(General background, not from our sources.) Hindley-Milner is a well-known method for inferring types across a whole program. Python has optional type hints checked by tools such as mypy. To go further, look up "symbol table", "type inference" and "lexical scoping".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a symbol table hold?", options: ["Machine code", "Names and what is known about them", "Tokens", "File paths"], answer: 1, why: "It is used to check every use of a name." },
+  { q: "Where does name lookup start?", options: ["In the global scope", "At the end of the file", "In the lexer", "In the innermost scope"], answer: 3, why: "Then it moves outwards." },
+  { q: "What is shadowing?", options: ["An inner name hiding an outer one", "A type error", "Deleting a name", "Hiding a file"], answer: 0, why: "The nearer definition wins." },
+  { q: "When does a static language check types?", options: ["Before running", "Only on errors", "After it finishes", "While each line runs"], answer: 0, why: "So problems show up early." },
+  { q: "number + text in our rules gives", options: ["A number", "An error", "A text", "True"], answer: 1, why: "The kinds do not fit." },
+  { q: "What is type inference?", options: ["Guessing at run time", "Removing types", "Sorting names", "The compiler working out types for you"], answer: 3, why: "You do not have to write them." },
+]} />

@@ -720,14 +720,14 @@
               "title": "Names, scopes and types",
               "summary": "Symbol tables and type checking: the meaning pass.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "intermediate-representations",
               "title": "Intermediate representations",
               "summary": "Three-address code, control-flow graphs and SSA.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "compiler-optimization",

@@ -1,0 +1,98 @@
+## In one minute
+To translate a book into ten languages from ten originals is a hundred jobs. If everyone first writes it in one shared language, it is far fewer. The middle version is easier to work with too.
+
+A compiler does this. It first turns the syntax tree into a simple in-between form, neither your language nor the machine's. That form is the <em>intermediate representation</em>, or IR.
+
+<Flow title="Many in, many out, one middle" nodes={[{ label: "C, Rust, Swift", sub: "front ends" }, { label: "IR", sub: "shared middle" }, { label: "x86, ARM", sub: "back ends" }]} hot={1} />
+
+## Why you should care
+This is where most of the clever improvement of your code happens. It is why one compiler can serve several languages and several processors. And its ideas, such as flow graphs, appear in debuggers and analysis tools.
+
+## How it works
+**Three-address code.** A common IR breaks everything into tiny steps. Each does one operation, usually with two inputs and one result: three places in all. Temporary names hold the in-between values.
+
+<Table title="x = (a + b) * (c - 2) becomes" columns={["Step", "Instruction"]} rows={[[1, "t1 = a + b"], [2, "t2 = c - 2"], [3, "t3 = t1 * t2"], [4, "x = t3"]]} />
+
+<Stepper title="Flattening the tree, children first" frames={[
+  { say: "The top is *. Its children must be computed first.", tree: { root: { v: "*", kids: [{ v: "+", kids: [{ v: "a" }, { v: "b" }] }, { v: "-", kids: [{ v: "c" }, { v: 2 }] }] }, hot: ["*"] } },
+  { say: "Left child: t1 = a + b.", tree: { root: { v: "*", kids: [{ v: "+", kids: [{ v: "a" }, { v: "b" }] }, { v: "-", kids: [{ v: "c" }, { v: 2 }] }] }, hot: ["+"] } },
+  { say: "Right child: t2 = c - 2.", tree: { root: { v: "*", kids: [{ v: "+", kids: [{ v: "a" }, { v: "b" }] }, { v: "-", kids: [{ v: "c" }, { v: 2 }] }] }, hot: ["-"] } },
+  { say: "Then the parent: t3 = t1 * t2.", tree: { root: { v: "*", kids: [{ v: "+", kids: [{ v: "a" }, { v: "b" }] }, { v: "-", kids: [{ v: "c" }, { v: 2 }] }] }, hot: ["*"] } },
+]} />
+
+**Branches become jumps.** There is no `if` or `while` at this level, only "go to this label".
+
+<Table title="if x > 0 then y = 1 else y = 2" columns={["Label", "Instruction"]} rows={[["", "if not (x > 0) goto ELSE"], ["", "y = 1"], ["", "goto END"], ["ELSE", "y = 2"], ["END", "..."]]} />
+
+**The control-flow graph.** Group the instructions that always run one after another into a <em>basic block</em>. Then draw an arrow wherever control can pass from one block to another. The result is the <em>control-flow graph</em>.
+
+<Graph title="The graph of the if above" directed nodes={[{ id: "test x", x: 230, y: 30 }, { id: "y = 1", x: 110, y: 120 }, { id: "y = 2", x: 350, y: 120 }, { id: "end", x: 230, y: 210 }]} edges={[{ from: "test x", to: "y = 1", label: "yes" }, { from: "test x", to: "y = 2", label: "no" }, { from: "y = 1", to: "end" }, { from: "y = 2", to: "end" }]} walk={["test x", "y = 1", "end"]} caption="One run takes one path. The compiler reasons about all of them." />
+
+A loop shows up as an arrow that points back.
+
+<Graph title="A while loop" directed nodes={[{ id: "test", x: 120, y: 60 }, { id: "body", x: 340, y: 60 }, { id: "update", x: 340, y: 190 }, { id: "after", x: 120, y: 190 }]} edges={[{ from: "test", to: "body", label: "yes" }, { from: "body", to: "update" }, { from: "update", to: "test" }, { from: "test", to: "after", label: "no" }]} walk={["test", "body", "update", "test", "body", "update", "test", "after"]} caption="Round and round until the test says no." />
+
+**SSA: assign each name once.** Many compilers rename variables so that each is given a value exactly once. This is <em>static single assignment</em>, or SSA. It makes it obvious where each value came from.
+
+<Compare left={{ title: "Ordinary", points: ["x = 1", "x = x + 1", "y = x * 2"] }} right={{ title: "SSA", points: ["x1 = 1", "x2 = x1 + 1", "y1 = x2 * 2"] }} />
+
+Where two paths meet, a value could come from either. SSA writes a special choice, called a <em>phi</em> function: `y3 = phi(y1, y2)` means "y1 if we came one way, y2 if we came the other".
+
+<Cells title="The if, in SSA" values={["y1 = 1", "y2 = 2", "y3 = phi(y1, y2)"]} hot={[2]} marks={{ 0: "yes path", 1: "no path", 2: "where they meet" }} />
+
+## Common misconceptions
+**"IR is the same as machine code."** It is still independent of any particular processor, with as many temporaries as it likes.
+
+**"IR is something you write."** The compiler makes it. You can ask to see it.
+
+**"phi is a real instruction."** It is bookkeeping, removed before the final code.
+
+## Try it yourself
+About 35 minutes with Python 3.
+
+1. Save this as `ir.py`:
+
+```python
+import ast
+
+OPS = {ast.Add: "+", ast.Sub: "-", ast.Mult: "*"}
+
+def flatten(source):
+    code, count = [], 0
+
+    def walk(node):
+        nonlocal count
+        if isinstance(node, ast.BinOp):
+            left, right = walk(node.left), walk(node.right)
+            count += 1
+            name = "t%d" % count
+            code.append("%s = %s %s %s" % (name, left, OPS[type(node.op)], right))
+            return name
+        return ast.unparse(node)
+
+    statement = ast.parse(source).body[0]
+    result = walk(statement.value)
+    code.append("%s = %s" % (statement.targets[0].id, result))
+    return code
+
+print("\n".join(flatten("x = (a + b) * (c - 2)")))
+```
+
+2. Run `python ir.py`. You should see `t1 = a + b`, `t2 = c - 2`, `t3 = t1 * t2` and `x = t3`, each on its own line.
+3. Predict, then check: `y = a + b + c` gives two temporaries.
+4. Python has its own IR, called bytecode. Run `python -c "import dis; dis.dis('(a + b) * (c - 2)')"`.
+5. If you have Clang, `clang -S -emit-llvm file.c` writes LLVM IR you can read.
+6. Challenge: reuse a temporary when the same operation appears twice.
+
+## Going further
+(General background, not from our sources.) LLVM IR is used by Clang, Rust and Swift. GCC has its own forms called GIMPLE and RTL. To go further, look up "LLVM IR", "dominance" and "phi node".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Why use an intermediate representation?", options: ["To slow compiling", "So many languages and processors can share one middle", "To hide the source", "To save disk"], answer: 1, why: "Front ends and back ends meet there." },
+  { q: "In three-address code, each step usually has", options: ["Three results", "No names", "A whole expression", "Two inputs and one result"], answer: 3, why: "One operation at a time." },
+  { q: "What is a basic block?", options: ["Instructions that always run one after another", "A memory page", "A file", "A function call"], answer: 0, why: "Control enters at the top and leaves at the bottom." },
+  { q: "How does a loop appear in a control-flow graph?", options: ["As an arrow pointing back", "As a table", "As a missing block", "As two starts"], answer: 0, why: "Control returns to the test." },
+  { q: "In SSA, each name is", options: ["Used once", "Assigned exactly once", "Deleted at once", "A number"], answer: 1, why: "So each value has one source." },
+  { q: "What does phi do?", options: ["Multiplies", "Ends the program", "Allocates memory", "Picks a value depending on the path taken"], answer: 3, why: "It joins two paths." },
+]} />

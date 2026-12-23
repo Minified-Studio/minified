@@ -522,7 +522,7 @@
               "title": "Randomized algorithms",
               "summary": "Using chance to be simple or fast.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "bit-manipulation",

@@ -734,14 +734,14 @@
               "title": "How compilers optimize",
               "summary": "Constant folding, dead code, inlining and loop tricks.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "code-generation",
               "title": "Code generation and registers",
               "summary": "Choosing instructions and fitting values into a few registers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "linking-and-loading",

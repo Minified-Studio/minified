@@ -1,0 +1,96 @@
+## In one minute
+A cook has a small counter and a large pantry. Things on the counter are at hand. Anything else means a walk. With only room for three items, the cook has to choose what stays out.
+
+A processor's counter is its <em>registers</em>: a handful of very fast slots. The pantry is memory. The last part of a compiler, <em>code generation</em>, picks the machine instructions and decides which values live in registers.
+
+<Flow title="The last step" nodes={[{ label: "IR", sub: "any number of temporaries" }, { label: "pick instructions" }, { label: "assign registers" }, { label: "machine code" }]} hot={2} />
+
+## Why you should care
+This is where your program finally becomes something a processor can run. It explains why the same source gives different files for a laptop and a phone, and why compiled code is hard to read back.
+
+## How it works
+**Instructions are very small.** A processor can load a value from memory, do one sum on registers, and store a result. One line of your code becomes several.
+
+<Table title="x = a + b * c" columns={["Instruction", "What it does"]} rows={[["load r1, b", "copy b into register 1"], ["load r2, c", "copy c into register 2"], ["mul r1, r1, r2", "r1 becomes b times c"], ["load r2, a", "r2 is free again, reuse it"], ["add r1, r1, r2", "r1 becomes a plus that"], ["store x, r1", "copy the result to memory"]]} />
+
+<Stepper title="Watch the registers" frames={[
+  { say: "Load b.", memory: { slots: [{ name: "r1", value: "b" }, { name: "r2", value: "-" }], hot: [0] } },
+  { say: "Load c.", memory: { slots: [{ name: "r1", value: "b" }, { name: "r2", value: "c" }], hot: [1] } },
+  { say: "Multiply, keeping the answer in r1.", memory: { slots: [{ name: "r1", value: "b*c" }, { name: "r2", value: "c" }], hot: [0] } },
+  { say: "c is no longer needed, so a can take its register.", memory: { slots: [{ name: "r1", value: "b*c" }, { name: "r2", value: "a" }], hot: [1] } },
+  { say: "Add. Two registers were enough.", memory: { slots: [{ name: "r1", value: "a+b*c" }, { name: "r2", value: "a" }], hot: [0] } },
+]} />
+
+**Live ranges.** A value is <em>live</em> from when it is made until its last use. Two values that are live at the same time cannot share a register.
+
+<Intervals title="When each value is needed" items={[{ from: 0, to: 4, label: "t1" }, { from: 1, to: 2, label: "t2" }, { from: 2, to: 5, label: "t3" }]} />
+
+**Colouring.** Draw a dot for each value, and join two if they are live at once. Then give each dot a register so that joined dots differ. This is the classic problem of <em>graph colouring</em>.
+
+<Graph title="t1 clashes with t2 and t3, which do not clash" nodes={[{ id: "t1: r1", x: 100, y: 120 }, { id: "t2: r2", x: 320, y: 50 }, { id: "t3: r2", x: 320, y: 190 }]} edges={[{ from: "t1: r1", to: "t2: r2" }, { from: "t1: r1", to: "t3: r2" }]} walk={["t2: r2", "t1: r1", "t3: r2"]} caption="Three values fit in two registers." />
+
+**Spilling.** When more values are live than there are registers, some are kept in memory and reloaded when needed. This is called a <em>spill</em>, and it costs time.
+
+<Compare left={{ title: "Value in a register", points: ["Ready at once"] }} right={{ title: "Value spilled to memory", points: ["A store and later a load", "Much slower"] }} />
+
+**Each processor has its own instructions.** The set of instructions is the <em>instruction set architecture</em>. Code made for one does not run on another.
+
+<Table title="The same idea, two architectures" columns={["Family", "Common in", "An add looks like"]} rows={[["x86-64", "Most PCs", "add rax, rbx"], ["ARM64", "Phones and recent Macs", "add x0, x1, x2"]]} />
+
+**Calls follow an agreement.** A <em>calling convention</em> says which registers hold arguments, where the answer goes and who saves what. It lets separately compiled code work together.
+
+<Stack title="While add(2, 3) runs" frames={[{ name: "add", detail: "arguments 2 and 3, result 5" }, { name: "main", detail: "waiting for the answer" }]} />
+
+## Common misconceptions
+**"One line of code is one instruction."** It is usually several.
+
+**"A variable always lives in memory."** Many spend their whole life in a register.
+
+**"Assembly is the same everywhere."** It differs between processor families.
+
+## Try it yourself
+About 35 minutes with Python 3.
+
+1. Save this as `regs.py`:
+
+```python
+def allocate(ranges, registers):
+    """ranges: name -> (first, last) instruction where the value is live."""
+    result, active = {}, {}
+    free = ["r%d" % i for i in range(1, registers + 1)]
+    for name, (start, end) in sorted(ranges.items(), key=lambda kv: kv[1]):
+        for old, old_end in list(active.items()):
+            if old_end <= start:               # finished: take its register back
+                free.append(result[old])
+                del active[old]
+        if free:
+            free.sort()
+            result[name] = free.pop(0)
+            active[name] = end
+        else:
+            result[name] = "memory"
+    return result
+
+values = {"t1": (0, 4), "t2": (1, 2), "t3": (2, 5)}
+print(allocate(values, 2))
+print(allocate(values, 1))
+```
+
+2. Run `python regs.py`. You should see `{'t1': 'r1', 't2': 'r2', 't3': 'r2'}`, then `{'t1': 'r1', 't2': 'memory', 't3': 'memory'}`.
+3. With two registers, t3 takes over t2's slot, because t2 has finished.
+4. If you have a C compiler, run `cc -S -O1 add.c` on a tiny function and read the `.s` file.
+5. Predict, then check: add `"t4": (4, 6)` with two registers. It gets `r1`.
+6. Challenge: when registers run out, spill the value that is needed for longest.
+
+## Going further
+(General background, not from our sources.) Real compilers use colouring or a faster "linear scan" method, close to the program above. They also reorder instructions so the processor is kept busy. To go further, look up "linear scan register allocation", "calling convention" and "instruction scheduling".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What are registers?", options: ["Files on disk", "A few very fast slots in the processor", "Kinds of loop", "Network ports"], answer: 1, why: "They are the counter top." },
+  { q: "When can two values share a register?", options: ["When they are equal in name", "Always", "Never", "When they are not live at the same time"], answer: 3, why: "One is finished before the other is needed." },
+  { q: "What is a spill?", options: ["Keeping a value in memory because registers ran out", "A type error", "A crash", "A lost file"], answer: 0, why: "It costs a store and a load." },
+  { q: "Why does a program built for x86 not run natively on ARM?", options: ["The instruction sets differ", "The file is too big", "ARM has no memory", "The names differ"], answer: 0, why: "Each family has its own instructions." },
+  { q: "What does a calling convention decide?", options: ["The variable names", "How arguments and results are passed", "The screen size", "The file system"], answer: 1, why: "So separately built code fits together." },
+  { q: "In graph colouring, joined dots must get", options: ["The same register", "No register", "Memory", "Different registers"], answer: 3, why: "They are live at once." },
+]} />

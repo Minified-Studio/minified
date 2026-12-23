@@ -1,0 +1,99 @@
+## In one minute
+You are told: walk to the shop, buy milk, walk home, walk to the same shop, buy bread, walk home. You would simply buy both in one trip. The result is the same and the work is less.
+
+An <em>optimizing compiler</em> does this to your program. It rewrites it to do the same job with less work. The one rule is that what the program does must not change.
+
+<Compare left={{ title: "You wrote", points: ["seconds = 60 * 60 * 24", "if False: log()", "total = seconds * 1"] }} right={{ title: "The compiler keeps", points: ["total = 86400"] }} />
+
+## Why you should care
+It explains why you can write clear code without paying for it, and why a "release" build behaves differently in a debugger from a "debug" build. It also shows where the compiler cannot help, which is where your choices matter.
+
+## How it works
+Each improvement is a small rewrite, called a <em>pass</em>. A compiler runs many in turn.
+
+**Constant folding and propagation.** If the values are known now, do the sum now. Then carry the answer to where it is used.
+
+<Stepper title="One change opens the door to the next" frames={[
+  { say: "Start: a = 2 * 3, then b = a + 4.", cells: { values: ["a = 2 * 3", "b = a + 4"] } },
+  { say: "Fold: 2 * 3 is 6.", cells: { values: ["a = 6", "b = a + 4"], hot: [0] } },
+  { say: "Propagate: put 6 where a is read.", cells: { values: ["a = 6", "b = 6 + 4"], hot: [1] } },
+  { say: "Fold again: b = 10.", cells: { values: ["a = 6", "b = 10"], hot: [1] } },
+  { say: "If nothing else reads a, remove it.", cells: { values: ["b = 10"], hot: [0] } },
+]} />
+
+**Dead code elimination.** Code whose result is never used, or that can never be reached, is removed.
+
+<Graph title="Which blocks can be reached?" directed nodes={[{ id: "start", x: 70, y: 70 }, { id: "if False", x: 220, y: 70 }, { id: "log()", x: 390, y: 70 }, { id: "return", x: 220, y: 200 }]} edges={[{ from: "start", to: "if False" }, { from: "if False", to: "log()", label: "never" }, { from: "if False", to: "return" }]} walk={["start", "if False", "return"]} dim={["log()"]} />
+
+**Inlining.** Replace a call to a small function with its body. That saves the cost of calling, and, more importantly, lets the other passes see inside.
+
+<Compare left={{ title: "Before", points: ["def double(n): return n * 2", "y = double(21)"] }} right={{ title: "After inlining and folding", points: ["y = 42"] }} />
+
+The price is that the program can grow, since the body is copied to every call.
+
+**Moving work out of loops.** If something gives the same answer on every turn of a loop, do it once before the loop.
+
+<Race title="How often limit * 2 is computed, in a loop of 1,000 turns" runners={[{ label: "Inside loop", value: 1000 }, { label: "Before loop", value: 1 }]} hot={[1]} />
+
+**Strength reduction.** Swap an expensive operation for a cheaper one that gives the same result. Multiplying a whole number by 8 can become a shift of 3 places.
+
+<Cells title="5 × 8 as a shift: 101 moved left by three" values={["101", "1010", "10100", "101000"]} hot={[3]} marks={{ 0: "5", 1: "10", 2: "20", 3: "40" }} />
+
+**What it may not do.** The compiler must be sure. If a function might print, or another part of the program might change a value, it has to leave the code as written. A faster <em>algorithm</em> is usually also beyond it.
+
+<Table title="Who fixes what" columns={["Problem", "Fixed by"]} rows={[["A repeated constant sum", "Compiler"], ["A small function call", "Compiler"], ["Searching a list a million times", "You: use a set or dictionary"], ["A quadratic sort", "You: use a better one"]]} />
+
+**Choosing how hard to try.** Compilers offer levels, such as `-O0` for none and `-O2` for plenty. More optimization means slower compiling and code that is harder to step through.
+
+<Bars title="Illustration: trade-off between the levels (not measured)" bars={[{ label: "-O0 compile speed", value: 100 }, { label: "-O2 compile speed", value: 45 }, { label: "-O0 run speed", value: 35 }, { label: "-O2 run speed", value: 100 }]} />
+
+## Common misconceptions
+**"I should hand-optimize small arithmetic."** The compiler already does. Write clearly.
+
+**"Optimization never changes behaviour."** It keeps the behaviour the language promises. Code that relies on something undefined, as can happen in C, may change.
+
+**"An optimizer can fix any slowness."** It rarely changes how the work grows with the input.
+
+## Try it yourself
+About 30 minutes with Python 3.
+
+1. Save this as `fold.py`:
+
+```python
+import ast
+
+class Fold(ast.NodeTransformer):
+    def visit_BinOp(self, node):
+        self.generic_visit(node)          # children first
+        if isinstance(node.left, ast.Constant) and isinstance(node.right, ast.Constant):
+            value = eval(compile(ast.Expression(node), "", "eval"))
+            return ast.copy_location(ast.Constant(value), node)
+        return node
+
+def optimize(source):
+    tree = Fold().visit(ast.parse(source))
+    return ast.unparse(tree)
+
+print(optimize("seconds = 60 * 60 * 24"))
+print(optimize("x = (2 + 3) * y"))
+print(optimize("z = y * 2 * 3"))
+```
+
+2. Run `python fold.py`. You should see `seconds = 86400`, then `x = 5 * y`, and last `z = y * 2 * 3`.
+3. The last line is not folded. The tree is (y × 2) × 3, so no branch has two constants. And `y` might be a type where regrouping changes the result.
+4. Python does some folding itself: run `python -c "import dis; dis.dis('s = 60 * 60 * 24')"` and look for 86400.
+5. Add a rule that turns `n * 1` into `n`. When would that be wrong in Python?
+6. Challenge: remove the body of `if False:`.
+
+## Going further
+(General background, not from our sources.) Modern compilers can also unroll loops, vectorize them to work on several values at once, and use measurements from a test run to guide choices. To go further, look up "profile-guided optimization", "vectorization" and Compiler Explorer, a website showing the output of real compilers.
+
+## Check yourself
+<Quiz questions={[
+  { q: "What must an optimization preserve?", options: ["The source text", "What the program does", "The file size", "The variable names"], answer: 1, why: "Only the work may change." },
+  { q: "Turning 60 * 60 into 3600 is called", options: ["Inlining", "Linking", "Lexing", "Constant folding"], answer: 3, why: "The sum is done at compile time." },
+  { q: "What is a drawback of inlining?", options: ["The program can grow", "It changes results", "It adds calls", "It stops folding"], answer: 0, why: "The body is copied to each call." },
+  { q: "Which belongs outside a loop?", options: ["A sum that is the same every turn", "A value that changes each turn", "The loop counter", "A print of each item"], answer: 0, why: "Do it once." },
+  { q: "Which is the compiler unlikely to fix?", options: ["A constant sum", "A poor algorithm", "Unreachable code", "A tiny function call"], answer: 1, why: "That needs your design." },
+  { q: "A debug build is often compiled with", options: ["The most optimization", "No compiler", "A linker only", "Little or no optimization"], answer: 3, why: "So the code matches what you wrote." },
+]} />

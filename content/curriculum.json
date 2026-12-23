@@ -2182,35 +2182,35 @@
               "title": "Sampling and temperature",
               "summary": "Why the same prompt can give different answers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "hallucination",
               "title": "Hallucination",
               "summary": "Why models state false things confidently.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "context-windows",
               "title": "Context windows",
               "summary": "What a model can see at once.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "alignment-and-rlhf",
               "title": "Alignment and RLHF",
               "summary": "Shaping model behaviour with feedback.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "llm-safety-and-jailbreaks",
               "title": "LLM safety and jailbreaks",
               "summary": "Where guardrails fail.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

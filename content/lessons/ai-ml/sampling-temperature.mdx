@@ -1,0 +1,88 @@
+## In one minute
+Ask a friend for a word to follow "peanut butter and". Usually "jelly". Now and then "banana". They are choosing, with some words far more likely than others.
+
+A language model gives every possible next token a probability. <em>Sampling</em> is picking one. <em>Temperature</em> is a dial for how adventurous the pick is.
+
+<Race title="Next token after 'The sky is' (invented)" runners={[{ label: "blue", value: 67 }, { label: "grey", value: 24 }, { label: "green", value: 9 }]} unit="%" hot={[0]} />
+
+## Why you should care
+It is why the same question can get different answers, and it is a setting many model services let you change.
+
+## How it works
+(General background, not from our sources.)
+
+**The model outputs scores,** called <em>logits</em>. Softmax turns them into probabilities.
+
+<Flow title="From scores to a word" nodes={[{ label: "scores", sub: "2, 1, 0" }, { label: "divide by temperature" }, { label: "softmax" }, { label: "draw one" }]} hot={1} />
+
+**Temperature divides the scores** before softmax. Low makes the favourite dominate. High evens things out.
+
+<Table title="Same scores (2, 1, 0), different temperatures" columns={["temperature", "blue", "grey", "green"]} rows={[["0.5", "87%", "12%", "2%"], ["1", "67%", "24%", "9%"], ["2", "51%", "31%", "19%"]]} />
+
+<LineChart title="Chance of the favourite word" xLabel="temperature" yLabel="%" series={[{ name: "blue", points: [[0.5, 87], [1, 67], [2, 51]] }]} />
+
+<Stepper title="Turning the dial" frames={[
+  { say: "0.5: nearly always 'blue'.", cells: { values: ["87", "12", "2"], hot: [0] } },
+  { say: "1: the model's own probabilities.", cells: { values: ["67", "24", "9"], hot: [0] } },
+  { say: "2: 'grey' and 'green' get a real chance.", cells: { values: ["51", "31", "19"], hot: [1, 2] } },
+]} />
+
+**Temperature 0** means: always take the top one. This is <em>greedy</em> choosing.
+
+<Compare left={{ title: "Low temperature", points: ["Steady and predictable", "Facts, code, extraction"] }} right={{ title: "Higher temperature", points: ["Varied and surprising", "Brainstorming, stories"] }} />
+
+**Each pick shapes the next.** One different word early can lead to a different answer.
+
+<Graph title="Branching answers" directed nodes={[{ id: "My pet", x: 60, y: 110 }, { id: "is", x: 200, y: 50 }, { id: "likes", x: 200, y: 180 }, { id: "a cat", x: 400, y: 50 }, { id: "to nap", x: 400, y: 180 }]} edges={[{ from: "My pet", to: "is" }, { from: "My pet", to: "likes" }, { from: "is", to: "a cat" }, { from: "likes", to: "to nap" }]} walk={["My pet", "likes", "to nap"]} />
+
+**Trimming the tail.** <em>Top-k</em> keeps only the k most likely tokens. <em>Top-p</em> keeps the smallest set whose probabilities reach p.
+
+<Stepper title="Top-p of 0.9 on 67, 24, 9" frames={[
+  { say: "Add from the top: 67%. Not yet 90.", cells: { values: ["67", "24", "9"], hot: [0] } },
+  { say: "67 + 24 = 91%. Enough.", cells: { values: ["67", "24", "9"], hot: [0, 1] } },
+  { say: "Drop the rest and rescale: 73% and 27%.", cells: { values: ["73", "27", "0"], hot: [0, 1] } },
+]} />
+
+**Same setting, different answers?** Even at 0, some services can vary slightly, because of how the sums are done on the hardware or changes to the model.
+
+<Seesaw title="The trade" left="reliable" right="varied" tilt={0} />
+
+## Common misconceptions
+**"Temperature adds knowledge."** It only changes how choices are drawn.
+
+**"Zero temperature means correct."** It means most likely, which can still be wrong.
+
+**"A different answer means a bug."** Sampling does that by design.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `temp.py`:
+
+```python
+import math
+
+def probs(scores, temperature):
+    e = [math.exp(s / temperature) for s in scores]
+    return [round(100 * v / sum(e)) for v in e]
+
+for t in (0.5, 1, 2):
+    print(t, probs([2, 1, 0], t))
+```
+
+2. Run `python temp.py`. You should see `0.5 [87, 12, 2]`, `1 [67, 24, 9]` and `2 [51, 31, 19]`. Rounding can make a row add to 101.
+3. Try 0.1 and 100. What happens at each end?
+4. Use `random.choices` to draw 1,000 words at temperature 2 and count them.
+
+## Going further
+(General background, not from our sources.) To go further, look up "softmax temperature", "top-k sampling" and "nucleus sampling".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A higher temperature makes choices", options: ["More predictable", "More varied", "Always correct", "Shorter"], answer: 1, why: "Probabilities even out." },
+  { q: "Temperature 0 usually means", options: ["Random choice among all", "Stop", "Delete the prompt", "Take the most likely token"], answer: 3, why: "Greedy." },
+  { q: "Logits are", options: ["Scores before softmax", "Token IDs", "The final text", "Training files"], answer: 0, why: "Then turned into probabilities." },
+  { q: "Top-k keeps", options: ["The k most likely tokens", "All tokens", "The first k words typed", "Rare tokens"], answer: 0, why: "The tail is cut." },
+  { q: "For extracting data from a form, prefer", options: ["A very high temperature", "A low temperature", "Temperature 100", "Random text"], answer: 1, why: "You want steadiness." },
+  { q: "At temperature 0.5, 'blue' had about", options: ["67%", "51%", "9%", "87%"], answer: 3, why: "From the table." },
+]} />

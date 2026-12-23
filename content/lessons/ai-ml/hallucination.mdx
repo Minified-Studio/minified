@@ -1,0 +1,91 @@
+## In one minute
+Some people, asked for directions in a town they do not know, will still point confidently. They mean well. The answer just is not grounded in anything.
+
+A language model can do the same: produce fluent, sure-sounding statements that are false, such as an invented book, date or function. This is called <em>hallucination</em>.
+
+<Compare left={{ title: "Grounded", points: ["Matches a real source", "Can be checked"] }} right={{ title: "Hallucinated", points: ["Sounds just as sure", "No source exists"] }} />
+
+## Why you should care
+The errors look like correct answers. Made-up references and code have caused real trouble for people who did not check.
+
+## How it works
+(General background, not from our sources.)
+
+**The goal was likely text, not truth.** A model learns what usually comes next. A true sentence and a plausible false one can look much alike.
+
+<Race title="'The capital of Freedonia is' (invented place and numbers)" runners={[{ label: "Sylvan City", value: 40 }, { label: "Port Alba", value: 35 }, { label: "I don't know", value: 5 }]} unit="%" hot={[0]} />
+
+It will produce one of them, because producing text is what it does.
+
+<Flow title="How a made-up answer happens" nodes={[{ label: "question" }, { label: "no solid knowledge" }, { label: "pick a likely-looking token" }, { label: "continue fluently" }]} hot={1} />
+
+**One wrong step carries on.** Later words are built to agree with earlier ones.
+
+<Stepper title="A story that grows (invented)" frames={[
+  { say: "A book is asked for that does not exist.", cells: { values: ["title?"], hot: [0] } },
+  { say: "The model offers a plausible title.", cells: { values: ["title", "author?"], hot: [1] } },
+  { say: "Then an author to match.", cells: { values: ["title", "author", "year?"], hot: [2] } },
+  { say: "Then a year. It all fits together, and none of it is real.", cells: { values: ["title", "author", "year"], hot: [0, 1, 2] } },
+]} />
+
+**Where it happens more.**
+
+<Table title="Riskier ground" columns={["topic", "why"]} rows={[["rare facts", "little training text"], ["exact quotes and citations", "many look-alike forms"], ["recent events", "after the cutoff"], ["long sums", "guessed, not calculated"]]} />
+
+**False premises.** A question that assumes something untrue can be answered as if it were true.
+
+<Compare left={{ title: "Loaded question", points: ["'Why did the Moon turn green in May?'"] }} right={{ title: "Good response", points: ["'I know of no such event.'"] }} />
+
+**Reducing it.**
+
+<Flow title="Give it the source" nodes={[{ label: "question" }, { label: "fetch documents" }, { label: "answer from them" }, { label: "show which was used" }]} hot={1} />
+
+<Table title="Other helps" columns={["what you can do", "effect"]} rows={[["allow 'I do not know'", "less pressure to invent"], ["ask for sources, then open them", "exposes fake ones"], ["use a tool for sums and lookups", "computes instead of guessing"], ["have a person check what matters", "catches the rest"]]} />
+
+<Graph title="The check that counts" directed nodes={[{ id: "answer", x: 80, y: 110 }, { id: "source", x: 260, y: 110 }, { id: "use it", x: 430, y: 40 }, { id: "discard", x: 430, y: 180 }]} edges={[{ from: "answer", to: "source" }, { from: "source", to: "use it" }, { from: "source", to: "discard" }]} walk={["answer", "source", "use it"]} />
+
+**It does not vanish.** These steps lower the rate. They do not reach zero.
+
+<LineChart title="Each safeguard helps, none removes it (shape only)" xLabel="safeguards added" yLabel="errors" series={[{ name: "errors", points: [[0, 10], [1, 6], [2, 4], [3, 2.5], [4, 2]] }]} />
+
+## Common misconceptions
+**"It is lying."** Lying needs intent. It is generating plausible text.
+
+**"A confident tone means it is right."** Tone says little.
+
+**"Retrieval ends it."** The model can still misread a source.
+
+## Try it yourself
+About 20 minutes with Python 3. This builds the "say you don't know" idea.
+
+1. Save this as `grounded.py`:
+
+```python
+facts = {"capital of France": "Paris", "boiling point of water": "100 C at sea level"}
+
+def answer(question):
+    for key, value in facts.items():
+        if key.lower() in question.lower():
+            return value + " (source: " + key + ")"
+    return "I don't know."
+
+print(answer("What is the capital of France?"))
+print(answer("What is the capital of Freedonia?"))
+```
+
+2. Run `python grounded.py`. You should see `Paris (source: capital of France)`, then `I don't know.`.
+3. Ask "What was the capital of France in the year 500?". What goes wrong?
+4. Ask a chat assistant for three sources on a narrow topic and check that each exists.
+
+## Going further
+(General background, not from our sources.) To go further, look up "hallucination in language models", "retrieval augmented generation" and "grounding".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A hallucination is", options: ["A slow reply", "A fluent but false statement", "A crash", "A blank answer"], answer: 1, why: "It sounds right and is not." },
+  { q: "One reason it happens", options: ["The screen is dim", "Files are zipped", "It refuses to answer", "The model learns likely text, not checked truth"], answer: 3, why: "Plausible is not true." },
+  { q: "Which is riskiest?", options: ["Exact citations on an obscure topic", "Very common facts", "Saying hello", "Copying the prompt"], answer: 0, why: "Little to go on." },
+  { q: "Giving the model source documents", options: ["Reduces errors but does not remove them", "Guarantees truth", "Deletes knowledge", "Has no effect at all"], answer: 0, why: "It can still misread." },
+  { q: "For an important fact you should", options: ["Trust a confident tone", "Check a real source", "Ask twice and stop", "Raise the temperature"], answer: 1, why: "Verify." },
+  { q: "Allowing 'I don't know' helps because", options: ["It shortens training", "It adds GPUs", "It hides errors", "There is less pressure to invent"], answer: 3, why: "An honest way out." },
+]} />

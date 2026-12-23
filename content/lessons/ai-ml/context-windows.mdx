@@ -1,0 +1,91 @@
+## In one minute
+A desk holds only so many papers. To read a new one when it is full, something must come off. What is not on the desk, you cannot read.
+
+A model's <em>context window</em> is that desk: the most tokens it can take in at once. It holds your instructions, the conversation, any documents, and the reply being written.
+
+<Layers title="What shares the window" layers={[{ label: "room for the reply" }, { label: "your latest message" }, { label: "documents" }, { label: "earlier conversation" }, { label: "instructions" }]} />
+
+## Why you should care
+It decides how long a document you can give, why a long chat forgets its start, and part of what you pay.
+
+## How it works
+(General background, not from our sources.)
+
+**It is counted in tokens,** and input and output share it.
+
+<Race title="An invented window of 8,000 tokens" runners={[{ label: "instructions", value: 500 }, { label: "history", value: 3000 }, { label: "document", value: 3500 }, { label: "left for reply", value: 1000 }]} hot={[3]} />
+
+**The model has no other memory of the chat.** Each turn, the application sends the earlier messages again.
+
+<Stepper title="A conversation grows" frames={[
+  { say: "Turn 1 sends one message.", cells: { values: ["q1"], hot: [0] } },
+  { say: "Turn 2 sends the first exchange again, plus the new question.", cells: { values: ["q1", "a1", "q2"], hot: [2] } },
+  { say: "Turn 3 sends even more.", cells: { values: ["q1", "a1", "q2", "a2", "q3"], hot: [4] } },
+]} />
+
+<LineChart title="Tokens sent each turn, at 200 per message" xLabel="turn" yLabel="tokens" series={[{ name: "input", points: [[1, 200], [2, 600], [3, 1000], [4, 1400], [5, 1800]] }]} />
+
+**When it is full,** something has to go. A common choice is to drop the oldest.
+
+<Stepper title="A window of 5 messages" frames={[
+  { say: "Full.", cells: { values: ["m1", "m2", "m3", "m4", "m5"] } },
+  { say: "m6 arrives. m1 falls out.", cells: { values: ["m2", "m3", "m4", "m5", "m6"], hot: [4] } },
+  { say: "m7 arrives. m2 falls out too.", cells: { values: ["m3", "m4", "m5", "m6", "m7"], hot: [4] } },
+]} />
+
+<Table title="Ways to cope" columns={["method", "idea", "risk"]} rows={[["drop oldest", "keep recent turns", "loses early facts"], ["summarise", "compress the past", "loses detail"], ["retrieve", "fetch only what is relevant", "may miss it"]]} />
+
+<Flow title="Retrieval instead of everything" nodes={[{ label: "big library" }, { label: "find relevant parts" }, { label: "put them in the window" }, { label: "answer" }]} hot={1} />
+
+**Bigger is not free.** Longer inputs cost more and take longer, and models may use some parts of a long input less well than others.
+
+<Compare left={{ title: "Helps", points: ["Put the question clearly", "Label each document", "Remove what is not needed"] }} right={{ title: "Hurts", points: ["Dumping everything in", "Burying the key instruction", "Repeating the same text"] }} />
+
+**Do not confuse it with training.**
+
+<Graph title="Two kinds of knowledge" directed nodes={[{ id: "training", x: 80, y: 50 }, { id: "weights", x: 250, y: 50 }, { id: "your text", x: 80, y: 180 }, { id: "window", x: 250, y: 180 }, { id: "answer", x: 420, y: 115 }]} edges={[{ from: "training", to: "weights" }, { from: "your text", to: "window" }, { from: "weights", to: "answer" }, { from: "window", to: "answer" }]} walk={["your text", "window", "answer"]} />
+
+## Common misconceptions
+**"The model remembers every past chat."** Only what is placed in the window, unless a memory feature adds it.
+
+**"Pasting a file trains the model."** It does not change the weights.
+
+**"A huge window means perfect recall."** Details can still be missed.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `window.py`:
+
+```python
+def fit(messages, limit):
+    kept, used = [], 0
+    for text in reversed(messages):
+        size = len(text.split())
+        if used + size > limit:
+            break
+        kept.append(text)
+        used += size
+    return kept[::-1], used
+
+chat = ["my name is Sam", "I like green tea", "what should I drink", "something warm please"]
+print(fit(chat, 20))
+print(fit(chat, 10))
+```
+
+2. Run `python window.py`. The first line keeps all four messages with 15 words. The second prints `(['what should I drink', 'something warm please'], 7)`.
+3. With the limit at 10, can the model still know the name?
+4. Change `fit` so that the first message is always kept.
+
+## Going further
+(General background, not from our sources.) Window sizes differ between models and keep changing, so check the current documentation. To go further, look up "context length" and "retrieval augmented generation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A context window is", options: ["A screen", "The most tokens a model can take in at once", "The training set", "A GPU slot"], answer: 1, why: "Its working space." },
+  { q: "Input and output", options: ["Never count", "Use separate disks", "Are unlimited", "Share the window"], answer: 3, why: "Both are tokens." },
+  { q: "A long chat may forget its start because", options: ["Old messages were left out", "The clock reset", "The model is tired", "Weights were erased"], answer: 0, why: "They no longer fit." },
+  { q: "Pasting a document", options: ["Puts it in the window for this request", "Retrains the model", "Changes its weights", "Deletes old knowledge"], answer: 0, why: "No training happens." },
+  { q: "Retrieval means", options: ["Sending everything", "Fetching only relevant parts", "Forgetting all", "Raising temperature"], answer: 1, why: "It saves room." },
+  { q: "In the example, turn 3 sent", options: ["200", "600", "1,800", "1,000 tokens"], answer: 3, why: "Five messages of 200." },
+]} />

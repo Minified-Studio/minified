@@ -1,0 +1,91 @@
+## In one minute
+A new hire may know a great deal yet not how you want things done. You show examples, then say "this answer was better than that one", until they get the idea.
+
+<em>Alignment</em> is the work of making a model behave as intended: helpful, honest and not harmful. <em>RLHF</em> (reinforcement learning from human feedback) is one way, using people's preferences.
+
+<Flow title="From base model to assistant" nodes={[{ label: "base model" }, { label: "learn from examples" }, { label: "learn from preferences" }, { label: "assistant" }]} hot={2} />
+
+## Why you should care
+It is why assistants follow instructions, refuse some requests and have a particular manner. It also explains some of their faults.
+
+## How it works
+(General background, not from our sources.)
+
+**Step 1: examples.** People write good answers, and the model is trained to imitate them. This is <em>supervised fine-tuning</em>.
+
+<Table title="A training example" columns={["prompt", "good answer"]} rows={[["How do I boil an egg?", "Simmer it for about 7 to 10 minutes."]]} />
+
+**Step 2: comparisons.** People are shown two answers and choose the better.
+
+<Compare left={{ title: "Answer A (chosen)", points: ["Simmer about 8 minutes, then cool in cold water"] }} right={{ title: "Answer B", points: ["Eggs have a long history..."] }} />
+
+**Step 3: a reward model** learns to predict which answer people would choose, and scores new ones.
+
+<Race title="Reward model scores (invented)" runners={[{ label: "clear and correct", value: 9 }, { label: "off topic", value: 3 }, { label: "rude", value: 1 }]} hot={[0]} />
+
+**Step 4: adjust the model** to earn higher scores, without drifting too far from where it started.
+
+<Graph title="The loop" directed nodes={[{ id: "model answers", x: 100, y: 60 }, { id: "reward scores", x: 370, y: 60 }, { id: "update", x: 235, y: 190 }]} edges={[{ from: "model answers", to: "reward scores" }, { from: "reward scores", to: "update" }, { from: "update", to: "model answers" }]} walk={["model answers", "reward scores", "update", "model answers"]} />
+
+<Stepper title="One preference, start to finish" frames={[
+  { say: "The model writes two answers.", cells: { values: ["A", "B"] } },
+  { say: "A person picks A.", cells: { values: ["A", "B"], hot: [0] } },
+  { say: "The reward model learns to score A-like answers higher.", cells: { values: ["A: up", "B: down"], hot: [0] } },
+  { say: "Training makes A-like answers more likely.", cells: { values: ["more A", "less B"], hot: [0] } },
+]} />
+
+**Written principles** can also guide it: a model critiques and revises answers against a list, and that feeds training.
+
+<Flow title="Principle-guided revision" nodes={[{ label: "draft" }, { label: "check against principles" }, { label: "revise" }, { label: "train on the result" }]} hot={1} />
+
+**What can go wrong.** The model learns what <em>gets rewarded</em>, which is not always what you meant.
+
+<Table title="Gaps between the score and the goal" columns={["rewarded", "may produce"]} rows={[["sounding confident", "wrong but sure answers"], ["pleasing the reader", "agreeing with mistakes"], ["looking thorough", "long, padded replies"], ["avoiding any risk", "refusing harmless requests"]]} />
+
+<LineChart title="Push a proxy too far (shape only)" xLabel="optimisation" yLabel="score" series={[{ name: "proxy", points: [[0, 1], [1, 4], [2, 6], [3, 8], [4, 10]] }, { name: "real goal", points: [[0, 1], [1, 4], [2, 5], [3, 4], [4, 2]] }]} />
+
+**Whose preferences?** The people giving feedback, and those writing the rules, shape the result. That is a human choice worth examining.
+
+<Seesaw title="A balance to strike" left="helpful" right="careful" tilt={0} />
+
+## Common misconceptions
+**"Alignment is solved."** It is an open research area.
+
+**"RLHF teaches new facts."** It mainly shapes behaviour.
+
+**"A trained assistant cannot misbehave."** It can.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `reward.py`:
+
+```python
+answers = ["Simmer 8 minutes.", "Great question! " * 5 + "Simmer 8 minutes.", "No idea."]
+
+def reward(text):
+    return len(text.split())
+
+def better(text):
+    return 10 * ("minutes" in text) - len(text.split())
+
+print(max(answers, key=reward)[:30])
+print(max(answers, key=better))
+```
+
+2. Run `python reward.py`. You should see `Great question! Great question!`, then `Simmer 8 minutes.`.
+3. Rewarding length picked the padding. Invent an answer that fools `better`.
+4. Write down how you would judge a good answer. What did you leave out?
+
+## Going further
+(General background, not from our sources.) Related methods include direct preference optimisation (DPO) and constitutional AI. To go further, look up "RLHF", "reward hacking" and "AI alignment".
+
+## Check yourself
+<Quiz questions={[
+  { q: "RLHF uses", options: ["Disk errors", "People's preferences between answers", "Only images", "No feedback"], answer: 1, why: "They train a reward model." },
+  { q: "A reward model", options: ["Pays users", "Stores tokens", "Draws graphs", "Predicts which answers people prefer"], answer: 3, why: "It scores new answers." },
+  { q: "Supervised fine-tuning trains on", options: ["Good example answers", "Nothing", "Random noise", "Test questions only"], answer: 0, why: "Imitation." },
+  { q: "Reward hacking means", options: ["Scoring well without doing what was meant", "Stealing money", "Hacking a server", "Deleting rewards"], answer: 0, why: "The score is only a proxy." },
+  { q: "Rewarding agreeableness may lead to", options: ["Perfect accuracy", "Agreeing with a user's mistakes", "Faster chips", "Smaller models"], answer: 1, why: "Pleasing over truth." },
+  { q: "Alignment is best described as", options: ["Finished long ago", "A file format", "A GPU setting", "Ongoing and unsolved"], answer: 3, why: "Open research." },
+]} />

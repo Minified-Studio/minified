@@ -1,0 +1,93 @@
+## In one minute
+A turnstile at a station is either locked or open. Tap a card and it opens. Walk through and it locks again. What happens next depends only on which of the two it is now, and what you do.
+
+A <em>finite automaton</em> is a machine like that: a fixed number of <em>states</em>, and a rule for moving between them as input arrives. A <em>regular expression</em> is a short way of writing the patterns such a machine can recognise.
+
+<Graph title="The turnstile" nodes={[{ id: "locked", x: 130, y: 110 }, { id: "open", x: 370, y: 110 }]} edges={[{ from: "locked", to: "open", label: "tap / walk" }]} walk={["locked", "open", "locked"]} caption="Tap to go to open. Walk through to go back to locked." />
+
+## Why you should care
+Regular expressions are built into editors, search tools and nearly every language. Knowing the machine underneath tells you what they can and cannot do, and why some patterns are very slow. State machines also run network protocols and user interfaces.
+
+## How it works
+**A machine that reads text.** One state is the <em>start</em>. Some states are <em>accepting</em>. The machine reads one symbol at a time and moves. If it finishes in an accepting state, the text is <em>accepted</em>.
+
+Here is one that answers: does this string of 0s and 1s contain an even number of 1s? It only needs to remember one thing, even or odd.
+
+<Table title="Start and accept in 'even'" columns={["State", "Reads 0", "Reads 1"]} rows={[["even", "stay even", "go to odd"], ["odd", "stay odd", "go to even"]]} />
+
+<Stepper title="Reading 1101" frames={[
+  { say: "Start in even. No symbols read.", cells: { values: ["1", "1", "0", "1", "even"], hot: [4] } },
+  { say: "Read 1: move to odd.", cells: { values: ["1", "1", "0", "1", "odd"], hot: [0, 4] } },
+  { say: "Read 1: back to even.", cells: { values: ["1", "1", "0", "1", "even"], hot: [1, 4] } },
+  { say: "Read 0: stay even.", cells: { values: ["1", "1", "0", "1", "even"], hot: [2, 4] } },
+  { say: "Read 1: odd. The input has ended in a state that does not accept, so it is rejected. There are three 1s.", cells: { values: ["1", "1", "0", "1", "odd"], hot: [3, 4] } },
+]} />
+
+**Regular expressions.** Three basic ideas build every pattern: one thing after another, a choice between things (`|`), and repetition (`*`, meaning zero or more).
+
+<Table title="Common pieces" columns={["Pattern", "Means", "Matches"]} rows={[["ab", "a then b", "ab"], ["a|b", "a or b", "a, b"], ["a*", "zero or more a", "empty, a, aaa"], ["a+", "one or more a", "a, aaa"], ["[0-9]", "any one digit", "7"]]} />
+
+<Tree title="How (a|b)*c is built up" root={{ v: "then", kids: [{ v: "repeat", kids: [{ v: "a or b", kids: [{ v: "a" }, { v: "b" }] }] }, { v: "c" }] }} />
+
+**Pattern and machine are two views of one thing.** Every regular expression can be turned into a finite automaton, and the other way round.
+
+<Graph title="A machine for strings containing ab" directed nodes={[{ id: "nothing", x: 80, y: 110 }, { id: "saw a", x: 250, y: 110 }, { id: "saw ab", x: 420, y: 110 }]} edges={[{ from: "nothing", to: "saw a", label: "a" }, { from: "saw a", to: "saw ab", label: "b" }]} walk={["nothing", "saw a", "saw ab"]} hot={["saw ab"]} caption="Other letters keep you waiting or send you back. Once in saw ab, you stay." />
+
+**Deterministic or not.** In a <em>deterministic</em> machine (DFA), each state and symbol lead to exactly one next state. A <em>nondeterministic</em> one (NFA) may have several, and accepts if any route ends well. NFAs are easy to build from patterns, and can always be turned into DFAs, sometimes a much bigger one.
+
+<Compare left={{ title: "DFA", points: ["One move at a time", "Fast and predictable", "Can need many states"] }} right={{ title: "NFA", points: ["Several possible moves", "Small and easy to build", "Track a set of states at once"] }} />
+
+**What they cannot do.** A finite machine has a fixed memory. It cannot check that brackets are balanced to any depth, because that means counting without limit. That needs the next lesson's grammars.
+
+<Cells title="(((...))): how many open brackets must be remembered?" values={["(", "(", "(", ")", ")", ")"]} marks={{ 0: "1", 1: "2", 2: "3", 3: "2", 4: "1", 5: "0" }} hot={[2]} />
+
+**Why some patterns are slow.** Many regex libraries try one route and go back when it fails. A pattern such as `(a+)+b` against many a's with no b gives an enormous number of routes. This is called <em>catastrophic backtracking</em>.
+
+<Race title="Ways to split a run of a's among (a+)+" runners={[{ label: "5 letters", value: 16 }, { label: "10 letters", value: 512 }]} hot={[1]} />
+
+## Common misconceptions
+**"A regular expression can parse anything."** It cannot match nesting of any depth, such as full HTML.
+
+**"`a*` needs at least one a."** It also matches nothing.
+
+**"All regex engines behave the same."** Syntax and speed differ.
+
+## Try it yourself
+About 35 minutes with Python 3.
+
+1. Save this as `dfa.py`:
+
+```python
+import re
+
+def even_ones(text):
+    state = "even"
+    for c in text:
+        if c == "1":
+            state = "odd" if state == "even" else "even"
+    return state == "even"
+
+print([even_ones(t) for t in ("", "11", "1101", "0110")])
+print(bool(re.fullmatch(r"(a|b)*c", "abbac")))
+print(bool(re.fullmatch(r"(a|b)*c", "abca")))
+print(re.findall(r"[0-9]+", "room 12, floor 3"))
+```
+
+2. Run `python dfa.py`. You should see `[True, True, False, True]`, then `True`, `False`, and last `['12', '3']`.
+3. The empty string has zero 1s, and zero is even.
+4. Write a machine that accepts strings whose length is a multiple of 3.
+5. Predict, then check: `re.fullmatch("a+", "")` returns `None`.
+6. Time `re.match(r"(a+)+b", "a" * 22)`, then try 24. The time grows about fourfold. Do not go much higher.
+
+## Going further
+(General background, not from our sources.) Engines such as RE2 use automata and avoid backtracking blow-ups, at the cost of some features. To go further, look up "Thompson's construction", "subset construction" and "pumping lemma".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a finite automaton have?", options: ["Unlimited memory", "A fixed number of states and rules to move between them", "A syntax tree", "Only one state"], answer: 1, why: "Its memory is which state it is in." },
+  { q: "What does a* match?", options: ["Exactly one a", "Any letter", "The star sign", "Zero or more a's"], answer: 3, why: "Zero repetitions count." },
+  { q: "Which can a finite automaton not check?", options: ["Brackets balanced to any depth", "Contains ab", "Ends in b", "Has an even number of 1s"], answer: 0, why: "That needs unlimited counting." },
+  { q: "An NFA accepts if", options: ["Any route ends in an accepting state", "All routes accept", "It has one state", "It never moves"], answer: 0, why: "One good route is enough." },
+  { q: "What causes catastrophic backtracking?", options: ["A large file", "A pattern with very many ways to try the same text", "A DFA", "A missing quote"], answer: 1, why: "Each way is tried before giving up." },
+  { q: "The even-ones machine reading 1101 ends in", options: ["even", "start", "neither", "odd"], answer: 3, why: "There are three 1s." },
+]} />

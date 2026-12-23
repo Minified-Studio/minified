@@ -1,0 +1,98 @@
+## In one minute
+"This sentence is false." If it is true, then it is false. If it is false, then it is true. A statement that talks about itself can tie a knot.
+
+The <em>halting problem</em> asks: can you write a program that reads any program and its input, and says for certain whether it will finish or run for ever? The answer is no. Not "not yet": no such program can exist. The proof ties the same kind of knot.
+
+<Flow title="The program we wish we had" nodes={[{ label: "any program + input" }, { label: "halts(p, x)" }, { label: "yes or no", sub: "always, and correct" }]} hot={1} />
+
+## Why you should care
+It is a hard limit on what software can do. It is why no tool can find every infinite loop, every bug or every piece of dead code. Tools must say "I am not sure", or sometimes be wrong.
+
+## How it works
+**Some cases are easy.** You can see that one loop ends and another does not.
+
+<Compare left={{ title: "Halts", points: ["for i in range(10): pass"] }} right={{ title: "Runs for ever", points: ["while True: pass"] }} />
+
+**Running it is not an answer.** You can run a program and wait. If it stops, you know. If it has not stopped, you cannot tell whether it is about to.
+
+<Stepper title="Waiting and seeing" frames={[
+  { say: "After 1 second, still running. Maybe it loops.", cells: { values: ["1 s", "1 hour", "1 year", "?"], hot: [0] } },
+  { say: "After an hour, still running.", cells: { values: ["1 s", "1 hour", "1 year", "?"], hot: [1] } },
+  { say: "After a year, still running. It could still stop tomorrow. Waiting never proves it loops.", cells: { values: ["1 s", "1 hour", "1 year", "?"], hot: [2, 3] } },
+]} />
+
+**The proof.** Suppose a perfect `halts(p, x)` exists. Use it to write a troublesome program.
+
+<Table title="troll(p)" columns={["If halts(p, p) says", "troll does"]} rows={[["it halts", "loops for ever"], ["it loops", "halts at once"]]} />
+
+`troll` takes a program, asks what that program does when given itself, and then does the opposite. Now ask: what does `troll(troll)` do?
+
+<Stepper title="Ask about troll given itself" frames={[
+  { say: "Suppose halts(troll, troll) says: it halts.", flow: { nodes: [{ label: "ask" }, { label: "answer" }, { label: "troll acts" }, { label: "contradiction" }], hot: 1 } },
+  { say: "Then troll loops for ever. The answer was wrong.", flow: { nodes: [{ label: "ask" }, { label: "answer" }, { label: "troll acts" }, { label: "contradiction" }], hot: 2 } },
+  { say: "Suppose it says: it loops. Then troll halts at once. Wrong again.", flow: { nodes: [{ label: "ask" }, { label: "answer" }, { label: "troll acts" }, { label: "contradiction" }], hot: 2 } },
+  { say: "Both answers fail, so the perfect halts cannot exist.", flow: { nodes: [{ label: "ask" }, { label: "answer" }, { label: "troll acts" }, { label: "contradiction" }], hot: 3 } },
+]} />
+
+<Graph title="The knot: every answer undoes itself" directed nodes={[{ id: "says halts", x: 110, y: 50 }, { id: "troll loops", x: 390, y: 50 }, { id: "says loops", x: 390, y: 190 }, { id: "troll halts", x: 110, y: 190 }]} edges={[{ from: "says halts", to: "troll loops" }, { from: "troll loops", to: "says loops", label: "wrong" }, { from: "says loops", to: "troll halts" }, { from: "troll halts", to: "says halts", label: "wrong" }]} walk={["says halts", "troll loops", "says loops", "troll halts", "says halts"]} caption="Change the answer to match what troll did, and troll changes what it does." />
+
+**More things that cannot be decided.** Many questions about what a program does lead back to halting. <em>Rice's theorem</em> says that every non-trivial question about a program's behaviour is undecidable in general.
+
+<Table title="No program can answer these for every input program" columns={["Question"]} rows={[["Does it ever print hello?"], ["Do these two programs behave the same?"], ["Is this line ever reached?"]]} />
+
+**What tools do instead.** They answer for some programs, or give a safe over-estimate, or give up after a time limit.
+
+<Venn title="A real checker" a="says 'halts'" b="says 'loops'" aOnly={["sure"]} bOnly={["sure"]} both={[]} caption="Outside both circles: 'I do not know'. That region can never be emptied." />
+
+## Common misconceptions
+**"We just need a faster computer."** Speed does not help. The problem is logical.
+
+**"We can never tell whether a program halts."** Often we can. There is no method for every case.
+
+**"Undecidable means very slow."** It means no program always gives the right answer.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `halting.py`:
+
+```python
+def bounded(program, limit):
+    """Run a generator for at most `limit` steps."""
+    for step, _ in enumerate(program):
+        if step + 1 >= limit:
+            return "unknown"
+    return "halts"
+
+def short():
+    yield from range(5)
+
+def forever():
+    while True:
+        yield
+
+def long():
+    yield from range(10_000)
+
+for f in (short, forever, long):
+    print(f.__name__, bounded(f(), 100), bounded(f(), 100_000))
+```
+
+2. Run `python halting.py`. You should see `short halts halts`, then `forever unknown unknown`, and last `long unknown halts`.
+3. A larger limit settled `long`, and no limit settles `forever`.
+4. Write the Collatz steps: halve an even number, or triple and add 1. Does it reach 1 from 27?
+5. It does, after 111 steps. Nobody has proved that it does from every number.
+6. Challenge: explain why `bounded` can never answer "loops".
+
+## Going further
+(General background, not from our sources.) The argument is a cousin of Cantor's diagonal argument and of Gödel's work on unprovable statements. To go further, look up "undecidability", "Rice's theorem", "reduction" and "Collatz conjecture".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does the halting problem ask?", options: ["How to stop a computer", "Whether a program will finish, decided by another program", "How fast code runs", "Where memory is"], answer: 1, why: "And it must work for every program." },
+  { q: "Can any program solve it in every case?", options: ["Yes, with enough memory", "Yes, on a fast computer", "Only in Python", "No"], answer: 3, why: "Assuming one leads to a contradiction." },
+  { q: "What does troll do?", options: ["The opposite of what the checker predicts", "Nothing", "Deletes files", "Runs twice"], answer: 0, why: "That is what breaks the checker." },
+  { q: "A program has run for an hour. You know", options: ["Nothing certain about whether it will halt", "It loops", "It will halt soon", "It is broken"], answer: 0, why: "It might stop later." },
+  { q: "What can real analysis tools do?", options: ["Decide every case", "Answer some cases and say unsure for the rest", "Nothing at all", "Only count lines"], answer: 1, why: "They give up safely." },
+  { q: "Rice's theorem concerns", options: ["Sorting speed", "Network cables", "File names", "Non-trivial questions about program behaviour"], answer: 3, why: "All are undecidable in general." },
+]} />

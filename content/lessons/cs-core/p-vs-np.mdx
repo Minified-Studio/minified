@@ -1,0 +1,93 @@
+## In one minute
+A finished jigsaw is easy to check: look at it. Making it from the box of pieces takes far longer. Checking an answer and finding one can be very different jobs.
+
+Computer scientists sort problems by this. <em>P</em> is the set of yes-or-no problems a computer can <em>solve</em> quickly. <em>NP</em> is the set where a suggested yes-answer can be <em>checked</em> quickly. Whether the two are really the same set is the most famous open question in computing.
+
+<Compare left={{ title: "Check an answer", points: ["Here are the pieces placed", "Quick to verify"] }} right={{ title: "Find an answer", points: ["Here is a heap of pieces", "Perhaps very slow"] }} />
+
+## Why you should care
+Timetables, delivery routes and packing are full of hard problems. Recognising one saves you from searching for a fast exact method that probably does not exist. And much of today's encryption relies on some problems being hard.
+
+## How it works
+**What "quickly" means.** A method is quick if its steps grow like a power of the input size, such as n or n². This is <em>polynomial</em> time. Steps that double with each extra item are <em>exponential</em>.
+
+<Race title="Steps for 30 items" runners={[{ label: "n squared", value: 900 }, { label: "2 to the n", value: 1073741824 }]} hot={[1]} />
+
+**An example.** <em>Subset sum</em>: is there a group of these numbers that adds up to the target?
+
+<Cells title="Numbers 3, 34, 4, 12, 5, 2 with target 9" values={[3, 34, 4, 12, 5, 2]} hot={[2, 4]} caption="4 + 5 = 9. Checking that took one addition." />
+
+Finding it, with no better idea, means trying groups. Each number is either in or out, so n numbers give 2 to the n groups.
+
+<Tree title="Each number doubles the choices" root={{ v: "start", kids: [{ v: "take 3", kids: [{ v: "3 + 34" }, { v: "3 only" }] }, { v: "skip 3", kids: [{ v: "34 only" }, { v: "none" }] }] }} />
+
+<Stepper title="Verify against search" frames={[
+  { say: "A friend hands you the answer 4 and 5. Are both on the list? Yes.", cells: { values: ["4", "5", "sum ?"], hot: [0, 1] } },
+  { say: "Add them: 9. Verified in a moment.", cells: { values: ["4", "5", "sum 9"], hot: [2] } },
+  { say: "Without the answer, 6 numbers have 64 groups to try.", cells: { values: ["6 numbers", "64 groups"], hot: [1] } },
+  { say: "With 40 numbers there are about a million million.", cells: { values: ["40 numbers", "10^12 groups"], hot: [1] } },
+]} />
+
+**P is inside NP.** If you can solve a problem quickly, you can certainly check it quickly. The question is whether everything checkable is also solvable quickly.
+
+<Venn title="What most researchers expect" a="NP" b="NP-hard" aOnly={["P"]} both={["NP-complete"]} bOnly={["harder"]} caption="If P were equal to NP, this picture would collapse." />
+
+**NP-complete problems** are the hardest ones in NP. Every problem in NP can be translated quickly into any of them. So a quick method for one would be a quick method for all.
+
+<Graph title="Translating one problem into another" directed nodes={[{ id: "any NP", x: 80, y: 120 }, { id: "SAT", x: 240, y: 120 }, { id: "subset sum", x: 410, y: 50 }, { id: "colouring", x: 410, y: 190 }]} edges={[{ from: "any NP", to: "SAT" }, { from: "SAT", to: "subset sum" }, { from: "SAT", to: "colouring" }]} walk={["any NP", "SAT", "colouring"]} caption="This translating is called a reduction." />
+
+**When you meet one.** You still have options.
+
+<Table title="What to do with a hard problem" columns={["Choice", "You give up"]} rows={[["Exact search, small inputs", "Large inputs"], ["An approximate method", "The guarantee of the best answer"], ["Dynamic programming for small numbers", "Speed when numbers are huge"], ["Use a solver", "Predictable running time"]]} />
+
+## Common misconceptions
+**"NP means not polynomial."** It stands for nondeterministic polynomial time. It includes all of P.
+
+**"NP-complete problems cannot be solved."** They can. No quick method for every case is known.
+
+**"Every instance is hard."** Many particular instances are easy.
+
+## Try it yourself
+About 35 minutes with Python 3.
+
+1. Save this as `subset.py`:
+
+```python
+from itertools import combinations
+
+def find(numbers, target):
+    tried = 0
+    for size in range(len(numbers) + 1):
+        for group in combinations(numbers, size):
+            tried += 1
+            if sum(group) == target:
+                return list(group), tried
+    return None, tried
+
+def verify(numbers, target, group):
+    return all(g in numbers for g in group) and sum(group) == target
+
+nums = [3, 34, 4, 12, 5, 2]
+print(verify(nums, 9, [4, 5]))
+print(find(nums, 9))
+print(find(nums, 100))
+```
+
+2. Run `python subset.py`. You should see `True`, then `([4, 5], 18)`, and last `(None, 64)`.
+3. A "no" answer had to try every group. That is the expensive case.
+4. Add ten more numbers and ask for an impossible target. The count becomes 65536.
+5. Predict, then check: `find(nums, 0)` returns `([], 1)`.
+6. Challenge: solve it with a set of reachable sums, and compare the work.
+
+## Going further
+(General background, not from our sources.) The Cook-Levin theorem showed that the satisfiability problem, SAT, is NP-complete. The Clay Mathematics Institute offers a million-dollar prize for settling P against NP. To go further, look up "Cook-Levin theorem", "reduction" and "approximation algorithm".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is NP?", options: ["Problems that cannot be solved", "Problems whose yes-answers can be checked quickly", "Only slow programs", "Network protocols"], answer: 1, why: "Checking is the defining property." },
+  { q: "Is P part of NP?", options: ["No", "Only for sorting", "Unknown", "Yes"], answer: 3, why: "What you can solve you can check." },
+  { q: "A quick method for one NP-complete problem would", options: ["Give a quick method for every problem in NP", "Change nothing", "Help only that one", "Break all computers"], answer: 0, why: "They all translate into it." },
+  { q: "How many groups do 10 numbers have?", options: ["1024", "10", "100", "20"], answer: 0, why: "2 to the 10." },
+  { q: "Is P equal to NP?", options: ["Proven yes", "Nobody knows", "Proven no", "Only on big machines"], answer: 1, why: "It is open." },
+  { q: "A sensible response to an NP-complete problem is", options: ["Wait for ever", "Delete the data", "Assume it is easy", "Accept a good approximate answer"], answer: 3, why: "Often good is enough." },
+]} />

@@ -1,0 +1,104 @@
+## In one minute
+"A sentence is a subject followed by a verb. A subject is 'the dog' or 'the cat'. A verb is 'sits' or 'runs'." From those three lines you can build four sentences, and tell that "sits the" is not one.
+
+A <em>grammar</em> is a set of rules like that. It says which strings belong to a language and how they are built. <em>Parsing</em> is working out, for a given string, which rules built it.
+
+<Tree title="How 'the dog runs' was built" root={{ v: "sentence", kids: [{ v: "subject", kids: [{ v: "the dog" }] }, { v: "verb", kids: [{ v: "runs" }] }] }} />
+
+## Why you should care
+Every programming language, and formats such as JSON, is defined by a grammar. It is how a compiler knows what you meant. And it shows where regular expressions stop being enough.
+
+## How it works
+**Rules.** A rule says that a name can be replaced by something else. A name that can be replaced is a <em>nonterminal</em>. The actual symbols that stay are <em>terminals</em>.
+
+<Table title="A grammar for balanced brackets" columns={["Rule", "Read it as"]} rows={[["S -> (S)S", "a bracket pair with S inside, then more S"], ["S -> nothing", "S may vanish"]]} />
+
+**Derivation.** Start with S and keep replacing until only terminals are left.
+
+<Stepper title="Deriving ()()" frames={[
+  { say: "Start with S.", cells: { values: ["S"], hot: [0] } },
+  { say: "Use S -> (S)S.", cells: { values: ["(", "S", ")", "S"], hot: [0, 1, 2, 3] } },
+  { say: "The inner S becomes nothing.", cells: { values: ["(", ")", "S"], hot: [2] } },
+  { say: "The last S becomes (S)S.", cells: { values: ["(", ")", "(", "S", ")", "S"], hot: [2, 3, 4, 5] } },
+  { say: "Both remaining S become nothing: ()().", cells: { values: ["(", ")", "(", ")"] } },
+]} />
+
+**Recursion gives nesting.** S appears inside its own rule. That is how one short rule covers any depth, which a finite automaton cannot do.
+
+<Graph title="S refers to itself" directed nodes={[{ id: "S", x: 110, y: 110 }, { id: "( S )", x: 320, y: 45 }, { id: "nothing", x: 320, y: 185 }]} edges={[{ from: "S", to: "( S )" }, { from: "S", to: "nothing" }]} walk={["S", "( S )", "S", "nothing"]} caption="Each trip through ( S ) adds one level. Choosing nothing ends it." />
+
+**Ambiguity.** If one string has two different parse trees, the grammar is <em>ambiguous</em>. Take the rule "E is a number, or E − E", and the string 8 − 3 − 2.
+
+<Tree title="(8 − 3) − 2 = 3" root={{ v: "minus", kids: [{ v: "minus ", kids: [{ v: 8 }, { v: 3 }] }, { v: 2 }] }} />
+
+<Tree title="8 − (3 − 2) = 7" root={{ v: "minus", kids: [{ v: 8 }, { v: "minus ", kids: [{ v: 3 }, { v: 2 }] }] }} />
+
+Two trees, two answers. A language must pick one. The usual fix is to rewrite the rules so only one tree is possible.
+
+<Compare left={{ title: "Ambiguous", points: ["E -> E − E", "E -> number"] }} right={{ title: "Clear: groups from the left", points: ["E -> E − number", "E -> number"] }} />
+
+**Levels of power.** Grammars come in kinds. The ones here, with one name on the left of each rule, are <em>context-free</em>. They are the usual choice for programming languages.
+
+<Layers title="Each level can describe more than the one below" layers={[{ label: "unrestricted", sub: "anything a computer can generate" }, { label: "context-sensitive", sub: "rules may look at neighbours" }, { label: "context-free", sub: "nesting, such as brackets" }, { label: "regular", sub: "what a finite automaton reads" }]} />
+
+## Common misconceptions
+**"A grammar checks meaning."** It checks shape only.
+
+**"Ambiguity is harmless if the program runs."** Two readings can give two results, so languages settle it.
+
+**"Regular expressions and grammars are the same power."** Grammars with recursion describe more.
+
+## Try it yourself
+About 35 minutes with Python 3.
+
+1. Save this as `grammar.py`:
+
+```python
+def parse_s(text, i=0):
+    """S -> (S)S | nothing. Returns where S stops."""
+    if i < len(text) and text[i] == "(":
+        j = parse_s(text, i + 1)
+        if j < len(text) and text[j] == ")":
+            return parse_s(text, j + 1)
+        raise SyntaxError("missing )")
+    return i
+
+def balanced(text):
+    try:
+        return parse_s(text) == len(text)
+    except SyntaxError:
+        return False
+
+print([balanced(t) for t in ("", "()()", "(())", "(()", "())")])
+
+def readings(tokens):
+    """Every value E - E can give."""
+    if len(tokens) == 1:
+        return [tokens[0]]
+    return [a - b
+            for k in range(1, len(tokens))
+            for a in readings(tokens[:k])
+            for b in readings(tokens[k:])]
+
+print(readings([8, 3, 2]))
+print(len(readings([8, 3, 2, 1])))
+```
+
+2. Run `python grammar.py`. You should see `[True, True, True, False, False]`, then `[7, 3]`, and last `5`.
+3. Four numbers can be grouped in 5 ways.
+4. Predict, then check: five numbers give 14.
+5. Add square brackets to the grammar so that `([])` is accepted and `([)]` is not.
+6. Challenge: write the grammar of a list such as `[1,[2,3],4]` and parse it.
+
+## Going further
+(General background, not from our sources.) Grammars are often written in BNF notation, which language manuals and standards use. To go further, look up "context-free grammar", "BNF", "LL and LR parsing" and "Chomsky hierarchy".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a grammar?", options: ["A list of words", "Rules that say how strings of a language are built", "A file format", "A sorting method"], answer: 1, why: "Parsing runs them backwards." },
+  { q: "What is a terminal?", options: ["A computer screen", "The first rule", "An error", "A symbol that is not replaced further"], answer: 3, why: "It stays in the final string." },
+  { q: "What lets a grammar describe any depth of nesting?", options: ["A rule that refers to itself", "A larger alphabet", "Sorting", "Spaces"], answer: 0, why: "Recursion." },
+  { q: "A grammar is ambiguous when", options: ["Some string has two different parse trees", "It has two rules", "It is long", "It uses brackets"], answer: 0, why: "Then the meaning is not fixed." },
+  { q: "What is (8 − 3) − 2?", options: ["7", "3", "13", "1"], answer: 1, why: "5 − 2." },
+  { q: "Which can describe balanced brackets?", options: ["A finite automaton", "A plain regular expression", "None", "A context-free grammar"], answer: 3, why: "It needs recursion." },
+]} />

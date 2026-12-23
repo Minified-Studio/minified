@@ -1,0 +1,93 @@
+## In one minute
+Imagine a clerk with a very long strip of paper divided into squares, a pencil and a short rule book. The clerk looks at one square at a time. The rules say what to write, whether to step left or right, and which mood to be in next. That is all.
+
+That clerk is a <em>Turing machine</em>, described by Alan Turing in 1936. It has a <em>tape</em> of symbols, a <em>head</em> that reads one square, a <em>state</em>, and rules. It is very simple, and it can carry out any method a modern computer can.
+
+<Flow title="One step of the machine" nodes={[{ label: "read the square" }, { label: "find the rule", sub: "state + symbol" }, { label: "write" }, { label: "move left or right" }, { label: "new state" }]} hot={1} />
+
+## Why you should care
+It gives an exact meaning to "something a computer can do". With it, you can prove that some problems have no program at all. It is also the yardstick for saying a programming language is <em>Turing complete</em>.
+
+## How it works
+**The tape and the head.** The tape is as long as needed, and blank except for the input. The head is always on one square.
+
+<Cells title="A tape holding 1011, head on the right end" values={["_", "1", "0", "1", "1", "_"]} hot={[4]} marks={{ 4: "head" }} />
+
+**Rules.** Each rule reads: in this state, seeing this symbol, write that, move this way, go to that state. Here is a machine that adds 1 to a binary number. The head starts on the rightmost digit.
+
+<Table title="Add one, in binary" columns={["State", "Sees", "Write", "Move", "Next"]} rows={[["carry", 1, 0, "left", "carry"], ["carry", 0, 1, "-", "halt"], ["carry", "blank", 1, "-", "halt"]]} />
+
+It is the same carrying you do on paper: a 1 becomes 0 and you carry on; a 0 becomes 1 and you are done.
+
+<Stepper title="Adding 1 to 1011 (eleven)" frames={[
+  { say: "State carry, head on the last 1.", cells: { values: ["_", "1", "0", "1", "1"], hot: [4] } },
+  { say: "Saw 1: write 0, move left.", cells: { values: ["_", "1", "0", "1", "0"], hot: [3] } },
+  { say: "Saw 1 again: write 0, move left.", cells: { values: ["_", "1", "0", "0", "0"], hot: [2] } },
+  { say: "Saw 0: write 1 and halt. The tape reads 1100, which is twelve.", cells: { values: ["_", "1", "1", "0", "0"], hot: [2] } },
+]} />
+
+<Graph title="The states of this machine" directed nodes={[{ id: "carry", x: 130, y: 110 }, { id: "halt", x: 370, y: 110 }]} edges={[{ from: "carry", to: "halt", label: "sees 0 or blank" }]} walk={["carry", "halt"]} caption="Seeing a 1 keeps it in carry. Anything else finishes." />
+
+**Why it is more powerful than a finite automaton.** A finite machine only has its states. A Turing machine can also write notes on an unlimited tape and come back to them.
+
+<Table title="Three machines" columns={["Machine", "Memory", "Can check"]} rows={[["finite automaton", "its state only", "simple patterns"], ["pushdown automaton", "a state and a stack", "nested brackets"], ["Turing machine", "an unlimited tape", "anything computable"]]} />
+
+**The Church-Turing thesis.** The widely held view is that anything that can be worked out by a step-by-step method can be done by a Turing machine. It is called a thesis because "step-by-step method" is an informal idea, so it cannot be proved, though no counterexample is known.
+
+**Universal machines.** A rule book is just symbols, so it can be written on the tape. One machine can read another's rules and imitate it. That is the idea of the stored program: your computer runs whatever program you give it.
+
+<Stack title="Machines inside machines" frames={[{ name: "the program being imitated", detail: "written on the tape" }, { name: "universal machine", detail: "reads those rules and follows them" }, { name: "hardware", detail: "carries out the steps" }]} />
+
+## Common misconceptions
+**"A Turing machine is a real device to build."** It is a thought tool. Speed is not the point.
+
+**"A faster computer can solve more problems."** It solves them sooner. What is computable stays the same.
+
+**"Real computers have unlimited memory."** They do not. The model assumes as much tape as needed.
+
+## Try it yourself
+About 30 minutes with Python 3.
+
+1. Save this as `turing.py`:
+
+```python
+RULES = {
+    ("carry", "1"): ("0", -1, "carry"),
+    ("carry", "0"): ("1", 0, "halt"),
+    ("carry", "_"): ("1", 0, "halt"),
+}
+
+def run(text):
+    tape = dict(enumerate(text))
+    head, state, steps = len(text) - 1, "carry", 0
+    while state != "halt":
+        symbol = tape.get(head, "_")
+        write, move, state = RULES[(state, symbol)]
+        tape[head] = write
+        head += move
+        steps += 1
+    return "".join(tape[i] for i in sorted(tape)), steps
+
+print(run("1011"))
+print(run("111"))
+print(run("0"))
+```
+
+2. Run `python turing.py`. You should see `('1100', 3)`, then `('1000', 4)`, and last `('1', 1)`.
+3. `111` needs an extra square on the left, which the blank rule fills.
+4. Predict, then check: `run("1001")` gives `('1010', 2)`.
+5. Write rules that flip every bit, moving from left to right and halting at a blank.
+6. Challenge: write a machine that subtracts 1.
+
+## Going further
+(General background, not from our sources.) Turing's 1936 paper used these machines to answer a question about mathematics posed by David Hilbert. Lambda calculus, from Alonzo Church, turned out to have the same power. To go further, look up "universal Turing machine", "Church-Turing thesis" and "busy beaver".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is on a Turing machine's tape?", options: ["Only numbers above ten", "Symbols it can read and write", "Pictures", "Nothing ever"], answer: 1, why: "That is its memory." },
+  { q: "A rule is chosen by", options: ["The time of day", "The tape's length", "Chance", "The state and the symbol under the head"], answer: 3, why: "Together they pick one rule." },
+  { q: "Adding 1 to binary 111 gives", options: ["1000", "1111", "110", "112"], answer: 0, why: "Every 1 carries." },
+  { q: "What gives it more power than a finite automaton?", options: ["A tape it can write on without limit", "More states only", "Electricity", "Colour"], answer: 0, why: "It can store and revisit notes." },
+  { q: "What is a universal machine?", options: ["One with infinite speed", "One that can imitate any machine given its rules", "One with no rules", "A network"], answer: 1, why: "The program is data." },
+  { q: "The Church-Turing thesis is", options: ["A proven theorem", "A programming language", "A hardware chip", "A widely held view that cannot be formally proved"], answer: 3, why: "It links a formal model to an informal idea." },
+]} />

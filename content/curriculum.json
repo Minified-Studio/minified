@@ -782,35 +782,35 @@
               "title": "Finite automata and regular expressions",
               "summary": "Pattern matching as a machine.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "grammars-and-parsing",
               "title": "Grammars and parsing",
               "summary": "How languages and compilers read structure.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "turing-machines",
               "title": "Turing machines",
               "summary": "The simplest model of a computer.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "halting-problem",
               "title": "Computability and the halting problem",
               "summary": "Problems no program can solve.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "p-vs-np",
               "title": "P, NP and NP-completeness",
               "summary": "Why some problems seem to be fundamentally hard.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

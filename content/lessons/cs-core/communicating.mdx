@@ -1,0 +1,79 @@
+## In one minute
+A taxi driver who says "there's a jam on the bridge, so I'll take the river road" is easy to trust, even when the detour is long. A silent one who suddenly turns off is not.
+
+In a coding interview, and in a team, <em>thinking out loud</em> means saying what you are doing and why, briefly, as you do it. The listener can then follow you, correct a wrong turn and see how you reason.
+
+<Flow title="Say it at each step" nodes={[{ label: "restate the problem" }, { label: "say your plan" }, { label: "narrate the key choices" }, { label: "summarise" }]} hot={1} />
+
+## Why you should care
+The interviewer cannot mark what they cannot hear. A candidate who explains a good approach and runs out of time may do better than one who produces code in silence. The same habit makes code review and pairing go smoothly.
+
+## How it works
+**Restate the problem.** One sentence in your own words catches misunderstandings early.
+
+<Compare left={{ title: "Silent start", points: ["Begins typing", "Misread 'positions' as 'values'", "Finds out at minute 25"] }} right={{ title: "Restated", points: ["'So I return two positions, right?'", "Corrected at minute 1"] }} />
+
+**State the plan before the code.** Name the approach and its cost: "I'll keep a dictionary of numbers I've seen. One pass, so linear time, and linear extra memory." A <em>trade-off</em> is what you give up to get something: here, memory for speed.
+
+**Narrate decisions, not keystrokes.**
+
+<Table title="Worth saying" columns={["Say this", "Not this"]} rows={[["I check before storing, so a number cannot pair with itself", "Now I type an if"], ["This could be empty; I will return nothing", "Open bracket, close bracket"]]} />
+
+**When you are stuck, say what you have.** "I can do it in n squared. I think the waste is searching twice. I'm looking for a way to remember what I've seen." That invites a hint and shows progress.
+
+<Stepper title="Getting unstuck out loud" frames={[
+  { say: "Say what works.", cells: { values: ["works", "waste", "idea", "ask"], hot: [0] } },
+  { say: "Say what seems wasteful.", cells: { values: ["works", "waste", "idea", "ask"], hot: [1] } },
+  { say: "Say the idea you are testing.", cells: { values: ["works", "waste", "idea", "ask"], hot: [2] } },
+  { say: "Ask a clear question if you need one.", cells: { values: ["works", "waste", "idea", "ask"], hot: [3] } },
+]} />
+
+**Silence is allowed.** Ask for it: "Give me a minute to think about this." That is very different from disappearing.
+
+<Gantt title="A rough shape for 45 minutes (a guide only)" rows={[{ label: "talk", runs: [[0, 8]] }, { label: "plan", runs: [[8, 14]] }, { label: "code", runs: [[14, 33]] }, { label: "test", runs: [[33, 41]] }, { label: "ask", runs: [[41, 45]] }]} until={45} waits={false} play />
+
+**Take hints well.** A hint is help, not a mark against you. Repeat it back, try it on your example, and carry on.
+
+<Graph title="A hint is a short loop" directed nodes={[{ id: "hint", x: 80, y: 110 }, { id: "restate", x: 250, y: 45 }, { id: "try it", x: 420, y: 110 }, { id: "continue", x: 250, y: 190 }]} edges={[{ from: "hint", to: "restate" }, { from: "restate", to: "try it" }, { from: "try it", to: "continue" }]} walk={["hint", "restate", "try it", "continue"]} />
+
+**Close with a summary.** What it does, what it costs, and what you would improve with more time.
+
+## Common misconceptions
+**"Talk without stopping."** Short, useful remarks with pauses work better.
+
+**"Admitting doubt looks weak."** "I'm not certain this handles duplicates, let me check" is what careful people say.
+
+**"Communication only matters if the code is perfect."** It matters most when something goes wrong.
+
+## Try it yourself
+About 30 minutes. A voice recorder on your phone is enough.
+
+1. Pick a small problem, such as reversing the order of words in a sentence.
+2. Record yourself for ten minutes, solving it aloud.
+3. Listen back and tick: restated, plan, cost, edge case, summary.
+4. Then run your solution. Compare with this one, saved as `words.py`:
+
+```python
+def reverse_words(sentence):
+    return " ".join(reversed(sentence.split()))
+
+print(reverse_words("the cat sat"))
+print(repr(reverse_words("  spaced   out  ")))
+print(repr(reverse_words("")))
+```
+
+5. Run `python words.py`. You should see `sat cat the`, then `'out spaced'`, then `''`.
+6. Would you say to an interviewer that extra spaces are removed? It is a choice worth naming.
+
+## Going further
+(General background, not from our sources.) Pair programming and design reviews use the same skills. To go further, look up "think-aloud protocol" and "active listening".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Why restate the problem?", options: ["To fill time", "To catch misunderstandings early", "To memorise it", "To avoid coding"], answer: 1, why: "A wrong start is costly." },
+  { q: "What should you narrate?", options: ["Every key press", "Nothing", "Only the output", "Decisions and reasons"], answer: 3, why: "That shows your thinking." },
+  { q: "Needing a moment to think, you should", options: ["Say you need a moment", "End the interview", "Vanish silently", "Guess aloud forever"], answer: 0, why: "Then the listener knows." },
+  { q: "When given a hint, you should", options: ["Restate it and try it on an example", "Ignore it", "Apologise at length", "Argue"], answer: 0, why: "Use the help." },
+  { q: "What belongs in a closing summary?", options: ["Your salary", "What it does, its cost and possible improvements", "Every line again", "Nothing"], answer: 1, why: "It shows you see the whole." },
+  { q: "A trade-off is", options: ["A kind of loop", "A bug", "A test", "Giving up one thing to gain another"], answer: 3, why: "Such as memory for speed." },
+]} />

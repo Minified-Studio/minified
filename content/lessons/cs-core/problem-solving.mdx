@@ -1,0 +1,97 @@
+## In one minute
+A good cook faced with an unfamiliar dish does not grab a pan at once. They read the recipe, picture the result, check what is in the cupboard, and only then start.
+
+Solving a coding problem works the same way. A fixed routine keeps you moving when your mind goes blank: <em>clarify</em>, try an <em>example</em>, find a <em>simple solution</em>, <em>improve</em> it, then <em>test</em>.
+
+<Flow title="Five steps, in order" nodes={[{ label: "clarify" }, { label: "example" }, { label: "simple solution" }, { label: "improve" }, { label: "test" }]} hot={0} />
+
+## Why you should care
+Most mistakes in interviews, and many at work, come from solving the wrong problem. The routine is slower for the first five minutes and much faster after that. It also gives the listener something to follow.
+
+## How it works
+We will use one problem all the way through: <em>given a list of numbers and a target, find two numbers that add up to the target.</em>
+
+**1. Clarify.** Ask what goes in, what comes out and what can go wrong.
+
+<Table title="Questions worth asking" columns={["Question", "An answer here"]} rows={[["Positions or values?", "positions"], ["Can a number be used twice?", "no"], ["What if there is no pair?", "return nothing"], ["How long can the list be?", "up to 100,000"]]} />
+
+The last one matters most for speed: it tells you how fast your method must be.
+
+**2. Work an example by hand.** Take `[2, 7, 11, 15]` with target 9. The answer is positions 0 and 1. Then try an awkward one, such as `[3, 3]` with target 6.
+
+<Cells title="The example" values={[2, 7, 11, 15]} hot={[0, 1]} caption="2 + 7 = 9" />
+
+**3. Find any correct solution.** Try every pair. It is slow and it is right, and saying it shows you understand the problem.
+
+<Stepper title="Every pair, target 9, list 1 4 5" frames={[
+  { say: "1 + 4 = 5. No.", cells: { values: [1, 4, 5], hot: [0, 1] } },
+  { say: "1 + 5 = 6. No.", cells: { values: [1, 4, 5], hot: [0, 2] } },
+  { say: "4 + 5 = 9. Yes: positions 1 and 2.", cells: { values: [1, 4, 5], hot: [1, 2] } },
+]} />
+
+**4. Improve.** Ask what work is repeated. For each number we search the whole list for its partner. A dictionary of numbers already seen answers that at once.
+
+<Stepper title="One pass with a dictionary, target 9" frames={[
+  { say: "See 2. Need 7. Not seen yet. Remember 2 at position 0.", cells: { values: [2, 7, 11, 15], hot: [0] } },
+  { say: "See 7. Need 2. Seen at position 0. Done, without looking further.", cells: { values: [2, 7, 11, 15], hot: [0, 1] } },
+]} />
+
+<Race title="Pairs or lookups for 1,000 numbers" runners={[{ label: "Every pair", value: 499500 }, { label: "Dictionary", value: 1000 }]} hot={[1]} />
+
+**5. Test.** Walk your code through the example, line by line. Then try the awkward cases: empty list, one item, a repeated number, no answer.
+
+**When you are stuck.**
+
+<Table title="Moves to try" columns={["Move", "Question"]} rows={[["Smaller input", "What happens with 1, 2 or 3 items?"], ["Sort it", "Would order help?"], ["Remember things", "What am I computing again?"], ["Work backwards", "What would make the last step easy?"]]} />
+
+<Graph title="It is a loop, not a straight line" directed nodes={[{ id: "understand", x: 80, y: 120 }, { id: "solve", x: 240, y: 50 }, { id: "test", x: 400, y: 120 }, { id: "fix", x: 240, y: 200 }]} edges={[{ from: "understand", to: "solve" }, { from: "solve", to: "test" }, { from: "test", to: "fix" }, { from: "fix", to: "understand" }]} walk={["understand", "solve", "test", "fix", "understand"]} />
+
+## Common misconceptions
+**"Strong candidates start typing at once."** Usually they ask questions first.
+
+**"Mentioning the slow solution looks bad."** It is a sound starting point, as long as you go on.
+
+**"Stuck means failed."** Saying what you are trying, and why, is part of the work.
+
+## Try it yourself
+About 40 minutes with Python 3. Do steps 1 to 4 on paper before reading the code.
+
+1. Save this as `pair.py`:
+
+```python
+def every_pair(numbers, target):
+    for i in range(len(numbers)):
+        for j in range(i + 1, len(numbers)):
+            if numbers[i] + numbers[j] == target:
+                return (i, j)
+    return None
+
+def one_pass(numbers, target):
+    seen = {}
+    for i, n in enumerate(numbers):
+        if target - n in seen:
+            return (seen[target - n], i)
+        seen[n] = i
+    return None
+
+for numbers, target in [([2, 7, 11, 15], 9), ([3, 3], 6), ([3], 6), ([], 1)]:
+    print(every_pair(numbers, target), one_pass(numbers, target))
+```
+
+2. Run `python pair.py`. You should see `(0, 1) (0, 1)` twice, then `None None` twice.
+3. Why does `[3]` with target 6 give nothing? The number is checked before it is stored, so it cannot pair with itself.
+4. Change the problem: return all pairs. Which questions would you ask first?
+5. Use the five steps on: find the most common word in a sentence.
+
+## Going further
+(General background, not from our sources.) George Pólya's book "How to Solve It" describes a similar routine for mathematics: understand, plan, carry out, look back. To go further, look up "Pólya problem solving" and "rubber duck debugging".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What comes first?", options: ["Writing code", "Clarifying the problem", "Optimizing", "Testing"], answer: 1, why: "So you solve the right thing." },
+  { q: "Why mention a slow solution?", options: ["It is always enough", "To waste time", "It runs faster", "It shows understanding and gives a base to improve"], answer: 3, why: "Then improve it." },
+  { q: "Why ask how long the input can be?", options: ["It tells you how fast the method must be", "No reason", "For the file name", "To pick a colour"], answer: 0, why: "A small input allows a simple method." },
+  { q: "What does the dictionary save?", options: ["Searching the whole list again for each partner", "Memory", "Typing", "The input"], answer: 0, why: "A lookup takes about constant time." },
+  { q: "Which is a useful awkward case?", options: ["A very normal list", "An empty list", "The same example again", "A longer variable name"], answer: 1, why: "Edges break code." },
+  { q: "For 1,000 numbers, how many pairs are there?", options: ["1,000", "2,000", "1,000,000", "499,500"], answer: 3, why: "1000 times 999 over 2." },
+]} />

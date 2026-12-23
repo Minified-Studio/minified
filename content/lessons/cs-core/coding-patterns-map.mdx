@@ -1,0 +1,86 @@
+## In one minute
+A doctor hears "fever and a sore throat" and already has a short list of likely causes. They have not seen this patient before. They have seen the pattern.
+
+Coding problems repeat too. A small set of techniques, or <em>patterns</em>, covers a large share of them. The skill is to spot which one the wording and the input are pointing at.
+
+<Flow title="From problem to pattern" nodes={[{ label: "read the problem" }, { label: "find the clues", sub: "input and question" }, { label: "pick a pattern" }, { label: "check it fits" }]} hot={1} />
+
+## Why you should care
+It turns a blank page into two or three ideas to test. It also shows you which topics to practise, instead of grinding random questions.
+
+## How it works
+**Clues in the wording.**
+
+<Table title="Clue and first idea" columns={["The problem says", "Think of"]} rows={[["sorted list", "binary search, two pointers"], ["longest or shortest stretch", "sliding window"], ["have I seen this before?", "hash map or set"], ["top k, smallest k", "heap"], ["shortest path, fewest steps", "breadth-first search"], ["all combinations", "backtracking"], ["count the ways, best total", "dynamic programming"]]} />
+
+**Clues in the size of the input.** The limit tells you how slow you are allowed to be. These are rough guides, not rules.
+
+<Table title="Roughly what fits" columns={["n up to about", "Acceptable growth"]} rows={[[20, "2 to the n"], [500, "n cubed"], ["5,000", "n squared"], ["1,000,000", "n log n or n"]]} />
+
+**The same clue, step by step.** "Find the longest stretch of a string with no repeated letter." A stretch points to a sliding window, and "no repeat" points to a set.
+
+<Stepper title="Window over a b c a" frames={[
+  { say: "Window: a. No repeats. Length 1.", cells: { values: ["a", "b", "c", "a"], hot: [0] } },
+  { say: "Grow: ab. Length 2.", cells: { values: ["a", "b", "c", "a"], hot: [0, 1] } },
+  { say: "Grow: abc. Length 3, the best so far.", cells: { values: ["a", "b", "c", "a"], hot: [0, 1, 2] } },
+  { say: "The next a is already inside. Drop from the left, then add it: bca.", cells: { values: ["a", "b", "c", "a"], hot: [1, 2, 3] } },
+]} />
+
+**A map to walk.** Start at the data you have.
+
+<Graph title="Questions that narrow it down" directed nodes={[{ id: "data", x: 70, y: 120 }, { id: "sorted?", x: 230, y: 50 }, { id: "linked?", x: 230, y: 195 }, { id: "binary search", x: 420, y: 50 }, { id: "BFS or DFS", x: 420, y: 195 }]} edges={[{ from: "data", to: "sorted?" }, { from: "data", to: "linked?" }, { from: "sorted?", to: "binary search" }, { from: "linked?", to: "BFS or DFS" }]} walk={["data", "sorted?", "binary search"]} />
+
+**Check before committing.** A pattern is a guess. Test it on a small example and say why it is correct.
+
+<Compare left={{ title: "Sliding window works", points: ["All numbers are positive", "A longer window has a larger sum"] }} right={{ title: "It can fail", points: ["Negative numbers", "Growing may make the sum smaller"] }} />
+
+<Cells title="With a negative number, a bigger window is not a bigger sum" values={[5, -4, 6]} marks={{ 0: "sum 5", 1: "sum 1", 2: "sum 7" }} />
+
+**When nothing fits.** Go back to the simple solution and ask what it repeats. Most patterns are answers to that question.
+
+<Table title="What is repeated, and the cure" columns={["Repeated work", "Pattern"]} rows={[["searching again and again", "hash map"], ["adding the same range", "prefix sums"], ["solving the same subproblem", "dynamic programming"], ["finding the minimum again", "heap"]]} />
+
+## Common misconceptions
+**"Memorise solutions."** Learn why each pattern works, or a small change will defeat you.
+
+**"Every problem is one pattern."** Some combine two, and some are plain reasoning.
+
+**"The fancy pattern is better."** A simple loop that is fast enough wins.
+
+## Try it yourself
+About 40 minutes with Python 3.
+
+1. Save this as `window.py`:
+
+```python
+def longest_unique(text):
+    seen, left, best = set(), 0, 0
+    for right, c in enumerate(text):
+        while c in seen:
+            seen.remove(text[left])
+            left += 1
+        seen.add(c)
+        best = max(best, right - left + 1)
+    return best
+
+print(longest_unique("abca"), longest_unique("bbbb"), longest_unique(""))
+print(longest_unique("pwwkew"))
+```
+
+2. Run `python window.py`. You should see `3 1 0`, then `3`.
+3. For each of these, name a pattern before looking anything up: the k largest of a million numbers; whether two words are anagrams; the fewest moves through a maze.
+4. Check your answers: a heap, counting with a dictionary, and breadth-first search.
+5. Take three problems you solved before and write down the clue that pointed to each method.
+
+## Going further
+(General background, not from our sources.) Each pattern has its own lesson in the algorithms section. Spaced practice, returning to a problem after a few days, helps memory more than doing many at once. To go further, look up "spaced repetition".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A sorted list and a search suggest", options: ["A heap", "Binary search", "Backtracking", "A queue"], answer: 1, why: "Order lets you halve the range." },
+  { q: "Fewest steps in an unweighted maze suggests", options: ["Binary search", "Sorting", "A stack of strings", "Breadth-first search"], answer: 3, why: "It explores level by level." },
+  { q: "An input of at most 20 items hints that", options: ["Trying every subset may be fine", "You need a database", "Only linear works", "Nothing works"], answer: 0, why: "2 to the 20 is about a million." },
+  { q: "Top k items suggests", options: ["A heap", "A trie", "A linked list", "Recursion only"], answer: 0, why: "It keeps the best k cheaply." },
+  { q: "Why can a sliding window fail with negative numbers?", options: ["Python forbids them", "Growing the window may lower the sum", "They are not sorted", "Sets cannot hold them"], answer: 1, why: "The usual rule for moving breaks." },
+  { q: "If nothing fits, a good next step is", options: ["Give up", "Guess a data structure", "Rewrite in another language", "Find what the simple solution repeats"], answer: 3, why: "Removing repeated work is the improvement." },
+]} />

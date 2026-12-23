@@ -1,0 +1,87 @@
+## In one minute
+Before a concert, a sound engineer taps every microphone, not just the one most likely to work. Silence in one corner is better found now than on the night.
+
+Testing your solution means trying the inputs most likely to break it, <em>before</em> someone else does. It is mostly a matter of choosing those inputs well.
+
+<Flow title="Test in this order" nodes={[{ label: "a normal case" }, { label: "edge cases" }, { label: "a dry run" }, { label: "compare with a slow version" }]} hot={1} />
+
+## Why you should care
+Finding your own bug is a much better look than having it pointed out. At work it is the difference between a quiet fix and a broken release.
+
+## How it works
+**Edge cases** sit at the limits of what is allowed. Bugs gather there.
+
+<Table title="A checklist" columns={["Kind of input", "Try"]} rows={[["Size", "empty, one item, two items, very large"], ["Values", "zero, negative, repeated, all the same"], ["Order", "already sorted, reversed"], ["Answer", "at the start, at the end, missing"]]} />
+
+**The off-by-one.** The most common slip is one step too many or too few.
+
+<Cells title="4 items have positions 0 to 3" values={["a", "b", "c", "d"]} marks={{ 0: "first", 3: "last = length − 1" }} hot={[3]} />
+
+**A dry run** is running the code by hand, writing down each variable. Here is a function meant to find the largest number, with a bug: it starts from 0.
+
+<Stepper title="Largest of -5, -2, -9, starting from 0" frames={[
+  { say: "best = 0. The bug is already here.", memory: { slots: [{ name: "n", value: "-" }, { name: "best", value: "0" }], hot: [1] } },
+  { say: "n = -5. Is -5 greater than 0? No.", memory: { slots: [{ name: "n", value: "-5" }, { name: "best", value: "0" }], hot: [0] } },
+  { say: "n = -2. No.", memory: { slots: [{ name: "n", value: "-2" }, { name: "best", value: "0" }], hot: [0] } },
+  { say: "n = -9. No. It returns 0, which is not even in the list. Start from the first item instead.", memory: { slots: [{ name: "n", value: "-9" }, { name: "best", value: "0" }], hot: [1] } },
+]} />
+
+Read what the code does, not what you meant it to do.
+
+**Compare with a slow version.** A simple, obviously correct solution is a judge for a clever one. Feed both many small random inputs. When they disagree, you have a tiny failing example.
+
+<Graph title="Random testing loop" directed nodes={[{ id: "make input", x: 90, y: 60 }, { id: "run both", x: 300, y: 60 }, { id: "same?", x: 300, y: 200 }, { id: "report", x: 90, y: 200 }]} edges={[{ from: "make input", to: "run both" }, { from: "run both", to: "same?" }, { from: "same?", to: "make input", label: "yes" }, { from: "same?", to: "report", label: "no" }]} walk={["make input", "run both", "same?", "make input", "run both", "same?", "report"]} caption="Small inputs make failures easy to read." />
+
+**After a fix, run everything again.** A repair can break a case that used to pass.
+
+<Gantt title="One fix, then every test once more" rows={[{ label: "write", runs: [[0, 3]] }, { label: "test", runs: [[3, 4], [5, 7]] }, { label: "fix", runs: [[4, 5]] }]} until={7} waits={false} play />
+
+## Common misconceptions
+**"It passed the example, so it works."** The example is the friendliest input you have.
+
+**"Testing proves there are no bugs."** It can show that there are bugs, not that there are none.
+
+**"Only large inputs break things."** Empty and one-item inputs break far more often.
+
+## Try it yourself
+About 30 minutes with Python 3.
+
+1. Save this as `check.py`:
+
+```python
+import random
+
+def buggy_max(numbers):
+    best = 0
+    for n in numbers:
+        if n > best:
+            best = n
+    return best
+
+random.seed(1)
+for trial in range(1000):
+    numbers = [random.randint(-5, 5) for _ in range(random.randint(1, 4))]
+    if buggy_max(numbers) != max(numbers):
+        print("fails on", numbers, "got", buggy_max(numbers), "want", max(numbers))
+        break
+else:
+    print("all passed")
+```
+
+2. Run `python check.py`. It prints `fails on [-5, -5, -5] got 0 want -5`.
+3. Fix `buggy_max` by starting with `numbers[0]`, and run again. You should see `all passed`.
+4. What should the function do for an empty list? Decide, then test it.
+5. Write a slow and a fast version of "does the list contain a duplicate?" and compare them the same way.
+
+## Going further
+(General background, not from our sources.) Libraries such as Hypothesis generate inputs for you and shrink a failing one to its smallest form. To go further, look up "property-based testing" and "fuzzing".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is an edge case?", options: ["A typical input", "An input at the limit of what is allowed", "A syntax error", "A slow computer"], answer: 1, why: "Such inputs expose bugs." },
+  { q: "The last position in a list of 4 items is", options: ["4", "5", "1", "3"], answer: 3, why: "Positions start at 0." },
+  { q: "What is a dry run?", options: ["Following the code by hand", "Testing on a server", "Running without a screen", "Deleting code"], answer: 0, why: "Write down each value." },
+  { q: "Why compare with a slow version?", options: ["It gives a trusted answer to check against", "To make code slow", "To use more memory", "To avoid tests"], answer: 0, why: "Disagreement reveals a bug." },
+  { q: "Why does the buggy maximum fail on [-5]?", options: ["The list is too short", "It starts from 0, which is larger than every item", "Python cannot compare negatives", "It sorts first"], answer: 1, why: "The start value was wrong." },
+  { q: "Testing can show", options: ["That no bugs exist", "Both for certain", "Neither", "That bugs exist"], answer: 3, why: "Passing tests are not a proof." },
+]} />

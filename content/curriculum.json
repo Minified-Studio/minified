@@ -823,28 +823,28 @@
               "title": "How to approach a coding problem",
               "summary": "Clarify, example, brute force, improve, test.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "coding-patterns-map",
               "title": "A map of coding patterns",
               "summary": "Recognising which technique a problem is asking for.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "testing-your-solution",
               "title": "Testing your solution",
               "summary": "Edge cases, dry runs and finding your own bugs.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "communicating",
               "title": "Thinking out loud",
               "summary": "Showing your reasoning is half of the interview.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "behavioral-interviews",

@@ -188,7 +188,7 @@
               "title": "Recurrences and the master theorem",
               "summary": "Costing recursive algorithms.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "time-space-tradeoffs",

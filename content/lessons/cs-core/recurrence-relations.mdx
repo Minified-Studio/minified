@@ -1,0 +1,109 @@
+## In one minute
+Imagine a manager who is handed a big pile of letters to sort. She splits the pile in two, hands each half to an assistant, and when they return, merges the two sorted halves herself. Each assistant does exactly the same with their half. How much work happens in total? You cannot answer by looking at one person, because the answer for a big pile depends on the answer for smaller piles. A <em>recurrence relation</em> writes that down: the cost of a problem of size n, stated using the cost of smaller problems, plus the work done here. It is the natural way to measure any function that calls itself. Once you can write the recurrence and solve it, you can say how fast a recursive algorithm is without running it.
+
+<Tree title="One pile of 8 letters, split until single letters" root={{ v: "8", kids: [{ v: "4a", kids: [{ v: "2a", kids: [{ v: "1a" }, { v: "1b" }] }, { v: "2b", kids: [{ v: "1c" }, { v: "1d" }] }] }, { v: "4b", kids: [{ v: "2c", kids: [{ v: "1e" }, { v: "1f" }] }, { v: "2d", kids: [{ v: "1g" }, { v: "1h" }] }] }] }} walk={["8", "4a", "2a", "1a", "2a", "1b", "2a", "4a", "8"]} caption="The number is the pile size; the letter only tells piles apart. The dot shows the work diving down one side and coming back." />
+
+## Why you should care
+- **Loops you can count, recursion you cannot.** Recurrences are how you count recursive work.
+- **It predicts speed before you write much code.** Splitting in half once or twice makes an enormous difference.
+- **It comes up in interviews.** "What is the running time of this recursive function?" is answered with a recurrence.
+
+## How it works
+**Reading a recurrence.** Say T(n) out loud as "the time for size n". For the letter sorter: T(n) = 2 × T(n / 2) + n. In words: two half-sized jobs, plus n steps to merge. A recurrence also needs a place to stop, called the <em>base case</em>: T(1) = 1.
+
+<Table title="The parts of a recurrence" columns={["Part", "Meaning", "In merge sort"]} rows={[["The 2", "How many smaller jobs", "Two halves"], ["n / 2", "How big each smaller job is", "Half the letters"], ["+ n", "Work done here, outside the recursive calls", "Merging n letters"], ["T(1) = 1", "Where it stops", "One letter is already sorted"]]} hot={[2]} caption="Count the calls, the size of each, and the leftover work." />
+
+**Solving by unrolling.** Just keep substituting and look for the pattern. Take the simplest case, binary search: it throws away half each time, so T(n) = T(n / 2) + 1.
+
+<Stepper title="Unrolling T(n) = T(n / 2) + 1 for n = 16" frames={[
+  { say: "Start with size 16. One comparison here, then a problem of size 8. Steps so far: 1.", cells: { values: [16, "", "", "", ""], hot: [0] } },
+  { say: "Size 8: one comparison, then size 4. Steps so far: 2.", cells: { values: [16, 8, "", "", ""], hot: [1] } },
+  { say: "Size 4: one comparison, then size 2. Steps so far: 3.", cells: { values: [16, 8, 4, "", ""], hot: [2] } },
+  { say: "Size 2: one comparison, then size 1. Steps so far: 4.", cells: { values: [16, 8, 4, 2, ""], hot: [3] } },
+  { say: "Size 1 is the base case: 1 step. Total 5, which is log base 2 of 16 (that is 4), plus 1.", cells: { values: [16, 8, 4, 2, 1], hot: [4] } },
+]} />
+
+**Solving with a tree.** Draw each call as a box. Add up the work on each level, then add the levels. For merge sort with 8 letters, every level does 8 steps of work in total.
+
+<Table title="Merge sort, level by level, n = 8" columns={["Level", "Jobs", "Size of each", "Work on this level"]} rows={[[0, 1, 8, 8], [1, 2, 4, 8], [2, 4, 2, 8], [3, 8, 1, 8]]} hot={[0, 1, 2, 3]} caption="Four levels of 8 steps makes 32. In general there are log n + 1 levels of n steps, so about n log n." />
+
+<Bars title="Work per level stays the same" unit="steps" bars={[{ label: "level 0", value: 8 }, { label: "level 1", value: 8 }, { label: "level 2", value: 8 }, { label: "level 3", value: 8 }]} />
+
+**Where is the work? Three shapes.** The tree can be top heavy, even, or bottom heavy. That decides the answer.
+
+<Compare left={{ title: "Bottom heavy: T(n) = 2 T(n/2) + 1", points: ["Levels cost 1, 2, 4, 8, ...", "The many tiny leaves dominate", "Total 2n - 1, so about n"] }} right={{ title: "Top heavy: T(n) = 2 T(n/2) + n squared", points: ["Levels cost n squared, then half of it, then a quarter", "The first call dominates", "Total under 2 n squared, so about n squared"] }} caption="And when every level costs the same, as in merge sort, multiply one level by the number of levels." />
+
+**The master theorem, in plain words.** For recurrences shaped like T(n) = a × T(n / b) + f(n), with a jobs each b times smaller, compare two things: the number of leaves in the tree, which is n to the power (log base b of a), and the work at the top, f(n).
+
+<Table title="Which one is bigger?" columns={["If", "Then the total is about", "Example"]} rows={[["The leaves grow faster than f(n)", "The number of leaves", "4 T(n/2) + n gives n squared"], ["They grow at the same rate", "f(n) times log n", "2 T(n/2) + n gives n log n"], ["f(n) grows faster (by a power of n, and behaves regularly)", "f(n)", "2 T(n/2) + n squared gives n squared"]]} hot={[1]} caption="General background, not from our sources. It does not cover every recurrence." />
+
+**Shrinking by one is different.** If each call only removes one item, there are n levels, not log n.
+
+<Table title="Common recurrences" columns={["Recurrence", "Solution", "Where you meet it"]} rows={[["T(n) = T(n/2) + 1", "about log n", "Binary search"], ["T(n) = T(n-1) + 1", "about n", "Walking a list"], ["T(n) = T(n-1) + n", "about n squared", "Selection sort, worst-case quicksort"], ["T(n) = 2 T(n/2) + n", "about n log n", "Merge sort"], ["T(n) = 2 T(n-1) + 1", "about 2 to the n", "Towers of Hanoi"]]} hot={[4]} caption="A small change in the recurrence changes the speed enormously." />
+
+<Race title="Exact counts at n = 1024" runners={[{ label: "T(n/2) + 1", value: 11, note: "binary search" }, { label: "T(n-1) + 1", value: 1024, note: "one at a time" }, { label: "2 T(n/2) + n", value: 11264, note: "merge sort" }, { label: "T(n-1) + n", value: 524800, note: "quadratic" }]} hot={[0]} unit="steps" caption="Computed by the code below. 2 T(n-1) + 1 is left off: at n = 1024 it has 309 digits." />
+
+## Common misconceptions
+**"Two recursive calls always means 2 to the n."** Only if each call shrinks the problem by a fixed amount. If each call halves it, the total can be n or n log n.
+
+**"The base case does not matter."** It changes exact counts, and a missing one means the recursion never ends.
+
+**"The master theorem solves everything."** It only covers equal-sized parts. Uneven splits need a tree or another method.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `recur.py`:
+
+```python
+from functools import lru_cache
+
+def solve(rule):
+    @lru_cache(maxsize=None)
+    def T(n):
+        return 1 if n == 1 else rule(T, n)
+    return T
+
+halve_one = solve(lambda T, n: T(n // 2) + 1)
+merge = solve(lambda T, n: 2 * T(n // 2) + n)
+leaves = solve(lambda T, n: 2 * T(n // 2) + 1)
+four = solve(lambda T, n: 4 * T(n // 2) + n)
+
+for n in (8, 16, 1024):
+    print(n, halve_one(n), merge(n), leaves(n), four(n))
+
+def one_at_a_time(n, extra):
+    total = 1
+    for size in range(2, n + 1):
+        total += extra(size)
+    return total
+
+print(one_at_a_time(1024, lambda s: 1), one_at_a_time(1024, lambda s: s))
+
+def hanoi(n):
+    moves = 1
+    for _ in range(n - 1):
+        moves = 2 * moves + 1
+    return moves
+
+print(hanoi(10), len(str(hanoi(1024))))
+```
+
+2. Run `python recur.py`. You should see `8 4 32 15 120`, then `16 5 80 31 496`, then `1024 11 11264 2047 2096128`, then `1024 524800`, and last `1023 309`.
+3. Compare `merge(16)` with 16 × 4 + 16. Both are 80.
+4. Predict, then check: what is `halve_one(2048)`? It is 12, one more than for 1024.
+5. Add `3 T(n/2) + n` (used in a fast way to multiply big numbers) and compare it with `four`.
+6. Challenge: write a recursive sum of a list that splits it in half, and write its recurrence. Count the calls to check your answer.
+
+## Going further
+(General background, not from our sources.) The Akra-Bazzi method handles uneven splits such as T(n/3) + T(2n/3) + n, which also comes out as n log n. Linear recurrences like Fibonacci's have exact formulas found with the characteristic equation. Amortised and average-case analyses often start from a recurrence too. To go further, look up "master theorem", "recursion tree method" and "Akra-Bazzi".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a recurrence relation describe?", options: ["A loop that never ends", "The cost of a problem in terms of the cost of smaller ones", "A kind of sorting", "Memory used by variables"], answer: 1, why: "It states T(n) using T of smaller sizes, plus the work done here." },
+  { q: "What is the solution of T(n) = T(n/2) + 1?", options: ["About log n", "About n log n", "About n squared", "About n"], answer: 0, why: "The size halves each step, so there are about log n steps of 1 each." },
+  { q: "In merge sort's tree, what is the work on each level?", options: ["About n squared", "It doubles each level", "1", "About n"], answer: 3, why: "More jobs, but each smaller, so each level adds up to n." },
+  { q: "Which recurrence gives about 2 to the n?", options: ["T(n/2) + n", "2 T(n/2) + 1", "T(n-1) + n", "2 T(n-1) + 1"], answer: 3, why: "Two calls that each shrink the problem by only one double the work at every level." },
+  { q: "What is the base case for?", options: ["To speed up sorting", "To say where the recursion stops and what that costs", "To pick the pivot", "To add memory"], answer: 1, why: "Without it the recurrence never bottoms out." },
+  { q: "For T(n) = 4 T(n/2) + n, what dominates?", options: ["The many leaves, giving about n squared", "Nothing: it is log n", "The base case only", "The top-level work n"], answer: 0, why: "There are n to the power 2 leaves, which outgrows n." },
+]} />

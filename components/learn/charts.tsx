@@ -471,3 +471,58 @@ export function Levels({
     </Figure>
   );
 }
+
+/* ---------- Tiles ---------- */
+
+/**
+ * Euclid's algorithm as tiling: fills a w by h floor with the largest squares that fit, then fills the
+ * strip left over, and so on. Each size of square is one round. upto shows only the first rounds,
+ * for a Stepper. Without upto the rounds appear one after another, repeatedly. Use w >= h.
+ */
+export function Tiles({ w, h, upto, title, caption }: { w: number; h: number; upto?: number; title?: string; caption?: string }) {
+  const squares: { x: number; y: number; side: number; round: number }[] = [];
+  let [x, y, W, H, round, last] = [0, 0, w, h, -1, 0];
+  while (W > 0 && H > 0) {
+    const side = Math.min(W, H);
+    if (side !== last) [round, last] = [round + 1, side];
+    squares.push({ x, y, side, round });
+    if (W >= H) [x, W] = [x + side, W - side];
+    else [y, H] = [y + side, H - side];
+  }
+  const rounds = round + 1;
+  const k = 480 / w;
+  const fills = ["fill-lime", "fill-ice", "fill-paper", "fill-slate"];
+  const draw = (n: number) =>
+    squares
+      .filter((s) => s.round === n)
+      .map((s) => (
+        <g key={`${s.x}-${s.y}`}>
+          <rect x={10 + s.x * k + 1} y={10 + s.y * k + 1} width={s.side * k - 2} height={s.side * k - 2} rx="2" className={fills[n % fills.length]} />
+          {s.side * k > 26 && (
+            <text x={10 + (s.x + s.side / 2) * k} y={10 + (s.y + s.side / 2) * k + 4} textAnchor="middle" fontSize="13" className={`${T} fill-ink`}>
+              {s.side}
+            </text>
+          )}
+        </g>
+      ));
+  const shown = Array.from({ length: Math.min(upto ?? rounds, rounds) }, (_, n) => n);
+  return (
+    <Figure title={title} caption={caption}>
+      <svg viewBox={`0 0 500 ${h * k + 20}`} className="mx-auto w-full max-w-2xl" role="img" aria-label={`A ${w} by ${h} floor filled with squares of side ${[...new Set(squares.map((s) => s.side))].join(", ")}`}>
+        <rect x="10" y="10" width={w * k} height={h * k} className="fill-carbon stroke-slate" />
+        {upto !== undefined ? (
+          shown.map((n) => <g key={n}>{draw(n)}</g>)
+        ) : (
+          <Animated still={shown.map((n) => <g key={n}>{draw(n)}</g>)}>
+            {shown.map((n) => (
+              <g key={n}>
+                <animate attributeName="opacity" values="0;0;1;1" keyTimes={`0;${(n / rounds) * 0.7};${(n / rounds) * 0.7 + 0.08};1`} dur="7s" repeatCount="indefinite" />
+                {draw(n)}
+              </g>
+            ))}
+          </Animated>
+        )}
+      </svg>
+    </Figure>
+  );
+}

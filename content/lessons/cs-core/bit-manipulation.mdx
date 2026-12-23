@@ -37,6 +37,8 @@ OR, written `|`, gives a 1 where either number has one. XOR (say "ex or"), writt
   {"say": "Again: 16 + 8 = 24. A 0 has come in on the right each time.", "grid": {"colHeads": [32, 16, 8, 4, 2, 1], "rowHeads": ["bits"], "rows": [["0", "1", "1", "0", "0", "0"]], "hot": [[0, 1], [0, 2]]}},
 ]} />
 
+<Race title="The value doubles with each shift" runners={[{ label: "3", value: 3 }, { label: "3 << 1", value: 6 }, { label: "3 << 2", value: 12 }, { label: "3 << 3", value: 24 }]} />
+
 **Masks: pick out one switch.** To work on a single switch, build a <em>mask</em>: a number with a 1 only where you care. Start with 1 and shift it into place. So `1 << 2` is 100, a mask for position 2, counting from 0 at the right.
 
 <Table title="Four moves on switch i" columns={["You want to", "Code", "Why it works"]} rows={[["Check it", "x & (1 << i)", "AND keeps only that column"], ["Turn it on", "x | (1 << i)", "OR with 1 forces a 1"], ["Turn it off", "x & ~(1 << i)", "The flipped mask keeps all other columns"], ["Flip it", "x ^ (1 << i)", "XOR with 1 reverses a bit"]]} />

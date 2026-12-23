@@ -1926,21 +1926,21 @@
               "title": "Calculus for ML",
               "summary": "Derivatives and gradients.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "probability-and-statistics-for-ml",
               "title": "Probability and statistics for ML",
               "summary": "Distributions, variance and Bayes.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "numpy-and-pandas",
               "title": "NumPy and pandas",
               "summary": "Working with arrays and tables in Python.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },
@@ -1953,7 +1953,7 @@
               "title": "What machine learning is",
               "summary": "Programs that learn rules from examples.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "data-and-features",

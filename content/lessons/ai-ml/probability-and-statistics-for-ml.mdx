@@ -1,0 +1,92 @@
+## In one minute
+A weather forecast says "70% chance of rain". It is not sure, and it does not pretend to be. It says how strongly to expect rain, so you can decide about the umbrella.
+
+<em>Probability</em> puts a number from 0 to 1 on how likely something is. <em>Statistics</em> works the other way: from data you have seen, it describes what is typical, how much things vary, and what you can conclude.
+
+<Distribution title="Sums of two dice: some totals happen more often" bars={[{ label: 2, value: 1 }, { label: 3, value: 2 }, { label: 4, value: 3 }, { label: 5, value: 4 }, { label: 6, value: 5 }, { label: 7, value: 6 }, { label: 8, value: 5 }, { label: 9, value: 4 }, { label: 10, value: 3 }, { label: 11, value: 2 }, { label: 12, value: 1 }]} hot={[5]} />
+
+## Why you should care
+Models rarely say "this is a cat". They say "cat, 0.92". To read that number, and to judge whether a model is any good, you need these ideas.
+
+## How it works
+(General background, not from our sources.)
+
+**A distribution** says how likely each outcome is. The chances add up to 1. With two dice there are 36 equal outcomes, and 6 of them make 7.
+
+<Dice title="One roll" values={[3, 4]} />
+
+**Mean and spread.** The <em>mean</em> is the total divided by the count. <em>Variance</em> is the average squared distance from the mean. Its square root is the <em>standard deviation</em>, in the same units as the data.
+
+<Stepper title="Data: 2, 4, 4, 4, 5, 5, 7, 9" frames={[
+  { say: "Add them: 40. Divide by 8. The mean is 5.", cells: { values: [2, 4, 4, 4, 5, 5, 7, 9] } },
+  { say: "Distance from 5 for each.", cells: { values: [-3, -1, -1, -1, 0, 0, 2, 4] } },
+  { say: "Square them, so that signs do not cancel.", cells: { values: [9, 1, 1, 1, 0, 0, 4, 16] } },
+  { say: "Average the squares: 32 over 8 is 4. The variance is 4 and the standard deviation is 2.", cells: { values: [9, 1, 1, 1, 0, 0, 4, 16], hot: [0, 7] } },
+]} />
+
+<Compare left={{ title: "4, 5, 5, 6", points: ["Mean 5", "Small spread"] }} right={{ title: "0, 1, 9, 10", points: ["Mean 5", "Large spread"] }} />
+
+**Mean or median?** The <em>median</em> is the middle value when sorted. One extreme value drags the mean but barely moves the median.
+
+<Race title="Five salaries in thousands: 30, 32, 35, 38, 500" runners={[{ label: "median", value: 35 }, { label: "mean", value: 127 }]} hot={[1]} />
+
+**Conditional probability** is the chance of something <em>given</em> that something else is known. <em>Bayes' rule</em> turns "chance of a positive test if sick" into "chance of being sick if the test is positive". They are very different.
+
+Picture 1,000 people, where 10 are sick. The test catches 9 of them. It also wrongly flags about 89 of the 990 healthy ones.
+
+<Flow title="Who tests positive (rounded, invented test)" nodes={[{ label: "1,000 people" }, { label: "10 sick, 990 healthy" }, { label: "9 + 89 test positive" }, { label: "9 of 98 are sick", sub: "about 9%" }]} hot={3} />
+
+<Venn a="positive" b="sick" aOnly={["89"]} both={["9"]} bOnly={["1"]} title="The overlap is small compared with all the positives" />
+
+The test is good, yet most positives are wrong, because the illness is rare. That starting rate is called the <em>prior</em>.
+
+**Samples.** You almost never see everything, so you measure a sample. More samples give steadier estimates.
+
+<Darts title="Estimating an area from random points" n={500} />
+
+**Correlation** means two things move together. It does not show that one causes the other.
+
+<Graph title="A third thing can drive both" directed nodes={[{ id: "hot weather", x: 240, y: 50 }, { id: "ice cream", x: 80, y: 180 }, { id: "sunburn", x: 400, y: 180 }]} edges={[{ from: "hot weather", to: "ice cream" }, { from: "hot weather", to: "sunburn" }]} />
+
+## Common misconceptions
+**"After five heads, tails is due."** A fair coin has no memory.
+
+**"A 90% accurate test means a positive is 90% certain."** It depends on how common the condition is.
+
+**"The average describes a typical case."** Not when a few values are extreme.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `stats.py`:
+
+```python
+import statistics
+
+data = [2, 4, 4, 4, 5, 5, 7, 9]
+print(statistics.mean(data), statistics.pvariance(data), statistics.pstdev(data))
+
+salaries = [30, 32, 35, 38, 500]
+print(statistics.mean(salaries), statistics.median(salaries))
+
+prior, catch, false_alarm = 0.01, 0.9, 0.09
+positive = prior * catch + (1 - prior) * false_alarm
+print(round(prior * catch / positive, 3))
+```
+
+2. Run `python stats.py`. You should see `5 4 2.0`, then `127 35`, then `0.092`.
+3. Change `prior` to `0.3`. How sure does a positive make you now?
+4. Explain to a friend why the same test gives different answers.
+
+## Going further
+(General background, not from our sources.) `pvariance` divides by the count, for a whole population. `variance` divides by one less, for a sample. To go further, look up "Bayes theorem", "normal distribution" and "sampling bias".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A probability lies between", options: ["1 and 10", "0 and 1", "−1 and 1", "0 and 1000"], answer: 1, why: "Never to always." },
+  { q: "The mean of 2, 4, 9 is", options: ["4", "9", "15", "5"], answer: 3, why: "15 divided by 3." },
+  { q: "Standard deviation describes", options: ["How spread out values are", "The largest value", "The middle value", "The count"], answer: 0, why: "It is a typical distance from the mean." },
+  { q: "Which is little affected by one huge value?", options: ["Median", "Mean", "Total", "Variance"], answer: 0, why: "It depends on position in the order." },
+  { q: "Why can most positives be wrong for a rare illness?", options: ["The maths is broken", "The healthy group is so large that false alarms outnumber true hits", "Tests never work", "Samples are too large"], answer: 1, why: "The prior matters." },
+  { q: "Correlation between two things shows", options: ["One causes the other", "Nothing at all", "They are identical", "They move together"], answer: 3, why: "A third cause may drive both." },
+]} />

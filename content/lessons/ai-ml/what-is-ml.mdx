@@ -1,0 +1,87 @@
+## In one minute
+Nobody teaches a child what a dog is by reciting rules about ears and tails. You point: "dog", "dog", "that one is a cat". After enough examples, the child gets it.
+
+<em>Machine learning</em> is programming by example. Instead of writing the rules, you show a program many examples and it works out a rule. That rule is called a <em>model</em>.
+
+<Compare left={{ title: "Ordinary programming", points: ["You write the rules", "Rules + data give answers"] }} right={{ title: "Machine learning", points: ["You supply examples", "Data + answers give rules"] }} />
+
+## Why you should care
+Some jobs have rules nobody can write down, such as recognising a face or a spoken word. Learning from examples handles many of them, and it sits behind search, recommendations and chat assistants.
+
+## How it works
+(General background, not from our sources.)
+
+**The two phases.** <em>Training</em> builds the model from examples. <em>Inference</em> uses it on something new.
+
+<Flow title="Learn once, use many times" nodes={[{ label: "examples" }, { label: "training" }, { label: "model" }, { label: "new input" }, { label: "prediction" }]} hot={2} />
+
+**A tiny case: spam.** Count the exclamation marks in a message. We have six messages that a person has already labelled.
+
+<Table title="Training examples" columns={["Exclamation marks", "Label"]} rows={[[0, "not spam"], [1, "not spam"], [1, "not spam"], [4, "spam"], [5, "spam"], [7, "spam"]]} />
+
+The model is one number, a cut-off: "spam if the count is above it". Learning means finding the cut-off that makes the fewest mistakes.
+
+<Stepper title="Trying cut-offs" frames={[
+  { say: "Cut at 0: the two messages with 1 mark are wrongly called spam. 2 mistakes.", cells: { values: [0, 1, 1, 4, 5, 7], hot: [1, 2] } },
+  { say: "Cut at 4: the message with 4 marks slips through. 1 mistake.", cells: { values: [0, 1, 1, 4, 5, 7], hot: [3] } },
+  { say: "Cut at 1: no mistakes. This is the learned model.", cells: { values: [0, 1, 1, 4, 5, 7], hot: [3, 4, 5] } },
+]} />
+
+<LineChart title="Mistakes for each cut-off" xLabel="cut-off" yLabel="mistakes" series={[{ name: "mistakes", points: [[0, 2], [1, 0], [2, 0], [3, 0], [4, 1], [5, 2], [6, 2], [7, 3]] }]} />
+
+**Testing on new messages** is what counts. A model that only remembers its examples is useless.
+
+<Cells title="Messages the model never saw" values={["0 → not spam", "6 → spam", "3 → spam"]} />
+
+**Real models** have many numbers, sometimes billions, instead of one. The idea is the same: adjust them to make fewer mistakes.
+
+<Graph title="The improvement loop" directed nodes={[{ id: "guess", x: 90, y: 60 }, { id: "compare", x: 330, y: 60 }, { id: "adjust", x: 210, y: 190 }]} edges={[{ from: "guess", to: "compare" }, { from: "compare", to: "adjust" }, { from: "adjust", to: "guess" }]} walk={["guess", "compare", "adjust", "guess"]} />
+
+**The main kinds.**
+
+<Table title="Three ways to learn" columns={["Kind", "Learns from", "Example"]} rows={[["supervised", "examples with answers", "spam filter"], ["unsupervised", "examples without answers", "grouping customers"], ["reinforcement", "rewards for actions", "game playing"]]} />
+
+**When not to use it.** If a clear rule exists, such as adding tax, write the rule.
+
+<Flow title="A quick check before using ML" nodes={[{ label: "can you write the rule?" }, { label: "do you have examples?" }, { label: "are mistakes acceptable?" }]} hot={0} />
+
+## Common misconceptions
+**"The model understands."** It has fitted a rule to examples. It can fail in surprising ways.
+
+**"More data always fixes it."** Not if the data is wrong or unrepresentative.
+
+**"AI and machine learning are the same."** Machine learning is one part of the wider field of AI.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `spam.py`:
+
+```python
+examples = [(0, False), (1, False), (1, False), (4, True), (5, True), (7, True)]
+
+def mistakes(cut):
+    return sum((marks > cut) != spam for marks, spam in examples)
+
+best = min(range(8), key=mistakes)
+print(best, mistakes(best))
+for marks in (0, 6, 3):
+    print(marks, marks > best)
+```
+
+2. Run `python spam.py`. You should see `1 0`, then `0 False`, `6 True` and `3 True`.
+3. Add the example `(3, False)` and run again. What cut-off does it learn now?
+4. Give one message that would fool this model. What other thing could it measure?
+
+## Going further
+(General background, not from our sources.) Later lessons cover how to measure a model honestly, which matters more than which model you pick. To go further, look up "supervised learning" and "generalisation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "In machine learning, you mainly supply", options: ["Every rule", "Examples", "A faster screen", "A compiler"], answer: 1, why: "The program finds the rule." },
+  { q: "What is a model?", options: ["The raw data", "The computer", "A picture", "The learned rule"], answer: 3, why: "It maps inputs to predictions." },
+  { q: "Inference means", options: ["Using the model on new input", "Deleting the model", "Building the model", "Collecting data"], answer: 0, why: "Training comes first." },
+  { q: "Why test on new examples?", options: ["To see whether it works beyond what it memorised", "To use more disk", "For decoration", "Old ones are deleted"], answer: 0, why: "That is the point of a model." },
+  { q: "Grouping customers with no labels is", options: ["Supervised", "Unsupervised", "Reinforcement", "Not learning"], answer: 1, why: "There are no answers to copy." },
+  { q: "When is plain code better?", options: ["When data is huge", "For recognising faces", "Never", "When a clear rule exists"], answer: 3, why: "Write the rule directly." },
+]} />

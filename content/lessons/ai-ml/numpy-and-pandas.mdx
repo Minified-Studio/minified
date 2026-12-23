@@ -1,0 +1,98 @@
+## In one minute
+To raise every price in a shop by 10%, you could change the labels one at a time. Or you could say "everything, times 1.1" and be done.
+
+<em>NumPy</em> is a Python library for <em>arrays</em>, grids of numbers you can work on all at once. <em>pandas</em> builds on it to give you tables with named columns, much like a spreadsheet you control with code.
+
+<Layers title="How they stack" layers={[{ label: "your analysis" }, { label: "pandas", sub: "tables with named columns" }, { label: "NumPy", sub: "fast arrays" }, { label: "Python" }]} />
+
+## Why you should care
+Almost all machine learning work in Python starts here. Data arrives as a table and reaches the model as an array.
+
+## How it works
+(General background, not from our sources.)
+
+**An array** holds values of one type, side by side.
+
+<Cells title="prices = np.array([2, 3, 5])" values={[2, 3, 5]} />
+
+**One operation, every element.** This is called <em>vectorising</em>. It is shorter than a loop and usually much faster, because the looping happens in compiled code.
+
+<Stepper title="prices * 10" frames={[
+  { say: "Start with the array.", cells: { values: [2, 3, 5] } },
+  { say: "Every element is multiplied, with no loop in your code.", cells: { values: [20, 30, 50], hot: [0, 1, 2] } },
+]} />
+
+**Shape** says how many rows and columns there are.
+
+<Grid title="shape (2, 3): two rows, three columns" colHeads={["0", "1", "2"]} rowHeads={["0", "1"]} rows={[[1, 2, 3], [4, 5, 6]]} hot={[[1, 2]]} caption="a[1, 2] is 6" />
+
+**Summing along an axis.** `axis=0` moves down the rows; `axis=1` moves across the columns.
+
+<Compare left={{ title: "a.sum(axis=0)", points: ["1+4, 2+5, 3+6", "gives 5, 7, 9"] }} right={{ title: "a.sum(axis=1)", points: ["1+2+3, 4+5+6", "gives 6, 15"] }} />
+
+**Broadcasting** stretches a smaller array to match a bigger one.
+
+<Flow title="Adding one row to every row" nodes={[{ label: "2 by 3 table" }, { label: "row 10, 20, 30", sub: "used for each row" }, { label: "2 by 3 result" }]} hot={1} />
+
+**A DataFrame** is pandas' table. Each column has a name.
+
+<Table title="Sales" columns={["item", "price", "sold"]} rows={[["tea", 2, 10], ["cake", 4, 3], ["tea", 2, 5]]} />
+
+**Pick, add, group.** Filtering keeps some rows. A new column is computed from others. <em>Grouping</em> gathers rows that share a value and summarises each group.
+
+<Stepper title="Group by item, add up sold" frames={[
+  { say: "Three rows.", cells: { values: ["tea 10", "cake 3", "tea 5"] } },
+  { say: "Gather the tea rows.", cells: { values: ["tea 10", "cake 3", "tea 5"], hot: [0, 2] } },
+  { say: "One line per item.", cells: { values: ["cake 3", "tea 15"], hot: [1] } },
+]} />
+
+<Graph title="Split, then summarise" directed nodes={[{ id: "all rows", x: 70, y: 110 }, { id: "tea rows", x: 240, y: 50 }, { id: "cake rows", x: 240, y: 185 }, { id: "tea 15", x: 410, y: 50 }, { id: "cake 3", x: 410, y: 185 }]} edges={[{ from: "all rows", to: "tea rows" }, { from: "all rows", to: "cake rows" }, { from: "tea rows", to: "tea 15" }, { from: "cake rows", to: "cake 3" }]} walk={["all rows", "tea rows", "tea 15"]} />
+
+**Missing values** appear as `NaN`, "not a number". Look for them before you compute.
+
+<Cells title="A column with a gap" values={["2", "NaN", "6"]} hot={[1]} marks={{ 1: "missing" }} />
+
+## Common misconceptions
+**"An array is just a list."** A list can mix types and cannot be multiplied element by element like this.
+
+**"Loops are fine for big data."** They work, but are often many times slower.
+
+**"A slice is a copy."** In NumPy it is usually a view: changing it changes the original.
+
+## Try it yourself
+About 30 minutes. Install the libraries with `pip install numpy pandas`, ideally in a virtual environment.
+
+1. Save this as `tables.py`:
+
+```python
+import numpy as np
+import pandas as pd
+
+a = np.array([[1, 2, 3], [4, 5, 6]])
+print(a.shape, a.sum(axis=0), a.sum(axis=1))
+
+first = a[0]
+first[0] = 99
+print(a[0, 0])
+
+sales = pd.DataFrame({"item": ["tea", "cake", "tea"], "price": [2, 4, 2], "sold": [10, 3, 5]})
+sales["money"] = sales["price"] * sales["sold"]
+print(sales.groupby("item")["money"].sum().to_dict())
+```
+
+2. Run `python tables.py`. You should see `(2, 3) [5 7 9] [ 6 15]`, then `99`, then `{'cake': 12, 'tea': 30}`.
+3. Why did `a[0, 0]` change? Use `a[0].copy()` and run again. What prints now?
+4. Keep only the rows where more than 4 were sold.
+
+## Going further
+(General background, not from our sources.) NumPy's documentation has a clear page on broadcasting rules. To go further, look up "NumPy broadcasting", "views and copies" and "pandas merge".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a NumPy array?", options: ["A web page", "A grid of values of one type", "A kind of file", "A plot"], answer: 1, why: "It supports whole-array maths." },
+  { q: "np.array([2, 3]) * 10 gives", options: ["An error", "The list repeated ten times", "50", "20 and 30"], answer: 3, why: "Each element is multiplied." },
+  { q: "For a 2 by 3 array, sum(axis=0) gives how many numbers?", options: ["3", "1", "2", "6"], answer: 0, why: "One per column." },
+  { q: "What is a DataFrame?", options: ["A table with named columns", "A picture frame", "A neural network", "A compiler"], answer: 0, why: "pandas' main structure." },
+  { q: "Grouping in pandas", options: ["Deletes rows", "Gathers rows sharing a value and summarises them", "Sorts letters", "Encrypts data"], answer: 1, why: "One result per group." },
+  { q: "NaN marks", options: ["A negative number", "A name", "A very large number", "A missing value"], answer: 3, why: "Check for it." },
+]} />

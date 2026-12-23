@@ -1,0 +1,111 @@
+## In one minute
+A single barber has a queue of customers. Serve them in order of arrival? Take the quickest haircut first? Give everyone five minutes and go round again? Each choice keeps someone waiting. An operating system faces this thousands of times a second: many programs are ready, and there are few processor cores. The <em>scheduler</em> is the part of the kernel that decides who runs next, and for how long.
+
+<Cells title="Three jobs waiting, with their lengths" values={["A: 6", "B: 2", "C: 4"]} />
+
+## Why you should care
+- **It decides how responsive your computer feels.**
+- **The same trade-offs apply to any queue:** web requests, print jobs, support tickets.
+- **It is a clear example of competing goals.**
+
+## How it works
+**What we want.** Short waits, quick first response, fairness and busy processors. These pull against each other.
+
+<Table title="Words" columns={["Word", "Meaning"]} rows={[["Waiting time", "Time spent ready but not running"], ["Response time", "Time until first run"], ["Time slice", "How long one turn lasts"], ["Preemption", "Taking the core back before the job is done"]]} />
+
+**First come, first served.** Run in arrival order. Simple, but a long job holds up everyone behind it.
+
+<Intervals title="First come, first served: A, B, C" items={[{ from: 0, to: 6, label: "A" }, { from: 6, to: 8, label: "B" }, { from: 8, to: 12, label: "C" }]} sweep caption="Waits: A 0, B 6, C 8. Average about 4.7." />
+
+**Shortest job first.** Run the quickest first. This gives the lowest average wait, but you must know the lengths, and long jobs can be pushed back for ever.
+
+<Intervals title="Shortest first: B, C, A" items={[{ from: 0, to: 2, label: "B" }, { from: 2, to: 6, label: "C" }, { from: 6, to: 12, label: "A" }]} hot={[0]} caption="Waits: B 0, C 2, A 6. Average about 2.7." />
+
+**Round robin.** Everyone gets a short slice in turn. Nobody waits long to start.
+
+<Stepper title="Round robin with slices of 2" frames={[
+  { say: "Queue: A(6), B(2), C(4). A runs 2 and goes to the back with 4 left.", tube: { kind: "queue", items: ["B 2", "C 4", "A 4"] } },
+  { say: "B runs 2 and finishes at time 4.", tube: { kind: "queue", items: ["C 4", "A 4"] } },
+  { say: "C runs 2, with 2 left.", tube: { kind: "queue", items: ["A 4", "C 2"] } },
+  { say: "A runs 2, with 2 left.", tube: { kind: "queue", items: ["C 2", "A 2"] } },
+  { say: "C runs 2 and finishes at time 10. A runs the last 2 and finishes at 12.", tube: { kind: "queue", items: ["A 2"] } },
+]} />
+
+<Intervals title="Round robin timeline" items={[{ from: 0, to: 2, label: "A" }, { from: 2, to: 4, label: "B" }, { from: 4, to: 6, label: "C" }, { from: 6, to: 8, label: "A" }, { from: 8, to: 10, label: "C" }, { from: 10, to: 12, label: "A" }]} />
+
+<Race title="Average waiting time for these jobs" runners={[{ label: "First come", value: 4.67 }, { label: "Shortest first", value: 2.67 }, { label: "Round robin, slice 2", value: 4.67 }]} hot={[1]} unit="time units" />
+
+<Race title="Average time until first run" runners={[{ label: "First come", value: 4.67 }, { label: "Round robin, slice 2", value: 2 }]} hot={[1]} unit="time units" />
+
+**Choosing the slice.** Too short and time is wasted switching. Too long and it behaves like first come, first served.
+
+<Table title="Slices compared, for these jobs" columns={["Slice", "Average wait", "Average first run"]} rows={[[2, 4.67, 2], [100, 4.67, 4.67]]} />
+
+**Priorities.** Some jobs matter more, such as sound playback. A low-priority job can <em>starve</em>, so systems slowly raise the priority of those that wait.
+
+<Seesaw left="quick replies" right="less switching" title="Slice length is a trade-off" />
+
+## Common misconceptions
+**"There is one best scheduler."** It depends on what you want to make small.
+
+**"Round robin reduces waiting."** It helps response time, not necessarily total waiting.
+
+**"Programs run in the order I started them."** The scheduler makes no such promise.
+
+## Try it yourself
+About 35 minutes with Python 3. It is a safe simulation.
+
+1. Save this as `sched.py`:
+
+```python
+from collections import deque
+
+jobs = {"A": 6, "B": 2, "C": 4}
+
+def in_order(order):
+    time, waits = 0, {}
+    for name in order:
+        waits[name] = time
+        time += jobs[name]
+    return waits, round(sum(waits.values()) / len(waits), 2)
+
+print(in_order(["A", "B", "C"]))
+print(in_order(sorted(jobs, key=jobs.get)))
+
+def round_robin(slice_length):
+    queue = deque(jobs.items())
+    time, first, finish = 0, {}, {}
+    while queue:
+        name, left = queue.popleft()
+        first.setdefault(name, time)
+        run = min(slice_length, left)
+        time += run
+        if left > run:
+            queue.append((name, left - run))
+        else:
+            finish[name] = time
+    waits = [finish[n] - jobs[n] for n in jobs]
+    return finish, round(sum(waits) / 3, 2), round(sum(first.values()) / 3, 2)
+
+print(round_robin(2))
+print(round_robin(100))
+```
+
+2. Run `python sched.py`. You should see `({'A': 0, 'B': 6, 'C': 8}, 4.67)`, then `({'B': 0, 'C': 2, 'A': 6}, 2.67)`, then `({'B': 4, 'C': 10, 'A': 12}, 4.67, 2.0)`, and last `({'A': 6, 'B': 8, 'C': 12}, 4.67, 4.67)`.
+3. The last line shows a huge slice is the same as first come, first served.
+4. Predict, then check: with slice 1, response time gets shorter still.
+5. Add a fourth job of length 1 and compare the methods.
+6. Challenge: add a cost of 0.5 for every switch and see which slice length is best.
+
+## Going further
+(General background, not from our sources.) Real schedulers balance several goals. Linux used the Completely Fair Scheduler for years and has moved to a design called EEVDF in newer kernels. Multi-level feedback queues learn which jobs are interactive. Real-time schedulers guarantee deadlines. To go further, look up "multi-level feedback queue", "EEVDF" and "rate-monotonic scheduling".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Which gives the lowest average waiting time for known lengths?", options: ["First come", "Shortest job first", "Longest first", "Random"], answer: 1, why: "Short jobs stop making others wait long." },
+  { q: "What does round robin give each job?", options: ["A time slice in turn", "Priority by size", "Nothing", "All the time it wants"], answer: 0, why: "Turns of fixed length." },
+  { q: "What is preemption?", options: ["Deleting a job", "Sorting jobs", "Starting early", "Taking the core back before a job finishes"], answer: 3, why: "A timer lets the kernel interrupt." },
+  { q: "What is starvation?", options: ["Too many cores", "A job never getting to run", "Low memory", "A crash"], answer: 1, why: "Others keep jumping ahead." },
+  { q: "A very long slice makes round robin behave like", options: ["Shortest first", "First come, first served", "Random order", "Priority order"], answer: 1, why: "Each job finishes within its turn." },
+  { q: "A very short slice wastes time on", options: ["Switching between jobs", "Disk", "Memory", "Sorting"], answer: 0, why: "Each switch has a cost." },
+]} />

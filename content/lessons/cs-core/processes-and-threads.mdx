@@ -1,0 +1,107 @@
+## In one minute
+Picture a restaurant. Each kitchen is separate, with its own fridge and pans. Inside one kitchen, several cooks share that fridge and work at once. A <em>process</em> is a kitchen: a running program with its own private memory. A <em>thread</em> is a cook: one line of work inside a process. Separate kitchens are safe from each other. Cooks in one kitchen can share easily, but they can also get in each other's way.
+
+<Compare left={{ title: "Processes: separate kitchens", points: ["Own memory", "One crashing rarely harms another", "Sharing needs a deliberate channel"] }} right={{ title: "Threads: cooks in one kitchen", points: ["Shared memory", "Cheaper to create and switch", "Must coordinate or they collide"] }} />
+
+## Why you should care
+- **This is how your computer does many things at once.**
+- **Choosing between them shapes speed and safety** in servers and apps.
+- **Many hard bugs come from threads sharing data.**
+
+## How it works
+**What a process owns.**
+
+<Table title="Shared by threads, or private" columns={["Item", "Threads in one process"]} rows={[["Program code", "Shared"], ["Heap (objects)", "Shared"], ["Open files", "Shared"], ["Call stack", "Each has its own"], ["Position in the code", "Each has its own"]]} hot={[3]} />
+
+<Memory title="One process, two threads" slots={[{ addr: "code", value: "shared" }, { addr: "heap", value: "shared" }, { addr: "stack 1", value: "thread A only" }, { addr: "stack 2", value: "thread B only" }]} hot={[2, 3]} />
+
+<Layers title="One process holding threads" layers={[{ label: "Process", sub: "memory and open files" }, { label: "Thread A", sub: "own stack" }, { label: "Thread B", sub: "own stack" }]} hot={0} />
+
+**Life of a process.** It is not always running. It moves between states.
+
+<Stepper title="States of a process" frames={[
+  { say: "New: just created.", flow: { nodes: [{ label: "new" }, { label: "ready" }, { label: "running" }, { label: "waiting" }, { label: "done" }], hot: 0 } },
+  { say: "Ready: waiting for a turn on a core.", flow: { nodes: [{ label: "new" }, { label: "ready" }, { label: "running" }, { label: "waiting" }, { label: "done" }], hot: 1 } },
+  { say: "Running: its instructions are being carried out.", flow: { nodes: [{ label: "new" }, { label: "ready" }, { label: "running" }, { label: "waiting" }, { label: "done" }], hot: 2 } },
+  { say: "Waiting: for a disk or the network. It gives up the core. When the data arrives it becomes ready again.", flow: { nodes: [{ label: "new" }, { label: "ready" }, { label: "running" }, { label: "waiting" }, { label: "done" }], hot: 3 } },
+  { say: "Done: finished, and its resources are freed.", flow: { nodes: [{ label: "new" }, { label: "ready" }, { label: "running" }, { label: "waiting" }, { label: "done" }], hot: 4 } },
+]} />
+
+<Graph title="The loop most processes go round" directed nodes={[{ id: "ready", x: 90, y: 130 }, { id: "running", x: 260, y: 50 }, { id: "waiting", x: 420, y: 200 }]} edges={[{ from: "ready", to: "running" }, { from: "running", to: "waiting" }, { from: "waiting", to: "ready" }]} walk={["ready", "running", "waiting", "ready"]} />
+
+**Concurrency and parallelism.** <em>Concurrency</em> means several jobs are in progress and take turns. <em>Parallelism</em> means they truly run at the same moment on different cores.
+
+<Cells title="One core: taking turns" values={["A", "B", "A", "B", "A", "B"]} />
+
+<Cpu title="Two cores: at the same time" cores={2} active={[0, 1]} />
+
+**Waiting or working?** If a job mostly waits for the network or disk, threads help, because while one waits another runs. If it mostly calculates, you need more cores, and so usually more processes in standard Python.
+
+<Table title="A rule of thumb in standard Python" columns={["The job", "Try"]} rows={[["Downloading many pages", "Threads or async"], ["Crunching numbers", "Processes"], ["Very small tasks", "Just do them in order"]]} />
+
+Standard CPython has a <em>global interpreter lock</em> (GIL), which lets only one thread run Python code at a time. Newer versions offer an optional build without it.
+
+<Race title="Four jobs that each wait 1 second" runners={[{ label: "One after another", value: 4, note: "about 4 s" }, { label: "Four threads", value: 1, note: "about 1 s" }]} hot={[1]} unit="seconds" />
+
+## Common misconceptions
+**"Threads always make code faster."** Not for pure calculation in standard Python, and there is overhead.
+
+**"More threads is better."** Too many cost memory and switching time.
+
+**"A process is the same as a program."** A program is the file. A process is one running copy of it.
+
+## Try it yourself
+About 30 minutes with Python 3. It is safe.
+
+1. Save this as `work.py`:
+
+```python
+import os
+import threading
+import time
+
+def wait():
+    time.sleep(1)
+
+start = time.time()
+for _ in range(4):
+    wait()
+print(round(time.time() - start))
+
+start = time.time()
+threads = [threading.Thread(target=wait) for _ in range(4)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(round(time.time() - start))
+
+shared = []
+
+def note():
+    shared.append(os.getpid())
+
+t = threading.Thread(target=note)
+t.start()
+t.join()
+print(shared == [os.getpid()])
+```
+
+2. Run `python work.py`. You should see `4`, then `1`, then `True`.
+3. The last line shows a thread shares memory and the process ID.
+4. Predict, then check: with 8 threads of 1 second each, the second time is still 1.
+5. Replace `time.sleep(1)` with a long calculation and compare. Threads stop helping in standard CPython.
+6. Challenge: use `multiprocessing.Process` and see that the `shared` list in the parent stays empty.
+
+## Going further
+(General background, not from our sources.) Async code runs many waiting tasks on one thread by switching at marked points. Green threads are managed by the language instead of the kernel. On Unix, `fork` copies a process and shares memory pages until one of them writes. To go further, look up "asyncio", "copy-on-write" and "thread pool".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What do threads in one process share?", options: ["Their call stacks", "The heap", "Nothing", "Their position in code"], answer: 1, why: "Objects on the heap are visible to all of them." },
+  { q: "Which is more isolated?", options: ["Two processes", "Both the same", "Two functions", "Two threads"], answer: 0, why: "Each process has its own memory." },
+  { q: "A process waiting for the disk is", options: ["New", "Done", "Running", "Waiting"], answer: 3, why: "It gives up the core until data arrives." },
+  { q: "What is parallelism?", options: ["Copying files", "Taking turns on one core", "Running at the same moment on several cores", "Waiting"], answer: 2, why: "Truly simultaneous work." },
+  { q: "For heavy calculation in standard Python, try", options: ["More threads", "Processes", "Sleeping", "One big print"], answer: 1, why: "The GIL limits threads for Python code." },
+  { q: "What is a process?", options: ["A running copy of a program", "A CPU part", "A thread's stack", "A file on disk"], answer: 0, why: "One program can run as several processes." },
+]} />

@@ -577,14 +577,14 @@
               "title": "Processes and threads",
               "summary": "How one machine does many things at once.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "scheduling",
               "title": "CPU scheduling",
               "summary": "How the OS decides what runs next.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "inter-process-communication",

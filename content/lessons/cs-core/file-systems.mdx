@@ -1,54 +1,59 @@
 ## In one minute
-A warehouse has thousands of numbered shelves. Without a catalogue, finding anything would be hopeless. A disk is the same: a long row of numbered blocks. A <em>file system</em> is the catalogue that turns those blocks into named files and folders.
+A warehouse has thousands of numbered shelves. Without a catalogue, finding one thing would be hopeless. A disk is the same: a long row of numbered blocks, with no names on them.
+
+A <em>file system</em> is the catalogue. It turns those blocks into files with names, kept in folders.
 
 <Tree title="Folders form a tree" root={{ v: "/", kids: [{ v: "home", kids: [{ v: "sam", kids: [{ v: "notes.txt" }, { v: "photos" }] }] }, { v: "etc" }] }} walk={["/", "home", "sam", "notes.txt"]} />
 
 ## Why you should care
-- **Every program reads and writes files.**
-- **Paths and permissions trip up beginners.**
-- **It explains why deleted data can sometimes be recovered.**
+Every program reads and writes files. Paths and permissions trip up nearly every beginner. And knowing how deleting works explains why deleted data can sometimes be recovered.
 
 ## How it works
-**Paths.** An absolute path starts at the root. A relative path starts where you are.
+**Paths say where.** A path is the route through the folders. One that starts with `/` is <em>absolute</em>: it starts at the top, the <em>root</em>, and means the same from anywhere. Without the `/` it is <em>relative</em>: it starts from the folder you are in now.
 
-<Table title="Path words" columns={["Written", "Means"]} rows={[["/", "The root"], [".", "This folder"], ["..", "The parent folder"], ["~", "Your home folder"]]} />
-
-<Flow title="Following /home/sam/notes.txt" nodes={[{ label: "/" }, { label: "home" }, { label: "sam" }, { label: "notes.txt" }]} />
-
-**Blocks.** A file is stored in fixed-size blocks, not always next to each other.
-
-<Cells title="One file in three scattered blocks" values={["f", "x", "f", "y", "y", "f"]} hot={[0, 2, 5]} />
-
-<Table title="A simplified catalogue entry" columns={["Name", "Blocks"]} rows={[["notes.txt", "0, 2, 5"], ["photo.jpg", "3, 4"]]} />
-
-**Metadata.** Beside the content, the system records size, owner, permissions and times.
-
-<Table title="About a file" columns={["Item", "Example"]} rows={[["Size", "1,024 bytes"], ["Owner", "sam"], ["Permissions", "rw-r--r--"], ["Modified", "a date and time"]]} />
-
-<Cells title="rw-r--r-- read in threes" values={["rw-", "r--", "r--"]} marks={{ 0: "owner", 1: "group", 2: "others" }} />
-
-**Writing is not instant.** The system keeps new data in memory and writes it to disk a little later. A sudden power cut can lose it.
-
-<Stepper title="Saving a file" frames={[
-  { say: "Your program writes.", flow: { nodes: [{ label: "program" }, { label: "memory cache" }, { label: "disk" }], hot: 0 } },
-  { say: "Data sits in the kernel's cache.", flow: { nodes: [{ label: "program" }, { label: "memory cache" }, { label: "disk" }], hot: 1 } },
-  { say: "Later it reaches the disk. fsync asks for that to happen now.", flow: { nodes: [{ label: "program" }, { label: "memory cache" }, { label: "disk" }], hot: 2 } },
+<Stepper title="You are in /home/sam. Where does ../etc lead?" frames={[
+  { say: "You start where you are: /home/sam.", flow: { nodes: [{ label: "/" }, { label: "home" }, { label: "sam" }], hot: 2 } },
+  { say: ".. means up one folder, to /home.", flow: { nodes: [{ label: "/" }, { label: "home" }, { label: "sam" }], hot: 1 } },
+  { say: "Then etc means: look for etc inside /home. There is none. You needed ../../etc.", flow: { nodes: [{ label: "/" }, { label: "home" }, { label: "sam" }], hot: 1 } },
+  { say: "With ../../etc you go up twice, to the root, and then into etc.", flow: { nodes: [{ label: "/" }, { label: "etc" }], hot: 1 } },
 ]} />
 
-<Ssd title="Where it ends up" />
+<Table title="Path shorthand" columns={["Written", "Means"]} rows={[["/", "The root"], [".", "This folder"], ["..", "The folder above"], ["~", "Your home folder"]]} />
 
-**Deleting.** Removing a file usually removes its catalogue entry and marks the blocks as free. The bytes may remain until overwritten.
+**Files are kept in blocks.** A disk hands out space in fixed-size blocks. A file takes as many as it needs, and they need not be next to each other. The catalogue records which ones, in order.
 
-**Common file systems.**
+<Cells title="Twelve blocks on a disk. notes.txt uses 1, 4 and 9" values={["", "notes", "photo", "photo", "notes", "", "", "", "", "notes", "", ""]} hot={[1, 4, 9]} />
 
-<Table title="Names you will see" columns={["System", "Used by"]} rows={[["ext4", "Many Linux systems"], ["APFS", "Apple"], ["NTFS", "Windows"], ["FAT32 / exFAT", "USB sticks and cards"]]} />
+**Information about the file.** Beside the contents, the system records facts about each file, called <em>metadata</em>.
+
+<Table title="What is known about a file" columns={["Item", "Example"]} rows={[["Size", "1,024 bytes"], ["Owner", "sam"], ["Permissions", "rw-r--r--"], ["Last changed", "a date and time"]]} />
+
+On Unix-like systems the permissions are read in threes: what the owner may do, then the group, then everyone else. r is read, w is write, x is run, and a dash means no.
+
+<Cells title="rw-r--r--" values={["rw-", "r--", "r--"]} marks={{ 0: "owner", 1: "group", 2: "others" }} />
+
+**Saving is not instant.** When you write a file, the kernel keeps the data in memory first and copies it to the disk a little later, because that is much faster. A power cut in between can lose it. A program that must be sure asks with `fsync`.
+
+<Stepper title="Saving a file" frames={[
+  { say: "Your program writes.", flow: { nodes: [{ label: "program" }, { label: "kernel's cache" }, { label: "disk" }], hot: 0 } },
+  { say: "The data sits in memory. write has already returned, so your program carries on.", flow: { nodes: [{ label: "program" }, { label: "kernel's cache" }, { label: "disk" }], hot: 1 } },
+  { say: "Later the kernel puts it on the disk. fsync waits until that has happened.", flow: { nodes: [{ label: "program" }, { label: "kernel's cache" }, { label: "disk" }], hot: 2 } },
+]} />
+
+**Deleting.** Removing a file usually just removes its entry in the catalogue and marks its blocks as free. The bytes can stay there until something else is written over them.
+
+<Cells title="After deleting notes.txt: blocks marked free, contents not yet overwritten" values={["", "old", "photo", "photo", "old", "", "", "", "", "old", "", ""]} hot={[1, 4, 9]} />
+
+**Names you will see.** (General background, not from our sources.)
+
+<Table title="Common file systems" columns={["System", "Used by"]} rows={[["ext4", "Many Linux systems"], ["APFS", "Apple devices"], ["NTFS", "Windows"], ["FAT32 and exFAT", "USB sticks and memory cards"]]} />
 
 ## Common misconceptions
 **"The extension decides what a file is."** It is only part of the name.
 
-**"Saved means safe."** It may still be in memory, and a disk can fail. Keep backups.
+**"Saved means safe."** It may still be only in memory, and disks fail. Keep backups.
 
-**"Delete erases the data."** Often not at once.
+**"Deleting erases the data."** Often not at once.
 
 ## Try it yourself
 About 25 minutes with Python 3. It works inside a temporary folder that is removed afterwards.
@@ -88,9 +93,9 @@ with tempfile.TemporaryDirectory() as folder:
 ## Check yourself
 <Quiz questions={[
   { q: "What does a file system do?", options: ["Cools the disk", "Organises blocks into named files and folders", "Runs the CPU", "Sends email"], answer: 1, why: "It is the catalogue." },
-  { q: "What does .. mean in a path?", options: ["The parent folder", "The root", "Home", "This folder"], answer: 0, why: "One level up." },
-  { q: "What does fsync ask for?", options: ["Delete", "Rename", "Encrypt", "Write cached data to disk now"], answer: 3, why: "It reduces the risk of loss." },
-  { q: "Deleting a file usually", options: ["Copies it", "Overwrites every byte", "Frees its entry and blocks", "Melts the disk"], answer: 2, why: "Data may linger until reused." },
+  { q: "What does .. mean in a path?", options: ["The root", "Home", "This folder", "The parent folder"], answer: 3, why: "One level up." },
+  { q: "What does fsync ask for?", options: ["Encrypt", "Write cached data to disk now", "Delete", "Rename"], answer: 1, why: "It reduces the risk of loss." },
+  { q: "Deleting a file usually", options: ["Melts the disk", "Copies it", "Overwrites every byte", "Frees its entry and blocks"], answer: 3, why: "Data may linger until reused." },
   { q: "In rw-r--r--, others can", options: ["Read only", "Write", "Run", "Nothing"], answer: 0, why: "The last group is r--." },
-  { q: "An absolute path starts at", options: ["The root", "The parent", "The newest file", "Where you are"], answer: 0, why: "It means the same from anywhere." },
+  { q: "An absolute path starts at", options: ["The parent", "The newest file", "Where you are", "The root"], answer: 3, why: "It means the same from anywhere." },
 ]} />

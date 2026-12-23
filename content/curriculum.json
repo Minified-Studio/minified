@@ -619,14 +619,14 @@
               "title": "Allocators and fragmentation",
               "summary": "How malloc hands out memory, and why free space gets chopped up.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "virtual-memory",
               "title": "Virtual memory",
               "summary": "Giving every process its own private address space.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "paging-and-tlb",

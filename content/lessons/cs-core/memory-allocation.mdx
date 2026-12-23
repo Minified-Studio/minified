@@ -1,0 +1,101 @@
+## In one minute
+A car park with no painted bays. Cars of different lengths come and go. After a while there is plenty of free space in total, but in small gaps, and a lorry cannot fit anywhere. A memory <em>allocator</em> is the attendant: the code that hands out pieces of the heap when a program asks and takes them back when it is done. Free space broken into useless gaps is called <em>fragmentation</em>.
+
+<Cells title="Free space in pieces" values={["used", "free", "used", "free", "used", "free"]} hot={[1, 3, 5]} caption="Three free slots, but never two together." />
+
+## Why you should care
+- **It explains memory use that grows although you free things.**
+- **Allocation speed matters in busy programs.**
+- **In C, mistakes here cause crashes and security holes.**
+
+## How it works
+**Ask and give back.** In C this is `malloc` and `free`. Higher-level languages do it for you.
+
+<Flow title="Life of a block" nodes={[{ label: "ask for bytes" }, { label: "allocator finds a gap" }, { label: "program uses it" }, { label: "give it back" }]} />
+
+**The free list.** The allocator keeps track of which stretches are free.
+
+<LinkedList title="Free blocks by size" items={[16, 64, 8]} walk />
+
+**Choosing a gap.** Which free block should a request take?
+
+<Table title="Three strategies" columns={["Strategy", "Rule", "Trade-off"]} rows={[["First fit", "The first gap that is big enough", "Quick"], ["Best fit", "The smallest gap that is big enough", "Leaves tiny scraps"], ["Worst fit", "The biggest gap", "Uses up large blocks"]]} />
+
+<Stepper title="Gaps of 100 and 40: ask for 30, then 90" frames={[
+  { say: "Two free gaps: 100 and 40.", cells: { values: ["100 free", "40 free"] } },
+  { say: "First fit gives the 30 from the first gap, leaving 70. Now 90 does not fit anywhere.", cells: { values: ["70 free", "40 free"], hot: [0] } },
+  { say: "Best fit would take 30 from the 40, leaving 10.", cells: { values: ["100 free", "10 free"], hot: [1] } },
+  { say: "Then 90 fits in the 100. Here best fit does better.", cells: { values: ["10 free", "10 free"], hot: [0] } },
+]} />
+
+**Splitting and joining.** A big gap is split to serve a small request. When neighbouring blocks are freed, they are joined, or <em>coalesced</em>, into one.
+
+<Cells title="Freed neighbours, before joining" values={["free 20", "free 30", "used"]} hot={[0, 1]} />
+
+<Cells title="After joining" values={["free 50", "used"]} hot={[0]} />
+
+**Two kinds of waste.**
+
+<Compare left={{ title: "External fragmentation", points: ["Free space exists", "But in pieces too small to use"] }} right={{ title: "Internal fragmentation", points: ["A block is bigger than needed", "The spare inside is wasted"] }} />
+
+<Dominoes title="Joining spreads to each free neighbour" n={4} labels={["free", "free", "free", "joined"]} />
+
+**Size classes.** Many allocators keep separate stacks of fixed-size blocks: 16, 32, 64 bytes and so on. Allocation is then instant, at the price of some internal waste.
+
+<Race title="Bytes wasted when 33 bytes get a 64 byte block" runners={[{ label: "Asked", value: 33 }, { label: "Given", value: 64 }]} hot={[1]} unit="bytes" />
+
+## Common misconceptions
+**"Freed memory goes straight back to the operating system."** Allocators often keep it for reuse.
+
+**"Total free memory is what matters."** The largest single gap matters too.
+
+**"Python has no allocator."** It has one of its own for small objects, on top of the system's.
+
+## Try it yourself
+About 35 minutes with Python 3. It is a safe simulation.
+
+1. Save this as `alloc.py`:
+
+```python
+def place(gaps, size, strategy):
+    fits = [i for i, g in enumerate(gaps) if g >= size]
+    if not fits:
+        return False
+    if strategy == "first":
+        i = fits[0]
+    else:
+        i = min(fits, key=lambda k: gaps[k])
+    gaps[i] -= size
+    return True
+
+for strategy in ("first", "best"):
+    gaps = [100, 40]
+    print(strategy, [place(gaps, s, strategy) for s in (30, 90)], gaps)
+
+def size_class(n):
+    c = 16
+    while c < n:
+        c *= 2
+    return c
+
+print([size_class(n) for n in (1, 16, 17, 33, 100)])
+```
+
+2. Run `python alloc.py`. You should see `first [True, False] [70, 40]`, then `best [True, True] [10, 10]`, then `[16, 16, 32, 64, 128]`.
+3. Best fit is not always better. Try requests of 30 and 8 and compare the leftovers.
+4. Predict, then check: `size_class(65)` is 128.
+5. Add worst fit and run the same requests.
+6. Challenge: add freeing and join neighbouring gaps, keeping each gap's start position.
+
+## Going further
+(General background, not from our sources.) Widely used allocators include glibc's malloc, jemalloc and tcmalloc. A buddy allocator splits blocks in halves so joining is simple. Arenas free many objects at once. Some garbage collectors move objects together to remove fragmentation. To go further, look up "buddy allocator", "slab allocator" and "arena allocation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is external fragmentation?", options: ["Broken files", "Free space split into pieces too small to use", "A full CPU", "Lost names"], answer: 1, why: "Total free space may be large." },
+  { q: "What does best fit choose?", options: ["The smallest gap that fits", "The first gap", "A random gap", "The largest gap"], answer: 0, why: "It aims to save big gaps." },
+  { q: "What is coalescing?", options: ["Sorting", "Encrypting", "Joining neighbouring free blocks", "Copying data"], answer: 2, why: "It rebuilds larger gaps." },
+  { q: "A 64 byte block for 33 bytes is an example of", options: ["Paging", "Internal fragmentation", "External fragmentation", "A deadlock"], answer: 1, why: "Waste inside the block." },
+  { q: "Why use size classes?", options: ["To allocate quickly", "To use more memory", "To remove the heap", "To sort data"], answer: 0, why: "A free block of the right size is ready." },
+  { q: "In C, which returns memory?", options: ["free", "printf", "sizeof", "malloc"], answer: 0, why: "free hands the block back to the allocator." },
+]} />

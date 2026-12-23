@@ -115,7 +115,8 @@ export function Race({
   caption?: string;
 }) {
   const top = max ?? Math.max(...runners.map((r) => r.value), 1);
-  const lw = 130;
+  // Widen the label column for long labels, so they are not cut off on the left.
+  const lw = Math.max(130, ...runners.map((r) => r.label.length * 7.2 + 16));
   // Shorten the bars when a value and its note would run off the right edge (about 7.2 units a character).
   const text = (r: (typeof runners)[number]) => `${r.value}${unit ? ` ${unit}` : ""}${r.note ? ` · ${r.note}` : ""}`;
   const bw = Math.max(60, Math.min(300, ...runners.map((r) => (570 - lw - 12 - text(r).length * 7.2) / Math.max(r.value / top, 0.01))));

@@ -1,58 +1,64 @@
 ## In one minute
-Two painters share one ladder and one bucket. The first grabs the ladder and waits for the bucket. The second grabs the bucket and waits for the ladder. Neither lets go. They will wait for ever. That is a <em>deadlock</em>. <em>Synchronisation</em> means the tools threads use to take turns, such as locks, and deadlock is what can happen when those tools are used carelessly.
+Two painters share one ladder and one bucket. The first grabs the ladder and waits for the bucket. The second grabs the bucket and waits for the ladder. Neither will let go of what they have, so both wait for ever.
 
-<Graph title="Each holds one thing and wants the other" directed nodes={[{ id: "painter 1", x: 90, y: 60 }, { id: "ladder", x: 410, y: 60 }, { id: "painter 2", x: 410, y: 210 }, { id: "bucket", x: 90, y: 210 }]} edges={[{ from: "painter 1", to: "bucket", label: "wants" }, { from: "bucket", to: "painter 2", label: "held by" }, { from: "painter 2", to: "ladder", label: "wants" }, { from: "ladder", to: "painter 1", label: "held by" }]} walk={["painter 1", "bucket", "painter 2", "ladder", "painter 1"]} caption="Follow the arrows and you get back to the start: a cycle." />
+That is a <em>deadlock</em>. <em>Synchronisation</em> means the tools that threads use to take turns, such as locks. Deadlock is what can happen when those tools are used without a plan.
+
+<Graph title="Each holds one thing and wants the other" directed nodes={[{ id: "painter 1", x: 90, y: 60 }, { id: "ladder", x: 410, y: 60 }, { id: "painter 2", x: 410, y: 210 }, { id: "bucket", x: 90, y: 210 }]} edges={[{ from: "painter 1", to: "bucket", label: "wants" }, { from: "bucket", to: "painter 2", label: "held by" }, { from: "painter 2", to: "ladder", label: "wants" }, { from: "ladder", to: "painter 1", label: "held by" }]} walk={["painter 1", "bucket", "painter 2", "ladder", "painter 1"]} caption="Follow the arrows and you come back to where you started." />
 
 ## Why you should care
-- **A deadlocked program simply stops**, often with no error.
-- **Databases meet it too**, and cancel one transaction to escape.
-- **Simple habits prevent it.**
+A deadlocked program simply stops, often without any error message. Databases meet the same problem and escape by cancelling one transaction. A few simple habits prevent it in your own code.
 
 ## How it works
-**The tools.**
+**More than one kind of key.** A lock lets one thread in. Other tools cover other kinds of turn-taking.
 
-<Table title="Ways to take turns" columns={["Tool", "Picture", "Allows"]} rows={[["Lock (mutex)", "One key", "One at a time"], ["Semaphore", "A car park with N spaces", "Up to N at a time"], ["Condition", "A bell to wake waiters", "Waiting until something is true"], ["Queue", "A tray of work", "Safe hand-over"]]} hot={[0]} />
+<Table title="Ways to take turns" columns={["Tool", "Picture", "What it allows"]} rows={[["Lock (also called mutex)", "One key", "One thread at a time"], ["Semaphore", "A car park with N spaces", "Up to N at a time"], ["Condition variable", "A bell that wakes waiters", "Sleeping until something becomes true"], ["Queue", "A tray of work", "Handing data over safely"]]} />
 
-<Cells title="A semaphore with 3 spaces: two taken" values={["car", "car", "free"]} hot={[2]} />
+A <em>semaphore</em> is a counter of free places. Taking a place lowers it, leaving raises it, and at zero you wait.
 
-**Four conditions for deadlock.** All four must hold.
-
-<Table title="Break any one to prevent it" columns={["Condition", "Meaning", "How to break it"]} rows={[["Mutual exclusion", "Only one can hold it", "Share it read-only"], ["Hold and wait", "Holding one, waiting for more", "Take all at once"], ["No preemption", "Cannot be taken away", "Give up after a time limit"], ["Circular wait", "A ring of waiting", "Always lock in the same order"]]} hot={[3]} />
-
-**Watch it happen.**
-
-<Stepper title="Opposite order, deadlock" frames={[
-  { say: "A takes lock 1. B takes lock 2.", cells: { values: ["lock 1: A", "lock 2: B"], hot: [0, 1] } },
-  { say: "A now asks for lock 2 and waits.", cells: { values: ["lock 1: A", "lock 2: B", "A waits"], hot: [2] } },
-  { say: "B asks for lock 1 and waits. Neither can ever continue.", cells: { values: ["lock 1: A", "lock 2: B", "A waits", "B waits"], hot: [2, 3] } },
+<Stepper title="A semaphore with 2 places" frames={[
+  { say: "Two places free.", cells: { values: ["free", "free"] } },
+  { say: "Car A arrives and takes one.", cells: { values: ["A", "free"], hot: [0] } },
+  { say: "Car B takes the other. The count is now 0.", cells: { values: ["A", "B"], hot: [1] } },
+  { say: "Car C arrives and has to wait at the barrier.", cells: { values: ["A", "B"] } },
+  { say: "A leaves, and C goes in.", cells: { values: ["C", "B"], hot: [0] } },
 ]} />
 
-<Stepper title="Same order, no deadlock" frames={[
-  { say: "A takes lock 1. B asks for lock 1 too, and waits without holding anything.", cells: { values: ["lock 1: A", "lock 2: free", "B waits"], hot: [0] } },
-  { say: "A takes lock 2, works, and releases both.", cells: { values: ["lock 1: A", "lock 2: A", "B waits"], hot: [1] } },
-  { say: "B now takes lock 1 then lock 2. Everyone finishes.", cells: { values: ["lock 1: B", "lock 2: B"], hot: [0, 1] } },
+**How a deadlock forms.** It needs two threads and two locks taken in opposite orders. The arrows below say who holds what and who wants what.
+
+<Stepper title="Opposite order: A takes 1 then 2, B takes 2 then 1" frames={[
+  {"say": "A takes lock 1.", "graph": {"nodes": [{"id": "A", "x": 80, "y": 130}, {"id": "lock1", "x": 250, "y": 50, "label": "lock 1"}, {"id": "B", "x": 420, "y": 130}, {"id": "lock2", "x": 250, "y": 210, "label": "lock 2"}], "edges": [{"from": "lock1", "to": "A", "label": "held by"}], "directed": true}},
+  {"say": "B takes lock 2.", "graph": {"nodes": [{"id": "A", "x": 80, "y": 130}, {"id": "lock1", "x": 250, "y": 50, "label": "lock 1"}, {"id": "B", "x": 420, "y": 130}, {"id": "lock2", "x": 250, "y": 210, "label": "lock 2"}], "edges": [{"from": "lock1", "to": "A", "label": "held by"}, {"from": "lock2", "to": "B", "label": "held by"}], "directed": true}},
+  {"say": "A asks for lock 2, which B holds. A waits.", "graph": {"nodes": [{"id": "A", "x": 80, "y": 130}, {"id": "lock1", "x": 250, "y": 50, "label": "lock 1"}, {"id": "B", "x": 420, "y": 130}, {"id": "lock2", "x": 250, "y": 210, "label": "lock 2"}], "edges": [{"from": "lock1", "to": "A", "label": "held by"}, {"from": "lock2", "to": "B", "label": "held by"}, {"from": "A", "to": "lock2", "label": "wants"}], "directed": true}},
+  {"say": "B asks for lock 1, which A holds. B waits. Follow the arrows: they make a ring, and nothing will ever move.", "graph": {"nodes": [{"id": "A", "x": 80, "y": 130}, {"id": "lock1", "x": 250, "y": 50, "label": "lock 1"}, {"id": "B", "x": 420, "y": 130}, {"id": "lock2", "x": 250, "y": 210, "label": "lock 2"}], "edges": [{"from": "lock1", "to": "A", "label": "held by"}, {"from": "lock2", "to": "B", "label": "held by"}, {"from": "A", "to": "lock2", "label": "wants"}, {"from": "B", "to": "lock1", "label": "wants"}], "directed": true, "walk": ["A", "lock2", "B", "lock1", "A"]}},
 ]} />
 
-**Lock in a fixed order.** Give every lock a rank and always take the lower rank first. A ring of waiting becomes impossible.
+**Four things must all be true.** A deadlock needs every one of them, so removing any one prevents it.
 
-<Flow title="The rule" nodes={[{ label: "Need two locks" }, { label: "Sort them" }, { label: "Take lowest first" }, { label: "Take the next" }]} hot={1} />
+<Table title="Break any one" columns={["Condition", "Meaning", "A way to break it"]} rows={[["Mutual exclusion", "Only one can hold it", "Let readers share"], ["Hold and wait", "Keeping one while asking for more", "Ask for everything at once"], ["No preemption", "It cannot be taken away", "Give up after a time limit"], ["Circular wait", "A ring of waiting", "Always lock in the same order"]]} hot={[3]} />
 
-**Finding deadlocks.** Draw who waits for whom. A cycle means deadlock. This is the cycle detection you learned earlier.
+**The easiest to break: the ring.** Give every lock a number and always take the lower number first. Then nobody who holds lock 2 can be waiting for lock 1, so the arrows can never close into a ring.
 
-<Graph title="No cycle, no deadlock" directed nodes={[{ id: "T1", x: 90, y: 130 }, { id: "T2", x: 250, y: 130 }, { id: "T3", x: 410, y: 130 }]} edges={[{ from: "T1", to: "T2" }, { from: "T2", to: "T3" }]} caption="T3 is not waiting, so it finishes, then T2, then T1." />
+<Stepper title="Same order: both take 1, then 2" frames={[
+  {"say": "A takes lock 1.", "graph": {"nodes": [{"id": "A", "x": 80, "y": 130}, {"id": "lock1", "x": 250, "y": 50, "label": "lock 1"}, {"id": "B", "x": 420, "y": 130}, {"id": "lock2", "x": 250, "y": 210, "label": "lock 2"}], "edges": [{"from": "lock1", "to": "A", "label": "held by"}], "directed": true}},
+  {"say": "B also wants lock 1 first, so it waits. It holds nothing while it waits.", "graph": {"nodes": [{"id": "A", "x": 80, "y": 130}, {"id": "lock1", "x": 250, "y": 50, "label": "lock 1"}, {"id": "B", "x": 420, "y": 130}, {"id": "lock2", "x": 250, "y": 210, "label": "lock 2"}], "edges": [{"from": "lock1", "to": "A", "label": "held by"}, {"from": "B", "to": "lock1", "label": "wants"}], "directed": true}},
+  {"say": "Lock 2 is free, so A takes it, does its work and releases both.", "graph": {"nodes": [{"id": "A", "x": 80, "y": 130}, {"id": "lock1", "x": 250, "y": 50, "label": "lock 1"}, {"id": "B", "x": 420, "y": 130}, {"id": "lock2", "x": 250, "y": 210, "label": "lock 2"}], "edges": [{"from": "lock1", "to": "A", "label": "held by"}, {"from": "lock2", "to": "A", "label": "held by"}, {"from": "B", "to": "lock1", "label": "wants"}], "directed": true}},
+  {"say": "Now B takes lock 1 and then lock 2. Both threads finish.", "graph": {"nodes": [{"id": "A", "x": 80, "y": 130}, {"id": "lock1", "x": 250, "y": 50, "label": "lock 1"}, {"id": "B", "x": 420, "y": 130}, {"id": "lock2", "x": 250, "y": 210, "label": "lock 2"}], "edges": [{"from": "lock1", "to": "B", "label": "held by"}, {"from": "lock2", "to": "B", "label": "held by"}], "directed": true}},
+]} />
 
-<Tube title="Threads queuing for one lock" kind="queue" items={["T2", "T3", "T4"]} hot={[0]} />
+**Finding a deadlock.** Draw who is waiting for whom. A ring means deadlock. It is the cycle detection you met with graphs.
 
-**Other escapes.** Use a time limit when asking for a lock, or hold only one lock at a time.
+<Graph title="A chain is not a ring, so this one clears" directed nodes={[{ id: "T1", x: 90, y: 130 }, { id: "T2", x: 250, y: 130 }, { id: "T3", x: 410, y: 130 }]} edges={[{ from: "T1", to: "T2", label: "waits" }, { from: "T2", to: "T3", label: "waits" }]} caption="T3 is waiting for nothing. It finishes, then T2 can, then T1." />
 
-<Compare left={{ title: "Prevent", points: ["Fixed lock order", "One lock at a time"] }} right={{ title: "Recover", points: ["Time limits, then retry", "Databases abort one transaction"] }} />
+**Prevent or recover.** Preventing is better. Where you cannot, plan a way out.
+
+<Compare left={{ title: "Prevent", points: ["One fixed lock order", "Hold only one lock at a time"] }} right={{ title: "Recover", points: ["A time limit, then let go and retry", "A database cancels one transaction"] }} />
 
 ## Common misconceptions
-**"Deadlock shows an error message."** Usually the program just hangs.
+**"A deadlock shows an error."** Usually the program just hangs.
 
-**"Adding more locks makes code safer."** More locks mean more chances to form a ring.
+**"More locks make code safer."** More locks mean more chances to form a ring.
 
-**"Time limits solve it."** They let you recover, but threads can keep retrying and colliding (livelock).
+**"Time limits solve it."** They let you recover, but threads can keep colliding and retrying without progress, which is called <em>livelock</em>.
 
 ## Try it yourself
 About 30 minutes with Python 3. It cannot hang: it uses time limits.
@@ -100,9 +106,9 @@ print("stuck" in run(False))
 ## Check yourself
 <Quiz questions={[
   { q: "What is a deadlock?", options: ["A fast loop", "Threads waiting on each other for ever", "A full disk", "A syntax error"], answer: 1, why: "Nobody can proceed." },
-  { q: "Which breaks circular wait?", options: ["Add more threads", "Sleep longer", "Use bigger memory", "Always lock in the same order"], answer: 3, why: "A ring cannot form." },
-  { q: "A semaphore of 3 lets in", options: ["Nobody", "Everyone", "One at a time", "Up to three"], answer: 3, why: "It counts free places." },
-  { q: "In a who-waits-for-whom graph, deadlock shows as", options: ["One node", "A cycle", "A leaf", "A straight line"], answer: 1, why: "Each waits on the next around the ring." },
+  { q: "Which breaks circular wait?", options: ["Sleep longer", "Use bigger memory", "Always lock in the same order", "Add more threads"], answer: 2, why: "A ring cannot form." },
+  { q: "A semaphore of 3 lets in", options: ["One at a time", "Up to three", "Nobody", "Everyone"], answer: 1, why: "It counts free places." },
+  { q: "In a who-waits-for-whom graph, deadlock shows as", options: ["A straight line", "One node", "A cycle", "A leaf"], answer: 2, why: "Each waits on the next around the ring." },
   { q: "How many of the four conditions must hold?", options: ["One", "Two", "All four", "None"], answer: 2, why: "Breaking any one prevents it." },
-  { q: "What does a time limit on a lock allow?", options: ["Faster hardware", "No locks", "Sorted output", "Recovery instead of waiting for ever"], answer: 3, why: "The thread can give up and retry." },
+  { q: "What does a time limit on a lock allow?", options: ["No locks", "Sorted output", "Recovery instead of waiting for ever", "Faster hardware"], answer: 2, why: "The thread can give up and retry." },
 ]} />

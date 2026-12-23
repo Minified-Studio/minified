@@ -1,0 +1,92 @@
+## In one minute
+You are adjusting a shower with no labels on the tap. Too cold, so you turn a little one way. Still cold, turn a bit more. Too hot, turn back, more gently.
+
+<em>Gradient descent</em> tunes a model like that. It measures the error, finds which direction makes it smaller, takes a small step that way, and repeats.
+
+<Graph title="The loop" directed nodes={[{ id: "predict", x: 90, y: 50 }, { id: "measure", x: 370, y: 50 }, { id: "slope", x: 370, y: 190 }, { id: "step", x: 90, y: 190 }]} edges={[{ from: "predict", to: "measure" }, { from: "measure", to: "slope" }, { from: "slope", to: "step" }, { from: "step", to: "predict" }]} walk={["predict", "measure", "slope", "step", "predict"]} />
+
+## Why you should care
+It is how neural networks, including language models, are trained. Understanding it explains many of the settings you meet.
+
+## How it works
+(General background, not from our sources.)
+
+**The loss** is one number saying how wrong the model is. For one weight it makes a curve, and we want its lowest point.
+
+<LineChart title="Loss for each weight: data point x = 2, y = 6" xLabel="weight" yLabel="loss" series={[{ name: "loss", points: [[0, 36], [1, 16], [2, 4], [3, 0], [4, 4], [5, 16], [6, 36]] }]} />
+
+**The slope** says which way is downhill. Here the loss is (2w − 6)², and its slope is 4 × (2w − 6).
+
+**The update:** w = w − rate × slope.
+
+<Stepper title="Rate 0.05, starting at w = 0" frames={[
+  { say: "Slope −24. Step: 0 + 1.2 = 1.2.", memory: { slots: [{ name: "w", value: "1.2" }, { name: "loss", value: "12.96" }], hot: [0] } },
+  { say: "Slope −14.4. w = 1.92.", memory: { slots: [{ name: "w", value: "1.92" }, { name: "loss", value: "4.67" }], hot: [0] } },
+  { say: "Slope −8.64. w = 2.35. Steps shrink as the slope flattens.", memory: { slots: [{ name: "w", value: "2.35" }, { name: "loss", value: "1.68" }], hot: [0] } },
+]} />
+
+**The learning rate.**
+
+<Table title="Same start, different rates" columns={["rate", "w after steps 1, 2, 3", "result"]} rows={[["0.01", "0.24, 0.46, 0.66", "slow"], ["0.05", "1.2, 1.92, 2.35", "good"], ["0.125", "3, 3, 3", "lands at once"], ["0.3", "7.2, −2.88, 11.2", "diverges"]]} />
+
+**How much data per step?**
+
+<Compare left={{ title: "All the data (batch)", points: ["Accurate direction", "Slow per step"] }} right={{ title: "A few examples (mini-batch)", points: ["Rough direction", "Many quick steps"] }} />
+
+The roughness of mini-batches makes the path wobble. This is <em>stochastic</em> gradient descent, often shortened to SGD.
+
+<Gantt title="One big step or many small ones, same data" rows={[{ label: "batch", runs: [[0, 10]] }, { label: "mini", runs: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10]] }]} until={10} waits={false} play />
+
+**Bumpy landscapes.** With many weights there can be flat stretches and several dips. Where you end up depends on where you start.
+
+<Graph title="Different starts, different valleys" directed nodes={[{ id: "start A", x: 70, y: 50 }, { id: "start B", x: 70, y: 180 }, { id: "good dip", x: 370, y: 50 }, { id: "other dip", x: 370, y: 180 }]} edges={[{ from: "start A", to: "good dip" }, { from: "start B", to: "other dip" }]} walk={["start A", "good dip"]} />
+
+## Common misconceptions
+**"It always finds the best answer."** It finds a low place, not necessarily the lowest.
+
+**"A bigger rate trains faster."** Past a point it fails.
+
+**"The loss must fall on every step."** With mini-batches it wobbles.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `descent.py`:
+
+```python
+def run(rate, steps=3):
+    w, path = 0.0, []
+    for _ in range(steps):
+        slope = 4 * (2 * w - 6)
+        w -= rate * slope
+        path.append(round(w, 2))
+    return path
+
+for rate in (0.01, 0.05, 0.125, 0.3):
+    print(rate, run(rate))
+```
+
+2. Run `python descent.py`. You should see:
+
+```text
+0.01 [0.24, 0.46, 0.66]
+0.05 [1.2, 1.92, 2.35]
+0.125 [3.0, 3.0, 3.0]
+0.3 [7.2, -2.88, 11.23]
+```
+
+3. How many steps does rate 0.01 need to get within 0.1 of 3?
+4. Why does 0.125 land exactly on this problem, and why would that not happen in general?
+
+## Going further
+(General background, not from our sources.) Improved optimizers such as momentum and Adam adjust the step using past slopes. To go further, look up "stochastic gradient descent", "momentum" and "Adam optimizer".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Gradient descent moves the weights", options: ["At random", "Against the slope of the loss", "Along the slope uphill", "Only once"], answer: 1, why: "Downhill." },
+  { q: "The loss measures", options: ["Disk space", "The number of features", "The speed", "How wrong the model is"], answer: 3, why: "Lower is better." },
+  { q: "A rate that is far too large may", options: ["Overshoot and diverge", "Delete the data", "Converge faster always", "Do nothing"], answer: 0, why: "Each step lands further off." },
+  { q: "A mini-batch is", options: ["A small group of examples used for one step", "The whole dataset", "One model", "A tiny computer"], answer: 0, why: "It gives a rough direction quickly." },
+  { q: "Near the minimum, steps usually", options: ["Grow", "Shrink, because the slope flattens", "Stop being numbers", "Change sign forever"], answer: 1, why: "Step is rate times slope." },
+  { q: "With several dips, the result can depend on", options: ["The screen size", "The file name", "Nothing", "The starting point"], answer: 3, why: "You slide into the nearby valley." },
+]} />

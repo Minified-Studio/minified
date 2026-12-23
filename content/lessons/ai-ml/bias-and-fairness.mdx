@@ -1,0 +1,84 @@
+## In one minute
+A shoe shop that only ever measured men's feet would stock shoes that fit men well and others badly. Nobody meant any harm. The sample was lopsided.
+
+A model learns from examples, so it picks up whatever is lopsided in them. <em>Bias</em> here means a model that is systematically worse, or harsher, for some groups. <em>Fairness</em> is the work of noticing and reducing that.
+
+<Flow title="Where it can enter" nodes={[{ label: "the world", sub: "past unfairness" }, { label: "data collected" }, { label: "labels" }, { label: "model" }, { label: "use" }]} hot={1} />
+
+## Why you should care
+Models help decide who sees a job advert or gets a loan. A small tilt, applied to very many people, does real harm, and in some places it breaks the law.
+
+## How it works
+(General background, not from our sources.)
+
+**Too few examples** of a group lead to more mistakes for that group.
+
+<Race title="Invented training data: photos per group" runners={[{ label: "group A", value: 9000 }, { label: "group B", value: 1000 }]} hot={[1]} />
+
+**Biased history** teaches the model to repeat it. If past hiring favoured one group, "who was hired" is not the same as "who would do well".
+
+<Graph title="A loop that feeds itself" directed nodes={[{ id: "biased past", x: 90, y: 60 }, { id: "model", x: 360, y: 60 }, { id: "decisions", x: 360, y: 190 }, { id: "new data", x: 90, y: 190 }]} edges={[{ from: "biased past", to: "model" }, { from: "model", to: "decisions" }, { from: "decisions", to: "new data" }, { from: "new data", to: "biased past" }]} walk={["biased past", "model", "decisions", "new data", "biased past"]} />
+
+**Proxies.** Removing the column for a group is not enough: a postcode or a school can stand in for it.
+
+<Flow title="The same fact by another route" nodes={[{ label: "group column removed" }, { label: "postcode remains" }, { label: "model still tells groups apart" }]} hot={2} />
+
+**Measure by group.** One overall score hides the difference.
+
+<Table title="Invented loan model" columns={["group", "applicants who would repay", "approved", "share approved"]} rows={[["A", 100, 80, "80%"], ["B", 100, 50, "50%"]]} hot={[1]} />
+
+<Stepper title="Looking under the average" frames={[
+  { say: "Overall: 130 of 200 good borrowers approved, 65%.", cells: { values: ["all 65%", "A ?", "B ?"], hot: [0] } },
+  { say: "Group A: 80%.", cells: { values: ["all 65%", "A 80%", "B ?"], hot: [1] } },
+  { say: "Group B: 50%. Equally good borrowers are treated differently.", cells: { values: ["all 65%", "A 80%", "B 50%"], hot: [2] } },
+]} />
+
+**"Fair" has more than one meaning.**
+
+<Table title="Three definitions" columns={["Name", "Asks for"]} rows={[["demographic parity", "equal share approved in each group"], ["equal opportunity", "equal share of the deserving approved"], ["calibration", "a score means the same chance for every group"]]} />
+
+When groups differ in how often the outcome happens, these usually cannot all hold at once. Choosing is a human decision.
+
+**What helps.**
+
+<Flow title="A practical routine" nodes={[{ label: "name who could be harmed" }, { label: "check the data" }, { label: "measure by group" }, { label: "fix, or do not deploy" }, { label: "keep monitoring" }]} hot={2} />
+
+## Common misconceptions
+**"Computers are neutral."** They repeat patterns in what they are given.
+
+**"Delete the sensitive column and it is fair."** Proxies remain.
+
+**"It is only a technical problem."** It involves law, ethics and the people affected.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `groups.py`:
+
+```python
+results = [("A", True)] * 80 + [("A", False)] * 20 + [("B", True)] * 50 + [("B", False)] * 50
+
+def rate(group=None):
+    chosen = [ok for g, ok in results if group in (None, g)]
+    return sum(chosen) / len(chosen)
+
+print(rate(), rate("A"), rate("B"))
+print(round(rate("B") / rate("A"), 3))
+```
+
+2. Run `python groups.py`. You should see `0.65 0.8 0.5`, then `0.625`.
+3. Which single number would have hidden the problem?
+4. Who should decide which definition of fair applies to a loan model? Write down your reasons.
+
+## Going further
+(General background, not from our sources.) Rules about automated decisions differ between countries and change, so check the current law where you work. To go further, look up "algorithmic fairness", "disparate impact" and "model cards".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A common source of bias is", options: ["A fast computer", "Unrepresentative or unfair training data", "Too much testing", "The file format"], answer: 1, why: "Models copy their examples." },
+  { q: "A proxy is", options: ["A kind of server only", "A label error", "A metric", "Another feature that reveals the group"], answer: 3, why: "Such as a postcode." },
+  { q: "Why measure each group separately?", options: ["An overall score can hide differences", "It is faster", "To use more memory", "To delete groups"], answer: 0, why: "Averages conceal." },
+  { q: "In the example, group B approval was", options: ["50%", "80%", "65%", "20%"], answer: 0, why: "50 of 100." },
+  { q: "Definitions of fairness", options: ["Are all identical", "Can conflict with each other", "Are set by Python", "Never matter"], answer: 1, why: "Someone must choose." },
+  { q: "If a model cannot be made acceptably fair, one option is", options: ["To hide the results", "To remove the tests", "To ignore complaints", "Not to deploy it"], answer: 3, why: "That is a legitimate choice." },
+]} />

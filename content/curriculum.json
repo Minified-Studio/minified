@@ -2030,35 +2030,35 @@
               "title": "Evaluation metrics",
               "summary": "Accuracy, precision, recall and AUC.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "regularization",
               "title": "Regularization",
               "summary": "Keeping models from memorising.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "bias-and-fairness",
               "title": "Bias and fairness",
               "summary": "When models are unfair and how to notice.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "linear-regression",
               "title": "Linear regression",
               "summary": "The simplest model, and the template for the rest.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "gradient-descent",
               "title": "Gradient descent",
               "summary": "How a model improves itself, one step at a time.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

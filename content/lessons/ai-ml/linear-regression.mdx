@@ -1,0 +1,89 @@
+## In one minute
+A taxi fare is a fixed charge plus so much per kilometre. Knowing a few past fares, you could work out both numbers and then guess the next one.
+
+<em>Linear regression</em> does exactly that: it finds the straight line that best fits some points, and uses it to predict a number. The line is <em>y = w × x + b</em>: a <em>weight</em> w, the rise for each step of x, and a <em>bias</em> b, the value at zero.
+
+<LineChart title="Fare by distance (invented)" xLabel="km" yLabel="fare" series={[{ name: "fare", points: [[0, 3], [1, 5], [2, 7], [3, 9], [4, 11]] }]} caption="Fare = 2 × km + 3" />
+
+## Why you should care
+It is the simplest model, quick and easy to read, and every bigger one borrows its shape: predict, measure the error, adjust.
+
+## How it works
+(General background, not from our sources.)
+
+**Real points do not sit on one line.** Take three: (1, 2), (2, 4), (3, 5).
+
+<Table title="Three points" columns={["x", "y"]} rows={[[1, 2], [2, 4], [3, 5]]} />
+
+**The error** of a guess line is how far each point is from it. Squaring stops plus and minus cancelling and punishes big misses more. The average is the <em>mean squared error</em>.
+
+<Stepper title="Try the line y = 2x" frames={[
+  { say: "At x = 1 it says 2. Truth 2. Error 0.", cells: { values: [0, "?", "?"], hot: [0] } },
+  { say: "At x = 2 it says 4. Truth 4. Error 0.", cells: { values: [0, 0, "?"], hot: [1] } },
+  { say: "At x = 3 it says 6. Truth 5. Error 1, squared 1. Mean squared error: 1 over 3, about 0.33.", cells: { values: [0, 0, 1], hot: [2] } },
+]} />
+
+**Better lines exist.** The best one here is y = 1.5x + 0.67, about.
+
+<Race title="Mean squared error (lower is better)" runners={[{ label: "y = x", value: 3 }, { label: "y = 2x", value: 0.33 }, { label: "best line", value: 0.06 }]} hot={[2]} />
+
+**Finding it.** For one feature there is a formula: the weight is how much x and y move together, divided by how much x moves.
+
+<Flow title="The best line in four steps" nodes={[{ label: "means", sub: "x 2, y 3.67" }, { label: "weight", sub: "3 ÷ 2 = 1.5" }, { label: "bias", sub: "3.67 − 1.5 × 2 = 0.67" }, { label: "line" }]} hot={1} />
+
+With many features, or very large data, models usually walk there step by step, which is <em>gradient descent</em>.
+
+**Many features** add more weights: price = w1 × size + w2 × bedrooms + b.
+
+<Graph title="Each feature has its own weight" directed nodes={[{ id: "size", x: 80, y: 50 }, { id: "bedrooms", x: 80, y: 180 }, { id: "price", x: 380, y: 115 }]} edges={[{ from: "size", to: "price", label: "w1" }, { from: "bedrooms", to: "price", label: "w2" }]} walk={["size", "price"]} />
+
+**Where it fails.** Curves, and single wild points.
+
+<Compare left={{ title: "Outlier", points: ["One wrong value of 50", "Squared error is huge", "The line bends towards it"] }} right={{ title: "Curve", points: ["The data bends", "A straight line misses it", "Add x squared as a feature"] }} />
+
+**Do not stretch it.** Outside the range you have seen, the line is only a guess.
+
+<Timeline title="Where to trust the fare line" events={[{ when: "0 to 4 km", what: "Data exists: reasonable" }, { when: "10 km", what: "Plausible, unchecked" }, { when: "900 km", what: "Do not trust it" }]} />
+
+## Common misconceptions
+**"A weight shows cause."** It shows that they move together in this data.
+
+**"A good fit means good predictions."** Check on data held back.
+
+**"Linear means straight in every input."** It is linear in the weights; you may add curved features.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `line.py`:
+
+```python
+xs, ys = [1, 2, 3], [2, 4, 5]
+
+mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+w = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)
+b = my - w * mx
+
+def mse(w, b):
+    return sum((w * x + b - y) ** 2 for x, y in zip(xs, ys)) / len(xs)
+
+print(w, round(b, 2))
+print(round(mse(1, 0), 2), round(mse(2, 0), 2), round(mse(w, b), 3))
+```
+
+2. Run `python line.py`. You should see `1.5 0.67`, then `3.0 0.33 0.056`.
+3. Change the last y from 5 to 50. What happens to the weight?
+4. Predict y for x = 100 and say why you should doubt it.
+
+## Going further
+(General background, not from our sources.) The method is often called "least squares". To go further, look up "ordinary least squares", "R squared" and "residual plot".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Linear regression predicts", options: ["A category only", "A number", "A picture", "A cluster"], answer: 1, why: "Such as a price." },
+  { q: "In y = 2x + 3, the bias is", options: ["2", "x", "5", "3"], answer: 3, why: "The value when x is 0." },
+  { q: "Why square the errors?", options: ["So signs do not cancel and big misses count more", "To make it a category", "To make files smaller", "To remove data"], answer: 0, why: "Both reasons." },
+  { q: "An outlier can", options: ["Pull the line strongly towards it", "Never matter", "Improve any fit", "Delete the line"], answer: 0, why: "Its squared error is large." },
+  { q: "A positive weight shows that x", options: ["Causes y", "Tends to rise with y in this data", "Is a label", "Is zero"], answer: 1, why: "Association, not cause." },
+  { q: "Predicting far outside the data is", options: ["Always exact", "Required", "Impossible to compute", "Risky"], answer: 3, why: "Nothing checks it there." },
+]} />

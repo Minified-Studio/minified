@@ -1,0 +1,84 @@
+## In one minute
+A packing rule like "one bag only" stops you bringing things "just in case". You keep what matters most.
+
+<em>Regularization</em> puts a similar limit on a model. It adds a small cost for complexity, usually for large weights, so the model only uses what earns its place. The aim is to reduce memorising.
+
+<Seesaw title="Two costs to balance" left="fit the data" right="keep it simple" tilt={0} />
+
+## Why you should care
+It is one of the most common ways to fight overfitting, and you will find it as a setting in almost every library.
+
+## How it works
+(General background, not from our sources.)
+
+**The new goal** is: error + strength × size of the weights. Training now has to lower both.
+
+<Flow title="The total the model lowers" nodes={[{ label: "error on data" }, { label: "+ penalty", sub: "strength × weight size" }, { label: "total" }]} hot={1} />
+
+**Two common penalties.** <em>L2</em> adds up the squares of the weights. <em>L1</em> adds up their sizes without signs.
+
+<Table title="Weights 3 and −1" columns={["Penalty", "Sum", "Tends to"]} rows={[["L1", "3 + 1 = 4", "set some weights to exactly 0"], ["L2", "9 + 1 = 10", "shrink all, especially big ones"]]} />
+
+<Compare left={{ title: "L1 result (invented)", points: ["2.4, 0, 0, 1.1", "Acts as feature selection"] }} right={{ title: "L2 result (invented)", points: ["1.6, 0.3, −0.2, 0.9", "All small, none exactly zero"] }} />
+
+**A worked choice.** One weight, data y = 3x with x = 1. Without penalty the best weight is 3. With an L2 penalty of strength 1, the total is (w − 3)² + w², and the best is 1.5.
+
+<Stepper title="Totals at different weights, strength 1" frames={[
+  { say: "w = 3: error 0, penalty 9, total 9.", cells: { values: ["w=3: 9", "w=2: 5", "w=1.5: 4.5"], hot: [0] } },
+  { say: "w = 2: error 1, penalty 4, total 5.", cells: { values: ["w=3: 9", "w=2: 5", "w=1.5: 4.5"], hot: [1] } },
+  { say: "w = 1.5: error 2.25, penalty 2.25, total 4.5. The lowest.", cells: { values: ["w=3: 9", "w=2: 5", "w=1.5: 4.5"], hot: [2] } },
+]} />
+
+**Strength is a dial.** Too little and it memorises; too much and it cannot fit.
+
+<LineChart title="Best weight as the penalty strengthens" xLabel="strength" yLabel="weight" series={[{ name: "w", points: [[0, 3], [1, 1.5], [2, 1], [3, 0.75], [5, 0.5]] }]} />
+
+Choose the strength using the validation set.
+
+**Other forms.** <em>Dropout</em> switches off random units while training a neural network. <em>Early stopping</em> ends training before memorising sets in.
+
+<Stepper title="Dropout: different units rest each step" frames={[
+  { say: "Step 1.", cells: { values: ["on", "off", "on", "on"], hot: [1] } },
+  { say: "Step 2.", cells: { values: ["off", "on", "on", "on"], hot: [0] } },
+  { say: "Step 3. No unit can be relied on alone.", cells: { values: ["on", "on", "off", "on"], hot: [2] } },
+]} />
+
+<Graph title="Ways to restrain a model" directed nodes={[{ id: "overfitting", x: 80, y: 110 }, { id: "penalty", x: 370, y: 40 }, { id: "dropout", x: 370, y: 115 }, { id: "stop early", x: 370, y: 190 }]} edges={[{ from: "overfitting", to: "penalty" }, { from: "overfitting", to: "dropout" }, { from: "overfitting", to: "stop early" }]} walk={["overfitting", "dropout"]} />
+
+## Common misconceptions
+**"More regularization is safer."** Too much causes underfitting.
+
+**"It replaces more data."** It helps, but good data helps more.
+
+**"Features can stay unscaled."** The penalty then treats them unequally.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `ridge.py`:
+
+```python
+def best_weight(strength):
+    weights = [i / 100 for i in range(0, 301)]
+    return min(weights, key=lambda w: (w - 3) ** 2 + strength * w ** 2)
+
+for strength in (0, 1, 2, 5):
+    print(strength, best_weight(strength))
+```
+
+2. Run `python ridge.py`. You should see `0 3.0`, `1 1.5`, `2 1.0` and `5 0.5`.
+3. Try strength 100. What does the model now predict?
+4. Change the penalty to `strength * abs(w)` and try strengths 2, 6 and 10. When does the weight become exactly 0?
+
+## Going further
+(General background, not from our sources.) Linear regression with an L2 penalty is called ridge, and with L1 it is called lasso. To go further, look up "ridge regression", "lasso" and "weight decay".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Regularization adds", options: ["More data", "A cost for complexity", "New labels", "A faster chip"], answer: 1, why: "Usually for large weights." },
+  { q: "Which tends to set weights exactly to zero?", options: ["L2", "Neither", "Shuffling", "L1"], answer: 3, why: "It can drop features." },
+  { q: "Too much regularization causes", options: ["Underfitting", "Faster inference only", "Overfitting", "Leakage"], answer: 0, why: "The model cannot fit." },
+  { q: "For weights 3 and −1, the L2 sum is", options: ["10", "4", "2", "8"], answer: 0, why: "9 plus 1." },
+  { q: "Dropout works by", options: ["Deleting data", "Switching off random units during training", "Removing layers for good", "Lowering the threshold"], answer: 1, why: "Units cannot rely on each other." },
+  { q: "How should you pick the strength?", options: ["With the test set", "Always 1", "By file size", "With the validation set"], answer: 3, why: "Keep the test set untouched." },
+]} />

@@ -1,0 +1,80 @@
+## In one minute
+Nobody learns to drive by reading about it. You drive, with someone beside you who says "you braked late", and next time you brake sooner.
+
+A <em>mock interview</em> is a practice interview that behaves like the real one: a timer, a listener and a problem you have not seen. The value is mostly in the <em>feedback</em> afterwards, and in what you do with it.
+
+<Flow title="Practice that improves you" nodes={[{ label: "try it for real" }, { label: "get feedback" }, { label: "pick one thing" }, { label: "practise that" }]} hot={2} />
+
+## Why you should care
+Solving alone at your desk skips the hard parts: speaking while thinking, a clock running, someone watching. Those become easier only by meeting them.
+
+## How it works
+**Make it realistic.** Use a timer, say your thoughts aloud, and do not look things up. A friend, a study group or a recording all work.
+
+<Gantt title="A 60-minute practice session, in minutes" rows={[{ label: "solve", runs: [[0, 40]] }, { label: "feedback", runs: [[40, 55]] }, { label: "notes", runs: [[55, 60]] }]} until={60} waits={false} play />
+
+**Swap roles.** Being the interviewer shows you what is easy and hard to follow.
+
+**Score a few things, the same ones each time.** Then you can see change.
+
+<Table title="A simple scorecard, 1 to 4" columns={["Skill", "Looks like"]} rows={[["Clarifying", "asked about inputs and limits"], ["Approach", "explained a plan and its cost"], ["Code", "correct and readable"], ["Testing", "tried edge cases unprompted"], ["Communication", "easy to follow"]]} />
+
+**Good feedback is specific.** It names a moment and suggests an action.
+
+<Compare left={{ title: "Not much use", points: ["'That was good'", "'Communicate better'"] }} right={{ title: "Useful", points: ["'You coded before stating a plan'", "'Say the plan in one sentence first'"] }} />
+
+**Fix one thing at a time.** Trying to improve five things at once usually improves none.
+
+<Stepper title="Three sessions" frames={[
+  { say: "Session 1: testing is the weakest, so that is the focus.", cells: { values: ["clarify 3", "plan 3", "code 3", "test 1"], hot: [3] } },
+  { say: "Session 2: testing is better. Planning is now the gap.", cells: { values: ["clarify 3", "plan 2", "code 3", "test 3"], hot: [1] } },
+  { say: "Session 3: planning improves. Keep checking the others.", cells: { values: ["clarify 3", "plan 3", "code 3", "test 3"], hot: [1] } },
+]} />
+
+**Space it out.** A few sessions over several weeks teach more than many in one weekend.
+
+<Graph title="The practice loop" directed nodes={[{ id: "mock", x: 100, y: 60 }, { id: "feedback", x: 370, y: 60 }, { id: "drill", x: 370, y: 190 }, { id: "rest", x: 100, y: 190 }]} edges={[{ from: "mock", to: "feedback" }, { from: "feedback", to: "drill" }, { from: "drill", to: "rest" }, { from: "rest", to: "mock" }]} walk={["mock", "feedback", "drill", "rest", "mock"]} />
+
+**Receiving feedback.** Listen, ask for an example and say thank you. You can weigh it later. It is about one hour of work, not about you as a person.
+
+## Common misconceptions
+**"I'll do a mock when I'm ready."** The mock is how you find out what to get ready.
+
+**"More problems is all that matters."** Review the ones you did.
+
+**"A bad mock means I will fail."** It is the cheapest place to make those mistakes.
+
+## Try it yourself
+About an hour, ideally with a partner.
+
+1. Choose a problem you have not seen. Set a 40 minute timer.
+2. Solve it aloud while your partner fills in the scorecard. Alone, record yourself and score it next day.
+3. Keep your scores in this file, saved as `scores.py`:
+
+```python
+sessions = [
+    {"clarify": 3, "plan": 3, "code": 3, "test": 1},
+    {"clarify": 3, "plan": 2, "code": 3, "test": 3},
+]
+
+for number, scores in enumerate(sessions, 1):
+    focus = min(scores, key=scores.get)
+    average = sum(scores.values()) / len(scores)
+    print(number, focus, average)
+```
+
+4. Run `python scores.py`. You should see `1 test 2.5`, then `2 plan 2.75`.
+5. Write one sentence: what will you do differently next time?
+
+## Going further
+(General background, not from our sources.) Research on skill practice stresses working just beyond your current level, with quick and specific feedback. To go further, look up "deliberate practice" and "retrieval practice".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What makes a mock useful?", options: ["Knowing the answer beforehand", "Realistic conditions and feedback", "No timer", "Silence"], answer: 1, why: "It should feel like the real thing." },
+  { q: "Which feedback is most useful?", options: ["'Good job'", "'Be better'", "'Fine'", "'State your plan before coding'"], answer: 3, why: "It is specific and can be acted on." },
+  { q: "How many things should you work on at once?", options: ["One or so", "None", "Ten", "All of them"], answer: 0, why: "Focus helps change." },
+  { q: "Why keep a scorecard?", options: ["To see change over sessions", "To compare people", "For decoration", "To avoid practice"], answer: 0, why: "The same measures each time." },
+  { q: "What is better?", options: ["Ten sessions in one day", "Sessions spread over weeks", "No sessions", "Only reading"], answer: 1, why: "Spacing helps memory." },
+  { q: "On hearing criticism, you should", options: ["Argue at once", "Stop practising", "Ignore it", "Listen and ask for an example"], answer: 3, why: "Then weigh it." },
+]} />

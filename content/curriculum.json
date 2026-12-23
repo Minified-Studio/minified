@@ -851,21 +851,21 @@
               "title": "Behavioral interviews",
               "summary": "Telling clear stories about your work.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "system-design-interview",
               "title": "The system design interview",
               "summary": "A repeatable way to approach open-ended design.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "mock-interviews-and-feedback",
               "title": "Mock interviews and feedback",
               "summary": "Practice that actually improves you.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         }

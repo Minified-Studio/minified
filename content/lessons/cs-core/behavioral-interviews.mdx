@@ -1,0 +1,82 @@
+## In one minute
+Ask a friend "are you good under pressure?" and you learn little. Ask "tell me about the night the oven broke before your dinner party" and you learn a great deal.
+
+A <em>behavioral interview</em> asks for real events from your past: a disagreement, a mistake, a deadline. The idea is that what you did before is a clue to what you will do next. You answer with a short, true story.
+
+<Flow title="A story in four parts: STAR" nodes={[{ label: "Situation", sub: "where and when" }, { label: "Task", sub: "what was yours to do" }, { label: "Action", sub: "what you did" }, { label: "Result", sub: "what happened" }]} hot={2} />
+
+## Why you should care
+These questions often decide between candidates with similar technical skill. They are also the easiest part to prepare, because the material is your own life.
+
+## How it works
+**The STAR shape** keeps a story from wandering. Spend most of the time on your actions.
+
+<Gantt title="A two-minute answer, in seconds" rows={[{ label: "Situation", runs: [[0, 20]] }, { label: "Task", runs: [[20, 35]] }, { label: "Action", runs: [[35, 95]] }, { label: "Result", runs: [[95, 120]] }]} until={120} waits={false} play />
+
+**An example,** for "tell me about a mistake".
+
+<Stepper title="One story, part by part" frames={[
+  { say: "Situation: in a student project, the night before a demo, our app lost saved entries.", cells: { values: ["Situation", "Task", "Action", "Result"], hot: [0] } },
+  { say: "Task: I had written the saving code, so finding the fault was mine.", cells: { values: ["Situation", "Task", "Action", "Result"], hot: [1] } },
+  { say: "Action: I reproduced it with two quick saves, told the team at once, fixed it and added a test.", cells: { values: ["Situation", "Task", "Action", "Result"], hot: [2] } },
+  { say: "Result: the demo went well, and I now test saving twice in a row as a habit.", cells: { values: ["Situation", "Task", "Action", "Result"], hot: [3] } },
+]} />
+
+**Say "I", not only "we".** The listener wants your part. Give the team its credit, then be exact about what you did.
+
+<Compare left={{ title: "Vague", points: ["We had some issues", "We worked hard", "It went fine"] }} right={{ title: "Clear", points: ["The export failed for large files", "I rewrote it to work in pieces", "Files that had failed now export"] }} />
+
+**Prepare a small bank of stories.** A good story can answer several questions.
+
+<Table title="Stories and the questions they can answer" columns={["Story", "Fits"]} rows={[["The lost entries", "a mistake, pressure, ownership"], ["Two teammates who disagreed", "conflict, communication"], ["Learning a new tool in a week", "learning, initiative"], ["A feature you cut", "priorities, trade-offs"]]} />
+
+<Graph title="One story serves several questions" directed nodes={[{ id: "lost entries", x: 100, y: 120 }, { id: "a mistake", x: 370, y: 40 }, { id: "pressure", x: 370, y: 120 }, { id: "ownership", x: 370, y: 200 }]} edges={[{ from: "lost entries", to: "a mistake" }, { from: "lost entries", to: "pressure" }, { from: "lost entries", to: "ownership" }]} walk={["lost entries", "pressure"]} />
+
+**Hard questions.** For a mistake or a conflict, choose a real one, describe it without blaming anyone, and say what changed afterwards.
+
+**Honesty.** Do not invent. Follow-up questions go into detail, and a made-up story comes apart. If you have no work experience, use study, volunteering or family life.
+
+**Your own questions.** You will usually be invited to ask some. Ask about things you want to know: how code is reviewed, what the first months look like.
+
+## Common misconceptions
+**"There is a perfect answer."** A specific, honest one does well.
+
+**"Never admit a mistake."** A thoughtful account of one is a strength.
+
+**"Memorise every word."** Remember the four parts and let the words come.
+
+## Try it yourself
+About 45 minutes.
+
+1. Write four stories from your own life, five lines each, in STAR order.
+2. Say one aloud and time it. Aim for about two minutes.
+3. Count how often you say "I" compared with "we" in the action part.
+4. Use this to check a written story, saved as `star.py`:
+
+```python
+def check(story):
+    missing = [part for part in ("situation", "task", "action", "result") if not story.get(part)]
+    if missing:
+        return "missing: " + ", ".join(missing)
+    words = {part: len(text.split()) for part, text in story.items()}
+    return "action is the longest" if words["action"] == max(words.values()) else "say more about what you did"
+
+print(check({"situation": "Demo was tomorrow", "task": "Fix saving", "action": "I reproduced it, told the team, fixed it and added a test", "result": "Demo went well"}))
+print(check({"situation": "Demo was tomorrow and everyone was worried", "task": "Fix it", "action": "Fixed it", "result": "Fine"}))
+print(check({"situation": "Demo"}))
+```
+
+5. Run `python star.py`. You should see `action is the longest`, then `say more about what you did`, and last `missing: task, action, result`.
+
+## Going further
+(General background, not from our sources.) Some employers publish the qualities they look for, and it is worth matching your stories to them. To go further, look up "STAR method" and "structured interview".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does the A in STAR stand for?", options: ["Answer", "Action", "Aim", "Assessment"], answer: 1, why: "What you did." },
+  { q: "Where should most of the time go?", options: ["On the background", "On the company", "On the result only", "On your actions"], answer: 3, why: "That is what they are judging." },
+  { q: "Why say 'I' as well as 'we'?", options: ["So your own part is clear", "It is shorter", "To sound proud", "To avoid the team"], answer: 0, why: "They are hiring you." },
+  { q: "Asked about a mistake, you should", options: ["Describe a real one and what you changed", "Say you never make any", "Blame a colleague", "Invent one"], answer: 0, why: "It shows you learn." },
+  { q: "Why not invent a story?", options: ["It is too long", "Follow-up questions expose it, and it is dishonest", "Stories are banned", "It takes a week"], answer: 1, why: "Details will not hold." },
+  { q: "With no job experience, you can use", options: ["Nothing", "A friend's story", "A film", "Study, volunteering or family life"], answer: 3, why: "Real events of yours count." },
+]} />

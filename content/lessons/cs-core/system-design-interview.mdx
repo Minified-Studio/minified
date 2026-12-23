@@ -1,0 +1,98 @@
+## In one minute
+An architect asked to "design a house" does not start drawing. How many people? What is the budget? Is there a slope? The answers change everything.
+
+A <em>system design interview</em> asks you to plan a large service, such as a link shortener or a chat app. There is no single right answer. You are judged on how you ask, estimate, sketch and weigh choices.
+
+<Flow title="A shape for about 45 minutes" nodes={[{ label: "requirements" }, { label: "rough numbers" }, { label: "data and API" }, { label: "high-level design" }, { label: "deep dive and trade-offs" }]} hot={0} />
+
+## Why you should care
+It is common for more experienced roles, and the thinking is useful at any level. It is also a chance to see how the pieces you learn separately fit together.
+
+## How it works
+We will design a <em>link shortener</em>: you give it a long web address, and it gives back a short one that leads there.
+
+**1. Requirements.** What must it do, and how well?
+
+<Compare left={{ title: "What it does", points: ["Make a short link", "Send visitors to the long one"] }} right={{ title: "How well", points: ["Redirects must be quick", "Links must not be lost", "Far more reads than writes"] }} />
+
+**2. Rough numbers.** Round boldly. Suppose 100 new links a second and 100 visits for each link made.
+
+<Table title="Estimate (assumed figures)" columns={["Quantity", "Working", "Result"]} rows={[["visits per second", "100 × 100", "10,000"], ["new links per year", "100 × 31.5 million seconds", "about 3 billion"], ["storage per year", "3 billion × 500 bytes", "about 1.5 TB"]]} />
+
+**3. Data and API.** An <em>API</em> is the set of requests the service accepts.
+
+<Table title="Two requests" columns={["Request", "Does"]} rows={[["create(long address)", "returns a short code"], ["visit(short code)", "redirects to the long address"]]} />
+
+The stored record is small: the short code, the long address and when it was made. How long should the code be?
+
+<Race title="Possible codes using 62 letters and digits" runners={[{ label: "4 characters", value: 14776336 }, { label: "7 characters", value: 3521614606208 }]} hot={[1]} />
+
+Seven characters give about 3.5 trillion, far more than 3 billion a year.
+
+**4. High-level design.** Draw the boxes a request passes through.
+
+<Graph title="The path of a visit" directed nodes={[{ id: "visitor", x: 60, y: 120 }, { id: "balancer", x: 180, y: 120 }, { id: "app", x: 290, y: 120 }, { id: "cache", x: 420, y: 50 }, { id: "database", x: 420, y: 190 }]} edges={[{ from: "visitor", to: "balancer" }, { from: "balancer", to: "app" }, { from: "app", to: "cache" }, { from: "app", to: "database" }]} walk={["visitor", "balancer", "app", "cache"]} caption="Most visits are answered by the cache." />
+
+A <em>load balancer</em> shares requests between several copies of the app. A <em>cache</em> is a fast store for popular answers.
+
+<Stepper title="One visit" frames={[
+  { say: "The request reaches the load balancer, which picks an app server.", flow: { nodes: [{ label: "balancer" }, { label: "app" }, { label: "cache" }, { label: "database" }], hot: 0 } },
+  { say: "The app asks the cache for the code.", flow: { nodes: [{ label: "balancer" }, { label: "app" }, { label: "cache" }, { label: "database" }], hot: 2 } },
+  { say: "Not there: read it from the database.", flow: { nodes: [{ label: "balancer" }, { label: "app" }, { label: "cache" }, { label: "database" }], hot: 3 } },
+  { say: "Store it in the cache for next time, then redirect the visitor.", flow: { nodes: [{ label: "balancer" }, { label: "app" }, { label: "cache" }, { label: "database" }], hot: 1 } },
+]} />
+
+**5. Deep dive.** Pick the hard parts and compare options out loud.
+
+<Table title="Making unique codes" columns={["Method", "Good", "Drawback"]} rows={[["Count up and encode", "Never collides", "Codes can be guessed; the counter must be shared"], ["Random code", "Hard to guess", "Must check for collisions"]]} />
+
+**Failure.** Ask what happens if each box stops: run more than one app server, and keep a copy of the database.
+
+## Common misconceptions
+**"Use as many technologies as you can."** Add a part only to solve a problem you have named.
+
+**"Exact numbers matter."** The order of magnitude does.
+
+**"There is one correct design."** There are trade-offs, and you explain yours.
+
+## Try it yourself
+About 45 minutes with Python 3.
+
+1. Save this as `shorten.py`:
+
+```python
+import string
+
+ALPHABET = string.digits + string.ascii_lowercase + string.ascii_uppercase
+
+def encode(number):
+    code = ""
+    while True:
+        number, digit = divmod(number, 62)
+        code = ALPHABET[digit] + code
+        if number == 0:
+            return code
+
+print(len(ALPHABET))
+print(encode(0), encode(61), encode(62))
+print(len(encode(3_000_000_000)))
+print(62 ** 7)
+```
+
+2. Run `python shorten.py`. You should see `62`, then `0 Z 10`, then `6`, and last `3521614606208`.
+3. Write `decode` to turn a code back into its number.
+4. Now design a different service on paper, such as a to-do app used by a million people. Start with requirements.
+5. For each box you draw, say what happens when it fails.
+
+## Going further
+(General background, not from our sources.) Later lessons on databases, caching and networking go into each box. To go further, look up "horizontal scaling", "database sharding" and "consistent hashing".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What comes first?", options: ["Drawing boxes", "Asking about requirements", "Choosing a database brand", "Writing code"], answer: 1, why: "They shape the design." },
+  { q: "Why estimate numbers?", options: ["To impress with decimals", "To fill time", "No reason", "To see how big the problem is"], answer: 3, why: "Size decides what you need." },
+  { q: "What does a cache do here?", options: ["Holds popular answers close at hand", "Sends email", "Makes codes", "Deletes links"], answer: 0, why: "Fewer database reads." },
+  { q: "A drawback of counting up for codes is", options: ["Codes can be guessed", "Collisions", "Codes are long", "It needs no database"], answer: 0, why: "The next one is obvious." },
+  { q: "What does a load balancer do?", options: ["Stores files", "Shares requests among servers", "Compiles code", "Encrypts disks"], answer: 1, why: "No single server takes everything." },
+  { q: "When should you add a new component?", options: ["Always", "Never", "At the end for show", "When it solves a problem you have named"], answer: 3, why: "Each part has a cost." },
+]} />

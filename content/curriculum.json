@@ -549,14 +549,14 @@
               "title": "What an operating system does",
               "summary": "Kernel, user space and the services programs rely on.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "boot-process",
               "title": "Booting: from power button to login",
               "summary": "Firmware, the bootloader, and how the kernel takes over.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "kernel-and-user-mode",

@@ -1,0 +1,93 @@
+## In one minute
+Opening a shop in the morning goes in order: unlock the door, switch on the power, check the till, then let staff in, then customers. A computer wakes up the same way. When you press the power button, the processor knows only one thing: where to find its first instructions. A small program starts a bigger one, which starts a bigger one still. This chain is called <em>booting</em>.
+
+<Timeline title="From button to login" events={[{ when: "1", what: "Power on: firmware starts" }, { when: "2", what: "Firmware checks the hardware" }, { when: "3", what: "Bootloader is found and run" }, { when: "4", what: "Kernel loads and takes over" }, { when: "5", what: "First process starts services" }, { when: "6", what: "Login screen appears" }]} />
+
+## Why you should care
+- **When a computer will not start, knowing the stage tells you where to look.**
+- **Security begins here.** If the first stage is tampered with, everything after it is suspect.
+- **Servers and embedded devices are built around it.**
+
+## How it works
+<Flow title="Small starts big" nodes={[{ label: "Tiny firmware" }, { label: "Small loader" }, { label: "Big kernel" }, { label: "All your programs" }]} />
+
+**Firmware: the first program.** <em>Firmware</em> is stored on a chip on the motherboard, so it is there before any disk is read. Modern PCs use a standard called UEFI. Older ones used BIOS.
+
+<Machine title="Waking the parts" focus="cpu" />
+
+**Self-check.** The firmware tests basics such as memory and the keyboard. If something vital fails, it may beep or show a code.
+
+<Stepper title="Each stage hands over to the next" frames={[
+  { say: "The processor starts at a fixed address, in firmware.", cells: { values: ["firmware", "bootloader", "kernel", "init"], hot: [0] } },
+  { say: "Firmware reads the bootloader from a disk and runs it.", cells: { values: ["firmware", "bootloader", "kernel", "init"], hot: [1] } },
+  { say: "The bootloader loads the kernel into RAM and jumps to it.", cells: { values: ["firmware", "bootloader", "kernel", "init"], hot: [2] } },
+  { say: "The kernel sets up memory and devices, then starts the first process.", cells: { values: ["firmware", "bootloader", "kernel", "init"], hot: [3] } },
+]} />
+
+**The bootloader.** Its job is to find the operating system and load it. GRUB is common on Linux. It can also offer a menu if more than one system is installed.
+
+<Ssd title="The kernel is read from storage" />
+
+<Compare left={{ title: "Cold start", points: ["Power was off", "Every stage runs"] }} right={{ title: "Waking from sleep", points: ["Memory stayed powered", "No boot chain needed"] }} />
+
+**The kernel takes over.** It switches on memory protection, loads drivers for devices and mounts the main file system, the place where files live.
+
+<Ram title="The kernel is copied into RAM" chips={8} hot={[0, 1]} />
+
+**The first process.** The kernel starts one program, often `systemd` on Linux or `launchd` on macOS. It has process ID 1, and it starts everything else.
+
+<Tree title="Every process grows from the first" root={{ v: "1: init", kids: [{ v: "network" }, { v: "logging" }, { v: "login", kids: [{ v: "your shell", kids: [{ v: "your program" }] }] }] }} walk={["1: init", "login", "your shell", "your program"]} />
+
+<Table title="What can go wrong, and where" columns={["Symptom", "Likely stage"]} rows={[["Nothing at all, no lights", "Power"], ["Beeps or a hardware code", "Firmware check"], ["'No bootable device'", "Finding the bootloader"], ["A kernel panic message", "Kernel"], ["Stuck on a service", "First process and services"]]} hot={[2]} caption="General pointers. Real messages vary." />
+
+**Secure Boot.** UEFI can check a digital signature on the bootloader before running it, so altered code is refused.
+
+<Flow title="Chain of trust" nodes={[{ label: "Firmware" }, { label: "checks bootloader" }, { label: "checks kernel" }, { label: "Kernel runs" }]} hot={1} />
+
+## Common misconceptions
+**"The operating system is loaded from the start."** Something smaller has to load it first.
+
+**"Sleep is the same as off."** Sleep keeps memory powered, so no full boot happens.
+
+**"Secure Boot stops all malware."** It guards the start-up chain, not everything you run later.
+
+## Try it yourself
+About 20 minutes with Python 3. This is a safe simulation: it changes nothing on your machine.
+
+1. Save this as `boot.py`:
+
+```python
+stages = ["firmware", "bootloader", "kernel", "init"]
+
+def boot(broken=None):
+    log = []
+    for stage in stages:
+        if stage == broken:
+            log.append(stage + " FAILED")
+            return log
+        log.append(stage + " ok")
+    log.append("login")
+    return log
+
+print(boot())
+print(boot("kernel"))
+```
+
+2. Run `python boot.py`. You should see `['firmware ok', 'bootloader ok', 'kernel ok', 'init ok', 'login']`, then `['firmware ok', 'bootloader ok', 'kernel FAILED']`.
+3. Break the bootloader and predict how long the log is.
+4. Add a `services` stage after `init`.
+5. On Linux or macOS, `ps -p 1` shows the first process. It only reads information.
+6. Challenge: give each stage a signature string, and refuse to run a stage whose signature does not match.
+
+## Going further
+(General background, not from our sources.) The initramfs is a small temporary file system that Linux uses to load the drivers needed to reach the real disk. Phones use a locked chain of trust from a read-only boot ROM. Network booting lets a machine load its system from a server. To go further, look up "UEFI", "initramfs" and "PXE boot".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Where does the very first code come from?", options: ["The web", "Firmware on a chip", "A USB mouse", "The desktop"], answer: 1, why: "It must be available before any disk is read." },
+  { q: "What does the bootloader do?", options: ["Finds and loads the operating system", "Charges the battery", "Sends email", "Draws icons"], answer: 0, why: "It loads the kernel and jumps to it." },
+  { q: "What has process ID 1?", options: ["The firmware", "The disk", "Your browser", "The first process the kernel starts"], answer: 3, why: "It starts the rest." },
+  { q: "What is UEFI?", options: ["A cable", "A file type", "A modern firmware standard", "A kernel"], answer: 2, why: "It replaced the older BIOS on PCs." },
+  { q: "What does Secure Boot check?", options: ["Your password", "Signatures on start-up code", "Disk space", "Screen size"], answer: 1, why: "Altered code is refused." },
+  { q: "'No bootable device' points to which stage?", options: ["A running app", "Logging in", "Printing", "Finding the bootloader"], answer: 3, why: "Firmware could not find something to start." },
+]} />

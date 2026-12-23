@@ -1,0 +1,91 @@
+## In one minute
+Think of a busy block of flats. The residents want water, power and post, but they should not each rewire the building or walk into a neighbour's flat. A caretaker holds the keys, shares out what there is and keeps everyone safe. An <em>operating system</em> (OS) is that caretaker for a computer. Its core, the <em>kernel</em>, controls the processor, memory, disks and devices. Your apps live in <em>user space</em> and ask the kernel when they need something.
+
+<Layers title="Who talks to whom" layers={[{ label: "Apps", sub: "browser, editor, games" }, { label: "Libraries", sub: "ready-made helpers" }, { label: "Kernel", sub: "shares and protects" }, { label: "Hardware", sub: "processor, memory, disk" }]} hot={2} />
+
+## Why you should care
+- **Every program you write depends on it.** Files, network and memory all go through it.
+- **It explains odd behaviour.** "Permission denied" and "out of memory" come from the OS.
+- **Servers are run through it.** Knowing what it does is the start of running software.
+
+## How it works
+**Four main jobs.**
+
+<Table title="What the OS looks after" columns={["Job", "Question it answers", "Example"]} rows={[["Processes", "Who runs now?", "Music plays while you type"], ["Memory", "Who gets which space?", "One app cannot read another's data"], ["Files", "Where is this data on disk?", "Folders and names"], ["Devices", "How do we talk to this hardware?", "Keyboard, screen, printer"]]} hot={[0]} />
+
+**Sharing the processor.** A processor core runs one thing at a time. The OS switches between programs so quickly that they seem to run together.
+
+<Stepper title="One core, three programs" frames={[
+  { say: "The browser gets a short turn.", cells: { values: ["browser", "music", "editor"], hot: [0] } },
+  { say: "Time is up. The OS saves the browser's place and runs the music player.", cells: { values: ["browser", "music", "editor"], hot: [1] } },
+  { say: "Then the editor.", cells: { values: ["browser", "music", "editor"], hot: [2] } },
+  { say: "Back to the browser, exactly where it left off.", cells: { values: ["browser", "music", "editor"], hot: [0] } },
+]} />
+
+<Cpu title="Cores take turns" cores={2} active={[0, 1]} caption="With more cores, more programs truly run at once." />
+
+<Graph title="The turns go round" directed nodes={[{ id: "browser", x: 250, y: 40 }, { id: "music", x: 400, y: 200 }, { id: "editor", x: 100, y: 200 }]} edges={[{ from: "browser", to: "music" }, { from: "music", to: "editor" }, { from: "editor", to: "browser" }]} walk={["browser", "music", "editor", "browser"]} />
+
+**Keeping programs apart.** Each program gets its own view of memory. One crashing app does not take down the others.
+
+<Compare left={{ title: "With protection", points: ["A buggy app crashes alone", "Apps cannot read each other's secrets"] }} right={{ title: "Without it", points: ["One bug can freeze the machine", "Any app could spy on any other"] }} />
+
+**Asking for help: system calls.** A program cannot touch the disk itself. It makes a <em>system call</em>, a controlled request to the kernel.
+
+<Flow title="Reading a file" nodes={[{ label: "Your program" }, { label: "open and read", sub: "system call" }, { label: "Kernel checks permission" }, { label: "Disk" }, { label: "Data returns" }]} hot={1} />
+
+<Terminal title="Asking the OS about yourself" lines={[{ text: "uname -s", kind: "cmd" }, { text: "Darwin", kind: "out" }, { text: "whoami", kind: "cmd" }, { text: "sam", kind: "out" }]} caption="Example output. Linux prints Linux, and your user name will differ." />
+
+**Common operating systems.**
+
+<Table title="Families" columns={["System", "Kernel", "Where you meet it"]} rows={[["Linux distributions", "Linux", "Most servers, many devices"], ["Android", "Linux", "Phones"], ["macOS and iOS", "XNU (Darwin)", "Apple devices"], ["Windows", "Windows NT", "Desktops and laptops"]]} />
+
+<Machine title="The hardware it manages" focus="ram" />
+
+## Common misconceptions
+**"The desktop is the operating system."** Windows and icons are programs on top. Servers often have none.
+
+**"The OS runs my code line by line."** Your code runs directly on the processor. The kernel steps in when asked, or to switch.
+
+**"Linux is a whole operating system."** Strictly, Linux is a kernel. A distribution adds tools and programs.
+
+## Try it yourself
+About 20 minutes with Python 3. It only reads information.
+
+1. Save this as `about_os.py`:
+
+```python
+import os
+import platform
+
+print(platform.system() in ("Linux", "Darwin", "Windows"))
+print(os.cpu_count() >= 1)
+print(os.getpid() > 0)
+
+with open("note.txt", "w") as f:        # asks the kernel to create a file
+    f.write("hello")
+with open("note.txt") as f:
+    print(f.read())
+print(os.path.getsize("note.txt"))
+os.remove("note.txt")
+print(os.path.exists("note.txt"))
+```
+
+2. Run `python about_os.py` in an empty folder. You should see `True`, `True`, `True`, `hello`, `5`, then `False`.
+3. Print `platform.system()`, `os.cpu_count()` and `os.getpid()` to see your own values.
+4. Run it twice and compare the process IDs: each run is a new process.
+5. Try opening a file that does not exist. The error is the kernel saying no.
+6. Challenge: list the current folder with `os.listdir`.
+
+## Going further
+(General background, not from our sources.) Kernels differ in design: a monolithic kernel keeps most services inside, while a microkernel moves many into user space. Real-time operating systems promise a response within a fixed time, for devices such as brakes. The POSIX standard describes a common interface that lets programs move between Unix-like systems. To go further, look up "monolithic vs microkernel", "POSIX" and "real-time operating system".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is the kernel?", options: ["The desktop picture", "The core of the OS that controls hardware and protects programs", "A web browser", "A type of disk"], answer: 1, why: "It shares out resources and enforces the rules." },
+  { q: "How do several programs seem to run on one core?", options: ["The OS switches between them very quickly", "Only one ever runs", "They share variables", "The core splits in half"], answer: 0, why: "Short turns, one after another." },
+  { q: "How does a program ask the kernel to read a file?", options: ["A cache miss", "A shortcut", "A system call", "An email"], answer: 2, why: "It is the controlled doorway into the kernel." },
+  { q: "Which is NOT one of the four main jobs listed?", options: ["Files", "Processes", "Memory", "Writing your essays"], answer: 3, why: "The OS manages resources, not your content." },
+  { q: "Why keep programs' memory apart?", options: ["To use more RAM", "So a bug or spy in one cannot harm the others", "To slow them down", "For nicer icons"], answer: 1, why: "Isolation protects the whole system." },
+  { q: "What kernel does Android use?", options: ["Linux", "XNU", "None", "Windows NT"], answer: 0, why: "Android is built on the Linux kernel." },
+]} />

@@ -28,7 +28,7 @@ export function Memory({
   const height = top + 92;
   return (
     <Figure title={title} caption={caption}>
-      <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto w-full max-w-3xl font-mono" role="img" aria-label="Memory slots with arrows for pointers">
+      <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto w-full max-w-3xl font-mono" style={{ maxWidth: width * 1.25 }} role="img" aria-label="Memory slots with arrows for pointers">
         <defs>
           <marker id="mem-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" className="fill-lime" />

@@ -1988,42 +1988,42 @@
               "title": "Logistic regression",
               "summary": "Classifying with a simple model.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "decision-trees-and-forests",
               "title": "Decision trees and random forests",
               "summary": "Rules learned from data.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "clustering",
               "title": "Clustering",
               "summary": "Finding groups without labels.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "dimensionality-reduction",
               "title": "Dimensionality reduction and PCA",
               "summary": "Fewer features, most of the information.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "training-and-inference",
               "title": "Training and inference",
               "summary": "Learning once, answering many times.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "overfitting",
               "title": "Overfitting and evaluation",
               "summary": "How to tell learning from memorizing.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "evaluation-metrics",

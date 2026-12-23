@@ -1,0 +1,83 @@
+## In one minute
+Tip a drawer of mixed socks onto the bed. Without being told anything, you push similar ones together. You have made groups without any names.
+
+<em>Clustering</em> does this with data: it puts similar items into groups when nobody has supplied the answers. The best known method is <em>k-means</em>.
+
+<Flow title="k-means in four moves" nodes={[{ label: "choose k centres" }, { label: "assign each point", sub: "to the nearest" }, { label: "move each centre", sub: "to its group's mean" }, { label: "repeat until still" }]} hot={2} />
+
+## Why you should care
+It helps you explore data you do not yet understand: kinds of customer, kinds of fault, similar documents.
+
+## How it works
+(General background, not from our sources.)
+
+**Similar means close.** Each item is a point. Here are six numbers, and we ask for k = 2 groups, starting with centres at 1 and 2.
+
+<Cells title="The points" values={[1, 2, 3, 10, 11, 12]} />
+
+<Stepper title="k-means, starting centres 1 and 2" frames={[
+  { say: "Assign: only 1 is nearest to centre 1. The rest go to centre 2.", cells: { values: [1, 2, 3, 10, 11, 12], hot: [0] } },
+  { say: "Move: the centres become 1 and 7.6, the mean of the other five.", cells: { values: ["1", "7.6"], hot: [1] } },
+  { say: "Assign again: 1, 2 and 3 are now nearer to 1.", cells: { values: [1, 2, 3, 10, 11, 12], hot: [0, 1, 2] } },
+  { say: "Move: centres become 2 and 11. Another round changes nothing, so stop.", cells: { values: ["2", "11"], hot: [0, 1] } },
+]} />
+
+<Graph title="Two groups, two centres" walk={["1", "centre 2", "3"]} directed={false} nodes={[{ id: "1", x: 50, y: 60 }, { id: "centre 2", x: 110, y: 130 }, { id: "3", x: 50, y: 200 }, { id: "10", x: 340, y: 60 }, { id: "centre 11", x: 420, y: 130 }, { id: "12", x: 340, y: 200 }]} edges={[{ from: "1", to: "centre 2" }, { from: "3", to: "centre 2" }, { from: "10", to: "centre 11" }, { from: "12", to: "centre 11" }]} />
+
+**Choosing k.** The method cannot decide this. Try several and look at how much the total squared distance falls.
+
+<LineChart title="Total squared distance for each k, these six points" xLabel="k" yLabel="distance" series={[{ name: "total", points: [[1, 125.5], [2, 4], [3, 2.5], [4, 1]] }]} caption="It drops sharply at 2 and only slowly after. The bend is a hint." />
+
+**Start matters.** Different starting centres can give different answers, so programs try several.
+
+<Compare left={{ title: "Good start", points: ["Centres end in separate clumps"] }} right={{ title: "Unlucky start", points: ["Two centres share one clump", "Another clump has none"] }} />
+
+**Shape matters.** k-means likes round, similar-sized groups.
+
+<Table title="Another method for other shapes" columns={["Method", "Idea", "Needs k?"]} rows={[["k-means", "nearest centre", "yes"], ["hierarchical", "keep merging the closest", "no, choose later"], ["density-based", "follow crowded regions", "no"]]} />
+
+**Scale first.** A feature with large numbers decides the distance on its own.
+
+<Flow title="Before measuring distance" nodes={[{ label: "income 30,000 and age 30" }, { label: "scale both" }, { label: "distance is fair" }]} hot={1} />
+
+## Common misconceptions
+**"The clusters are real."** You will get k groups even from noise.
+
+**"The algorithm names them."** You have to work out what each group means.
+
+**"There is one right k."** It depends on what you want the groups for.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `kmeans.py`:
+
+```python
+points = [1, 2, 3, 10, 11, 12]
+centres = [1, 2]
+
+for step in range(1, 5):
+    groups = [[], []]
+    for p in points:
+        nearest = min((0, 1), key=lambda i: abs(p - centres[i]))
+        groups[nearest].append(p)
+    centres = [sum(g) / len(g) for g in groups]
+    print(step, groups, centres)
+```
+
+2. Run `python kmeans.py`. The first line shows `[[1], [2, 3, 10, 11, 12]] [1.0, 7.6]`. From step 2 on it shows `[[1, 2, 3], [10, 11, 12]] [2.0, 11.0]`.
+3. Add the point 100. What happens to the groups?
+4. Why does one extreme value have such an effect on a mean?
+
+## Going further
+(General background, not from our sources.) "k-means++" is a way of choosing better starting centres. To go further, look up "elbow method", "silhouette score" and "DBSCAN".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Clustering needs", options: ["Labels for every item", "No labels", "A reward", "Images only"], answer: 1, why: "It finds groups itself." },
+  { q: "After assigning points, k-means", options: ["Deletes points", "Adds labels", "Stops at once", "Moves each centre to the mean of its group"], answer: 3, why: "Then assigns again." },
+  { q: "Who chooses k?", options: ["You", "Nobody", "The data", "The CPU"], answer: 0, why: "Try several." },
+  { q: "k-means works best on", options: ["Round groups of similar size", "Long curved shapes", "Text files", "One point"], answer: 0, why: "It uses distance to a centre." },
+  { q: "Run on random noise, it", options: ["Reports nothing", "Still produces k groups", "Crashes", "Finds labels"], answer: 1, why: "Check the groups mean something." },
+  { q: "Why scale features first?", options: ["To make k bigger", "To add noise", "It is required by Python", "So one with large numbers does not dominate"], answer: 3, why: "Distance depends on units." },
+]} />

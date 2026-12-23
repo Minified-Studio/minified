@@ -1,0 +1,92 @@
+## In one minute
+In the game of twenty questions you narrow things down: "Is it alive? Is it bigger than a cat?" Each answer cuts the possibilities.
+
+A <em>decision tree</em> is that game, learned from data. A <em>random forest</em> asks many slightly different trees and takes a vote.
+
+<Graph title="A tree that decides whether to play outside" directed nodes={[{ id: "raining?", x: 240, y: 40 }, { id: "stay in", x: 100, y: 130 }, { id: "windy?", x: 370, y: 130 }, { id: "wait", x: 290, y: 220 }, { id: "play", x: 440, y: 220 }]} edges={[{ from: "raining?", to: "stay in", label: "yes" }, { from: "raining?", to: "windy?", label: "no" }, { from: "windy?", to: "wait", label: "yes" }, { from: "windy?", to: "play", label: "no" }]} walk={["raining?", "windy?", "play"]} />
+
+## Why you should care
+Trees can be read by a person, need little preparation of the data, and forests of them are strong on table-shaped data.
+
+## How it works
+(General background, not from our sources.)
+
+**Building a tree** means choosing the question that best separates the answers, then repeating inside each group.
+
+<Table title="Six days (invented)" columns={["rain", "wind", "played"]} rows={[["yes", "no", "no"], ["yes", "yes", "no"], ["no", "yes", "no"], ["no", "no", "yes"], ["no", "no", "yes"], ["no", "no", "yes"]]} />
+
+**How good is a split?** A group with only one answer is <em>pure</em>. <em>Gini impurity</em> measures the mix: 0 when pure, 0.5 when two answers are half each.
+
+<Stepper title="Asking about rain first" frames={[
+  { say: "All six days: 3 yes, 3 no. Fully mixed: 0.5.", cells: { values: ["no", "no", "no", "yes", "yes", "yes"] } },
+  { say: "Rainy days: 2, both no. Pure: 0.", cells: { values: ["no", "no", "no", "yes", "yes", "yes"], hot: [0, 1] } },
+  { say: "Dry days: 3 yes and 1 no. Mixed a little: 0.375.", cells: { values: ["no", "no", "no", "yes", "yes", "yes"], hot: [2, 3, 4, 5] } },
+  { say: "Ask about wind next, inside the dry days: both sides become pure.", cells: { values: ["no", "no", "no", "yes", "yes", "yes"], hot: [2] } },
+]} />
+
+<Race title="Impurity after the first question (lower is better)" runners={[{ label: "no question", value: 0.5 }, { label: "ask about wind", value: 0.25 }, { label: "ask about rain", value: 0.25 }]} hot={[0]} />
+
+Both first questions happen to do equally well here, so the program picks one.
+
+**Deep trees memorise.** A tree can ask questions until every example has its own leaf.
+
+<Compare left={{ title: "Shallow tree", points: ["Few questions", "Misses some detail", "Works on new data"] }} right={{ title: "Very deep tree", points: ["A leaf per example", "Perfect on training", "Often poor on new data"] }} />
+
+**A random forest** builds many trees, each on a random sample of the rows and with random choices of features, then lets them vote.
+
+<Flow title="Vote" nodes={[{ label: "tree 1: yes" }, { label: "tree 2: no" }, { label: "tree 3: yes" }, { label: "forest: yes", sub: "2 to 1" }]} hot={3} />
+
+The trees make different mistakes, and voting cancels many of them.
+
+<Stepper title="Different samples, different trees" frames={[
+  { say: "Tree 1 sees days 1, 2, 2, 4, 5, 6.", cells: { values: [1, 2, 3, 4, 5, 6], hot: [0, 1, 3, 4, 5] } },
+  { say: "Tree 2 sees another random selection.", cells: { values: [1, 2, 3, 4, 5, 6], hot: [0, 2, 3, 5] } },
+  { say: "Rows left out can be used to check that tree.", cells: { values: [1, 2, 3, 4, 5, 6], hot: [1, 4] } },
+]} />
+
+## Common misconceptions
+**"A deeper tree is a better tree."** Only up to a point.
+
+**"A forest is as readable as a tree."** Hundreds of trees are hard to follow.
+
+**"Trees need scaled features."** They compare one feature at a time, so scale does not matter.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `gini.py`:
+
+```python
+days = [("yes", "no", "no"), ("yes", "yes", "no"), ("no", "yes", "no"),
+        ("no", "no", "yes"), ("no", "no", "yes"), ("no", "no", "yes")]
+
+def gini(group):
+    if not group:
+        return 0
+    p = sum(d[2] == "yes" for d in group) / len(group)
+    return 2 * p * (1 - p)
+
+def after(column):
+    parts = [[d for d in days if d[column] == v] for v in ("yes", "no")]
+    return sum(len(g) / len(days) * gini(g) for g in parts)
+
+print(gini(days))
+print(round(after(0), 3), round(after(1), 3))
+```
+
+2. Run `python gini.py`. You should see `0.5`, then `0.25 0.25`.
+3. Change one day's answer and see which question wins.
+4. Draw a tree by hand that decides what you will eat tonight.
+
+## Going further
+(General background, not from our sources.) Boosting builds trees one after another, each correcting the previous ones. To go further, look up "Gini impurity", "bagging" and "gradient boosting".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A decision tree makes predictions by", options: ["Averaging pixels", "Asking a sequence of questions", "Solving one equation", "Guessing"], answer: 1, why: "Each node tests something." },
+  { q: "A pure group has", options: ["Half and half", "No rows", "Many features", "Only one kind of answer"], answer: 3, why: "Impurity 0." },
+  { q: "A very deep tree tends to", options: ["Memorise the training data", "Run no code", "Ignore the data", "Be very simple"], answer: 0, why: "A leaf per example." },
+  { q: "A random forest combines trees by", options: ["Voting or averaging", "Taking the first", "Picking the deepest", "Multiplying them"], answer: 0, why: "Errors partly cancel." },
+  { q: "Why make the trees differ?", options: ["To waste time", "So their mistakes do not all coincide", "To use more labels", "To scale features"], answer: 1, why: "Identical trees vote identically." },
+  { q: "Do trees need feature scaling?", options: ["Always", "Only for text", "Only for forests", "Generally no"], answer: 3, why: "They compare within one feature." },
+]} />

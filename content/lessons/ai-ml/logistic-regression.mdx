@@ -1,0 +1,84 @@
+## In one minute
+A teacher guessing whether a student will pass thinks "the more hours they studied, the more likely". Not certain either way, just more or less likely.
+
+<em>Logistic regression</em> turns that into numbers. It adds up the evidence into a score, then squashes the score into a probability between 0 and 1. Despite the name, it is used for <em>classification</em>: choosing a category.
+
+<LineChart title="Chance of passing by hours studied (made-up model)" xLabel="hours" yLabel="chance %" series={[{ name: "pass", points: [[0, 2], [1, 5], [2, 12], [3, 27], [4, 50], [5, 73], [6, 88], [7, 95], [8, 98]] }]} caption="An S-shaped curve: flat at both ends, steep in the middle." />
+
+## Why you should care
+It is simple, quick and easy to explain, so it is a sensible first model to try. Its final squashing step also appears inside neural networks.
+
+## How it works
+(General background, not from our sources.)
+
+**The score.** Multiply each feature by a <em>weight</em> and add a <em>bias</em>, a starting value. Here: score = 1 × hours − 4.
+
+<Flow title="Six hours" nodes={[{ label: "6 hours" }, { label: "score 6 − 4 = 2" }, { label: "squash" }, { label: "88%", sub: "likely to pass" }]} hot={2} />
+
+**The squash** is called the <em>sigmoid</em>. It turns a large negative score into nearly 0, zero into exactly a half, and a large positive score into nearly 1.
+
+<Table title="Score to probability" columns={["score", "probability"]} rows={[["−4", "about 0.02"], ["−2", "about 0.12"], ["0", "0.5"], ["2", "about 0.88"], ["4", "about 0.98"]]} />
+
+**The decision.** Pick a <em>threshold</em>, often 0.5. Above it say yes.
+
+<Stepper title="Three students, threshold 0.5" frames={[
+  { say: "2 hours: score −2, chance 12%. Predict fail.", cells: { values: ["2 h", "4.5 h", "6 h"], hot: [0] } },
+  { say: "4.5 hours: score 0.5, chance 62%. Predict pass.", cells: { values: ["2 h", "4.5 h", "6 h"], hot: [1] } },
+  { say: "6 hours: score 2, chance 88%. Predict pass.", cells: { values: ["2 h", "4.5 h", "6 h"], hot: [2] } },
+]} />
+
+**The boundary** is where the chance is exactly a half: here at 4 hours. With two features it is a straight line.
+
+<Compare left={{ title: "Below 4 hours", points: ["Negative score", "Predict fail"] }} right={{ title: "Above 4 hours", points: ["Positive score", "Predict pass"] }} />
+
+**Learning the weights.** Training nudges them until the probabilities agree with the real results. A confident wrong answer is penalised heavily.
+
+<Race title="Penalty when the truth is 'pass' (log loss, rounded)" runners={[{ label: "said 90%", value: 0.11 }, { label: "said 50%", value: 0.69 }, { label: "said 1%", value: 4.6 }]} hot={[2]} />
+
+<Graph title="The training loop" directed nodes={[{ id: "predict", x: 90, y: 60 }, { id: "penalty", x: 350, y: 60 }, { id: "nudge", x: 220, y: 190 }]} edges={[{ from: "predict", to: "penalty" }, { from: "penalty", to: "nudge" }, { from: "nudge", to: "predict" }]} walk={["predict", "penalty", "nudge", "predict"]} />
+
+**Reading a weight.** A positive weight pushes towards yes, a negative one towards no.
+
+<Grid title="Weights in an invented spam model" colHeads={["weight", "effect"]} rowHeads={["free", "meeting"]} rows={[["+2", "spam"], ["−1", "not"]]} />
+
+## Common misconceptions
+**"It predicts a number like a price."** It predicts a probability of a category.
+
+**"0.5 is always the right threshold."** If a missed case is costly, lower it.
+
+**"It can draw any boundary."** Only a straight one, unless you make new features.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `logistic.py`:
+
+```python
+import math
+
+def chance(hours, weight=1.0, bias=-4.0):
+    return 1 / (1 + math.exp(-(weight * hours + bias)))
+
+for hours in (2, 4, 6):
+    p = chance(hours)
+    print(hours, round(p, 2), "pass" if p >= 0.5 else "fail")
+
+print(round(-math.log(0.9), 2), round(-math.log(0.01), 2))
+```
+
+2. Run `python logistic.py`. You should see `2 0.12 fail`, `4 0.5 pass`, `6 0.88 pass`, then `0.11 4.61`.
+3. Change the weight to 3 and the bias to −12. Where is the boundary now? Is the curve steeper?
+4. When would you use a threshold of 0.2?
+
+## Going further
+(General background, not from our sources.) With more than two categories, the softmax function takes the place of the sigmoid. To go further, look up "sigmoid function", "log loss" and "softmax".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Logistic regression is mainly used for", options: ["Sorting", "Classification", "Compression", "Drawing"], answer: 1, why: "It chooses a category." },
+  { q: "The sigmoid of 0 is", options: ["0", "1", "2", "0.5"], answer: 3, why: "No evidence either way." },
+  { q: "A positive weight on a feature", options: ["Pushes the score towards yes", "Makes the output text", "Removes it", "Has no effect"], answer: 0, why: "More of it raises the score." },
+  { q: "Which is penalised most when the truth is yes?", options: ["Saying 1%", "Saying 90%", "Saying 60%", "Saying 50%"], answer: 0, why: "Confidently wrong." },
+  { q: "If missing a case is very costly, you might", options: ["Raise the threshold", "Lower the threshold", "Delete the data", "Remove the sigmoid"], answer: 1, why: "More cases get flagged." },
+  { q: "Its decision boundary is", options: ["Always circular", "Random", "A tree", "Straight in the features given"], answer: 3, why: "Where the score is zero." },
+]} />

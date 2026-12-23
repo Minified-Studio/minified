@@ -1,0 +1,88 @@
+## In one minute
+A student memorises last year's answers, word for word. Ask last year's questions and they are perfect. Change one number and they are lost.
+
+A model that does this is <em>overfitting</em>: it has learned the examples, noise and all, instead of the pattern. A model too simple to catch the pattern is <em>underfitting</em>.
+
+<LineChart title="Error as the model gets more complex (typical shape)" xLabel="complexity" yLabel="error" series={[{ name: "training", points: [[1, 9], [2, 6], [3, 4], [4, 3], [5, 2], [6, 1.2], [7, 0.6], [8, 0.2]] }, { name: "new data", points: [[1, 9.5], [2, 6.8], [3, 5], [4, 4.3], [5, 4.6], [6, 5.5], [7, 7], [8, 9]] }]} hot={1} caption="Invented numbers to show the shape. Training error keeps falling; new-data error turns back up." />
+
+## Why you should care
+An overfitted model looks excellent while you build it and disappoints as soon as it is used. Spotting it early saves a lot of trouble.
+
+## How it works
+(General background, not from our sources.)
+
+**Three fits.** The data roughly follows "y is twice x", with some noise.
+
+<Table title="Points (invented)" columns={["x", "y", "2x"]} rows={[[1, 2.2, 2], [2, 3.8, 4], [3, 6.3, 6], [4, 7.9, 8]]} />
+
+<Compare left={{ title: "Underfit: always 5", points: ["Ignores x", "Bad on old and new data"] }} right={{ title: "Overfit: memorise a table", points: ["Exact on these four", "No idea about x = 5"] }} />
+
+The line y = 2x is slightly wrong on every training point, and much better on new ones.
+
+<Stepper title="Predicting x = 5, where the truth is near 10" frames={[
+  { say: "Always 5: far off.", cells: { values: ["constant 5", "lookup table", "2x"], hot: [0] } },
+  { say: "Lookup table: it has no row for 5.", cells: { values: ["constant 5", "lookup table", "2x"], hot: [1] } },
+  { say: "The line says 10.", cells: { values: ["constant 5", "lookup table", "2x"], hot: [2] } },
+]} />
+
+**How to tell.** Compare the score on training data with the score on data held back.
+
+<Table title="Read the gap" columns={["training", "held back", "diagnosis"]} rows={[["poor", "poor", "underfitting"], ["great", "poor", "overfitting"], ["good", "good", "about right"]]} />
+
+**What helps.**
+
+<Graph title="From symptom to cure" directed nodes={[{ id: "big gap", x: 80, y: 110 }, { id: "more data", x: 370, y: 40 }, { id: "simpler model", x: 370, y: 115 }, { id: "regularize", x: 370, y: 190 }]} edges={[{ from: "big gap", to: "more data" }, { from: "big gap", to: "simpler model" }, { from: "big gap", to: "regularize" }]} walk={["big gap", "simpler model"]} />
+
+**Early stopping.** When training in steps, stop once the held-back error starts rising.
+
+<Gantt title="Stop where held-back error turns" rows={[{ label: "improving", runs: [[0, 5]] }, { label: "worse", runs: [[5, 8]] }]} until={8} waits={false} play />
+
+**Too simple** needs the opposite: better features, a richer model or more training.
+
+<Flow title="Underfitting" nodes={[{ label: "poor everywhere" }, { label: "add features or capacity" }, { label: "check again" }]} hot={1} />
+
+## Common misconceptions
+**"Zero training error is the goal."** It is often a warning sign.
+
+**"Big models always overfit."** It depends on data and training, and very large ones can behave in surprising ways.
+
+**"More data cannot hurt."** Wrong or unrepresentative data can.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `fit.py`:
+
+```python
+train = {1: 2.2, 2: 3.8, 3: 6.3, 4: 7.9}
+new = {5: 10.1, 6: 11.8}
+memory_default = sum(train.values()) / len(train)
+
+models = {
+    "constant": lambda x: memory_default,
+    "memorise": lambda x: train.get(x, memory_default),
+    "line": lambda x: 2 * x,
+}
+
+def error(model, data):
+    return round(sum(abs(model(x) - y) for x, y in data.items()) / len(data), 2)
+
+for name, model in models.items():
+    print(name, error(model, train), error(model, new))
+```
+
+2. Run `python fit.py`. You should see `constant 2.05 5.9`, then `memorise 0.0 5.9`, then `line 0.2 0.15`.
+3. Which model would you choose, and which number told you?
+
+## Going further
+(General background, not from our sources.) The trade between being too simple and too sensitive is called the bias-variance trade-off. To go further, look up "bias variance", "early stopping" and "learning curves".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Overfitting means", options: ["The model is too small to learn", "Learning the examples too closely to generalise", "Using too little memory", "A slow computer"], answer: 1, why: "It copies noise." },
+  { q: "Great on training and poor on new data suggests", options: ["Underfitting", "A perfect model", "No data", "Overfitting"], answer: 3, why: "A large gap." },
+  { q: "Poor on both suggests", options: ["Underfitting", "Leakage only", "Overfitting", "Success"], answer: 0, why: "It missed the pattern." },
+  { q: "Which may reduce overfitting?", options: ["More data", "Fewer examples", "A deeper tree", "Testing on training data"], answer: 0, why: "Noise is harder to memorise." },
+  { q: "Early stopping halts training when", options: ["Training error reaches zero", "Held-back error begins to rise", "The first step ends", "The file is full"], answer: 1, why: "Further steps memorise." },
+  { q: "In the code, the memorising model had training error", options: ["5.9", "0.2", "2.05", "0.0"], answer: 3, why: "Yet it failed on new points." },
+]} />

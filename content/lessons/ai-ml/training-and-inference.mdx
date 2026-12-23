@@ -1,0 +1,88 @@
+## In one minute
+A chef spends months developing a recipe. After that, cooking a plate takes minutes, and they cook it thousands of times.
+
+A model has the same two lives. <em>Training</em> is developing the recipe: finding the model's numbers from examples. <em>Inference</em> is cooking a plate: using those fixed numbers on a new input.
+
+<Compare left={{ title: "Training", points: ["Done once or now and then", "Changes the weights", "Can take hours or far longer"] }} right={{ title: "Inference", points: ["Done for every request", "Weights stay fixed", "Usually a fraction of a second to seconds"] }} />
+
+## Why you should care
+The two have very different costs and problems. Knowing which one you are talking about avoids a great deal of confusion.
+
+## How it works
+(General background, not from our sources.)
+
+**Weights** are the numbers a model learns. A tiny model: price = weight × size.
+
+<Flow title="Inference: weight already learned as 3" nodes={[{ label: "size 20" }, { label: "× 3" }, { label: "price 60" }]} hot={1} />
+
+**Training finds the weight.** Guess, measure the error, adjust, repeat.
+
+<Stepper title="Learning the weight from size 2, price 6" frames={[
+  { say: "Start with weight 0. Predicts 0. Wrong by 6.", memory: { slots: [{ name: "weight", value: "0" }, { name: "predict", value: "0" }] } },
+  { say: "Adjust upwards to 1.2. Predicts 2.4.", memory: { slots: [{ name: "weight", value: "1.2" }, { name: "predict", value: "2.4" }], hot: [0] } },
+  { say: "Again: 1.92. Predicts 3.84.", memory: { slots: [{ name: "weight", value: "1.92" }, { name: "predict", value: "3.84" }], hot: [0] } },
+  { say: "After many steps it approaches 3, and predicts 6.", memory: { slots: [{ name: "weight", value: "3.00" }, { name: "predict", value: "6.00" }], hot: [0, 1] } },
+]} />
+
+<Graph title="Training is a loop" directed nodes={[{ id: "predict", x: 90, y: 50 }, { id: "error", x: 370, y: 50 }, { id: "update", x: 230, y: 190 }]} edges={[{ from: "predict", to: "error" }, { from: "error", to: "update" }, { from: "update", to: "predict" }]} walk={["predict", "error", "update", "predict"]} />
+
+**Words you will meet.** A <em>batch</em> is the handful of examples used for one update. An <em>epoch</em> is one pass through all the data.
+
+<Grid title="1,000 examples in batches of 100: 10 updates per epoch" colHeads={["1", "2", "3", "4", "5"]} rowHeads={["epoch 1", "epoch 2"]} rows={[["upd", "upd", "upd", "upd", "upd"], ["upd", "upd", "upd", "upd", "upd"]]} caption="First five updates of each epoch shown" />
+
+**Saving the result.** After training, the weights are written to a file. Inference loads it and only reads it.
+
+<Flow title="From one phase to the other" nodes={[{ label: "train" }, { label: "save weights" }, { label: "load on a server" }, { label: "answer requests" }]} hot={1} />
+
+**The model does not learn from being used,** unless someone trains it again.
+
+<Timeline title="A typical life" events={[{ when: "first", what: "Train on past data" }, { when: "then", what: "Serve requests with fixed weights" }, { when: "later", what: "The world changes and accuracy slips" }, { when: "so", what: "Train again on newer data" }]} />
+
+**Different pressures.**
+
+<Table title="What each cares about" columns={["", "Training", "Inference"]} rows={[["Speed goal", "finish the job", "answer quickly"], ["Memory", "weights plus extra bookkeeping", "mostly weights"], ["Cost grows with", "data and model size", "number of requests"]]} />
+
+## Common misconceptions
+**"A chat model learns from our conversation."** Its weights do not change during the chat.
+
+**"Inference is free."** Across many requests it can cost more than training did.
+
+**"Training once is enough forever."** Data drifts.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `train.py`:
+
+```python
+size, price = 2, 6
+weight = 0.0
+
+for step in range(1, 31):
+    error = weight * size - price
+    weight -= 0.1 * error * size
+    if step in (1, 2, 30):
+        print(step, round(weight, 2))
+
+def predict(new_size):
+    return round(weight * new_size, 2)
+
+print(predict(20))
+```
+
+2. Run `python train.py`. You should see `1 1.2`, `2 1.92`, `30 3.0`, then `60.0`.
+3. Which lines are training and which are inference?
+4. Does calling `predict` change `weight`?
+
+## Going further
+(General background, not from our sources.) Later lessons cover how large models are served quickly. To go further, look up "epoch and batch size", "model drift" and "quantization".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Training is when", options: ["The model is deleted", "The weights are found from data", "A user asks a question", "The file is copied"], answer: 1, why: "The numbers change." },
+  { q: "During inference the weights", options: ["Change every time", "Are erased", "Become labels", "Stay fixed"], answer: 3, why: "They are only read." },
+  { q: "An epoch is", options: ["One full pass over the data", "One server", "One update", "One example"], answer: 0, why: "Many batches make one." },
+  { q: "A batch is", options: ["The examples used for one update", "The whole internet", "A saved model", "A kind of error"], answer: 0, why: "Then weights move." },
+  { q: "Why retrain later?", options: ["Weights wear out", "The world changes and data drifts", "Files expire daily", "Python requires it"], answer: 1, why: "Accuracy can slip." },
+  { q: "Inference cost grows mainly with", options: ["The colour of the site", "The training date", "Nothing", "The number of requests"], answer: 3, why: "Each request does work." },
+]} />

@@ -1,0 +1,87 @@
+## In one minute
+A shadow flattens a three-dimensional object onto a wall. From a good angle you can still tell it is a teapot. From a bad angle it is just a blob.
+
+<em>Dimensionality reduction</em> squeezes data with many features into fewer, keeping as much of what matters as it can. <em>Principal component analysis</em>, or PCA, finds the good angle.
+
+<Flow title="Fewer numbers per item" nodes={[{ label: "100 features" }, { label: "find main directions" }, { label: "2 numbers", sub: "can be drawn" }]} hot={1} />
+
+## Why you should care
+You cannot picture 100 dimensions. With two you can plot the data, spot groups and odd points, and some models train faster.
+
+## How it works
+(General background, not from our sources.)
+
+**Some features repeat each other.** Height in centimetres and height in inches carry one fact, not two.
+
+<Table title="Two columns, one fact" columns={["person", "height cm", "height in"]} rows={[["A", 152, 60], ["B", 165, 65], ["C", 178, 70]]} />
+
+**Directions of spread.** PCA finds the line along which the points vary most: the <em>first principal component</em>. The next is at right angles and captures the most of what is left.
+
+<LineChart title="Points that lie on a line" xLabel="study" yLabel="score" series={[{ name: "students", points: [[1, 2], [2, 4], [3, 6], [4, 8]] }]} caption="One number, the position along the line, describes each point." />
+
+**Projecting** means replacing each point by its position along that line.
+
+<Stepper title="From two numbers to one" frames={[
+  { say: "Four points, two numbers each.", cells: { values: ["1,2", "2,4", "3,6", "4,8"] } },
+  { say: "Find their centre: (2.5, 5).", cells: { values: ["1,2", "2,4", "3,6", "4,8"], hot: [1, 2] } },
+  { say: "Measure each along the line from the centre.", cells: { values: ["−3.35", "−1.12", "1.12", "3.35"], hot: [0, 1, 2, 3] } },
+]} />
+
+**How much was kept?** Here all of it, because the points are exactly on a line. Real data loses something.
+
+<Race title="Share of the spread per component (invented example)" runners={[{ label: "1st", value: 72 }, { label: "2nd", value: 20 }, { label: "3rd", value: 8 }]} unit="%" hot={[0, 1]} />
+
+Keeping the first two here keeps 92% of the spread.
+
+**Scale first,** or a column in large units wins the "most spread" contest unfairly.
+
+<Compare left={{ title: "Unscaled", points: ["Salary varies by thousands", "Age varies by tens", "Salary dominates"] }} right={{ title: "Scaled", points: ["Both vary similarly", "Real patterns can show"] }} />
+
+**What you lose.** A component is a mixture of the original columns, so it is harder to name.
+
+<Graph title="A component mixes columns" directed nodes={[{ id: "height", x: 70, y: 50 }, { id: "weight", x: 70, y: 180 }, { id: "body size", x: 360, y: 115 }]} edges={[{ from: "height", to: "body size" }, { from: "weight", to: "body size" }]} walk={["height", "body size"]} />
+
+**Other methods** such as t-SNE and UMAP are made for drawing pictures. Distances between far-apart groups in them can mislead.
+
+<Table title="Which tool" columns={["Aim", "Common choice"]} rows={[["keep most information, simply", "PCA"], ["draw a picture of groups", "t-SNE or UMAP"]]} />
+
+## Common misconceptions
+**"It deletes some columns."** PCA builds new ones from all of them.
+
+**"Spread always means importance."** A small direction may be the one that predicts the label.
+
+**"Distances in a t-SNE picture are exact."** They are not.
+
+## Try it yourself
+About 25 minutes with Python and NumPy (`pip install numpy`).
+
+1. Save this as `pca.py`:
+
+```python
+import numpy as np
+
+points = np.array([[1, 2], [2, 4], [3, 6], [4, 8]], dtype=float)
+centred = points - points.mean(axis=0)
+_, sizes, directions = np.linalg.svd(centred, full_matrices=False)
+
+share = sizes**2 / (sizes**2).sum()
+print(np.round(share, 3))
+print(np.round(np.abs(centred @ directions[0]), 2))
+```
+
+2. Run `python pca.py`. You should see `[1. 0.]`, then `[3.35 1.12 1.12 3.35]`. The signs are dropped because a direction can point either way.
+3. Change the last point to `[4, 3]`. How much does the first component keep now?
+4. Why subtract the mean first?
+
+## Going further
+(General background, not from our sources.) The method used in the code is the singular value decomposition. To go further, look up "PCA explained variance", "SVD" and "t-SNE".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Dimensionality reduction aims to", options: ["Add more features", "Use fewer numbers while keeping what matters", "Delete all rows", "Add labels"], answer: 1, why: "A compact description." },
+  { q: "The first principal component is", options: ["The first column", "The smallest value", "A label", "The direction of greatest spread"], answer: 3, why: "Where the data varies most." },
+  { q: "Two columns giving height in different units are", options: ["Carrying the same fact", "Labels", "Unrelated", "Both essential"], answer: 0, why: "One number is enough." },
+  { q: "Why scale before PCA?", options: ["So large units do not dominate", "To add rows", "To delete data", "It is prettier"], answer: 0, why: "Spread depends on units." },
+  { q: "A drawback of components is that", options: ["They cannot be computed", "They are harder to interpret", "They are always zero", "They need labels"], answer: 1, why: "They mix columns." },
+  { q: "PCA needs labels?", options: ["Yes, always", "Only two", "Only for text", "No"], answer: 3, why: "It looks only at the features." },
+]} />

@@ -53,6 +53,8 @@ A close cousin is <em>edit distance</em>: the fewest insertions, deletions and l
   { say: "House 5 holds 1. Skip gives 11, take gives 11 + 1 = 12. Best: 12.", cells: { values: [2, 7, 11, 11, 12], hot: [4] } },
 ]} />
 
+<Dominoes title="One row: each answer leans on the ones just before" n={5} labels={["2", "7", "11", "11", "12"]} caption="The best totals for houses 1 to 5, each built from the two before it." />
+
 **How to recognise which pattern.**
 
 <Table title="Clues in the question" columns={["If the question says", "Think of"]} rows={[["Choose items under a limit", "Knapsack"], ["Two strings or two lists, in order", "Subsequence table"], ["Move across a board", "Grid"], ["No two adjacent, or a row of choices", "One row"]]} hot={[0]} caption="General background, not from our sources." />

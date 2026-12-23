@@ -1,0 +1,98 @@
+## In one minute
+You are cooking. The salt is in your hand, the spices are on the counter, the flour is in the cupboard, and the spare rice is at the shop. The closer something is, the faster you get it, and the less room there is for it. A computer is arranged the same way. It has a few tiny, very fast places to keep data, and larger, slower ones further out. This ladder is the <em>memory hierarchy</em>. A <em>cache</em> is a small fast store that keeps copies of what you are likely to need next, so you rarely walk to the shop.
+
+<Layers title="From closest and fastest to largest and slowest" layers={[{ label: "Registers", sub: "inside the processor" }, { label: "Cache (L1, L2, L3)", sub: "on the processor chip" }, { label: "RAM", sub: "main memory" }, { label: "SSD or disk", sub: "keeps data when off" }]} hot={1} />
+
+## Why you should care
+- **The same work can run several times slower** just because of the order it touches memory.
+- **It explains why arrays often beat linked lists.** Neighbours in memory are cheap to read.
+- **The idea repeats everywhere.** Browsers, databases and websites all cache.
+
+## How it works
+**The gaps are enormous.** These are rough orders of magnitude and differ between machines.
+
+<Table title="Time to fetch data, very roughly" columns={["Place", "Time", "If 1 ns were 1 second"]} rows={[["Register", "under 1 ns", "under a second"], ["L1 cache", "about 1 ns", "1 second"], ["L2 cache", "about 4 ns", "4 seconds"], ["RAM", "about 100 ns", "under 2 minutes"], ["SSD", "about 100,000 ns", "about a day"], ["Spinning disk", "about 10,000,000 ns", "about 4 months"]]} hot={[3]} />
+
+<Race title="Fetch time in nanoseconds" runners={[{ label: "L1 cache", value: 1 }, { label: "L2 cache", value: 4 }, { label: "RAM", value: 100 }]} hot={[2]} unit="ns" caption="Approximate. The SSD is left off: its bar would be a thousand times longer than RAM's." />
+
+**Cache hits and misses.** When the processor needs data, it looks in the cache first. Found there is a <em>hit</em>. Not found is a <em>miss</em>: it must go further out, then keeps a copy.
+
+<Flow title="Reading one value" nodes={[{ label: "Processor asks" }, { label: "In cache?" }, { label: "Miss: ask RAM" }, { label: "Keep a copy" }, { label: "Use it" }]} hot={1} />
+
+**Data comes in blocks.** A miss does not fetch one value. It fetches a whole <em>cache line</em>, often 64 bytes, on the bet that you want the neighbours too.
+
+<Stepper title="Reading an array in order, 4 values per line" frames={[
+  { say: "Read item 0: a miss. The whole line, items 0 to 3, is brought in.", cells: { values: [10, 11, 12, 13, 14, 15, 16, 17], hot: [0, 1, 2, 3], marks: { 0: "miss" } } },
+  { say: "Items 1, 2 and 3 are already in the cache: three hits.", cells: { values: [10, 11, 12, 13, 14, 15, 16, 17], hot: [1, 2, 3], marks: { 1: "hit", 2: "hit", 3: "hit" } } },
+  { say: "Item 4: a miss again, and the next line comes in.", cells: { values: [10, 11, 12, 13, 14, 15, 16, 17], hot: [4, 5, 6, 7], marks: { 4: "miss" } } },
+]} />
+
+**Locality is why caching works.** Programs tend to reuse data they just used (<em>temporal locality</em>) and use data next to it (<em>spatial locality</em>).
+
+<Compare left={{ title: "Temporal locality", points: ["The same thing again soon", "A loop counter or a running total"] }} right={{ title: "Spatial locality", points: ["A neighbour soon", "Walking an array in order"] }} />
+
+**Order matters.** A table is stored row after row. Reading along rows uses each line fully. Reading down columns jumps a whole row each time.
+
+<Grid title="Row order visits neighbours in memory" rows={[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]} hot={[[0, 0], [0, 1], [0, 2], [0, 3]]} />
+
+<Grid title="Column order jumps between rows" rows={[[1, 4, 7, 10], [2, 5, 8, 11], [3, 6, 9, 12]]} hot={[[0, 0], [1, 0], [2, 0]]} caption="The numbers show visiting order." />
+
+<Race title="Misses reading a 64 by 64 table in a simulated cache" runners={[{ label: "Row by row", value: 512, note: "misses" }, { label: "Column by column", value: 4096, note: "misses" }]} hot={[0]} unit="misses" caption="From the simulator below: 8 values per line, room for 16 lines." />
+
+**The cache is small, so something must go.** When it is full, an old line is thrown out, often the one unused for longest. This is <em>least recently used</em>, which you built in the LRU lesson.
+
+<Ram title="RAM: large, but further away" chips={8} hot={[2]} />
+
+## Common misconceptions
+**"Memory access is all the same speed."** It varies by a factor of about a hundred between L1 and RAM.
+
+**"I control the cache from my code."** The hardware manages it. You influence it by how you lay out and walk data.
+
+**"Python makes this irrelevant."** The effect is smaller in Python, since lists hold references, but it is still there.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `cache.py`:
+
+```python
+from collections import OrderedDict
+
+def misses(addresses, line_size=8, lines=16):
+    cache, count = OrderedDict(), 0
+    for address in addresses:
+        line = address // line_size
+        if line in cache:
+            cache.move_to_end(line)          # used just now
+        else:
+            count += 1
+            cache[line] = True
+            if len(cache) > lines:
+                cache.popitem(last=False)    # drop the least recently used
+    return count
+
+N = 64
+by_row = [r * N + c for r in range(N) for c in range(N)]
+by_column = [r * N + c for c in range(N) for r in range(N)]
+print(misses(by_row), misses(by_column))
+print(misses(by_column, lines=64))
+```
+
+2. Run `python cache.py`. You should see `512 4096`, then `512`.
+3. The second line shows that with room for 64 lines, column order stops missing so badly: a whole column of lines fits.
+4. Predict, then check: `misses(by_row, line_size=16)`. It is 256, half as many.
+5. Try `N = 128` and see how both counts grow.
+6. Challenge: simulate reading items in random order, and compare.
+
+## Going further
+(General background, not from our sources.) Real caches are split into sets, so two addresses can push each other out even when space remains. With several cores, hardware keeps their caches consistent, and two threads writing nearby values can slow each other down (false sharing). Libraries process large matrices in tiles to stay in cache. To go further, look up "cache associativity", "false sharing" and "loop tiling".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Which is closest to the processor?", options: ["RAM", "Registers", "SSD", "Disk"], answer: 1, why: "Registers are inside the processor itself." },
+  { q: "What is a cache miss?", options: ["The data was not in the cache and must be fetched from further out", "Lost data", "A full disk", "A crash"], answer: 0, why: "It is slower, and a copy is then kept." },
+  { q: "Why fetch a whole line?", options: ["RAM cannot send less than a file", "For security", "To fill space", "Nearby data is likely to be wanted soon"], answer: 3, why: "This is spatial locality." },
+  { q: "Reusing the same variable in a loop is", options: ["Paging", "Spatial locality", "Temporal locality", "A miss"], answer: 2, why: "It is the same data again soon." },
+  { q: "Which reads a row-stored table best?", options: ["Column by column", "Row by row", "Random order", "Backwards columns"], answer: 1, why: "Each fetched line is used completely." },
+  { q: "About how much slower is RAM than L1 cache?", options: ["10 times", "100 times", "1 million times", "2 times"], answer: 1, why: "Roughly 100 ns against 1 ns." },
+]} />

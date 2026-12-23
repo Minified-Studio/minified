@@ -542,7 +542,7 @@
               "title": "The memory hierarchy and CPU caches",
               "summary": "Registers, cache, RAM, disk, and why locality matters.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "operating-systems-basics",

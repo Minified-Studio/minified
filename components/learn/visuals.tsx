@@ -259,7 +259,7 @@ export function Table({
   return (
     <Figure title={title} caption={caption}>
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left font-mono text-sm">
+        <table className="w-full border-collapse text-left font-mono text-sm [font-variant-ligatures:none]">
           <thead>
             <tr>
               {columns.map((c) => (

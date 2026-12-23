@@ -1,56 +1,58 @@
 ## In one minute
-A desk has a neat pile of forms where you add and remove only from the top, and a big storeroom where you can place a box anywhere and fetch it later. Programs use memory the same two ways. The <em>stack</em> is the neat pile: each function call gets a slice, removed when it returns. The <em>heap</em> is the storeroom: things stay until someone frees them. And the desk itself is an illusion: <em>virtual memory</em> gives each program its own private desk.
+At a desk you might keep a neat pile of forms, adding and removing only from the top. Down the hall is a storeroom, where a box can go on any free shelf and stay as long as you like.
+
+Programs use memory in the same two ways. The <em>stack</em> is the neat pile: each function call gets a slice, which is removed when the function returns. The <em>heap</em> is the storeroom: things stay there until they are freed.
 
 <Layers title="A program's memory, roughly" layers={[{ label: "Stack", sub: "function calls, grows down" }, { label: "Free space" }, { label: "Heap", sub: "objects, grows up" }, { label: "Data and code", sub: "fixed parts" }]} />
 
 ## Why you should care
-- **It explains stack overflow and memory leaks.**
-- **It affects speed.**
-- **It tells you how long your data lives.**
+It explains two famous failures, stack overflow and memory leaks. It also explains how long your data lives, and why changing a list in one place can change it "somewhere else".
 
 ## How it works
-**The stack.** Calling a function pushes a <em>frame</em> holding its local variables. Returning pops it.
+**The stack.** When a function is called, a <em>frame</em> is pushed on the stack. It holds the function's parameters, its local variables and the place to return to. When the function returns, the frame is popped and all of it is gone.
 
 <Stepper title="main calls area, which calls square" frames={[
-  { say: "main runs.", stack: [{ name: "main" }] },
-  { say: "main calls area. A frame is pushed.", stack: [{ name: "area", detail: "w = 3" }, { name: "main" }] },
-  { say: "area calls square.", stack: [{ name: "square", detail: "x = 3" }, { name: "area", detail: "w = 3" }, { name: "main" }] },
-  { say: "square returns. Its frame is gone.", stack: [{ name: "area", detail: "w = 3" }, { name: "main" }] },
+  { say: "main is running. Its frame is the only one.", stack: [{ name: "main" }] },
+  { say: "main calls area(3). A frame for area goes on top.", stack: [{ name: "area", detail: "w = 3" }, { name: "main" }] },
+  { say: "area calls square(3). Another goes on top. Only the top one is running.", stack: [{ name: "square", detail: "x = 3" }, { name: "area", detail: "w = 3" }, { name: "main" }] },
+  { say: "square returns 9. Its frame is popped, and x no longer exists.", stack: [{ name: "area", detail: "w = 3" }, { name: "main" }] },
   { say: "area returns too.", stack: [{ name: "main" }] },
 ]} />
 
-**Too deep.** The stack has a limit. Endless recursion fills it.
+Pushing and popping is just moving a marker, so the stack is very fast and never needs tidying. Its weakness is that it is limited.
 
-<Stack title="A runaway recursion" frames={[{ name: "f", detail: "n = 4" }, { name: "f", detail: "n = 3" }, { name: "f", detail: "n = 2" }, { name: "f", detail: "n = 1" }]} />
+<Stack title="A function that never stops calling itself" frames={[{ name: "f", detail: "n = 4" }, { name: "f", detail: "n = 3" }, { name: "f", detail: "n = 2" }, { name: "f", detail: "n = 1" }]} />
 
-<Table title="What a frame holds" columns={["Part", "Example"]} rows={[["Parameters", "w = 3"], ["Local variables", "result"], ["Where to return", "the line in main"]]} />
+Every call adds a frame and none returns, until the space runs out. That is a <em>stack overflow</em>. Python stops you earlier with a `RecursionError`.
 
-**The heap.** For data that must outlive a function or has a size you only know while running.
+**The heap.** Some data must outlive the function that made it, or its size is only known while the program runs. That goes on the heap, and the stack keeps a <em>reference</em> to it: a note saying where it is.
 
-<Memory title="A name on the stack points into the heap" slots={[{ addr: "stack", name: "nums", value: "ref" }, { addr: "heap", value: "[1, 2, 3]" }]} arrows={[[0, 1]]} />
+<Memory title="A name on the stack points into the heap" slots={[{ addr: "stack", name: "nums", value: "ref" }, { addr: "heap", value: "[1,2,3]" }]} arrows={[[0, 1]]} />
 
-<Table title="Stack and heap" columns={["", "Stack", "Heap"]} rows={[["Speed to allocate", "Very fast", "Slower"], ["Lifetime", "Until the function returns", "Until freed or collected"], ["Size", "Limited", "Large"], ["Who cleans up", "Automatic", "You, or a garbage collector"]]} hot={[1]} />
+<Table title="Stack and heap side by side" columns={["", "Stack", "Heap"]} rows={[["Getting space", "Very fast", "Slower"], ["How long it lives", "Until the function returns", "Until freed or collected"], ["How much there is", "Limited", "Large"], ["Who cleans up", "Automatic", "You, or a garbage collector"]]} />
 
-**Names and references in Python.** A variable holds a reference to an object. Two names can point to one object.
+**Names in Python are references.** Writing `b = a` for a list does not copy the list. It makes a second note pointing to the same one.
 
-<Memory title="b = a: one list, two names" slots={[{ name: "a", value: "ref" }, { name: "b", value: "ref" }, { name: "list", value: "[1, 2, 9]" }]} arrows={[[0, 2], [1, 2]]} />
+<Stepper title="One list, two names" frames={[
+  { say: "a = [1, 2]. One name, one list.", memory: { slots: [{ name: "a", value: "ref" }, { name: "b", value: "-" }, { name: "list", value: "[1,2]" }], arrows: [[0, 2]] } },
+  { say: "b = a. A second name for the same list. Nothing was copied.", memory: { slots: [{ name: "a", value: "ref" }, { name: "b", value: "ref" }, { name: "list", value: "[1,2]" }], arrows: [[0, 2], [1, 2]] } },
+  { say: "b.append(9). Looking through a, you see the 9 too.", memory: { slots: [{ name: "a", value: "ref" }, { name: "b", value: "ref" }, { name: "list", value: "[1,2,9]" }], arrows: [[0, 2], [1, 2]], hot: [2] } },
+]} />
 
-**Virtual memory, briefly.** Each process sees its own addresses, and the hardware translates them to real RAM. Two programs can use the same address without clashing. A later lesson goes deeper.
+**Private addresses.** Each program sees its own set of addresses, and the hardware translates them to real places in RAM. This is <em>virtual memory</em>. It is why two programs can both use address 1000 without clashing. A later lesson shows how.
 
-<Compare left={{ title: "Program A", points: ["Uses address 1000", "Sees only its own data"] }} right={{ title: "Program B", points: ["Also uses address 1000", "Maps to a different place in RAM"] }} />
+<Flow title="From a program's address to a real place" nodes={[{ label: "Program's address" }, { label: "Page table", sub: "a lookup" }, { label: "Real RAM" }]} hot={1} />
 
-<Flow title="Turning an address into a place" nodes={[{ label: "Program address" }, { label: "Page table" }, { label: "Real RAM" }]} hot={1} />
+**Leaks.** Memory is only reclaimed when nothing refers to it. If your program keeps a reference to something it will never use again, it is stuck there. A list that collects results for ever is the usual culprit.
 
-**Leaks.** Memory that is no longer needed but still referenced is never freed. A growing list that is never emptied is a common cause.
-
-<Dominoes title="A cache that only grows" n={5} labels={["1", "2", "3", "4", "..."]} />
+<Race title="Items kept after a million requests" runners={[{ label: "Keep all", value: 1000000 }, { label: "Last 100", value: 100 }]} hot={[1]} caption="A program that saves every request grows without limit. One that keeps only recent ones stays small." />
 
 ## Common misconceptions
-**"The stack and heap are different chips."** Both are regions in the same RAM.
+**"The stack and heap are different chips."** Both are regions of the same RAM.
 
-**"Garbage-collected languages cannot leak."** If you keep a reference, the object stays.
+**"Languages with garbage collection cannot leak."** If you still hold a reference, the object stays.
 
-**"Assigning copies the list."** It copies the reference.
+**"Assigning a list copies it."** It copies the reference.
 
 ## Try it yourself
 About 25 minutes with Python 3. It is safe.
@@ -92,9 +94,9 @@ print(sys.getsizeof([]) < sys.getsizeof(list(range(1000))))
 ## Check yourself
 <Quiz questions={[
   { q: "Where do a function's local variables usually live?", options: ["On the stack", "On the disk", "In the BIOS", "In the network"], answer: 0, why: "Each call has a frame." },
-  { q: "What causes stack overflow?", options: ["Too many nested calls", "Too many names", "Slow disks", "A very large file"], answer: 0, why: "Each call takes a frame." },
-  { q: "After b = a for a list, appending to b changes", options: ["Neither", "Only a", "Only b", "Both, since they are one object"], answer: 3, why: "Two names, one list." },
-  { q: "What is a memory leak?", options: ["A full stack", "Water in the case", "Memory kept although no longer needed", "A fast cache"], answer: 2, why: "It is never freed." },
+  { q: "What causes stack overflow?", options: ["Too many names", "Slow disks", "A very large file", "Too many nested calls"], answer: 3, why: "Each call takes a frame." },
+  { q: "After b = a for a list, appending to b changes", options: ["Only b", "Both, since they are one object", "Neither", "Only a"], answer: 1, why: "Two names, one list." },
+  { q: "What is a memory leak?", options: ["A fast cache", "A full stack", "Water in the case", "Memory kept although no longer needed"], answer: 3, why: "It is never freed." },
   { q: "What does virtual memory give each process?", options: ["Its own address space", "A new CPU", "A new disk", "Extra screens"], answer: 0, why: "Addresses are private." },
-  { q: "Which copies a list?", options: ["b = a[:]", "b is a", "del a", "b = a"], answer: 0, why: "A slice makes a new list." },
+  { q: "Which copies a list?", options: ["b is a", "del a", "b = a", "b = a[:]"], answer: 3, why: "A slice makes a new list." },
 ]} />

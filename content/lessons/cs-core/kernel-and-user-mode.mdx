@@ -1,55 +1,51 @@
 ## In one minute
-In a bank, customers stand at the counter and ask. Only staff go into the vault. It is not that customers are bad. A vault open to everyone is one mistake away from disaster. Processors work the same way with two levels of trust. In <em>user mode</em>, where your programs run, some instructions are forbidden. In <em>kernel mode</em>, the operating system can do anything. The processor itself enforces the line.
+In a bank, customers stand at the counter and ask. Only staff go into the vault. It is not that customers are bad. A vault that anyone can walk into is one mistake away from disaster.
 
-<Compare left={{ title: "User mode: the counter", points: ["Ordinary programs", "Own memory only", "Cannot touch devices directly"] }} right={{ title: "Kernel mode: the vault", points: ["The operating system kernel", "All memory", "Full control of hardware"] }} />
+A processor has the same two levels of trust. In <em>user mode</em>, where your programs run, some instructions are forbidden. In <em>kernel mode</em>, the operating system's core can do anything. The processor itself enforces the line, so no program can talk its way past it.
+
+<Compare left={{ title: "User mode: the counter", points: ["Ordinary programs", "Its own memory only", "Cannot operate devices directly"] }} right={{ title: "Kernel mode: the vault", points: ["The operating system's kernel", "All memory", "Full control of the hardware"] }} />
 
 ## Why you should care
-- **It is why one buggy app does not take down the computer.**
-- **It explains "segmentation fault" and "permission denied".**
-- **Security rests on this wall.** Attackers try to get across it.
+This wall is why one buggy app does not take down the whole computer. It explains messages such as "segmentation fault". And much of computer security is about keeping programs from getting across it.
 
 ## How it works
-**A switch in the processor.** The processor keeps track of the current mode. In user mode, a forbidden instruction does not run. The processor stops the program and hands control to the kernel.
+**A switch inside the processor.** The processor keeps a note of which mode it is in. When a forbidden instruction turns up in user mode, it does not run. The processor stops what it was doing, changes to kernel mode and jumps to code the kernel chose in advance. This forced handover is called a <em>trap</em>.
 
-<Cpu title="One core, one mode at a time" cores={1} active={[0]} />
+<Table title="What each mode may do" columns={["Action", "User mode", "Kernel mode"]} rows={[["Add two numbers", "yes", "yes"], ["Operate the disk directly", "no", "yes"], ["Change who owns which memory", "no", "yes"], ["Switch off the timer", "no", "yes"]]} />
 
-<Stepper title="Trying something forbidden" frames={[
-  { say: "A program runs in user mode.", flow: { nodes: [{ label: "Program" }, { label: "Processor" }, { label: "Kernel" }], hot: 0 } },
-  { say: "It tries to use a forbidden instruction or someone else's memory.", flow: { nodes: [{ label: "Program" }, { label: "Processor" }, { label: "Kernel" }], hot: 1 } },
-  { say: "The processor refuses and switches to kernel mode. This is a trap.", flow: { nodes: [{ label: "Program" }, { label: "Processor" }, { label: "Kernel" }], hot: 2 } },
-  { say: "The kernel decides. Often it stops the program with an error.", flow: { nodes: [{ label: "Program" }, { label: "Processor" }, { label: "Kernel" }], hot: 0 } },
+<Stepper title="A program tries something forbidden" frames={[
+  { say: "The program runs in user mode. Ordinary instructions go straight to the processor.", flow: { nodes: [{ label: "Program", sub: "running" }, { label: "Processor", sub: "user mode" }, { label: "Kernel", sub: "waiting" }], hot: 0 } },
+  { say: "It tries to switch off the timer. The processor sees that user mode may not do that.", flow: { nodes: [{ label: "Program", sub: "forbidden instruction" }, { label: "Processor", sub: "refuses" }, { label: "Kernel", sub: "waiting" }], hot: 1 } },
+  { say: "The processor switches to kernel mode and hands over to the kernel.", flow: { nodes: [{ label: "Program", sub: "stopped" }, { label: "Processor", sub: "kernel mode" }, { label: "Kernel", sub: "what happened?" }], hot: 2 } },
+  { say: "The kernel decides. Here it ends the program, and everything else carries on.", flow: { nodes: [{ label: "Program", sub: "ended" }, { label: "Processor", sub: "kernel mode" }, { label: "Kernel", sub: "stop it" }], hot: 2 } },
 ]} />
 
-<Table title="What each mode may do" columns={["Action", "User mode", "Kernel mode"]} rows={[["Add two numbers", "yes", "yes"], ["Talk to the disk directly", "no", "yes"], ["Change who owns memory", "no", "yes"], ["Switch off the timer", "no", "yes"]]} />
+**Guarding memory.** The kernel tells the processor which parts of memory the running program may use. Touch anything else and you get the same trap. On Linux and macOS the program is usually ended with "segmentation fault".
 
-**Protecting memory.** Each program sees only the memory the kernel has given it. Reaching elsewhere causes a fault.
+<Memory title="Each program has its own patch" slots={[{ addr: "0x10", name: "app A", value: "data" }, { addr: "0x20", name: "app B", value: "data" }, { addr: "0x30", name: "kernel", value: "no" }]} hot={[2]} caption="While app A runs, it may use the first slot only. The kernel's memory says no." />
 
-<Memory title="Each program has its own patch" slots={[{ addr: "0x10", name: "app A", value: "data" }, { addr: "0x20", name: "app B", value: "data" }, { addr: "0x30", name: "kernel", value: "off limits" }]} hot={[2]} />
+**The planned way in: system calls.** A program often needs something only the kernel may do, such as reading a file. It uses a <em>system call</em>: a special instruction that switches to kernel mode and lands at one fixed entry point. The program cannot choose where it lands, so it cannot skip the checks.
 
-**Crossing the line safely.** The only planned way in is a <em>system call</em>: a special instruction that switches to kernel mode and jumps to a fixed place chosen by the kernel.
+<Graph title="One system call: out and back" directed nodes={[{ id: "app", x: 80, y: 60, label: "app" }, { id: "gate", x: 250, y: 60, label: "gate" }, { id: "check", x: 420, y: 130, label: "ok?" }, { id: "do", x: 250, y: 210, label: "work" }]} edges={[{ from: "app", to: "gate" }, { from: "gate", to: "check" }, { from: "check", to: "do" }, { from: "do", to: "app" }]} walk={["app", "gate", "check", "do", "app"]} caption="The dot leaves your code, enters at the one gate, is checked, has the work done and returns." />
 
-<Flow title="A safe crossing" nodes={[{ label: "User code" }, { label: "System call" }, { label: "Kernel checks" }, { label: "Kernel does it" }, { label: "Back to user" }]} hot={2} />
+**Three things move control to the kernel.** Only the first is something the program does on purpose.
 
-**Three ways into the kernel.**
+<Table title="The three ways in" columns={["Way", "Cause", "Example"]} rows={[["System call", "The program asks", "Open a file"], ["Exception", "The running instruction cannot continue", "Divide by zero, or a page not yet loaded"], ["Interrupt", "Hardware wants attention", "A key is pressed, or a timer fires"]]} />
 
-<Table title="What moves control to the kernel" columns={["Way", "Cause", "Example"]} rows={[["System call", "The program asks", "Open a file"], ["Exception", "The program did something wrong or needs help", "Divide by zero, page fault"], ["Interrupt", "Hardware wants attention", "A key is pressed, a timer fires"]]} hot={[0]} />
+**The timer keeps the kernel in charge.** A program in a loop never asks for anything. So before starting it, the kernel sets a hardware timer. When the timer fires, the interrupt hands control back, and the kernel can choose someone else.
 
-<Timeline title="The timer keeps control" events={[{ when: "0 ms", what: "Program A runs" }, { when: "a few ms", what: "Timer interrupt: kernel takes over" }, { when: "then", what: "Kernel picks who runs next" }]} />
+<Gantt title="An endless loop still has to share" play until={8} rows={[{ label: "loop", runs: [[0, 2], [4, 6]] }, { label: "music", runs: [[2, 4], [6, 8]] }]} caption="Each jump from one row to the other is a timer interrupt. The loop cannot prevent it, because user mode may not switch the timer off." />
 
-Because a timer interrupts regularly, even an endless loop cannot keep the processor for ever.
+**Crossing costs time.** Changing mode and checking the request is far more work than an ordinary function call. So programs gather small pieces of work and cross once.
 
-**Crossing has a cost.** Switching modes and checking takes time, so programs group work into fewer calls.
-
-<Race title="Writing 1,000 characters" runners={[{ label: "One call per character", value: 1000, note: "crossings" }, { label: "Buffered, 1 call", value: 1, note: "crossings" }]} hot={[1]} unit="calls" />
-
-<Dominoes title="One fault, one response" n={4} labels={["try", "trap", "check", "stop"]} />
+<Race title="Writing 1,000 characters to a file" runners={[{ label: "One by one", value: 1000 }, { label: "Gathered first", value: 1 }]} hot={[1]} caption="The numbers are system calls. Gathering data in your own memory before writing is called buffering. Python does it for files by default." />
 
 ## Common misconceptions
-**"Administrator means kernel mode."** An administrator's programs still run in user mode. They are just allowed to ask for more.
+**"Running as administrator means running in kernel mode."** An administrator's programs still run in user mode. The kernel just says yes to more of their requests.
 
-**"The kernel is always running my program's code."** Your code runs directly on the processor in user mode.
+**"The kernel runs my program for me."** Your code runs directly on the processor, in user mode.
 
-**"A crash in an app can crash the kernel."** Normally not. Faulty drivers, which run inside the kernel on many systems, can.
+**"A crash in an app can crash the computer."** Normally it cannot. A faulty driver that runs inside the kernel can.
 
 ## Try it yourself
 About 20 minutes with Python 3. It is safe: the errors are caught.
@@ -87,9 +83,9 @@ except ZeroDivisionError as error:
 ## Check yourself
 <Quiz questions={[
   { q: "What happens to a forbidden instruction in user mode?", options: ["It runs anyway", "The processor traps to the kernel", "It is ignored silently", "The machine restarts"], answer: 1, why: "The hardware enforces the rule." },
-  { q: "How does a program ask the kernel for a service?", options: ["Editing the kernel", "A loop", "A comment", "A system call"], answer: 3, why: "It is the planned, checked way in." },
-  { q: "What stops an endless loop from hogging the processor?", options: ["The monitor", "The disk", "Politeness", "A timer interrupt"], answer: 3, why: "The kernel regains control regularly." },
-  { q: "A key press reaches the kernel as", options: ["A file", "An interrupt", "A system call", "A cache hit"], answer: 1, why: "Hardware raises interrupts." },
+  { q: "How does a program ask the kernel for a service?", options: ["A loop", "A comment", "A system call", "Editing the kernel"], answer: 2, why: "It is the planned, checked way in." },
+  { q: "What stops an endless loop from hogging the processor?", options: ["Politeness", "A timer interrupt", "The monitor", "The disk"], answer: 1, why: "The kernel regains control regularly." },
+  { q: "A key press reaches the kernel as", options: ["A cache hit", "A file", "An interrupt", "A system call"], answer: 2, why: "Hardware raises interrupts." },
   { q: "Why buffer many small writes?", options: ["For prettier files", "Each crossing into the kernel costs time", "It is required", "To use more memory"], answer: 1, why: "Fewer crossings, less overhead." },
-  { q: "Where do ordinary applications run?", options: ["User mode", "Firmware", "On the disk", "Kernel mode"], answer: 0, why: "With limited rights." },
+  { q: "Where do ordinary applications run?", options: ["Firmware", "On the disk", "Kernel mode", "User mode"], answer: 3, why: "With limited rights." },
 ]} />

@@ -529,7 +529,7 @@
               "title": "Bit manipulation",
               "summary": "Working directly on the bits of a number.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

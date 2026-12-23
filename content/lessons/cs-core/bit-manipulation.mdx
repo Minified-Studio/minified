@@ -1,0 +1,118 @@
+## In one minute
+Picture a row of eight light switches. Each is on or off. Together they can show 256 different patterns, and you can flip one, check one, or flip several at once. A computer stores every number as exactly such a row, where each switch is a <em>bit</em>: a 1 or a 0. <em>Bit manipulation</em> means working on those switches directly. It lets you keep many yes-or-no answers in one number, and do some jobs in a single step.
+
+<Cells title="The number 13 as eight switches" values={[0, 0, 0, 0, 1, 1, 0, 1]} hot={[4, 5, 7]} marks={{ 4: "8", 5: "4", 6: "2", 7: "1" }} caption="8 + 4 + 1 = 13." />
+
+## Why you should care
+- **It is compact.** File permissions and feature flags pack many switches into one number.
+- **It is fast.** A processor does these operations in a single instruction.
+- **It explains low-level code.** Network masks, graphics and compression use it everywhere.
+
+## How it works
+**The six operations.** Compare the two numbers one column at a time.
+
+<Table title="On 12 (1100) and 10 (1010)" columns={["Operation", "Rule", "Result"]} rows={[["12 & 10 (AND)", "1 only if both are 1", "1000 = 8"], ["12 | 10 (OR)", "1 if either is 1", "1110 = 14"], ["12 ^ 10 (XOR)", "1 if they differ", "0110 = 6"], ["~12 (NOT)", "flip every bit", "-13"], ["12 << 1", "shift left", "11000 = 24"], ["12 >> 2", "shift right", "11 = 3"]]} hot={[2]} />
+
+<Stepper title="AND, one column at a time" frames={[
+  { say: "Left column: 1 and 1 gives 1.", grid: { rows: [[1,1,0,0],[1,0,1,0],[1,"","",""]], hot: [[0,0],[1,0],[2,0]] } },
+  { say: "Next: 1 and 0 gives 0.", grid: { rows: [[1,1,0,0],[1,0,1,0],[1,0,"",""]], hot: [[0,1],[1,1],[2,1]] } },
+  { say: "Next: 0 and 1 gives 0.", grid: { rows: [[1,1,0,0],[1,0,1,0],[1,0,0,""]], hot: [[0,2],[1,2],[2,2]] } },
+  { say: "Last: 0 and 0 gives 0. The answer is 1000, which is 8.", grid: { rows: [[1,1,0,0],[1,0,1,0],[1,0,0,0]], hot: [[0,3],[1,3],[2,3]] } },
+]} />
+
+Shifting left by one doubles a number. Shifting right by one halves it, dropping any remainder.
+
+<Race title="Shifting 3 left" runners={[{ label: "3", value: 3 }, { label: "3 << 1", value: 6 }, { label: "3 << 2", value: 12 }, { label: "3 << 3", value: 24 }]} />
+
+**Masks: pick out one switch.** A <em>mask</em> is a number with 1s only where you care. `1 << 2` is 100: a mask for the third switch from the right.
+
+<Table title="Four moves on switch i" columns={["Want", "Code"]} rows={[["Check it", "x & (1 << i)"], ["Turn it on", "x | (1 << i)"], ["Turn it off", "x & ~(1 << i)"], ["Flip it", "x ^ (1 << i)"]]} hot={[0]} />
+
+**Flags in one number.** Give each permission its own switch: read is 4, write is 2, run is 1. So 6 means read and write. This is how Unix file permissions work.
+
+<Cells title="Permission 6" values={[1, 1, 0]} hot={[0, 1]} marks={{ 0: "read", 1: "write", 2: "run" }} />
+
+**Two neat tricks.** `x & (x - 1)` removes the lowest 1. Count how many times you can do that, and you have counted the 1s.
+
+<Stepper title="Counting the 1s in 13" frames={[
+  { say: "13 is 1101.", cells: { values: [1, 1, 0, 1] } },
+  { say: "13 & 12 is 1100. One 1 removed. Count: 1.", cells: { values: [1, 1, 0, 0], hot: [3] } },
+  { say: "12 & 11 is 1000. Count: 2.", cells: { values: [1, 0, 0, 0], hot: [1] } },
+  { say: "8 & 7 is 0000. Count: 3. Nothing left.", cells: { values: [0, 0, 0, 0], hot: [0] } },
+]} />
+
+A number is a power of two when it has exactly one 1, so `x > 0 and x & (x - 1) == 0`.
+
+<Table title="Powers of two have a single 1" columns={["Number", "Bits", "x & (x - 1)"]} rows={[[8, "1000", "0000: power of two"], [6, "0110", "0100: not"], [16, "10000", "00000: power of two"]]} hot={[0, 2]} />
+
+**XOR cancels pairs.** Anything XOR itself is 0, and XOR with 0 changes nothing. In a list where every number appears twice except one, XOR them all and only the loner remains.
+
+<Flow title="4 ^ 1 ^ 2 ^ 1 ^ 2" nodes={[{ label: "0" }, { label: "4" }, { label: "5" }, { label: "7" }, { label: "6" }, { label: "4", sub: "the loner" }]} />
+
+**Subsets as numbers.** With three items, the numbers 0 to 7 list every subset: each bit says whether to include an item.
+
+<Table title="Subsets of a, b, c" columns={["Number", "Bits (c b a)", "Subset"]} rows={[[0, "000", "empty"], [1, "001", "a"], [3, "011", "a, b"], [5, "101", "a, c"], [7, "111", "a, b, c"]]} hot={[3]} />
+
+<Callout kind="tip" title="Readability first">Use these where they make sense, such as flags and masks. Writing `x * 2` is clearer than `x << 1` for ordinary arithmetic.</Callout>
+
+## Common misconceptions
+**"~x just flips to a positive number."** In Python, `~x` equals `-x - 1`, because negative numbers are stored in two's complement style.
+
+**"Shifting is always much faster than multiplying."** Compilers already do that for you.
+
+**"XOR swapping is a clever way to swap."** It is harder to read, and breaks if both names refer to the same place.
+
+## Try it yourself
+About 30 minutes with Python 3. It is entirely safe.
+
+1. Save this as `bits.py`:
+
+```python
+print(12 & 10, 12 | 10, 12 ^ 10, ~12, 12 << 1, 12 >> 2)
+print(bin(13), format(13, "08b"))
+
+READ, WRITE, RUN = 4, 2, 1
+perm = READ | WRITE
+print(perm, bool(perm & WRITE), bool(perm & RUN))
+perm &= ~WRITE
+print(perm)
+
+def count_ones(x):
+    count = 0
+    while x:
+        x &= x - 1
+        count += 1
+    return count
+
+print(count_ones(13), count_ones(255))
+print([x for x in range(1, 20) if x & (x - 1) == 0])
+
+loner = 0
+for n in [4, 1, 2, 1, 2]:
+    loner ^= n
+print(loner)
+
+items = ["a", "b", "c"]
+for mask in range(1 << len(items)):
+    print([item for i, item in enumerate(items) if mask >> i & 1], end=" ")
+print()
+```
+
+2. Run `python bits.py`. You should see `8 14 6 -13 24 3`, then `0b1101 00001101`, then `6 True False`, then `4`, then `3 8`, then `[1, 2, 4, 8, 16]`, then `4`, and last `[] ['a'] ['b'] ['a', 'b'] ['c'] ['a', 'c'] ['b', 'c'] ['a', 'b', 'c']`.
+3. Predict, then check: `5 << 3`. It is 40.
+4. Give `perm` the run switch with `|=`, then print it.
+5. Count the subsets for four items: there are 16.
+6. Challenge: a list has the numbers 1 to 100 with one missing. Find it with XOR.
+
+## Going further
+(General background, not from our sources.) Bloom filters and bitsets use bits to store sets compactly. Dynamic programming over subsets uses a number as the table index. Processors have instructions for counting 1s. In languages with fixed-size integers, shifting can overflow, so check the width. To go further, look up "two's complement", "bitmask DP" and "popcount".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is 12 & 10?", options: ["2", "8", "14", "22"], answer: 1, why: "Only the 8 column has a 1 in both." },
+  { q: "What does shifting left by one do to a whole number?", options: ["Doubles it", "Adds one", "Negates it", "Halves it"], answer: 0, why: "Every bit moves to a column worth twice as much." },
+  { q: "How do you turn on bit i of x?", options: ["x - (1 << i)", "x >> i", "x & (1 << i)", "x | (1 << i)"], answer: 3, why: "OR sets that bit and leaves the rest." },
+  { q: "What does x & (x - 1) do?", options: ["Returns the highest bit", "Doubles x", "Removes the lowest 1", "Flips all bits"], answer: 2, why: "Subtracting one flips the lowest 1 and everything below it." },
+  { q: "What is 5 ^ 5?", options: ["0", "5", "10", "25"], answer: 0, why: "Equal bits give 0." },
+  { q: "How many subsets do 3 items have?", options: ["6", "8", "9", "3"], answer: 1, why: "Two choices for each item: 2 × 2 × 2." },
+]} />

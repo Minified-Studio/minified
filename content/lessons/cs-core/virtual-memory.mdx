@@ -1,54 +1,56 @@
 ## In one minute
-In a hotel, every floor can have a room 12. "Room 12" means something only together with the floor. Programs work like that. Each one thinks it owns a huge, tidy stretch of addresses starting near zero. Those are <em>virtual addresses</em>. The hardware, guided by the operating system, translates each into a real place in RAM, a <em>physical address</em>. This trick is <em>virtual memory</em>.
+In a hotel every floor can have a room 12. "Room 12" only means something together with the floor. Programs are like that. Each one thinks it has a huge, tidy stretch of addresses all to itself.
 
-<Compare left={{ title: "Program A sees", points: ["Address 4096 holds its data", "All the memory seems to be its own"] }} right={{ title: "Program B sees", points: ["Address 4096 holds other data", "It cannot reach A's"] }} />
+Those are <em>virtual addresses</em>. The processor, using a table that the operating system fills in, turns each one into a real place in RAM, a <em>physical address</em>. This arrangement is <em>virtual memory</em>.
+
+<Compare left={{ title: "Program A sees", points: ["Address 4096 holds its data", "The memory seems to be all its own"] }} right={{ title: "Program B sees", points: ["Address 4096 holds different data", "It cannot reach A's"] }} />
 
 ## Why you should care
-- **It keeps programs from reading each other's memory.**
-- **It lets you run more than fits in RAM**, more slowly.
-- **It explains page faults and swapping.**
+This is what stops one program reading another's memory. It also lets you run more than fits in RAM, at a cost in speed. And it explains two things you will hear about: page faults and swapping.
 
 ## How it works
-**Pages.** Memory is divided into fixed blocks called <em>pages</em>, often 4 kilobytes. RAM is divided into <em>frames</em> of the same size. The OS keeps a table saying which page is in which frame.
+**Pages and frames.** Translating every byte separately would need an enormous table. So memory is handled in blocks. A program's memory is divided into <em>pages</em>, often 4 kilobytes each. RAM is divided into <em>frames</em> of the same size. Any page can go in any frame.
 
-<Table title="A small page table" columns={["Page (virtual)", "Frame (physical)"]} rows={[[0, 5], [1, 2], [2, "not in RAM"], [3, 7]]} hot={[2]} />
+<Grid title="Eight frames of RAM, shared by two programs" rows={[["A0", "B1", "free", "A1"], ["B0", "free", "A3", "free"]]} hot={[[0, 0], [0, 3], [1, 2]]} caption="A0 means page 0 of program A. A's pages are lit: scattered in RAM, yet A sees them in order." />
 
-<Memory title="Two programs, one RAM" slots={[{ name: "A page 0", value: "frame 5" }, { name: "A page 1", value: "frame 2" }, { name: "B page 0", value: "frame 9" }, { name: "RAM", value: "frames" }]} />
+The <em>page table</em> records where each page is. Each program has its own.
 
-<Flow title="Translating an address" nodes={[{ label: "virtual address" }, { label: "page number + offset" }, { label: "page table" }, { label: "frame + offset" }]} hot={2} />
+<Table title="Program A's page table" columns={["Page", "Frame"]} rows={[[0, 0], [1, 3], [2, "on disk"], [3, 6]]} hot={[2]} />
 
-**Splitting an address.** With 4096 byte pages, address 8,200 is page 2, offset 8.
+**Translating an address.** Split the address in two: which page, and how far into it (the <em>offset</em>). Look up the page to find its frame. The offset stays the same. With 4096-byte pages, take address 4100.
 
-<Cells title="8200 = page 2 and 8 bytes in" values={["page 0", "page 1", "page 2", "page 3"]} hot={[2]} />
-
-**When a page is not in RAM.** Using it causes a <em>page fault</em>. The OS fetches the page from disk, updates the table and lets the program carry on.
-
-<Stepper title="Handling a page fault" frames={[
-  { say: "The program reads page 2.", flow: { nodes: [{ label: "read" }, { label: "fault" }, { label: "load" }, { label: "update table" }, { label: "resume" }], hot: 0 } },
-  { say: "The table says it is not in RAM: a page fault.", flow: { nodes: [{ label: "read" }, { label: "fault" }, { label: "load" }, { label: "update table" }, { label: "resume" }], hot: 1 } },
-  { say: "The OS reads it from disk. If RAM is full, another page is moved out first.", flow: { nodes: [{ label: "read" }, { label: "fault" }, { label: "load" }, { label: "update table" }, { label: "resume" }], hot: 2 } },
-  { say: "The table is updated.", flow: { nodes: [{ label: "read" }, { label: "fault" }, { label: "load" }, { label: "update table" }, { label: "resume" }], hot: 3 } },
-  { say: "The program retries and never knows.", flow: { nodes: [{ label: "read" }, { label: "fault" }, { label: "load" }, { label: "update table" }, { label: "resume" }], hot: 4 } },
+<Stepper title="Turning virtual address 4100 into a physical one" frames={[
+  { say: "4100 is past the first page of 4096 bytes, and 4 bytes into the next. So page 1, offset 4.", cells: { values: ["address 4100", "page 1", "offset 4"], hot: [1, 2] } },
+  { say: "Look up page 1 in A's table: it is in frame 3.", cells: { values: ["page 1", "frame 3", "offset 4"], hot: [1] } },
+  { say: "Frame 3 starts at 3 × 4096 = 12288. Add the offset: 12292.", cells: { values: ["12288", "+ 4", "12292"], hot: [2] } },
 ]} />
 
-<Ssd title="Swap: pages parked on disk" />
+**When the page is not in RAM.** The table can say a page is out on disk. Using it triggers a <em>page fault</em>: the processor hands over to the kernel, which brings the page in and lets the program try again.
 
-**Too much swapping.** If programs need far more than RAM, the machine spends its time moving pages. This is <em>thrashing</em>.
+<Stepper title="Handling a page fault" frames={[
+  { say: "The program reads from page 2.", flow: { nodes: [{ label: "read" }, { label: "fault" }, { label: "load" }, { label: "update table" }, { label: "retry" }], hot: 0 } },
+  { say: "The table says page 2 is not in RAM. The processor raises a page fault.", flow: { nodes: [{ label: "read" }, { label: "fault" }, { label: "load" }, { label: "update table" }, { label: "retry" }], hot: 1 } },
+  { say: "The kernel reads the page from disk into a free frame. If there is none, it moves another page out first.", flow: { nodes: [{ label: "read" }, { label: "fault" }, { label: "load" }, { label: "update table" }, { label: "retry" }], hot: 2 } },
+  { say: "It writes the new frame number into the table.", flow: { nodes: [{ label: "read" }, { label: "fault" }, { label: "load" }, { label: "update table" }, { label: "retry" }], hot: 3 } },
+  { say: "The program runs the same instruction again. It never knew.", flow: { nodes: [{ label: "read" }, { label: "fault" }, { label: "load" }, { label: "update table" }, { label: "retry" }], hot: 4 } },
+]} />
 
-<Race title="Rough time to get data" runners={[{ label: "From RAM", value: 0.1, note: "about 100 ns" }, { label: "From SSD after a fault", value: 100, note: "about 100 µs" }]} hot={[1]} unit="µs" />
+**Why too much of this hurts.** A disk is far slower than RAM.
 
-<Grid title="Which frames hold which program" rows={[["A", "B", "A", "free"], ["B", "A", "free", "B"]]} hot={[[0, 0], [0, 2], [1, 1]]} caption="A program's pages can sit anywhere in RAM, in any order." />
+<Race title="Very rough time to get the data, in microseconds" runners={[{ label: "From RAM", value: 0.1 }, { label: "From SSD", value: 100 }]} hot={[1]} caption="General background: orders of magnitude only. One trip to the SSD takes about as long as a thousand trips to RAM." />
 
-**Extra gifts.** Programs can share one copy of a library. A file can be mapped into memory and read like an array. Pages can be marked read only.
+If programs need much more than the RAM holds, the machine can spend nearly all its time moving pages and very little doing work. That is <em>thrashing</em>.
 
-<Layers title="What page settings can say" layers={[{ label: "present", sub: "is it in RAM" }, { label: "writable", sub: "may it change" }, { label: "user", sub: "may a program touch it" }]} />
+**What else the table can do.** Each entry also carries permissions, and two programs' entries may point to the same frame. That is how one copy of a shared library serves many programs.
+
+<Table title="Notes kept beside each frame number" columns={["Flag", "The question it answers"]} rows={[["present", "Is the page in RAM?"], ["writable", "May it be changed?"], ["user", "May a program touch it, or only the kernel?"]]} />
 
 ## Common misconceptions
-**"Virtual memory is just swap."** Translation and protection happen even with no swap at all.
+**"Virtual memory just means swap space."** Translation and protection happen even on a machine with no swap at all.
 
-**"A page fault is an error."** Most are ordinary and handled quietly.
+**"A page fault is an error."** Most are routine and handled silently.
 
-**"Allocating memory uses RAM at once."** Often the page is given only when first touched.
+**"Asking for memory uses RAM at once."** Often a frame is only given when the page is first touched.
 
 ## Try it yourself
 About 35 minutes with Python 3. It is a safe simulation.
@@ -91,9 +93,9 @@ region.close()
 ## Check yourself
 <Quiz questions={[
   { q: "What translates virtual to physical addresses?", options: ["The keyboard", "Hardware using the page table", "A text editor", "The network"], answer: 1, why: "The OS maintains the table, the processor uses it." },
-  { q: "What is a page?", options: ["A web page", "A file", "A process", "A fixed-size block of memory"], answer: 3, why: "Often 4 kilobytes." },
-  { q: "What happens on a page fault for a page on disk?", options: ["The data is lost", "The program restarts", "The machine stops", "The OS loads it and the program resumes"], answer: 3, why: "It is handled quietly." },
-  { q: "What is thrashing?", options: ["Sorting", "Heavy swapping that leaves little useful work", "A fast cache", "Deleting files"], answer: 1, why: "Time goes on moving pages." },
+  { q: "What is a page?", options: ["A file", "A process", "A fixed-size block of memory", "A web page"], answer: 2, why: "Often 4 kilobytes." },
+  { q: "What happens on a page fault for a page on disk?", options: ["The machine stops", "The OS loads it and the program resumes", "The data is lost", "The program restarts"], answer: 1, why: "It is handled quietly." },
+  { q: "What is thrashing?", options: ["Deleting files", "Sorting", "Heavy swapping that leaves little useful work", "A fast cache"], answer: 2, why: "Time goes on moving pages." },
   { q: "Why can two programs use address 4096?", options: ["Each has its own translation", "They take turns", "RAM doubles", "It is read only"], answer: 0, why: "Separate page tables." },
-  { q: "With 4096 byte pages, address 8200 is in page", options: ["1", "2", "8", "0"], answer: 1, why: "8200 = 2 × 4096 + 8." },
+  { q: "With 4096 byte pages, address 8200 is in page", options: ["2", "8", "0", "1"], answer: 0, why: "8200 = 2 × 4096 + 8." },
 ]} />

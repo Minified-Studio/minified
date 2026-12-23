@@ -1,0 +1,126 @@
+## In one minute
+You are cooking, and a parcel is due. You could walk to the door every ten seconds to look. Or you could keep cooking and wait for the doorbell. The doorbell is far better.
+
+A computer faces the same choice with its keyboard, disk and network card. Moving data to and from such devices is called <em>I/O</em>, short for input and output. The doorbell is an <em>interrupt</em>: a signal from a device that makes the processor pause what it is doing and deal with it.
+
+<Compare left={{ title: "Keep checking (polling)", points: ["The processor asks: ready yet?", "Again and again"] }} right={{ title: "Be told (interrupts)", points: ["The processor does other work", "The device signals when ready"] }} />
+
+## Why you should care
+This is how your computer seems to do many things at once. It is why a program waiting for the network uses almost no processor time. And it is the idea underneath `async` code, which you will meet in most modern languages.
+
+## How it works
+**Devices are very slow.** To a processor, waiting for a disk or a network is an age.
+
+<Race title="Very rough waiting times, in microseconds" runners={[{ label: "Read RAM", value: 0.1 }, { label: "Read an SSD", value: 100 }, { label: "Network reply", value: 50000 }]} hot={[2]} caption="General background: orders of magnitude only." />
+
+In the 100 microseconds an SSD read takes, a processor could run a few hundred thousand simple instructions. Standing still for that would be a waste.
+
+**Talking to a device.** A device has a small controller with <em>registers</em>: little storage slots the processor can read and write. One says "I am busy" or "I am done". Another takes commands. (General background, not from our sources.)
+
+<Flow title="Who talks to whom" nodes={[{ label: "program" }, { label: "kernel", sub: "driver code" }, { label: "controller", sub: "registers" }, { label: "device" }]} hot={2} />
+
+**Polling.** The simplest way to wait is to read the status register in a loop until it says done.
+
+<Stepper title="Polling a device that takes 4 ticks" frames={[
+  { say: "Tick 1: ready? No.", cells: { values: ["no", "?", "?", "?"], hot: [0] } },
+  { say: "Tick 2: ready? No.", cells: { values: ["no", "no", "?", "?"], hot: [1] } },
+  { say: "Tick 3: ready? No.", cells: { values: ["no", "no", "no", "?"], hot: [2] } },
+  { say: "Tick 4: yes. All four ticks went on asking.", cells: { values: ["no", "no", "no", "yes"], hot: [3] } },
+]} />
+
+Polling is not always wrong. If the answer is due almost at once, or data arrives non-stop, checking can be cheaper than being interrupted each time.
+
+**Interrupts.** Instead, the kernel starts the job and runs another program. When the device finishes, it raises an interrupt.
+
+<Stepper title="One disk read, with an interrupt" frames={[
+  { say: "Program A asks for data. The kernel sends the command to the disk.", flow: { nodes: [{ label: "A asks" }, { label: "B runs" }, { label: "interrupt" }, { label: "handler" }, { label: "resume" }], hot: 0 } },
+  { say: "A cannot continue yet, so the kernel runs program B.", flow: { nodes: [{ label: "A asks" }, { label: "B runs" }, { label: "interrupt" }, { label: "handler" }, { label: "resume" }], hot: 1 } },
+  { say: "The data is ready. The disk raises an interrupt.", flow: { nodes: [{ label: "A asks" }, { label: "B runs" }, { label: "interrupt" }, { label: "handler" }, { label: "resume" }], hot: 2 } },
+  { say: "The processor saves where B was, and runs the kernel's handler for this device.", flow: { nodes: [{ label: "A asks" }, { label: "B runs" }, { label: "interrupt" }, { label: "handler" }, { label: "resume" }], hot: 3 } },
+  { say: "The handler marks A as ready. B carries on, and A runs when the scheduler picks it.", flow: { nodes: [{ label: "A asks" }, { label: "B runs" }, { label: "interrupt" }, { label: "handler" }, { label: "resume" }], hot: 4 } },
+]} />
+
+<Gantt title="The processor while A waits for the disk" rows={[{ label: "A", runs: [[0, 2], [8, 10]] }, { label: "B", runs: [[2, 6], [6.5, 8]] }, { label: "handler", runs: [[6, 6.5]] }]} until={10} waits={false} play caption="B gets useful work done during A's wait. The handler is a short visit." />
+
+**How the processor knows what to run.** Each kind of interrupt has a number. The kernel fills in a table at start-up that maps numbers to handlers.
+
+<Table title="A simplified interrupt table" columns={["Number", "Source", "Handler does"]} rows={[[1, "timer", "maybe switch programs"], [2, "keyboard", "collect the key"], [3, "disk", "wake the waiting program"]]} />
+
+The timer matters most. It interrupts many times a second, which is how the kernel takes the processor back from a program that never stops.
+
+**Keep the handler short.** While it runs, other work is held up. So a handler usually does the urgent part only, and leaves the rest for later.
+
+<Compare left={{ title: "Right away", points: ["Note what happened", "Take the data before it is lost"] }} right={{ title: "A moment later", points: ["Process the data", "Wake programs and pass it on"] }} />
+
+**Moving the data: DMA.** For a large transfer, copying every piece through the processor would be tiring work. With <em>direct memory access</em> (DMA), the controller copies straight between the device and RAM, and interrupts once when the whole block is there.
+
+<Stepper title="Reading a 4 KB block with DMA" frames={[
+  { say: "The kernel tells the controller what to read and where in RAM to put it.", flow: { nodes: [{ label: "CPU" }, { label: "controller" }, { label: "RAM" }], hot: 0 } },
+  { say: "The controller copies the block into RAM. The CPU is free meanwhile.", flow: { nodes: [{ label: "CPU" }, { label: "controller" }, { label: "RAM" }], hot: 1 } },
+  { say: "One interrupt says: finished. The data is already in place.", flow: { nodes: [{ label: "CPU" }, { label: "controller" }, { label: "RAM" }], hot: 2 } },
+]} />
+
+<Bars title="Interrupts to read 4,096 bytes, in the simplest design" bars={[{ label: "without DMA, byte by byte", value: 4096 }, { label: "with DMA", value: 1 }]} />
+
+**What your program sees.** A <em>blocking</em> read pauses your program until the data arrives. A <em>non-blocking</em> one returns at once, and lets you ask which of many connections are ready. That second style lets one thread look after thousands of connections.
+
+<Table title="Three words that look alike" columns={["Word", "Comes from", "Example"]} rows={[["Interrupt", "A device", "A packet has arrived"], ["Exception", "The running instruction", "Divide by zero, page fault"], ["Signal", "The operating system, to a program", "Ctrl+C"]]} />
+
+## Common misconceptions
+**"The processor keeps asking every device whether it has news."** With interrupts the device does the telling. The processor only notices a signal line, which costs almost nothing.
+
+**"A waiting program is using the processor."** A blocked program is set aside and uses none.
+
+**"Interrupts are always better than polling."** Very fast devices can interrupt so often that handling them swamps the machine.
+
+## Try it yourself
+About 30 minutes with Python 3. It is safe.
+
+1. Save this as `waiting.py`:
+
+```python
+import selectors
+import socket
+
+def poll(ready_at):
+    checks = 0
+    for tick in range(1, ready_at + 1):
+        checks += 1
+    return checks
+
+print(poll(4), poll(1000000))
+
+sel = selectors.DefaultSelector()
+a, b = socket.socketpair()
+sel.register(b, selectors.EVENT_READ, "b")
+
+print(len(sel.select(timeout=0.1)))
+a.send(b"hello")
+ready = sel.select(timeout=1)
+print(len(ready), ready[0][0].data)
+print(b.recv(100))
+
+sel.close()
+a.close()
+b.close()
+```
+
+2. Run `python waiting.py`. You should see `4 1000000`, then `0`, then `1 b`, and last `b'hello'`.
+3. The first line is the cost of polling: one check for each tick.
+4. The `select` call is the doorbell. It returned nothing until there was something to read, and your program did not spin while waiting.
+5. Predict, then check: remove the `a.send` line. The next `select` waits one second and returns an empty list, so `ready[0]` raises an `IndexError`.
+6. On Linux, run `cat /proc/interrupts` to see real interrupt counts for each device.
+7. Challenge: register two sockets and send to only one. Which does `select` report?
+
+## Going further
+(General background, not from our sources.) Fast network drivers switch to polling under heavy load to avoid a flood of interrupts. Linux offers `epoll` and `io_uring` for waiting on many things at once. To go further, look up "interrupt handler", "DMA" and "epoll".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is an interrupt?", options: ["A crashed program", "A signal that makes the processor pause and deal with something", "A kind of memory", "A slow loop"], answer: 1, why: "It is the doorbell." },
+  { q: "What is polling?", options: ["Sleeping until woken", "Copying with DMA", "Restarting a device", "Asking again and again if a device is ready"], answer: 3, why: "Simple, but it can waste time." },
+  { q: "What does DMA do?", options: ["Copies between a device and RAM without the processor moving each piece", "Stops all interrupts", "Speeds up the clock", "Deletes data"], answer: 0, why: "The processor is told once, at the end." },
+  { q: "Why keep interrupt handlers short?", options: ["So the screen stays bright", "To save disk space", "Other work is held up while they run", "Python requires it"], answer: 2, why: "The rest can be done a moment later." },
+  { q: "Which interrupt lets the kernel take back the processor?", options: ["The keyboard", "The disk", "The mouse", "The timer"], answer: 3, why: "It fires regularly, whatever the program does." },
+  { q: "A blocking read", options: ["Pauses the program until data arrives", "Uses the processor while waiting", "Breaks the device", "Returns at once with nothing"], answer: 0, why: "The program is set aside until then." },
+]} />

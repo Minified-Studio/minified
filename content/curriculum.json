@@ -661,7 +661,7 @@
               "title": "I/O and interrupts",
               "summary": "How devices get the CPU's attention.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "device-drivers",

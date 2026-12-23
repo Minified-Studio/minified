@@ -1,0 +1,95 @@
+## In one minute
+In a bank, customers stand at the counter and ask. Only staff go into the vault. It is not that customers are bad. A vault open to everyone is one mistake away from disaster. Processors work the same way with two levels of trust. In <em>user mode</em>, where your programs run, some instructions are forbidden. In <em>kernel mode</em>, the operating system can do anything. The processor itself enforces the line.
+
+<Compare left={{ title: "User mode: the counter", points: ["Ordinary programs", "Own memory only", "Cannot touch devices directly"] }} right={{ title: "Kernel mode: the vault", points: ["The operating system kernel", "All memory", "Full control of hardware"] }} />
+
+## Why you should care
+- **It is why one buggy app does not take down the computer.**
+- **It explains "segmentation fault" and "permission denied".**
+- **Security rests on this wall.** Attackers try to get across it.
+
+## How it works
+**A switch in the processor.** The processor keeps track of the current mode. In user mode, a forbidden instruction does not run. The processor stops the program and hands control to the kernel.
+
+<Cpu title="One core, one mode at a time" cores={2} active={[0]} />
+
+<Stepper title="Trying something forbidden" frames={[
+  { say: "A program runs in user mode.", flow: { nodes: [{ label: "Program" }, { label: "Processor" }, { label: "Kernel" }], hot: 0 } },
+  { say: "It tries to use a forbidden instruction or someone else's memory.", flow: { nodes: [{ label: "Program" }, { label: "Processor" }, { label: "Kernel" }], hot: 1 } },
+  { say: "The processor refuses and switches to kernel mode. This is a trap.", flow: { nodes: [{ label: "Program" }, { label: "Processor" }, { label: "Kernel" }], hot: 2 } },
+  { say: "The kernel decides. Often it stops the program with an error.", flow: { nodes: [{ label: "Program" }, { label: "Processor" }, { label: "Kernel" }], hot: 0 } },
+]} />
+
+<Table title="What each mode may do" columns={["Action", "User mode", "Kernel mode"]} rows={[["Add two numbers", "yes", "yes"], ["Talk to the disk directly", "no", "yes"], ["Change who owns memory", "no", "yes"], ["Switch off the timer", "no", "yes"]]} />
+
+**Protecting memory.** Each program sees only the memory the kernel has given it. Reaching elsewhere causes a fault.
+
+<Memory title="Each program has its own patch" slots={[{ addr: "0x10", name: "app A", value: "data" }, { addr: "0x20", name: "app B", value: "data" }, { addr: "0x30", name: "kernel", value: "off limits" }]} hot={[2]} />
+
+**Crossing the line safely.** The only planned way in is a <em>system call</em>: a special instruction that switches to kernel mode and jumps to a fixed place chosen by the kernel.
+
+<Flow title="A safe crossing" nodes={[{ label: "User code" }, { label: "System call" }, { label: "Kernel checks" }, { label: "Kernel does it" }, { label: "Back to user" }]} hot={2} />
+
+**Three ways into the kernel.**
+
+<Table title="What moves control to the kernel" columns={["Way", "Cause", "Example"]} rows={[["System call", "The program asks", "Open a file"], ["Exception", "The program did something wrong or needs help", "Divide by zero, page fault"], ["Interrupt", "Hardware wants attention", "A key is pressed, a timer fires"]]} hot={[0]} />
+
+<Timeline title="The timer keeps control" events={[{ when: "0 ms", what: "Program A runs" }, { when: "a few ms", what: "Timer interrupt: kernel takes over" }, { when: "then", what: "Kernel picks who runs next" }]} />
+
+Because a timer interrupts regularly, even an endless loop cannot keep the processor for ever.
+
+**Crossing has a cost.** Switching modes and checking takes time, so programs group work into fewer calls.
+
+<Race title="Writing 1,000 characters" runners={[{ label: "One call per character", value: 1000, note: "crossings" }, { label: "Buffered, 1 call", value: 1, note: "crossings" }]} hot={[1]} unit="calls" />
+
+<Dominoes title="One fault, one response" n={4} labels={["try", "trap", "check", "stop"]} />
+
+## Common misconceptions
+**"Administrator means kernel mode."** An administrator's programs still run in user mode. They are just allowed to ask for more.
+
+**"The kernel is always running my program's code."** Your code runs directly on the processor in user mode.
+
+**"A crash in an app can crash the kernel."** Normally not. Faulty drivers, which run inside the kernel on many systems, can.
+
+## Try it yourself
+About 20 minutes with Python 3. It is safe: the errors are caught.
+
+1. Save this as `modes.py`:
+
+```python
+import os
+
+try:
+    open("/this/does/not/exist")
+except OSError as error:
+    print(type(error).__name__)
+
+try:
+    os.kill(99999999, 0)                  # ask about a process that is not there
+except (OSError, OverflowError) as error:
+    print(type(error).__name__)
+
+try:
+    1 / 0
+except ZeroDivisionError as error:
+    print(type(error).__name__)
+```
+
+2. Run `python modes.py` on Linux or macOS. You should see `FileNotFoundError`, then `ProcessLookupError`, then `ZeroDivisionError`.
+3. The first two are the kernel refusing a request. The third is checked by Python itself before the processor faults.
+4. Predict: what happens if you open a file you are not allowed to read? A `PermissionError`.
+5. Write a loop that writes 100,000 single characters to a file with `buffering=0` in binary mode, and compare with normal buffering.
+6. Challenge: find the error number with `error.errno` and look it up in the `errno` module.
+
+## Going further
+(General background, not from our sources.) Intel and AMD processors define four privilege rings, though common systems use two. Hypervisors add a level above the kernel to run virtual machines. Some security flaws, such as Meltdown, leaked kernel memory through the processor's guessing ahead. To go further, look up "protection rings", "Meltdown" and "KPTI".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What happens to a forbidden instruction in user mode?", options: ["It runs anyway", "The processor traps to the kernel", "It is ignored silently", "The machine restarts"], answer: 1, why: "The hardware enforces the rule." },
+  { q: "How does a program ask the kernel for a service?", options: ["Editing the kernel", "A loop", "A comment", "A system call"], answer: 3, why: "It is the planned, checked way in." },
+  { q: "What stops an endless loop from hogging the processor?", options: ["The monitor", "The disk", "Politeness", "A timer interrupt"], answer: 3, why: "The kernel regains control regularly." },
+  { q: "A key press reaches the kernel as", options: ["A file", "An interrupt", "A system call", "A cache hit"], answer: 1, why: "Hardware raises interrupts." },
+  { q: "Why buffer many small writes?", options: ["For prettier files", "Each crossing into the kernel costs time", "It is required", "To use more memory"], answer: 1, why: "Fewer crossings, less overhead." },
+  { q: "Where do ordinary applications run?", options: ["User mode", "Firmware", "On the disk", "Kernel mode"], answer: 0, why: "With limited rights." },
+]} />

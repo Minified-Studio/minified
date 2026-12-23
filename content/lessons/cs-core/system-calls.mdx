@@ -1,0 +1,99 @@
+## In one minute
+At a library you do not walk into the storeroom. You fill in a slip, hand it to the librarian, and they fetch the book. A <em>system call</em> is that slip. A program asks the operating system kernel to do something it is not allowed to do itself, such as read a file, send data or start another program. The request has a name and some details, and the answer comes back.
+
+<Flow title="One request" nodes={[{ label: "Program" }, { label: "System call" }, { label: "Kernel" }, { label: "Disk or device" }, { label: "Result" }]} hot={1} />
+
+## Why you should care
+- **Everything useful a program does passes through here:** files, screen, network.
+- **Errors come from here.** "No such file" is the kernel's reply.
+- **You can watch them** with tracing tools when something misbehaves.
+
+## How it works
+**The common ones.**
+
+<Table title="Calls you meet on Unix-like systems" columns={["Call", "Asks for", "Python"]} rows={[["open", "Access to a file", "os.open"], ["read", "Some bytes from it", "os.read"], ["write", "Send bytes", "os.write"], ["close", "Finished with it", "os.close"], ["fork / exec", "Start a new process / run a program", "os.fork, os.execv"]]} hot={[0, 1, 2, 3]} />
+
+**File descriptors are ticket numbers.** `open` returns a small number. Later calls use that number instead of the file name.
+
+<Cells title="Numbers already taken when a program starts" values={["0", "1", "2", "3"]} hot={[3]} marks={{ 0: "input", 1: "output", 2: "errors", 3: "your file" }} />
+
+<Stepper title="Copy a few bytes" frames={[
+  { say: "open: the kernel checks permission and returns ticket 3.", cells: { values: ["open", "read", "write", "close"], hot: [0] } },
+  { say: "read on ticket 3: the kernel puts up to the requested bytes into your buffer.", cells: { values: ["open", "read", "write", "close"], hot: [1] } },
+  { say: "write to ticket 1: the bytes appear on the screen.", cells: { values: ["open", "read", "write", "close"], hot: [2] } },
+  { say: "close: the ticket is free again.", cells: { values: ["open", "read", "write", "close"], hot: [3] } },
+]} />
+
+<Table title="What goes in, what comes out" columns={["You give", "You get back"]} rows={[["A path and flags", "A descriptor, or an error"], ["A descriptor and a count", "Bytes"], ["A descriptor and bytes", "How many were written"]]} />
+
+**What happens during a call.** The program puts the request in registers and runs a special instruction. The processor switches to kernel mode. The kernel checks the request, does it, and returns.
+
+<Dominoes title="The steps" n={5} labels={["fill", "trap", "check", "do", "return"]} />
+
+**Libraries wrap them.** Your language usually gives you nicer functions that call these underneath and collect small writes into bigger ones.
+
+<Layers title="Layers around a call" layers={[{ label: "print()", sub: "your code" }, { label: "Python's buffered writer" }, { label: "write system call" }, { label: "Kernel and screen" }]} hot={2} />
+
+**Errors.** A failed call returns an error number. Python turns it into an exception.
+
+<Table title="Common error numbers" columns={["Name", "Meaning", "Python exception"]} rows={[["ENOENT", "No such file", "FileNotFoundError"], ["EACCES", "Permission denied", "PermissionError"], ["EEXIST", "Already exists", "FileExistsError"]]} />
+
+<Terminal title="Watching calls on Linux" lines={[{ text: "strace -e trace=openat,write python3 hello.py", kind: "cmd" }, { text: "openat(...) = 3", kind: "out" }, { text: "write(1, \"hi\\n\", 3) = 3", kind: "out" }]} caption="Trimmed example. macOS has dtruss, which needs extra permissions." />
+
+<Race title="Calls to write 10,000 bytes" runners={[{ label: "One byte at a time", value: 10000, note: "calls" }, { label: "One call", value: 1, note: "call" }]} hot={[1]} unit="calls" />
+
+## Common misconceptions
+**"A function call and a system call are the same."** A system call crosses into the kernel and costs more.
+
+**"`print` writes straight to the screen."** It usually collects text first, then makes the call.
+
+**"Every file operation reaches the disk at once."** The kernel often holds data in memory and writes it later.
+
+## Try it yourself
+About 25 minutes with Python 3 on Linux or macOS. It creates one small file and removes it.
+
+1. Save this as `calls.py`:
+
+```python
+import os
+import sys
+
+fd = os.open("slip.txt", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+print(fd >= 3)
+print(os.write(fd, b"hello kernel\n"))
+os.close(fd)
+
+fd = os.open("slip.txt", os.O_RDONLY)
+print(os.read(fd, 5))
+print(os.read(fd, 100))
+print(os.read(fd, 100))
+os.close(fd)
+
+try:
+    os.open("slip.txt", os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+except FileExistsError as error:
+    print(type(error).__name__)
+
+os.remove("slip.txt")
+sys.stdout.flush()                      # send what print has collected first
+os.write(1, b"straight to the screen\n")
+```
+
+2. Run `python calls.py` in an empty folder. You should see `True`, `13`, `b'hello'`, `b' kernel\n'`, `b''`, `FileExistsError`, then `straight to the screen`.
+3. Notice that `read` carries on from where it stopped, and returns empty bytes at the end.
+4. Predict, then check: what does `os.write` return for `b"abc"`? It is 3.
+5. On Linux, run it under `strace` and find your calls.
+6. Challenge: copy one file to another using only `os.open`, `os.read`, `os.write` and `os.close`.
+
+## Going further
+(General background, not from our sources.) Linux has a few hundred system calls. Newer interfaces such as io_uring let a program queue many requests with fewer crossings. Sandboxes use filters such as seccomp to limit which calls a program may make. Windows has its own set, reached through its programming interface. To go further, look up "io_uring", "seccomp" and "POSIX".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is a system call?", options: ["A phone feature", "A request from a program to the kernel", "A loop", "A kind of cache"], answer: 1, why: "The kernel does what the program may not." },
+  { q: "What does open return on success?", options: ["A file descriptor, a small number", "The file size", "Nothing", "The file's text"], answer: 0, why: "Later calls refer to the file by it." },
+  { q: "Which descriptor is standard output?", options: ["2", "3", "0", "1"], answer: 3, why: "0 is input and 2 is errors." },
+  { q: "What does read return at the end of a file?", options: ["The first bytes again", "An error", "Empty bytes", "Zero as text"], answer: 2, why: "Empty means there is no more." },
+  { q: "Why do libraries buffer output?", options: ["To lose data", "To make fewer, bigger system calls", "To change the text", "To hide errors"], answer: 1, why: "Each crossing has a cost." },
+  { q: "A missing file gives which error?", options: ["EEXIST", "ENOENT", "EOK", "EACCES"], answer: 1, why: "No such file or directory." },
+]} />

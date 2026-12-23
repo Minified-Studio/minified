@@ -563,14 +563,14 @@
               "title": "Kernel mode, user mode and protection",
               "summary": "Why programs cannot touch the hardware directly, and what the kernel guards.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "system-calls",
               "title": "System calls",
               "summary": "How a program asks the kernel for something.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "processes-and-threads",

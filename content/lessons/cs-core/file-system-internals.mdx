@@ -1,0 +1,138 @@
+## In one minute
+In a library, the books sit on shelves. A card in the catalogue says where each book is, how long it is and who may borrow it. The title you look up only leads you to a card. The card leads you to the book.
+
+A file system works the same way. Each file has a card called an <em>inode</em>: a record holding the facts about the file and the list of disk blocks with its contents. A <em>directory</em> (a folder) is a list that pairs names with inode numbers.
+
+<Flow title="From a name to the bytes" nodes={[{ label: "name", sub: "notes.txt" }, { label: "inode number", sub: "17" }, { label: "inode", sub: "facts and block list" }, { label: "blocks", sub: "the contents" }]} hot={2} />
+
+## Why you should care
+It explains things that otherwise look like magic. Renaming a huge file is instant. Two names can be one file. A disk can report that it is full while it still has free space, because it has run out of inodes. And it shows how a computer can lose power in the middle of saving and still start up cleanly.
+
+## How it works
+**The inode holds everything except the name.** Size, owner, permissions, times and the block list are all in it. The name lives in the directory.
+
+<Table title="Inode number 17" columns={["Field", "Value"]} rows={[["Kind", "ordinary file"], ["Size", "9,000 bytes"], ["Owner", "sam"], ["Permissions", "rw-r--r--"], ["Names pointing here", 1], ["Blocks", "40, 41, 88"]]} />
+
+With blocks of 4,096 bytes, 9,000 bytes need three: two full ones, and 808 bytes of a third.
+
+<Cells title="9,000 bytes in three blocks" values={["4096", "4096", "808"]} marks={{ 0: "block 40", 1: "block 41", 2: "block 88" }} />
+
+**A directory is just a small table.** It is a file whose contents are pairs of name and inode number.
+
+<Table title="The directory /home/sam" columns={["Name", "Inode"]} rows={[["notes.txt", 17], ["photo.jpg", 23], ["work", 31]]} hot={[0]} />
+
+So to open a path, the system repeats one small step: look up the next name in the current directory, then read the inode it points to.
+
+<Stepper title="Opening /home/sam/notes.txt" frames={[
+  { say: "Start at the root directory. Its inode number is fixed, so the system always knows where to begin.", flow: { nodes: [{ label: "/" }, { label: "home" }, { label: "sam" }, { label: "notes.txt" }], hot: 0 } },
+  { say: "Look up 'home' in the root's table. That gives the inode of the home directory.", flow: { nodes: [{ label: "/" }, { label: "home" }, { label: "sam" }, { label: "notes.txt" }], hot: 1 } },
+  { say: "Look up 'sam' in home's table.", flow: { nodes: [{ label: "/" }, { label: "home" }, { label: "sam" }, { label: "notes.txt" }], hot: 2 } },
+  { say: "Look up 'notes.txt' in sam's table: inode 17. Its block list says where to read.", flow: { nodes: [{ label: "/" }, { label: "home" }, { label: "sam" }, { label: "notes.txt" }], hot: 3 } },
+]} />
+
+**Two names, one file.** Since a name is only an entry in a table, two entries can point to the same inode. This is a <em>hard link</em>. Neither name is the "real" one. A <em>symbolic link</em> is different: it is a small file of its own that holds a path to follow.
+
+<Graph title="Two hard links and one symbolic link" directed nodes={[{ id: "notes.txt", x: 70, y: 50 }, { id: "copy.txt", x: 70, y: 200 }, { id: "inode 17", x: 260, y: 125 }, { id: "blocks", x: 420, y: 125 }, { id: "shortcut", x: 260, y: 240 }]} edges={[{ from: "notes.txt", to: "inode 17" }, { from: "copy.txt", to: "inode 17" }, { from: "inode 17", to: "blocks" }, { from: "shortcut", to: "notes.txt" }]} walk={["shortcut", "notes.txt", "inode 17", "blocks"]} hot={["inode 17"]} caption="The dot follows the symbolic link. It goes to a name, and the name leads to the inode." />
+
+**Deleting removes a name.** The inode counts how many names point to it. The blocks are freed only when that count reaches zero, and no program still has the file open.
+
+<Stepper title="Removing names one at a time" frames={[
+  { say: "Two names point to inode 17, so its count is 2.", cells: { values: ["notes.txt", "copy.txt", "count 2"], hot: [2] } },
+  { say: "Delete notes.txt. The count drops to 1. The contents are untouched and copy.txt still works.", cells: { values: ["(gone)", "copy.txt", "count 1"], hot: [2] } },
+  { say: "Delete copy.txt. The count is 0, so the inode and its blocks can be used again.", cells: { values: ["(gone)", "(gone)", "count 0"], hot: [2] } },
+]} />
+
+This is also why renaming is quick. Moving a file within one file system changes entries in tables. The contents stay where they are.
+
+**Finding the blocks of a big file.** An inode is small, so it cannot list millions of blocks. A classic answer is to list the first few directly, and then point to a block that is itself full of block numbers, called an <em>indirect block</em>. The numbers in this example are general background, not from our sources: 12 direct entries, blocks of 4,096 bytes and 4 bytes for each block number.
+
+<Tree title="Direct entries first, then one level of indirection" root={{ v: "inode", kids: [{ v: "12 direct", kids: [{ v: "48 KB" }] }, { v: "indirect", kids: [{ v: "1024 entries", kids: [{ v: "4 MB" }] }] }] }} walk={["inode", "indirect", "1024 entries", "4 MB"]} />
+
+Read it as arithmetic. 12 blocks of 4 KB make 48 KB. One indirect block holds 4,096 ÷ 4 = 1,024 numbers, which covers 4 MB more. Adding another level multiplies by 1,024 again. Many newer file systems instead record <em>extents</em>: "start at block 40 and take 500 blocks".
+
+<Compare left={{ title: "Block list", points: ["One number per block", "Long for big files"] }} right={{ title: "Extents", points: ["A start and a length", "Short when the file is in one piece"] }} />
+
+**The problem with power cuts.** Adding data to a file takes several separate writes: mark a block as used, update the inode, write the data. The disk cannot do all of them in one instant.
+
+<Stepper title="A crash with no journal" frames={[
+  { say: "Three writes are needed.", cells: { values: ["block map", "inode", "data"] } },
+  { say: "The block map is written: block 90 is now marked as used.", cells: { values: ["block map ✓", "inode", "data"], hot: [0] } },
+  { say: "Power fails. No file lists block 90, yet it is marked used. To find such faults, the whole disk must be checked.", cells: { values: ["block map ✓", "inode ✗", "data ✗"], hot: [1, 2] } },
+]} />
+
+**Journaling.** The fix is to write down what you are about to do before doing it. That note goes in a reserved area called the <em>journal</em>. It is like a cook who ticks off a written order: after an interruption, the order says exactly where things stood.
+
+<Stepper title="The same change, with a journal" frames={[
+  { say: "1. Describe the change in the journal.", flow: { nodes: [{ label: "write note" }, { label: "commit" }, { label: "apply" }, { label: "clear note" }], hot: 0 } },
+  { say: "2. Add a commit mark: the note is now complete.", flow: { nodes: [{ label: "write note" }, { label: "commit" }, { label: "apply" }, { label: "clear note" }], hot: 1 } },
+  { say: "3. Make the real changes.", flow: { nodes: [{ label: "write note" }, { label: "commit" }, { label: "apply" }, { label: "clear note" }], hot: 2 } },
+  { say: "4. Done, so the note can be removed.", flow: { nodes: [{ label: "write note" }, { label: "commit" }, { label: "apply" }, { label: "clear note" }], hot: 3 } },
+]} />
+
+After a crash the system reads only the journal, not the whole disk.
+
+<Table title="Where did the crash happen?" columns={["Power failed", "What recovery does"]} rows={[["Before the commit mark", "Ignore the note: nothing real was changed"], ["After the commit mark", "Do the changes again from the note"]]} />
+
+Either way the structures end up consistent: all of the change, or none of it. Many file systems journal only the tables and inodes by default, not the file contents, so a journal protects the structure but does not promise that your latest data survived.
+
+## Common misconceptions
+**"A file's name is stored in the file."** The name is in the directory. The inode does not record it.
+
+**"A hard link is a shortcut."** A shortcut is closer to a symbolic link. A hard link is another equal name.
+
+**"Journaling means I cannot lose data."** It keeps the file system consistent. Recent writes can still be lost.
+
+## Try it yourself
+About 30 minutes with Python 3. It works inside a temporary folder that is removed afterwards. On Windows, making a symbolic link may need Developer Mode.
+
+1. Save this as `inodes.py`:
+
+```python
+import os
+import tempfile
+
+with tempfile.TemporaryDirectory() as d:
+    a = os.path.join(d, "notes.txt")
+    b = os.path.join(d, "copy.txt")
+    s = os.path.join(d, "shortcut")
+    with open(a, "w") as f:
+        f.write("hello")
+
+    os.link(a, b)        # a second name for the same inode
+    os.symlink(a, s)     # a small file holding a path
+    print(os.stat(a).st_ino == os.stat(b).st_ino)
+    print(os.stat(a).st_nlink)
+
+    os.remove(a)
+    print(open(b).read(), os.stat(b).st_nlink)
+    print(os.path.islink(s), os.path.exists(s))
+
+def recover(disk, journal):
+    if journal and journal[-1] == "commit":
+        for key, value in journal[:-1]:
+            disk[key] = value
+    return disk
+
+note = [("map", "used"), ("inode", "block 90")]
+print(recover({"map": "free", "inode": "none"}, note))
+print(recover({"map": "used", "inode": "none"}, note + ["commit"]))
+```
+
+2. Run `python inodes.py`. You should see `True`, then `2`, then `hello 1`, then `True False`, then `{'map': 'free', 'inode': 'none'}`, and last `{'map': 'used', 'inode': 'block 90'}`.
+3. Line four is a broken link: the shortcut still exists, but the path it holds now leads nowhere.
+4. Predict, then check: if you write a new `notes.txt`, does the shortcut work again? Yes, because it follows the path.
+5. On macOS or Linux, run `ls -li` in a folder. The first column is the inode number. `df -i` shows how many inodes are in use.
+6. Challenge: in `recover`, call it twice with the committed journal. Why is it important that the result is the same?
+
+## Going further
+(General background, not from our sources.) ext4 uses extents and a journal. Copy-on-write file systems such as ZFS and Btrfs protect themselves differently: they write new versions elsewhere and then switch over in one step. To go further, look up "ext4 extents", "write-ahead logging" and "copy-on-write file system".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is an inode?", options: ["A folder's name", "A record of a file's facts and where its blocks are", "A kind of disk", "A network node"], answer: 1, why: "It holds everything about the file except the name." },
+  { q: "What does a directory contain?", options: ["Copies of every file", "Only sizes", "Passwords", "Names paired with inode numbers"], answer: 3, why: "It is a small table." },
+  { q: "A file has two hard links and you delete one. What happens?", options: ["The other name still works", "It becomes a symbolic link", "Both names vanish", "The data is erased"], answer: 0, why: "The count drops from 2 to 1." },
+  { q: "What does a symbolic link hold?", options: ["A path to another name", "The data", "A copy of the inode", "A block number"], answer: 0, why: "So it breaks if that path disappears." },
+  { q: "Power fails before the commit mark. Recovery", options: ["Finishes the change", "Ignores the unfinished note", "Erases the disk", "Asks you"], answer: 1, why: "Nothing real was changed yet." },
+  { q: "Why is renaming a huge file quick on the same file system?", options: ["The data is compressed", "The disk is faster", "It copies in the background", "Only table entries change"], answer: 3, why: "The blocks stay where they are." },
+]} />

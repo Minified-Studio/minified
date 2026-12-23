@@ -654,7 +654,7 @@
               "title": "Inodes, directories and journaling",
               "summary": "How a file system lays files out on disk and survives a crash.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "io-and-interrupts",

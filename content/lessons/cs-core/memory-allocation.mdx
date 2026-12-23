@@ -1,53 +1,62 @@
 ## In one minute
-A car park with no painted bays. Cars of different lengths come and go. After a while there is plenty of free space in total, but in small gaps, and a lorry cannot fit anywhere. A memory <em>allocator</em> is the attendant: the code that hands out pieces of the heap when a program asks and takes them back when it is done. Free space broken into useless gaps is called <em>fragmentation</em>.
+Picture a car park with no painted bays. Cars of different lengths come and go. After a while there is plenty of empty space in total, but it is in small gaps, and a lorry cannot fit anywhere.
 
-<Cells title="Free space in pieces" values={["used", "free", "used", "free", "used", "free"]} hot={[1, 3, 5]} caption="Three free slots, but never two together." />
+A memory <em>allocator</em> is the attendant. It is the code that hands out pieces of the heap when a program asks, and takes them back when the program has finished. Free space broken into useless gaps is called <em>fragmentation</em>.
+
+<Cells title="Ten units of memory: six are free, but no three together" values={["used", "free", "free", "used", "free", "free", "used", "free", "free", "used"]} hot={[1, 2, 4, 5, 7, 8]} caption="A request for 3 units fails, although 6 are free." />
 
 ## Why you should care
-- **It explains memory use that grows although you free things.**
-- **Allocation speed matters in busy programs.**
-- **In C, mistakes here cause crashes and security holes.**
+It explains why a program's memory use can grow even though it frees things. Busy programs allocate constantly, so speed matters. And in languages such as C, mistakes here cause crashes and security holes.
 
 ## How it works
-**Ask and give back.** In C this is `malloc` and `free`. Higher-level languages do it for you.
+**Ask and give back.** In C the two requests are `malloc`, which asks for a number of bytes, and `free`, which returns them. Languages such as Python do both for you.
 
-<Flow title="Life of a block" nodes={[{ label: "ask for bytes" }, { label: "allocator finds a gap" }, { label: "program uses it" }, { label: "give it back" }]} />
+<Flow title="The life of a block" nodes={[{ label: "ask for bytes" }, { label: "allocator picks a gap" }, { label: "program uses it" }, { label: "give it back" }]} hot={1} />
 
-**The free list.** The allocator keeps track of which stretches are free.
+**Keeping track of the gaps.** The allocator needs a record of what is free. One simple way is a <em>free list</em>: each free block notes its size and where the next free block is.
 
-<LinkedList title="Free blocks by size" items={[16, 64, 8]} walk />
+<LinkedList title="A free list: each entry is the size of one gap" items={[16, 64, 8]} walk />
 
-**Choosing a gap.** Which free block should a request take?
+**Which gap?** A request often fits in more than one. The rule for choosing makes a real difference.
 
-<Table title="Three strategies" columns={["Strategy", "Rule", "Trade-off"]} rows={[["First fit", "The first gap that is big enough", "Quick"], ["Best fit", "The smallest gap that is big enough", "Leaves tiny scraps"], ["Worst fit", "The biggest gap", "Uses up large blocks"]]} />
+<Table title="Three rules" columns={["Rule", "Picks", "Drawback"]} rows={[["First fit", "The first gap that is big enough", "Can cut up a large gap early"], ["Best fit", "The smallest gap that is big enough", "Leaves tiny scraps"], ["Worst fit", "The biggest gap", "Uses up large blocks"]]} />
 
-<Stepper title="Gaps of 100 and 40: ask for 30, then 90" frames={[
-  { say: "Two free gaps: 100 and 40.", cells: { values: ["100 free", "40 free"] } },
-  { say: "First fit gives the 30 from the first gap, leaving 70. Now 90 does not fit anywhere.", cells: { values: ["70 free", "40 free"], hot: [0] } },
-  { say: "Best fit would take 30 from the 40, leaving 10.", cells: { values: ["100 free", "10 free"], hot: [1] } },
-  { say: "Then 90 fits in the 100. Here best fit does better.", cells: { values: ["10 free", "10 free"], hot: [0] } },
+Take two free gaps of 100 and 40, and ask for 30 and then 90.
+
+<Stepper title="First fit" frames={[
+  { say: "Two gaps: 100 and 40.", cells: { values: ["100 free", "40 free"] } },
+  { say: "Ask for 30. The first gap is big enough, so take it from there. 70 is left.", cells: { values: ["70 free", "40 free"], hot: [0] } },
+  { say: "Ask for 90. Neither 70 nor 40 is enough. The request fails, with 110 free.", cells: { values: ["70 free", "40 free"] } },
 ]} />
 
-**Splitting and joining.** A big gap is split to serve a small request. When neighbouring blocks are freed, they are joined, or <em>coalesced</em>, into one.
+<Stepper title="Best fit, same requests" frames={[
+  { say: "Two gaps: 100 and 40.", cells: { values: ["100 free", "40 free"] } },
+  { say: "Ask for 30. The smallest gap that fits is 40. 10 is left, and the 100 stays whole.", cells: { values: ["100 free", "10 free"], hot: [1] } },
+  { say: "Ask for 90. The 100 takes it. Both requests succeeded.", cells: { values: ["10 free", "10 free"], hot: [0] } },
+]} />
 
-<Cells title="Freed neighbours, before joining" values={["free 20", "free 30", "used"]} hot={[0, 1]} />
+No rule wins every time. Another order of requests can favour first fit.
 
-<Cells title="After joining" values={["free 50", "used"]} hot={[0]} />
+**Splitting and joining.** A large gap is split to serve a small request. When a block is returned and its neighbour is free too, the two are joined, or <em>coalesced</em>. Without joining, the heap would crumble into ever smaller pieces.
+
+<Stepper title="Returning a block next to a free one" frames={[
+  { say: "A free block of 20, a used block of 30, then 50 in use.", cells: { values: ["free 20", "used 30", "used 50"], hot: [0] } },
+  { say: "The 30 is returned. Two free blocks now sit side by side.", cells: { values: ["free 20", "free 30", "used 50"], hot: [0, 1] } },
+  { say: "Join them: one block of 50, big enough for requests neither piece could take.", cells: { values: ["free 50", "used 50"], hot: [0] } },
+]} />
 
 **Two kinds of waste.**
 
-<Compare left={{ title: "External fragmentation", points: ["Free space exists", "But in pieces too small to use"] }} right={{ title: "Internal fragmentation", points: ["A block is bigger than needed", "The spare inside is wasted"] }} />
+<Compare left={{ title: "External fragmentation", points: ["Space is free", "But in pieces too small to use"] }} right={{ title: "Internal fragmentation", points: ["A block is bigger than asked for", "The spare inside it is wasted"] }} />
 
-<Dominoes title="Joining spreads to each free neighbour" n={4} labels={["free", "free", "free", "joined"]} />
+**Size classes.** Many allocators keep ready-made blocks of fixed sizes, such as 16, 32 and 64 bytes. A request is rounded up to the next size, and a block of that size is handed over at once, with no searching. The price is internal waste.
 
-**Size classes.** Many allocators keep separate stacks of fixed-size blocks: 16, 32, 64 bytes and so on. Allocation is then instant, at the price of some internal waste.
-
-<Race title="Bytes wasted when 33 bytes get a 64 byte block" runners={[{ label: "Asked", value: 33 }, { label: "Given", value: 64 }]} hot={[1]} unit="bytes" />
+<Race title="A request for 33 bytes, served from the 64-byte class" runners={[{ label: "Asked for", value: 33 }, { label: "Given", value: 64 }]} hot={[1]} unit="bytes" />
 
 ## Common misconceptions
-**"Freed memory goes straight back to the operating system."** Allocators often keep it for reuse.
+**"Freed memory goes straight back to the operating system."** Allocators often keep it to hand out again.
 
-**"Total free memory is what matters."** The largest single gap matters too.
+**"Only the total free memory matters."** The largest single gap matters too.
 
 **"Python has no allocator."** It has one of its own for small objects, on top of the system's.
 
@@ -93,9 +102,9 @@ print([size_class(n) for n in (1, 16, 17, 33, 100)])
 ## Check yourself
 <Quiz questions={[
   { q: "What is external fragmentation?", options: ["Broken files", "Free space split into pieces too small to use", "A full CPU", "Lost names"], answer: 1, why: "Total free space may be large." },
-  { q: "What does best fit choose?", options: ["The smallest gap that fits", "The first gap", "A random gap", "The largest gap"], answer: 0, why: "It aims to save big gaps." },
-  { q: "What is coalescing?", options: ["Sorting", "Encrypting", "Joining neighbouring free blocks", "Copying data"], answer: 2, why: "It rebuilds larger gaps." },
-  { q: "A 64 byte block for 33 bytes is an example of", options: ["Paging", "Internal fragmentation", "External fragmentation", "A deadlock"], answer: 1, why: "Waste inside the block." },
+  { q: "What does best fit choose?", options: ["The first gap", "A random gap", "The largest gap", "The smallest gap that fits"], answer: 3, why: "It aims to save big gaps." },
+  { q: "What is coalescing?", options: ["Joining neighbouring free blocks", "Copying data", "Sorting", "Encrypting"], answer: 0, why: "It rebuilds larger gaps." },
+  { q: "A 64 byte block for 33 bytes is an example of", options: ["A deadlock", "Paging", "Internal fragmentation", "External fragmentation"], answer: 2, why: "Waste inside the block." },
   { q: "Why use size classes?", options: ["To allocate quickly", "To use more memory", "To remove the heap", "To sort data"], answer: 0, why: "A free block of the right size is ready." },
-  { q: "In C, which returns memory?", options: ["free", "printf", "sizeof", "malloc"], answer: 0, why: "free hands the block back to the allocator." },
+  { q: "In C, which returns memory?", options: ["printf", "sizeof", "malloc", "free"], answer: 3, why: "free hands the block back to the allocator." },
 ]} />

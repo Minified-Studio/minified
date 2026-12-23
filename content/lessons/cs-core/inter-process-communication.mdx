@@ -25,6 +25,8 @@ Two offices in separate buildings cannot just shout to each other. They can send
   { say: "The reader takes one. Space appears and the writer continues.", cells: { values: ["2", "3", "4", "5"], hot: [3] } },
 ]} />
 
+<Compare left={{ title: "Pipe", points: ["One direction", "Same machine", "Simple"] }} right={{ title: "Socket", points: ["Both directions", "Same or different machines", "More setup"] }} />
+
 **Signals.** A small message saying that an event happened. Pressing Ctrl+C sends an interrupt signal to the program in front.
 
 <Table title="Common Unix signals" columns={["Signal", "Meaning", "Can the program catch it?"]} rows={[["SIGINT", "Interrupt (Ctrl+C)", "yes"], ["SIGTERM", "Please stop", "yes"], ["SIGKILL", "Stop now", "no"]]} hot={[2]} />

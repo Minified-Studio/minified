@@ -1,63 +1,78 @@
 ## In one minute
-You press Ctrl+F and type a word. In a blink, every place it appears lights up. How? The obvious way is to lay your word at the start of the page, check letter by letter, then slide it along by one and try again, like testing a key in every lock down a corridor. It works, but it can redo a lot of checking. <em>String matching</em> is the problem of finding a short <em>pattern</em> inside a long <em>text</em>, and the clever methods never waste what they have already learned. Two famous ones are KMP, which remembers how the pattern overlaps itself, and Rabin-Karp, which compares fingerprints.
+You press Ctrl+F and type a word. In a blink, every place it appears lights up. How? The obvious way is to lay your word at the start of the page, check letter by letter, then slide it along by one and try again, like trying a stencil at every spot along a line.
 
-<Cells title="Looking for CAB inside ABCAB" values={["A", "B", "C", "A", "B"]} hot={[2, 3, 4]} marks={{ 2: "match" }} caption="The pattern CAB starts at position 2, counting from 0." />
+That works, but it often checks the same letters again and again. <em>String matching</em> is the problem of finding a short <em>pattern</em> inside a long <em>text</em>, and the clever methods avoid throwing away what they have already learned. Two famous ones are KMP, which uses how the pattern repeats inside itself, and Rabin-Karp, which compares numbers instead of letters.
 
-<Table title="Three ways" columns={["Method", "Idea", "Good for"]} rows={[["Naive", "Try every starting place", "Short texts and everyday use"], ["KMP", "Never re-read the text", "Repetitive text, guaranteed speed"], ["Rabin-Karp", "Compare numbers instead of letters", "Searching for many patterns at once"]]} />
+<Cells title="Where is CAB inside ABCAB?" values={["A", "B", "C", "A", "B"]} hot={[2, 3, 4]} marks={{ 2: "starts here" }} caption="It starts at position 2, counting from 0." />
 
 ## Why you should care
-- **Searching text is everywhere.** Editors, log files, virus scanners and DNA databases.
-- **The lazy method has a bad worst case.** On repetitive text it slows down badly.
-- **The ideas travel.** Fingerprints and "what have I already learned?" appear far beyond strings.
+Text search is inside editors, log tools, virus scanners and DNA databases. The simple method is usually fine, but on repetitive text it can slow down badly. The two ideas here, remembering what you learned and using fingerprints, turn up again far beyond text.
 
 ## How it works
-**The naive method.** Try position 0. Compare letters until one differs or the pattern is finished. Then move one place right and start again from the pattern's first letter.
+**The simple method.** Put the pattern under position 0 and compare letters until one differs or the pattern runs out. Then move one place right and begin again with the pattern's first letter. It is called the <em>naive</em> method.
 
-<Stepper title="Naive search for CAB in ABCAB" frames={[
-  { say: "Position 0: compare A with C. Different. Slide on.", cells: { values: ["A", "B", "C", "A", "B"], hot: [0], marks: { 0: "C?" } } },
-  { say: "Position 1: compare B with C. Different. Slide on.", cells: { values: ["A", "B", "C", "A", "B"], hot: [1], marks: { 1: "C?" } } },
-  { say: "Position 2: C matches C.", cells: { values: ["A", "B", "C", "A", "B"], hot: [2], marks: { 2: "C ok" } } },
-  { say: "Then A matches A, and B matches B. The whole pattern matched at position 2.", cells: { values: ["A", "B", "C", "A", "B"], hot: [2, 3, 4], marks: { 2: "found" } } },
+<Stepper title="Naive search for CAB in ABCAB: slide, compare, slide" frames={[
+  {"say": "Start at position 0. The first letters are A and C: different.", "grid": {"colHeads": [0, 1, 2, 3, 4], "rowHeads": ["text", "pattern"], "rows": [["A", "B", "C", "A", "B"], ["C", "A", "B", "", ""]], "hot": [[0, 0], [1, 0]]}},
+  {"say": "Slide one place. B and C: different.", "grid": {"colHeads": [0, 1, 2, 3, 4], "rowHeads": ["text", "pattern"], "rows": [["A", "B", "C", "A", "B"], ["", "C", "A", "B", ""]], "hot": [[0, 1], [1, 1]]}},
+  {"say": "Slide again. C and C match, so look at the next letter.", "grid": {"colHeads": [0, 1, 2, 3, 4], "rowHeads": ["text", "pattern"], "rows": [["A", "B", "C", "A", "B"], ["", "", "C", "A", "B"]], "hot": [[0, 2], [1, 2]]}},
+  {"say": "A matches A, and B matches B. The whole pattern is found at position 2.", "grid": {"colHeads": [0, 1, 2, 3, 4], "rowHeads": ["text", "pattern"], "rows": [["A", "B", "C", "A", "B"], ["", "", "C", "A", "B"]], "hot": [[0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4]]}},
 ]} />
 
-Usually a mismatch comes at once, so this is fast on ordinary text. The trouble is text like AAAAAAA…B, looking for AAAAAAAAAB: nearly every position matches nine letters before failing.
+On ordinary text a mismatch usually comes at the first letter, so this is quick. The trouble is text such as a thousand As and then a B, when you look for AAAAAAAAAB. At almost every position nine letters match before the tenth fails, so each position costs ten comparisons.
 
-**KMP: learn from the mismatch.** Suppose you matched ABAB and the next letter fails. The last two letters you matched, AB, are also how the pattern begins. So you do not need to start over: you already have AB matched. KMP works this out for the pattern beforehand, in a <em>failure table</em>: for each position, the length of the longest beginning of the pattern that is also an ending of the part matched so far.
+**KMP: do not forget what matched.** Look at what you know when a mismatch happens. If ABAB matched and the next letter failed, you already know the last four letters of the text: they are ABAB. The last two, AB, are also how the pattern begins. So you can slide the pattern straight there and carry on, without reading those letters again.
 
-<Table title="The failure table for ABABCABAB" columns={["Position", "Letter", "Overlap length"]} rows={[[0, "A", 0], [1, "B", 0], [2, "A", 1], [3, "B", 2], [4, "C", 0], [5, "A", 1], [6, "B", 2], [7, "A", 3], [8, "B", 4]]} hot={[3, 8]} caption="At position 3, the matched ABAB begins and ends with AB, so the overlap is 2." />
-
-<Stepper title="A mismatch after ABAB" frames={[
-  { say: "We have matched ABAB (4 letters). The text shows D, but the pattern expects C.", cells: { values: ["A", "B", "A", "B", "D"], hot: [4], marks: { 4: "no" } } },
-  { say: "The table says the overlap of ABAB is 2. Keep those last two letters, AB, as already matched. Compare D with the pattern's third letter, A. Still no.", cells: { values: ["A", "B", "A", "B", "D"], hot: [2, 3], marks: { 2: "kept", 4: "no" } } },
-  { say: "The overlap of AB is 0. Compare D with the first letter, A. No. Now move on in the text. We never went backwards in the text.", cells: { values: ["A", "B", "A", "B", "D"], dim: [0, 1, 2, 3], hot: [4] } },
+<Stepper title="KMP: after a mismatch, jump the pattern along" frames={[
+  {"say": "Four letters match. At position 4 the text has D but the pattern wants C.", "grid": {"colHeads": [0, 1, 2, 3, 4, 5, 6, 7, 8], "rowHeads": ["text", "pattern"], "rows": [["A", "B", "A", "B", "D", "A", "B", "", ""], ["A", "B", "A", "B", "C", "", "", "", ""]], "hot": [[0, 4], [1, 4]]}},
+  {"say": "The matched ABAB ends in AB, which is also how the pattern starts. Slide so that they line up. AB is already known to match, so go straight to position 4: D against A. No.", "grid": {"colHeads": [0, 1, 2, 3, 4, 5, 6, 7, 8], "rowHeads": ["text", "pattern"], "rows": [["A", "B", "A", "B", "D", "A", "B", "", ""], ["", "", "A", "B", "A", "B", "C", "", ""]], "hot": [[0, 2], [0, 3], [1, 2], [1, 3]]}},
+  {"say": "AB has no overlap with itself, so start the pattern afresh under the D. D against A: no.", "grid": {"colHeads": [0, 1, 2, 3, 4, 5, 6, 7, 8], "rowHeads": ["text", "pattern"], "rows": [["A", "B", "A", "B", "D", "A", "B", "", ""], ["", "", "", "", "A", "B", "A", "B", "C"]], "hot": [[0, 4], [1, 4]]}},
+  {"say": "Move to the next letter of the text. The text position went 4, then 5. It never went back.", "grid": {"colHeads": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "rowHeads": ["text", "pattern"], "rows": [["A", "B", "A", "B", "D", "A", "B", "", "", ""], ["", "", "", "", "", "A", "B", "A", "B", "C"]], "hot": [[0, 5], [1, 5]]}},
 ]} />
 
-<Race title="Comparisons to find AAAAAAAAAB in 1000 As then a B" runners={[{ label: "Naive", value: 9920, note: "comparisons" }, { label: "KMP", value: 1992, note: "comparisons" }]} hot={[1]} unit="comparisons" caption="Counted by the code below. On ordinary text the two are much closer: 29 against 23 on a short example." />
+**The failure table.** The jump depends only on the pattern, so KMP works it out before touching the text. For each position it records the length of the longest <em>beginning</em> of the pattern that is also an <em>ending</em> of the part up to there, not counting the whole part itself.
 
-**Rabin-Karp: compare fingerprints.** Turn the pattern into one number, a <em>hash</em>. Turn each window of the text into a number too, and compare numbers. Only when they agree do you check the letters.
+<Stepper title="Building the failure table for ABABC" frames={[
+  {"say": "One letter cannot overlap itself. Write 0.", "grid": {"rowHeads": ["pattern", "overlap"], "colHeads": [0, 1, 2, 3, 4], "rows": [["A", "B", "A", "B", "C"], [0, "", "", "", ""]], "hot": [[1, 0]]}},
+  {"say": "AB: does it end the way it starts? The end B is not A. 0.", "grid": {"rowHeads": ["pattern", "overlap"], "colHeads": [0, 1, 2, 3, 4], "rows": [["A", "B", "A", "B", "C"], [0, 0, "", "", ""]], "hot": [[0, 1], [1, 1]]}},
+  {"say": "ABA: it starts with A and ends with A. 1.", "grid": {"rowHeads": ["pattern", "overlap"], "colHeads": [0, 1, 2, 3, 4], "rows": [["A", "B", "A", "B", "C"], [0, 0, 1, "", ""]], "hot": [[0, 0], [0, 2], [1, 2]]}},
+  {"say": "ABAB: it starts with AB and ends with AB. 2.", "grid": {"rowHeads": ["pattern", "overlap"], "colHeads": [0, 1, 2, 3, 4], "rows": [["A", "B", "A", "B", "C"], [0, 0, 1, 2, ""]], "hot": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]]}},
+  {"say": "ABABC: nothing that starts it ends in C. Back to 0.", "grid": {"rowHeads": ["pattern", "overlap"], "colHeads": [0, 1, 2, 3, 4], "rows": [["A", "B", "A", "B", "C"], [0, 0, 1, 2, 0]], "hot": [[0, 4], [1, 4]]}},
+]} />
 
-A simple hash adds the letter values (A = 1, B = 2, C = 3). It is weak: different words get the same number.
+A mismatch then means: look up how much is still good, and continue from there.
 
-<Table title="A weak fingerprint collides" columns={["Window", "Sum", "Same as CAB?"]} rows={[["ABC", 6, "Sum matches, letters differ"], ["BCA", 6, "Sum matches, letters differ"], ["CAB", 6, "A real match"]]} hot={[2]} />
+<Race title="Looking for AAAAAAAAAB in 1000 As and then a B" runners={[{ label: "Naive", value: 9920 }, { label: "KMP", value: 1992 }]} hot={[1]} unit="comparisons" caption="Counted by the program below. On a short ordinary example the two are close: 29 against 23." />
 
-<Callout kind="warn" title="Always check the letters">Two different windows can share a hash. A matching number means "maybe". Comparing the letters makes it "yes" or "no".</Callout>
+**Rabin-Karp: compare fingerprints.** Comparing two numbers is one step, while comparing two words takes one step per letter. So turn the pattern into a number, called a <em>hash</em>. Turn each window of the text into a number too, and look for equal numbers.
 
-**The rolling trick.** A good hash treats letters like digits in a number, so order matters. To slide the window one place, remove the old first letter, shift, and add the new letter. That is a fixed amount of work, whatever the length of the pattern.
+The easiest hash adds up the letters (A = 1, B = 2, C = 3). It is weak, because order is lost.
 
-<Flow title="Sliding the fingerprint" nodes={[{ label: "Old window", sub: "hash" }, { label: "Drop first letter" }, { label: "Shift along" }, { label: "Add next letter", sub: "new hash" }]} />
+<Table title="Adding letters cannot tell these apart" columns={["Window", "Sum", "Is it CAB?"]} rows={[["ABC", 6, "No"], ["BCA", 6, "No"], ["CAB", 6, "Yes"]]} hot={[2]} />
 
-<Table title="Costs (n is the text length, m the pattern length)" columns={["Method", "Typical", "Worst"]} rows={[["Naive", "about n", "about n × m"], ["KMP", "about n + m", "about n + m"], ["Rabin-Karp", "about n + m", "about n × m, if everything collides"]]} hot={[1]} caption="General background, not from our sources." />
+<Callout kind="warn" title="A matching number means maybe">Different strings can share a hash. This is called a collision. Always compare the letters before you report a match.</Callout>
 
-**What real tools do.** Editors and search tools often use variations of the Boyer-Moore family, which checks the pattern from its end and can skip several letters at a time. In most programs, simply use the built-in search.
+**The rolling trick.** A better hash treats the letters as digits, so order matters. But working out each window from scratch would be no faster than comparing letters. The trick is that the next window is the old one with a letter dropped from the front and one added at the back, so you can update the number.
 
-<Dominoes title="Each matched letter builds on the last" n={5} labels={["A", "B", "A", "B", "C"]} />
+<Stepper title="Rolling the fingerprint along ABCAB, looking for CAB = 312" frames={[
+  {"say": "The first window is ABC. With A=1, B=2, C=3 read as digits, it is 123. Not 312.", "cells": {"values": ["A", "B", "C", "A", "B"], "hot": [0, 1, 2], "marks": {"0": "123"}}},
+  {"say": "Slide. Remove the leading A (123 − 100 = 23), shift left (230), add the new A (231). Not 312.", "cells": {"values": ["A", "B", "C", "A", "B"], "hot": [1, 2, 3], "marks": {"1": "231"}}},
+  {"say": "Slide. Remove B (231 − 200 = 31), shift (310), add B (312). The numbers agree, so check the letters: CAB. Found.", "cells": {"values": ["A", "B", "C", "A", "B"], "hot": [2, 3, 4], "marks": {"2": "312"}}},
+]} />
+
+That update takes the same three moves however long the pattern is. Real programs use a larger base and keep only the remainder after dividing by a big number, so the value stays small.
+
+<Table title="How the costs compare (n = text length, m = pattern length)" columns={["Method", "Typical", "Worst"]} rows={[["Naive", "about n", "about n × m"], ["KMP", "about n + m", "about n + m"], ["Rabin-Karp", "about n + m", "about n × m, if everything collides"]]} hot={[1]} caption="General background, not from our sources." />
+
+**What should you use?** In everyday code, the built-in search. It has been tuned and tested far better than anything you would write in an afternoon. Some tools use methods from the Boyer-Moore family, which compare from the end of the pattern and can skip several letters at once. (General background, not from our sources.)
+
+<Compare left={{ title: "Reach for the built-in search", points: ["One pattern, ordinary text", "Almost every program"] }} right={{ title: "Think about these methods", points: ["KMP: the text arrives as a stream you cannot rewind", "Rabin-Karp: many patterns of one length at once"] }} />
 
 ## Common misconceptions
 **"The naive method is always too slow."** On ordinary text it is often very quick.
 
 **"A matching hash means a match."** It means the letters are worth checking.
 
-**"KMP moves backwards in the text."** It never does. Only the position in the pattern steps back.
+**"KMP moves backwards in the text."** It never does. Only the pattern slides forward and the position inside it steps back.
 
 ## Try it yourself
 About 45 minutes with Python 3. It is entirely safe.
@@ -142,9 +157,9 @@ print(kmp(long_text, long_pattern))
 ## Check yourself
 <Quiz questions={[
   { q: "What does the naive method do after a mismatch?", options: ["Stops", "Slides one place right and starts the pattern again", "Jumps to the end", "Sorts the text"], answer: 1, why: "It forgets what it learned and tries the next start." },
-  { q: "What does KMP's failure table record?", options: ["How much of the pattern's beginning is already matched after a mismatch", "Where the text ends", "Hash values", "How often letters appear"], answer: 0, why: "It is the longest beginning that is also an ending of what has matched." },
-  { q: "Why check letters after a hash matches?", options: ["Hashes are random each run", "To sort them", "To be slower", "Different strings can share a hash"], answer: 3, why: "A collision looks like a match until the letters are compared." },
-  { q: "What makes a rolling hash fast?", options: ["It sorts windows", "It uses no memory", "Sliding the window costs a fixed amount of work", "It skips the text"], answer: 2, why: "Remove one letter, shift, add one letter." },
+  { q: "What does KMP's failure table record?", options: ["Where the text ends", "Hash values", "How often letters appear", "How much of the pattern's beginning is already matched after a mismatch"], answer: 3, why: "It is the longest beginning that is also an ending of what has matched." },
+  { q: "Why check letters after a hash matches?", options: ["To be slower", "Different strings can share a hash", "Hashes are random each run", "To sort them"], answer: 1, why: "A collision looks like a match until the letters are compared." },
+  { q: "What makes a rolling hash fast?", options: ["It skips the text", "It sorts windows", "It uses no memory", "Sliding the window costs a fixed amount of work"], answer: 3, why: "Remove one letter, shift, add one letter." },
   { q: "What is KMP's worst case, for text length n and pattern length m?", options: ["About n × m", "About n + m", "About n squared", "About log n"], answer: 1, why: "It never steps back in the text." },
-  { q: "For everyday search in a program, what is sensible?", options: ["Use the built-in search", "Use only hashing", "Avoid searching", "Write KMP each time"], answer: 0, why: "Built-in functions are well tested and fast." },
+  { q: "For everyday search in a program, what is sensible?", options: ["Use only hashing", "Avoid searching", "Write KMP each time", "Use the built-in search"], answer: 3, why: "Built-in functions are well tested and fast." },
 ]} />

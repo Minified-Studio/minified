@@ -1,0 +1,97 @@
+## In one minute
+In a meeting, first everyone listens to the others. Then each person goes away and thinks. Repeat that a few times and the group's ideas sharpen.
+
+A <em>transformer</em> works in that rhythm. <em>Attention</em> lets tokens share information. A small network then processes each token on its own. This pair, a <em>block</em>, is stacked many times.
+
+<Flow title="One block" nodes={[{ label: "tokens in" }, { label: "attention", sub: "share" }, { label: "feed-forward", sub: "think" }, { label: "tokens out" }]} hot={1} />
+
+## Why you should care
+Most modern language models are transformers, and the design is also used for images and sound.
+
+## How it works
+(General background, not from our sources.)
+
+**The whole path.**
+
+<Layers title="From text to the next token (read from the bottom)" layers={[{ label: "probabilities", sub: "softmax over the vocabulary" }, { label: "many blocks", sub: "attention + feed-forward" }, { label: "embeddings + positions" }, { label: "token IDs" }]} />
+
+**Order must be added.** Attention by itself does not know which word came first, so position information is mixed in.
+
+<Compare left={{ title: "Without positions", points: ["'dog bit man' and 'man bit dog' look alike"] }} right={{ title: "With positions", points: ["Each token knows its place"] }} />
+
+**Inside a block** there are two helpers besides the main parts: a <em>shortcut</em> that adds the input back, and <em>normalisation</em> that keeps numbers steady.
+
+<Graph title="The shortcut around attention" directed nodes={[{ id: "in", x: 60, y: 160 }, { id: "attention", x: 230, y: 60 }, { id: "add", x: 410, y: 160 }]} edges={[{ from: "in", to: "attention" }, { from: "attention", to: "add" }, { from: "in", to: "add" }]} walk={["in", "attention", "add"]} />
+
+<Table title="The two main parts" columns={["part", "tokens talk to each other?"]} rows={[["attention", "yes"], ["feed-forward", "no, each on its own"]]} />
+
+**Generating text** is one token at a time, feeding each back in.
+
+<Stepper title="Writing a sentence" frames={[
+  { say: "Start: 'The cat'. The model scores every possible next token.", cells: { values: ["The", "cat", "?"], hot: [2] } },
+  { say: "It picks 'sat' and adds it.", cells: { values: ["The", "cat", "sat", "?"], hot: [2] } },
+  { say: "Now it predicts from the longer text.", cells: { values: ["The", "cat", "sat", "on", "?"], hot: [3] } },
+  { say: "Repeat until it chooses to stop.", cells: { values: ["The", "cat", "sat", "on", "the", "mat"], hot: [5] } },
+]} />
+
+<Graph title="The loop" directed nodes={[{ id: "text", x: 90, y: 60 }, { id: "model", x: 360, y: 60 }, { id: "next token", x: 225, y: 190 }]} edges={[{ from: "text", to: "model" }, { from: "model", to: "next token" }, { from: "next token", to: "text" }]} walk={["text", "model", "next token", "text"]} />
+
+**Training in parallel.** The whole sentence goes in at once. Each position predicts the token after it, with later ones hidden.
+
+<Table title="One sentence gives several examples" columns={["sees", "predicts"]} rows={[["The", "cat"], ["The cat", "sat"], ["The cat sat", "down"]]} />
+
+<Gantt title="Three predictions (illustration)" rows={[{ label: "one by one", runs: [[0, 3]] }, { label: "together", runs: [[0, 1]] }]} until={3} waits={false} play />
+
+**Three families.**
+
+<Table title="Shapes of transformer" columns={["family", "can look", "typical use"]} rows={[["encoder", "both directions", "classify, search"], ["decoder", "backwards only", "generate text"], ["encoder-decoder", "both, then generate", "translate"]]} />
+
+## Common misconceptions
+**"It stores sentences and looks them up."** It computes from learned weights.
+
+**"It plans the whole answer, then types it."** It produces one token at a time, though its inner state can reflect what is coming.
+
+**"Bigger is always better for every task."** Small models can be enough.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `mask.py`:
+
+```python
+words = ["The", "cat", "sat", "down"]
+
+for i, word in enumerate(words):
+    print(word.ljust(5), "".join("x" if j <= i else "." for j in range(len(words))))
+
+for i in range(1, len(words)):
+    print(words[:i], "->", words[i])
+```
+
+2. Run `python mask.py`. You should see:
+
+```text
+The   x...
+cat   xx..
+sat   xxx.
+down  xxxx
+['The'] -> cat
+['The', 'cat'] -> sat
+['The', 'cat', 'sat'] -> down
+```
+
+3. What would the grid look like for an encoder?
+4. With 1,000 words, how many training examples does one pass give?
+
+## Going further
+(General background, not from our sources.) The design comes from the 2017 paper "Attention Is All You Need". To go further, look up "transformer decoder", "positional encoding" and "residual connection".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A transformer block has", options: ["Only a tree", "Attention and a feed-forward network", "A database", "Two GPUs"], answer: 1, why: "Share, then process." },
+  { q: "Why add positions?", options: ["To save memory", "To remove tokens", "To hide text", "Attention alone ignores order"], answer: 3, why: "Order changes meaning." },
+  { q: "In which part do tokens exchange information?", options: ["Attention", "The vocabulary", "Feed-forward", "Normalisation"], answer: 0, why: "The other works per token." },
+  { q: "Text is generated", options: ["One token at a time", "All at once", "Backwards", "By copying files"], answer: 0, why: "Each is fed back in." },
+  { q: "A decoder may look", options: ["Only forwards", "At earlier tokens and itself", "At nothing", "At the test set"], answer: 1, why: "Later ones are hidden." },
+  { q: "A common use of an encoder is", options: ["Printing", "Cooling a GPU", "Downloading", "Classification"], answer: 3, why: "It reads the whole input." },
+]} />

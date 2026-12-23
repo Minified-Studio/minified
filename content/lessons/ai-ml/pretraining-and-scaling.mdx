@@ -1,0 +1,97 @@
+## In one minute
+Someone who has read a great many books can often finish your sentence. Nobody set them a test for each fact. They picked it up by reading.
+
+<em>Pretraining</em> is that reading. The model sees enormous amounts of text and practises one game: guess the next token. <em>Scaling</em> is what happens as you make the model, the data and the computing bigger.
+
+<Flow title="The game" nodes={[{ label: "The sky is" }, { label: "guess: blue" }, { label: "compare with the real text" }, { label: "adjust weights" }]} hot={1} />
+
+## Why you should care
+It explains where a model's knowledge comes from, why it stops at a date, and why building one is expensive.
+
+## How it works
+(General background, not from our sources.)
+
+**The text labels itself.** The answer to each guess is simply the next word, so nobody has to label anything.
+
+<Table title="One line, many exercises" columns={["given", "answer"]} rows={[["Water boils", "at"], ["Water boils at", "100"], ["Water boils at 100", "degrees"]]} />
+
+**The score** is how much chance the model gave the real next token. More chance, less loss.
+
+<Race title="Chance given to the true token (invented)" runners={[{ label: "untrained", value: 1 }, { label: "partly trained", value: 20 }, { label: "trained", value: 70 }]} unit="%" hot={[2]} />
+
+**A tiny version** counts which word follows which.
+
+<Stepper title="the cat sat on the mat the cat ran" frames={[
+  { say: "After 'the' we see cat, mat, cat.", cells: { values: ["cat", "mat", "cat"] } },
+  { say: "cat appears twice out of three.", cells: { values: ["cat", "mat", "cat"], hot: [0, 2] } },
+  { say: "So predict: cat 0.67, mat 0.33.", memory: { slots: [{ name: "cat", value: "0.67" }, { name: "mat", value: "0.33" }], hot: [0] } },
+]} />
+
+A real model does not keep a table. It uses its weights to judge contexts it has never seen.
+
+**What comes out** is a <em>base model</em>. It continues text; it does not yet follow instructions well.
+
+<Compare left={{ title: "Base model, asked a question", points: ["May continue with more questions"] }} right={{ title: "After further training", points: ["Answers the question"] }} />
+
+**The stages.**
+
+<Timeline title="From text to assistant" events={[{ when: "collect", what: "Gather and clean text" }, { when: "pretrain", what: "Predict the next token, for a long time" }, { when: "tune", what: "Teach it to follow instructions" }, { when: "release", what: "Test, then serve" }]} />
+
+**Scaling laws.** Researchers found that loss tends to fall smoothly and predictably as model size, data and compute grow together.
+
+<LineChart title="Shape of a scaling curve (not real data)" xLabel="compute (10× per step)" yLabel="loss" series={[{ name: "loss", points: [[1, 10], [2, 7], [3, 5], [4, 3.7], [5, 3]] }]} />
+
+Each tenfold step costs far more and gains less than the one before.
+
+<Seesaw title="Grow them together" left="bigger model" right="more data" tilt={0} />
+
+**The cutoff.** Knowledge ends where the text ended.
+
+<Graph title="After the cutoff" directed nodes={[{ id: "training text", x: 90, y: 60 }, { id: "frozen model", x: 370, y: 60 }, { id: "new events", x: 90, y: 180 }, { id: "not known", x: 370, y: 180 }]} edges={[{ from: "training text", to: "frozen model" }, { from: "new events", to: "not known" }]} walk={["training text", "frozen model"]} />
+
+**Data raises real questions:** quality, permission, privacy and copyright. Law differs by place and is still changing.
+
+<Table title="What to ask about training data" columns={["question", "why"]} rows={[["where is it from?", "permission and copyright"], ["does it hold personal data?", "privacy"], ["how was it filtered?", "quality and bias"]]} />
+
+## Common misconceptions
+**"The model looks things up on the internet."** Not unless it is given a tool.
+
+**"Scaling solves everything."** Errors and bias remain.
+
+**"Pretraining alone makes a helpful assistant."** More training is needed.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `next_word.py`:
+
+```python
+from collections import Counter
+
+words = "the cat sat on the mat the cat ran".split()
+
+def predict(prev):
+    seen = Counter(b for a, b in zip(words, words[1:]) if a == prev)
+    return {w: round(n / sum(seen.values()), 2) for w, n in seen.items()}
+
+print(predict("the"))
+print(predict("cat"))
+print(predict("dog"))
+```
+
+2. Run `python next_word.py`. You should see `{'cat': 0.67, 'mat': 0.33}`, then `{'sat': 0.5, 'ran': 0.5}`, then `{}`.
+3. The model has nothing for "dog". How does a neural network do better?
+4. Feed it a longer text of your own.
+
+## Going further
+(General background, not from our sources.) To go further, look up "language model pretraining", "scaling laws" and "Chinchilla", a 2022 study of balancing model size and data.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Pretraining mostly teaches a model to", options: ["Sort files", "Predict the next token", "Draw circuits", "Run a database"], answer: 1, why: "From huge amounts of text." },
+  { q: "Where do the labels come from?", options: ["A team labels every word", "The GPU", "There are none at all", "The text itself"], answer: 3, why: "The next word is the answer." },
+  { q: "A base model", options: ["Continues text but may not follow instructions", "Cannot produce text", "Always follows orders", "Has no weights"], answer: 0, why: "It needs further training." },
+  { q: "Scaling laws describe", options: ["How loss falls as size, data and compute grow", "Image sizes", "Legal rules", "Keyboard layouts"], answer: 0, why: "A predictable trend." },
+  { q: "A training cutoff means", options: ["The model is deleted", "It does not know later events from training", "It stops answering", "The data was cut in half"], answer: 1, why: "The weights are frozen." },
+  { q: "In the example, after 'the', the chance of 'cat' was", options: ["0.33", "1.0", "0.5", "0.67"], answer: 3, why: "Two out of three." },
+]} />

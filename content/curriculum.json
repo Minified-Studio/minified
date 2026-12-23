@@ -2147,35 +2147,35 @@
               "title": "Tokenization",
               "summary": "Cutting text into pieces a model can use.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "embeddings",
               "title": "Embeddings",
               "summary": "Turning meaning into numbers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "attention",
               "title": "Attention",
               "summary": "How a model decides what to look at.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "transformers",
               "title": "Transformers",
               "summary": "The architecture behind modern language models.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "pretraining-and-scaling",
               "title": "Pretraining and scaling",
               "summary": "Where a language model's knowledge comes from.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "sampling-temperature",

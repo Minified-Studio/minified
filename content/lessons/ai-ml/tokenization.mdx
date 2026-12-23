@@ -1,0 +1,97 @@
+## In one minute
+Children first sound out words in pieces: "un", "break", "able". With a few hundred pieces you can read words you have never seen.
+
+A language model does something similar. It cuts text into <em>tokens</em>: whole words, parts of words, or single characters. Each token has a number, its <em>ID</em>, and the model only ever sees those numbers. Cutting text this way is <em>tokenization</em>.
+
+<Flow title="From text to numbers (IDs invented)" nodes={[{ label: "unbreakable" }, { label: "un · break · able" }, { label: "412 · 9051 · 481" }, { label: "model" }]} hot={2} />
+
+## Why you should care
+Tokens are what you pay for and what fills a model's memory limit. They also explain odd mistakes, such as miscounting the letters in a word.
+
+## How it works
+(General background, not from our sources.)
+
+**Three ways to cut.**
+
+<Table title="The word 'lowest'" columns={["cut by", "pieces", "trade-off"]} rows={[["word", "lowest", "unknown words break it"], ["character", "l o w e s t", "very long sequences"], ["subword", "low est", "a good middle"]]} />
+
+**Learning the pieces.** A common method, <em>byte pair encoding</em> (BPE), starts with single letters and keeps gluing together the pair that appears most often.
+
+<Stepper title="Training text: low, low, lower, lowest" frames={[
+  { say: "Start with letters.", cells: { values: ["l", "o", "w", "e", "s", "t"] } },
+  { say: "'l o' is among the most common pairs. Glue it.", cells: { values: ["lo", "w", "e", "s", "t"], hot: [0] } },
+  { say: "Now 'lo w' appears 4 times. Glue it.", cells: { values: ["low", "e", "s", "t"], hot: [0] } },
+  { say: "'low e' appears twice. Glue it.", cells: { values: ["lowe", "s", "t"], hot: [0] } },
+]} />
+
+<Race title="Tokens needed for the four words" runners={[{ label: "letters", value: 17 }, { label: "after 1 merge", value: 13 }, { label: "after 2", value: 9 }, { label: "after 3", value: 7 }]} hot={[3]} />
+
+**The list of pieces** is the <em>vocabulary</em>. Real ones hold tens of thousands of tokens or more.
+
+<Graph title="A new word, built from known pieces" directed nodes={[{ id: "slowest", x: 80, y: 110 }, { id: "s", x: 370, y: 40 }, { id: "low", x: 370, y: 115 }, { id: "est", x: 370, y: 190 }]} edges={[{ from: "slowest", to: "s" }, { from: "slowest", to: "low" }, { from: "slowest", to: "est" }]} walk={["slowest", "low"]} />
+
+**Spaces and capitals count.** The same word can become different tokens.
+
+<Table title="These can all differ" columns={["text", "why"]} rows={[["cat", "start of text"], ["␣cat", "has a leading space (shown as ␣)"], ["Cat", "capital letter"]]} />
+
+**Why letters are hard.** The model sees one ID, not the letters inside it.
+
+<Compare left={{ title: "You see", points: ["s t r a w b e r r y", "Ten letters to count"] }} right={{ title: "The model may see", points: ["str · awberry", "Two IDs, with no letters visible"] }} />
+
+**Length varies by language.** In English a token is often about three or four characters. Many other languages need more tokens for the same meaning.
+
+<Seesaw title="Same meaning, different cost (illustration)" left="English: fewer" right="others: more" tilt={1} />
+
+## Common misconceptions
+**"One token is one word."** Often not.
+
+**"All models cut text alike."** Each has its own tokenizer.
+
+**"The model reads letters."** It reads token IDs.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `bpe.py`:
+
+```python
+from collections import Counter
+
+words = [list("low"), list("low"), list("lower"), list("lowest")]
+
+def merge(word, pair):
+    out, i = [], 0
+    while i < len(word):
+        if tuple(word[i:i + 2]) == pair:
+            out.append(word[i] + word[i + 1])
+            i += 2
+        else:
+            out.append(word[i])
+            i += 1
+    return out
+
+for _ in range(3):
+    pairs = Counter(p for w in words for p in zip(w, w[1:]))
+    best = pairs.most_common(1)[0][0]
+    words = [merge(w, best) for w in words]
+    print("".join(best), sum(len(w) for w in words))
+
+print(words[-1])
+```
+
+2. Run `python bpe.py`. You should see `lo 13`, `low 9`, `lowe 7`, then `['lowe', 's', 't']`.
+3. Add `"slow"` to the words. Which merges change?
+4. Run more merges. When does gluing stop being useful?
+
+## Going further
+(General background, not from our sources.) To go further, look up "byte pair encoding", "subword tokenization" and "vocabulary size".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A token is", options: ["Always a whole word", "A piece of text with an ID", "A password", "A layer"], answer: 1, why: "It may be part of a word." },
+  { q: "BPE builds its pieces by", options: ["Sorting letters", "Reading a dictionary only", "Random cuts", "Merging frequent pairs"], answer: 3, why: "Again and again." },
+  { q: "Why use subwords?", options: ["They handle new words with a modest vocabulary", "They avoid numbers", "They remove all errors", "They are secret"], answer: 0, why: "A good middle." },
+  { q: "Counting letters is hard for a model because", options: ["It sees token IDs, not letters", "It has no memory", "Letters are banned", "Words are too long"], answer: 0, why: "Letters are hidden inside tokens." },
+  { q: "'cat' and ' cat' with a space", options: ["Are always the same token", "Can be different tokens", "Cannot be tokenized", "Are deleted"], answer: 1, why: "Spaces are part of tokens." },
+  { q: "In the example, three merges gave how many tokens?", options: ["17", "13", "3", "7"], answer: 3, why: "Down from 17." },
+]} />

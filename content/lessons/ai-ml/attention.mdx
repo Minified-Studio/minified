@@ -1,0 +1,95 @@
+## In one minute
+Read "The animal did not cross the street because it was tired." What was tired? You glance back at "animal" and give it most of your notice.
+
+<em>Attention</em> is how a model does that. For each word it scores every other word it may look at, then builds a blend, taking more from the higher scores.
+
+<Graph title="What 'it' looks at" directed nodes={[{ id: "it", x: 80, y: 110 }, { id: "animal", x: 370, y: 40 }, { id: "street", x: 370, y: 115 }, { id: "the", x: 370, y: 190 }]} edges={[{ from: "it", to: "animal", label: "0.67" }, { from: "it", to: "street", label: "0.24" }, { from: "it", to: "the", label: "0.09" }]} walk={["it", "animal"]} />
+
+## Why you should care
+Attention is the central idea in transformers, the design behind modern language models.
+
+## How it works
+(General background, not from our sources.)
+
+**Three roles.** Each token makes three vectors.
+
+<Table title="Query, key and value" columns={["vector", "plays the part of"]} rows={[["query", "what am I looking for?"], ["key", "what do I offer?"], ["value", "what I pass on if chosen"]]} />
+
+Like a library: your question, the labels on the shelves, and the books.
+
+**Score** each key against the query by multiplying matching numbers and adding.
+
+<Stepper title="The query of 'it' is (1, 0)" frames={[
+  { say: "animal has key (2, 0): score 2.", memory: { slots: [{ name: "animal", value: "2" }, { name: "street", value: "?" }, { name: "the", value: "?" }], hot: [0] } },
+  { say: "street has key (1, 0): score 1.", memory: { slots: [{ name: "animal", value: "2" }, { name: "street", value: "1" }, { name: "the", value: "?" }], hot: [1] } },
+  { say: "the has key (0, 0): score 0.", memory: { slots: [{ name: "animal", value: "2" }, { name: "street", value: "1" }, { name: "the", value: "0" }], hot: [2] } },
+]} />
+
+**Turn scores into shares** with softmax, so they add to 1.
+
+<Race title="Shares of attention" runners={[{ label: "animal", value: 67 }, { label: "street", value: 24 }, { label: "the", value: 9 }]} unit="%" hot={[0]} />
+
+In real models the scores are first divided by the square root of the vector size, which stops them growing too large. We leave that out to keep the sums easy.
+
+**Blend the values.**
+
+<Flow title="Mixing" nodes={[{ label: "0.67 × animal (10, 0)" }, { label: "0.24 × street (0, 10)" }, { label: "0.09 × the (0, 0)" }, { label: "≈ (6.7, 2.4)" }]} hot={3} />
+
+The new vector for "it" now leans towards "animal".
+
+**Many heads.** A model runs several attentions side by side. Each can learn a different kind of link.
+
+<Layers title="Heads in parallel (roles invented for illustration)" layers={[{ label: "head 1", sub: "what does 'it' refer to?" }, { label: "head 2", sub: "which verb goes with this noun?" }, { label: "head 3", sub: "the neighbouring words" }]} />
+
+**No peeking ahead.** When generating text, a token may only look at itself and earlier tokens. This is <em>causal</em> attention.
+
+<Grid title="Who may look at whom" colHeads={["The", "cat", "sat"]} rowHeads={["The", "cat", "sat"]} rows={[["yes", "no", "no"], ["yes", "yes", "no"], ["yes", "yes", "yes"]]} hot={[[0, 0], [1, 0], [1, 1], [2, 0], [2, 1], [2, 2]]} />
+
+**The cost.** Every token compares with every other, so the work grows with the square of the length.
+
+<LineChart title="Comparisons as the text grows" xLabel="tokens (thousands)" yLabel="millions" series={[{ name: "n²", points: [[0, 0], [1, 1], [2, 4], [4, 16], [8, 64]] }]} />
+
+## Common misconceptions
+**"Attention shows the model's reasoning."** The weights give hints, not a full explanation.
+
+**"Attention means the model is conscious."** It is a weighted average.
+
+**"Each head has one tidy job."** Often not.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `attend.py`:
+
+```python
+import math
+
+query = [1, 0]
+keys = [[2, 0], [1, 0], [0, 0]]
+values = [[10, 0], [0, 10], [0, 0]]
+
+scores = [sum(q * k for q, k in zip(query, key)) for key in keys]
+weights = [math.exp(s) / sum(math.exp(t) for t in scores) for s in scores]
+mixed = [sum(w * v[i] for w, v in zip(weights, values)) for i in range(2)]
+
+print(scores)
+print([round(w, 2) for w in weights])
+print([round(m, 2) for m in mixed])
+```
+
+2. Run `python attend.py`. You should see `[2, 1, 0]`, then `[0.67, 0.24, 0.09]`, then `[6.65, 2.45]`.
+3. Change the query to `[0, 0]`. What are the weights, and why?
+4. Divide the scores by `math.sqrt(2)` first. Is the attention sharper or flatter?
+
+## Going further
+(General background, not from our sources.) The 2017 paper "Attention Is All You Need" introduced the transformer. To go further, look up "scaled dot-product attention" and "multi-head attention".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Attention builds", options: ["A new dataset", "A weighted blend of other tokens", "A sorted list of words", "A password"], answer: 1, why: "Higher score, bigger share." },
+  { q: "The query means", options: ["The final answer", "The file name", "The learning rate", "What this token is looking for"], answer: 3, why: "Keys are matched against it." },
+  { q: "Softmax makes the weights", options: ["Add up to 1", "Whole numbers", "Negative", "All equal"], answer: 0, why: "They become shares." },
+  { q: "Causal attention forbids looking at", options: ["Later tokens", "Earlier tokens", "Itself", "The first token"], answer: 0, why: "They are not written yet." },
+  { q: "Doubling the text length makes comparisons about", options: ["The same", "Four times as many", "Twice as many", "Half"], answer: 1, why: "It grows with the square." },
+  { q: "Several heads let the model", options: ["Skip training", "Use no memory", "Read images only", "Track different kinds of link"], answer: 3, why: "In parallel." },
+]} />

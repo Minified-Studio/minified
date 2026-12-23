@@ -1,0 +1,92 @@
+## In one minute
+On a map, towns that are close have nearby coordinates. You can tell what is near what just by comparing numbers.
+
+An <em>embedding</em> is a set of coordinates for meaning. Each word, sentence or picture becomes a list of numbers, a <em>vector</em>, arranged so that similar things sit close together.
+
+<Graph title="A map of meaning (simplified)" nodes={[{ id: "cat", x: 80, y: 60 }, { id: "dog", x: 160, y: 100 }, { id: "car", x: 360, y: 180 }, { id: "bus", x: 420, y: 140 }]} edges={[{ from: "cat", to: "dog" }, { from: "car", to: "bus" }]} walk={["cat", "dog"]} />
+
+## Why you should care
+Embeddings power search by meaning, recommendations and the way a model reads tokens.
+
+## How it works
+(General background, not from our sources.)
+
+**A vector for each item.** Here are three made-up numbers per word. Real ones have hundreds or thousands, and their meanings are not labelled.
+
+<Table title="Invented vectors" columns={["word", "animal-like", "pet-like", "machine-like"]} rows={[["cat", 0.9, 0.8, 0.1], ["dog", 0.8, 0.9, 0.1], ["car", 0.1, 0.2, 0.9]]} />
+
+**Measure closeness** by the angle between two vectors: <em>cosine similarity</em>. Near 1 means pointing the same way.
+
+<Stepper title="Cosine of cat and dog" frames={[
+  { say: "Multiply matching numbers.", cells: { values: ["0.72", "0.72", "0.01"] } },
+  { say: "Add them: the dot product is 1.45.", cells: { values: ["1.45"], hot: [0] } },
+  { say: "Divide by the two lengths, 1.21 × 1.21. Similarity about 0.99.", cells: { values: ["0.99"], hot: [0] } },
+]} />
+
+<Race title="Similarity to 'cat'" runners={[{ label: "dog", value: 0.99 }, { label: "car", value: 0.3 }]} hot={[0]} />
+
+**Where the numbers come from.** They are learned. A common idea: words used in similar places get similar vectors.
+
+<Compare left={{ title: "I fed my ___", points: ["cat", "dog", "rabbit"] }} right={{ title: "I parked my ___", points: ["car", "van", "bike"] }} />
+
+**Inside a language model** a table holds one vector per token. The ID picks the row.
+
+<Flow title="Lookup" nodes={[{ label: "token ID 412" }, { label: "row 412" }, { label: "vector" }, { label: "layers" }]} hot={1} />
+
+**Directions can carry meaning.** In some early word models, "king − man + woman" landed near "queen". It does not always work.
+
+<Graph title="A shared direction (idealised)" directed nodes={[{ id: "man", x: 110, y: 190 }, { id: "woman", x: 370, y: 190 }, { id: "king", x: 110, y: 50 }, { id: "queen", x: 370, y: 50 }]} edges={[{ from: "man", to: "woman" }, { from: "king", to: "queen" }]} walk={["king", "queen"]} />
+
+**Search by meaning.** Embed the documents once. Embed the question. Return the nearest.
+
+<Flow title="Semantic search" nodes={[{ label: "embed documents", sub: "once" }, { label: "embed the question" }, { label: "find nearest" }, { label: "return them" }]} hot={2} />
+
+<Table title="Question: how do I reset my password?" columns={["document", "similarity (invented)"]} rows={[["Recovering account access", 0.86], ["Changing your email", 0.52], ["Office opening hours", 0.11]]} hot={[0]} />
+
+The first shares almost no words with the question, and still wins.
+
+**Bias comes along.** Vectors learned from human text carry its stereotypes.
+
+<Compare left={{ title: "Helpful pattern", points: ["'doctor' near 'hospital'"] }} right={{ title: "Harmful pattern", points: ["Jobs tied to one gender"] }} />
+
+## Common misconceptions
+**"Each number has a clear meaning."** Usually not.
+
+**"Similar means true."** Opposites can sit close, because they appear in similar places.
+
+**"Vectors from different models can be mixed."** They live in different spaces.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `embed.py`:
+
+```python
+import math
+
+words = {"cat": [0.9, 0.8, 0.1], "dog": [0.8, 0.9, 0.1], "car": [0.1, 0.2, 0.9]}
+
+def cosine(a, b):
+    dot = sum(x * y for x, y in zip(a, b))
+    return dot / (math.hypot(*a) * math.hypot(*b))
+
+for other in ("dog", "car"):
+    print(other, round(cosine(words["cat"], words[other]), 2))
+```
+
+2. Run `python embed.py`. You should see `dog 0.99` and `car 0.3`.
+3. Add a vector for "bus". Which word is it nearest?
+4. Double every number in "dog". Does the similarity change? Why?
+
+## Going further
+(General background, not from our sources.) To go further, look up "word2vec", "cosine similarity" and "vector database".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An embedding is", options: ["A file format", "A list of numbers representing meaning", "A kind of GPU", "A loss"], answer: 1, why: "A vector." },
+  { q: "Similar items should have", options: ["Equal file sizes", "The same ID", "No numbers", "Nearby vectors"], answer: 3, why: "Closeness stands for similarity." },
+  { q: "Cosine similarity compares", options: ["The angle between vectors", "Upload dates", "Word lengths", "Alphabetical order"], answer: 0, why: "Direction matters." },
+  { q: "Semantic search returns", options: ["Documents nearest in meaning", "Only exact word matches", "Random documents", "The longest document"], answer: 0, why: "Nearest vectors." },
+  { q: "The numbers in an embedding are usually", options: ["Typed by experts", "Learned from data", "Primes", "All zero"], answer: 1, why: "Training sets them." },
+  { q: "Embeddings can carry bias because", options: ["Numbers are unfair", "GPUs add it", "Cosine causes it", "They learn from human text"], answer: 3, why: "Patterns in the data." },
+]} />

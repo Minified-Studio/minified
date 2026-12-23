@@ -15,6 +15,13 @@ Every lesson must teach by showing first and explaining second. These are rules,
 7. **Keep the template.** Sections in order: `## In one minute`, `## Why you should care`, `## How it works`, `## Common misconceptions`, `## Try it yourself`, `## Going further`, `## Check yourself` (a `<Quiz>` of 5 to 6 questions with the correct answer spread across positions).
 8. **Be honest about sources.** Anything not from a source goes under a `(General background, not from our sources.)` note. Do not invent numbers: round, say "about", and label orders of magnitude.
 
+## Depth and honesty
+
+- **Explain, then show.** Each idea gets a few plain sentences saying what happens and why, and a worked example with small numbers, before any rule or table. A lesson that is mostly bullet points and tables is not finished.
+- **No figure just for the count.** If removing a figure loses nothing, remove it and draw something that teaches. Prefer a picture that moves or steps through the idea.
+- **Label general knowledge.** A section that rests on general knowledge says so where it appears, not only under Going further.
+- **Look at the page.** Passing checks is not enough: view the rendered lesson before calling it done.
+
 ## Components available
 
 `Flow`, `Layers`, `Cells`, `Stack`, `Compare`, `Timeline`, `Table`, `Steps`, `Bars`, `Callout`, `Stepper`, `Quiz`, `Term` (glossary link), hardware (`Cpu`, `Ram`, `Gpu`, `Ssd`, `Machine`, `NetworkPath`, `Terminal`), `Memory`, `Venn`, `Clock`, and the graph and probability pieces in `components/learn/graphs.tsx`. Read the comment above each in `components/learn/` for its props.

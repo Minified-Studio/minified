@@ -1,55 +1,62 @@
 ## In one minute
-Opening a shop in the morning goes in order: unlock the door, switch on the power, check the till, then let staff in, then customers. A computer wakes up the same way. When you press the power button, the processor knows only one thing: where to find its first instructions. A small program starts a bigger one, which starts a bigger one still. This chain is called <em>booting</em>.
+Opening a shop in the morning happens in a set order. Unlock the door, switch on the power, check the till, let the staff in, then the customers. You cannot do the later steps before the earlier ones.
 
-<Timeline title="From button to login" events={[{ when: "1", what: "Power on: firmware starts" }, { when: "2", what: "Firmware checks the hardware" }, { when: "3", what: "Bootloader is found and run" }, { when: "4", what: "Kernel loads and takes over" }, { when: "5", what: "First process starts services" }, { when: "6", what: "Login screen appears" }]} />
+A computer wakes up the same way. When you press the power button, memory is empty and the processor knows only one thing: where to find its first instructions. A tiny program there starts a bigger one, which starts a bigger one still. This chain is called <em>booting</em>.
+
+<Flow title="Small starts big" nodes={[{ label: "Firmware", sub: "on a chip" }, { label: "Bootloader", sub: "on the disk" }, { label: "Kernel", sub: "the core of the OS" }, { label: "Your programs" }]} hot={0} />
 
 ## Why you should care
-- **When a computer will not start, knowing the stage tells you where to look.**
-- **Security begins here.** If the first stage is tampered with, everything after it is suspect.
-- **Servers and embedded devices are built around it.**
+When a computer will not start, knowing the stages tells you where to look. Security begins here too: if an early stage has been tampered with, nothing loaded after it can be trusted.
 
 ## How it works
-<Flow title="Small starts big" nodes={[{ label: "Tiny firmware" }, { label: "Small loader" }, { label: "Big kernel" }, { label: "All your programs" }]} />
+**Why a chain at all?** The operating system lives on a disk, but reading a disk needs a program, and the programs are on the disk. The way out is a small program that is already there before anything is loaded. It knows just enough to fetch the next one.
 
-**Firmware: the first program.** <em>Firmware</em> is stored on a chip on the motherboard, so it is there before any disk is read. Modern PCs use a standard called UEFI. Older ones used BIOS.
-
-<Machine title="Waking the parts" focus="cpu" />
-
-**Self-check.** The firmware tests basics such as memory and the keyboard. If something vital fails, it may beep or show a code.
-
-<Stepper title="Each stage hands over to the next" frames={[
-  { say: "The processor starts at a fixed address, in firmware.", cells: { values: ["firmware", "bootloader", "kernel", "init"], hot: [0] } },
-  { say: "Firmware reads the bootloader from a disk and runs it.", cells: { values: ["firmware", "bootloader", "kernel", "init"], hot: [1] } },
-  { say: "The bootloader loads the kernel into RAM and jumps to it.", cells: { values: ["firmware", "bootloader", "kernel", "init"], hot: [2] } },
-  { say: "The kernel sets up memory and devices, then starts the first process.", cells: { values: ["firmware", "bootloader", "kernel", "init"], hot: [3] } },
+<Stepper title="What is in RAM at each stage" frames={[
+  {"say": "Power on. RAM is empty. The processor runs firmware straight from its chip.", "cells": {"values": ["empty", "empty", "empty", "empty"], "hot": []}},
+  {"say": "The firmware finds the bootloader on a disk and copies it into RAM.", "cells": {"values": ["loader", "empty", "empty", "empty"], "hot": [0]}},
+  {"say": "The bootloader copies the kernel into RAM and jumps to it.", "cells": {"values": ["loader", "kernel", "empty", "empty"], "hot": [1]}},
+  {"say": "The kernel takes charge, reclaims the loader's space and starts the first process.", "cells": {"values": ["empty", "kernel", "first", "empty"], "hot": [2]}},
+  {"say": "The first process starts the services and the login screen.", "cells": {"values": ["empty", "kernel", "first", "services"], "hot": [3]}},
 ]} />
 
-**The bootloader.** Its job is to find the operating system and load it. GRUB is common on Linux. It can also offer a menu if more than one system is installed.
+**Firmware: the first program.** <em>Firmware</em> is software stored on a chip on the main board, so it is there before any disk is read. Most PCs today follow a standard called UEFI. Older ones used BIOS. It first runs a quick self-check of essentials such as memory. If something vital fails, it may beep or show a code.
 
-<Ssd title="The kernel is read from storage" />
+<Terminal title="A self-check, simplified" lines={[{ text: "processor ........ ok", kind: "out" }, { text: "memory ........... ok", kind: "out" }, { text: "keyboard ......... ok", kind: "out" }, { text: "looking for a disk to start from...", kind: "out" }]} caption="An illustration. Real machines show their own messages, or only a logo." />
 
-<Compare left={{ title: "Cold start", points: ["Power was off", "Every stage runs"] }} right={{ title: "Waking from sleep", points: ["Memory stayed powered", "No boot chain needed"] }} />
+**The bootloader: find the system and load it.** The firmware does not need to understand your operating system. It only has to find a <em>bootloader</em>, a small program whose job is to load the system. GRUB is common on Linux. If two systems are installed, it can offer a menu.
 
-**The kernel takes over.** It switches on memory protection, loads drivers for devices and mounts the main file system, the place where files live.
+<Ssd title="The bootloader and the kernel wait on storage" />
 
-<Ram title="The kernel is copied into RAM" chips={8} hot={[0, 1]} />
+**The kernel takes over.** Once the kernel is in RAM, it is in charge. It switches on memory protection, loads drivers for the devices and <em>mounts</em> the main file system, which means making the files on the disk available.
 
-**The first process.** The kernel starts one program, often `systemd` on Linux or `launchd` on macOS. It has process ID 1, and it starts everything else.
+<Ram title="The kernel is copied into RAM and stays there" chips={8} hot={[0, 1]} />
+
+**The first process.** The kernel then starts one program, often `systemd` on Linux or `launchd` on macOS. It gets process ID 1. Every other process is started by it, or by something it started.
 
 <Tree title="Every process grows from the first" root={{ v: "1: init", kids: [{ v: "network" }, { v: "logging" }, { v: "login", kids: [{ v: "your shell", kids: [{ v: "your program" }] }] }] }} walk={["1: init", "login", "your shell", "your program"]} />
 
-<Table title="What can go wrong, and where" columns={["Symptom", "Likely stage"]} rows={[["Nothing at all, no lights", "Power"], ["Beeps or a hardware code", "Firmware check"], ["'No bootable device'", "Finding the bootloader"], ["A kernel panic message", "Kernel"], ["Stuck on a service", "First process and services"]]} hot={[2]} caption="General pointers. Real messages vary." />
+**Where a failure shows.** Because the stages happen in order, what you see tells you roughly how far the machine got.
 
-**Secure Boot.** UEFI can check a digital signature on the bootloader before running it, so altered code is refused.
+<Table title="What you see, and the stage to suspect" columns={["Symptom", "Likely stage"]} rows={[["Nothing at all, no lights", "Power"], ["Beeps or a hardware code", "Firmware self-check"], ["'No bootable device'", "Finding the bootloader"], ["A kernel panic message", "Kernel"], ["Stuck while starting a service", "First process and services"]]} caption="General pointers, not from our sources. Real messages vary." />
 
-<Flow title="Chain of trust" nodes={[{ label: "Firmware" }, { label: "checks bootloader" }, { label: "checks kernel" }, { label: "Kernel runs" }]} hot={1} />
+**Sleep is not a boot.** Sleeping keeps the memory powered, so the kernel and your programs are still there. Waking just carries on.
+
+<Compare left={{ title: "Starting from off", points: ["Memory is empty", "Every stage runs"] }} right={{ title: "Waking from sleep", points: ["Memory stayed powered", "No boot chain needed"] }} />
+
+**Secure Boot: each stage checks the next.** A <em>digital signature</em> is a mathematical stamp showing who made a file and that it has not changed. With Secure Boot on, UEFI checks the stamp on the bootloader before running it, so altered code is refused. Later stages can check theirs the same way.
+
+<Stepper title="A chain of trust" frames={[
+  { say: "Firmware checks the bootloader's signature. It matches, so the bootloader runs.", flow: { nodes: [{ label: "Firmware", sub: "trusted" }, { label: "Bootloader", sub: "signature ok" }, { label: "Kernel" }], hot: 1 } },
+  { say: "The bootloader checks the kernel before handing over.", flow: { nodes: [{ label: "Firmware" }, { label: "Bootloader", sub: "trusted" }, { label: "Kernel", sub: "signature ok" }], hot: 2 } },
+  { say: "If someone had altered the bootloader, the first check would fail and nothing after it would run.", flow: { nodes: [{ label: "Firmware", sub: "refuses" }, { label: "Bootloader", sub: "altered" }, { label: "Kernel", sub: "never loaded" }], hot: 1 } },
+]} />
 
 ## Common misconceptions
-**"The operating system is loaded from the start."** Something smaller has to load it first.
+**"The operating system is there from the first instant."** Something smaller has to load it.
 
 **"Sleep is the same as off."** Sleep keeps memory powered, so no full boot happens.
 
-**"Secure Boot stops all malware."** It guards the start-up chain, not everything you run later.
+**"Secure Boot stops all malware."** It guards the start-up chain, not everything you run afterwards.
 
 ## Try it yourself
 About 20 minutes with Python 3. This is a safe simulation: it changes nothing on your machine.
@@ -85,9 +92,9 @@ print(boot("kernel"))
 ## Check yourself
 <Quiz questions={[
   { q: "Where does the very first code come from?", options: ["The web", "Firmware on a chip", "A USB mouse", "The desktop"], answer: 1, why: "It must be available before any disk is read." },
-  { q: "What does the bootloader do?", options: ["Finds and loads the operating system", "Charges the battery", "Sends email", "Draws icons"], answer: 0, why: "It loads the kernel and jumps to it." },
+  { q: "What does the bootloader do?", options: ["Sends email", "Draws icons", "Finds and loads the operating system", "Charges the battery"], answer: 2, why: "It loads the kernel and jumps to it." },
   { q: "What has process ID 1?", options: ["The firmware", "The disk", "Your browser", "The first process the kernel starts"], answer: 3, why: "It starts the rest." },
-  { q: "What is UEFI?", options: ["A cable", "A file type", "A modern firmware standard", "A kernel"], answer: 2, why: "It replaced the older BIOS on PCs." },
+  { q: "What is UEFI?", options: ["A modern firmware standard", "A kernel", "A cable", "A file type"], answer: 0, why: "It replaced the older BIOS on PCs." },
   { q: "What does Secure Boot check?", options: ["Your password", "Signatures on start-up code", "Disk space", "Screen size"], answer: 1, why: "Altered code is refused." },
-  { q: "'No bootable device' points to which stage?", options: ["A running app", "Logging in", "Printing", "Finding the bootloader"], answer: 3, why: "Firmware could not find something to start." },
+  { q: "'No bootable device' points to which stage?", options: ["Printing", "Finding the bootloader", "A running app", "Logging in"], answer: 1, why: "Firmware could not find something to start." },
 ]} />

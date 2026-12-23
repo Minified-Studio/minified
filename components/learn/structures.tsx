@@ -497,6 +497,7 @@ export function Tree({
   const X = (u: number) => 20 + (u / total) * (W - 40);
   const Y = (d: number) => 26 + d * 62;
   const r = 17;
+  const boxWidth = (v: string | number) => Math.max(r * 2, String(v).length * 7.8 + 18);
   const key = (v: string | number) => String(v);
   const path =
     walk && walk.length > 1
@@ -516,12 +517,13 @@ export function Tree({
           const off = dim.includes(v);
           return (
             <g key={key(v)} opacity={off ? 0.35 : 1}>
-              <circle cx={X(p.x)} cy={Y(p.y)} r={r} className={`fill-ink ${on ? "stroke-lime" : "stroke-graphite"}`} strokeWidth="3" />
+              {/* A circle holds three characters; longer names get a box wide enough for them. */}
+              <rect x={X(p.x) - boxWidth(v) / 2} y={Y(p.y) - r} width={boxWidth(v)} height={r * 2} rx={r} className={`fill-ink ${on ? "stroke-lime" : "stroke-graphite"}`} strokeWidth="3" />
               <text x={X(p.x)} y={Y(p.y) + 5} textAnchor="middle" fontSize="13" className={`${T} ${on ? "fill-lime" : "fill-paper"}`}>
                 {v}
               </text>
               {marks[key(v)] && (
-                <text x={X(p.x) + r + 5} y={Y(p.y) - 8} fontSize="11" className={`${T} fill-ice`}>
+                <text x={X(p.x) + boxWidth(v) / 2 + 5} y={Y(p.y) - 8} fontSize="11" className={`${T} fill-ice`}>
                   {marks[key(v)]}
                 </text>
               )}

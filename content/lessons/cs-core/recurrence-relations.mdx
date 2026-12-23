@@ -33,6 +33,8 @@ Imagine a manager who is handed a big pile of letters to sort. She splits the pi
 
 <Compare left={{ title: "Bottom heavy: T(n) = 2 T(n/2) + 1", points: ["Levels cost 1, 2, 4, 8, ...", "The many tiny leaves dominate", "Total 2n - 1, so about n"] }} right={{ title: "Top heavy: T(n) = 2 T(n/2) + n squared", points: ["Levels cost n squared, then half of it, then a quarter", "The first call dominates", "Total under 2 n squared, so about n squared"] }} caption="And when every level costs the same, as in merge sort, multiply one level by the number of levels." />
 
+<Cells title="Leaves at the bottom of the tree, n = 8" values={[1, 1, 1, 1, 1, 1, 1, 1]} caption="With two halves each time, 8 letters end as 8 leaves. With four jobs of half the size there would be 64." />
+
 **The master theorem, in plain words.** For recurrences shaped like T(n) = a × T(n / b) + f(n), with a jobs each b times smaller, compare two things: the number of leaves in the tree, which is n to the power (log base b of a), and the work at the top, f(n).
 
 <Table title="Which one is bigger?" columns={["If", "Then the total is about", "Example"]} rows={[["The leaves grow faster than f(n)", "The number of leaves", "4 T(n/2) + n gives n squared"], ["They grow at the same rate", "f(n) times log n", "2 T(n/2) + n gives n log n"], ["f(n) grows faster (by a power of n, and behaves regularly)", "f(n)", "2 T(n/2) + n squared gives n squared"]]} hot={[1]} caption="General background, not from our sources. It does not cover every recurrence." />

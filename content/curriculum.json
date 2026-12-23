@@ -501,7 +501,7 @@
               "title": "Dynamic programming patterns",
               "summary": "Knapsack, subsequences, grids and how to spot them.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "string-algorithms",

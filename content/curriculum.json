@@ -704,7 +704,7 @@
               "needs": [
                 "cs-core/finite-automata-and-regex"
               ],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "parsing-and-syntax-trees",
@@ -713,7 +713,7 @@
               "needs": [
                 "cs-core/grammars-and-parsing"
               ],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "semantic-analysis",

@@ -1,0 +1,133 @@
+## In one minute
+What is 2 + 3 × 4? You answer 14, not 20, because you know multiplication goes first. You see a shape in the line: a sum, whose right-hand side is a product.
+
+A <em>parser</em> finds that shape. It takes the tokens from the lexer and builds a tree showing how the pieces fit together. That tree is the <em>abstract syntax tree</em>, or AST.
+
+<Tree title="2 + 3 × 4 as a tree" root={{ v: "+", kids: [{ v: 2 }, { v: "×", kids: [{ v: 3 }, { v: 4 }] }] }} />
+
+## Why you should care
+The tree is what every later stage works on. Formatters and linters read it too. "Syntax error" comes from the parser. And building one teaches recursion in a way that pays off for any nested data.
+
+## How it works
+**Read the tree from the bottom up.** Each branch is an operation, and its children are what it works on. To get the value, work out the children first.
+
+<Stepper title="Evaluating the tree" frames={[
+  { say: "The top is +. It needs both sides first.", tree: { root: { v: "+", kids: [{ v: 2 }, { v: "×", kids: [{ v: 3 }, { v: 4 }] }] }, hot: ["+"] } },
+  { say: "The left side is the number 2.", tree: { root: { v: "+", kids: [{ v: 2 }, { v: "×", kids: [{ v: 3 }, { v: 4 }] }] }, hot: [2] } },
+  { say: "The right side is a product: 3 × 4 = 12.", tree: { root: { v: "+", kids: [{ v: 2 }, { v: "×", kids: [{ v: 3 }, { v: 4 }] }] }, hot: ["×", 3, 4] } },
+  { say: "Now + has both: 2 + 12 = 14.", tree: { root: { v: 14 }, hot: [14] } },
+]} />
+
+A different tree would give a different answer. Brackets are how you ask for the other shape.
+
+<Tree title="(2 + 3) × 4: the sum is now below" root={{ v: "×", kids: [{ v: "+", kids: [{ v: 2 }, { v: 3 }] }, { v: 4 }] }} />
+
+The brackets do not appear in the tree. The shape already says what they said, which is why the tree is called abstract.
+
+**A grammar states the rules.** A <em>grammar</em> is a list of rules saying how each thing is built from smaller things. For our sums:
+
+<Table title="A tiny grammar" columns={["Name", "Is made of"]} rows={[["expression", "a term, then any number of (+ term)"], ["term", "a factor, then any number of (× factor)"], ["factor", "a number, or ( expression )"]]} />
+
+The levels are what give × priority. An expression is made of terms, and each term grabs its multiplications before the addition sees it.
+
+<Layers title="The higher the level, the looser it binds" layers={[{ label: "expression", sub: "+" }, { label: "term", sub: "×" }, { label: "factor", sub: "numbers and brackets" }]} />
+
+**Recursive descent.** The most direct way to write a parser is one function for each rule. A function calls the one below it, and `factor` calls `expression` again when it meets a bracket.
+
+<Graph title="Which function calls which" directed nodes={[{ id: "expression", x: 90, y: 120 }, { id: "term", x: 260, y: 120 }, { id: "factor", x: 420, y: 120 }]} edges={[{ from: "expression", to: "term" }, { from: "term", to: "factor" }]} walk={["expression", "term", "factor", "term", "expression"]} caption="The dot goes down to read a number and climbs back up." />
+
+<Stepper title="Parsing 2 + 3 × 4" frames={[
+  { say: "expression asks term for its first piece.", stack: [{ name: "term" }, { name: "expression" }] },
+  { say: "term asks factor, which reads 2 and returns it.", stack: [{ name: "factor" }, { name: "term" }, { name: "expression" }] },
+  { say: "The next token is +, not ×, so term returns 2. expression takes the + and asks term again.", stack: [{ name: "expression" }] },
+  { say: "This term reads 3, sees ×, reads 4, and builds the product.", stack: [{ name: "factor" }, { name: "term" }, { name: "expression" }] },
+  { say: "expression now joins 2 and the product with +.", stack: [{ name: "expression" }] },
+]} />
+
+**Order among equals.** 10 − 3 − 2 means (10 − 3) − 2, which is 5. This is <em>left associativity</em>. A loop that keeps wrapping the tree so far as the left child gets it right.
+
+<Compare left={{ title: "Left to right", points: ["(10 − 3) − 2", "= 5"] }} right={{ title: "Right to left (wrong here)", points: ["10 − (3 − 2)", "= 9"] }} />
+
+**Errors.** When the next token fits no rule, the parser stops and says so: for example, it expected a `)` and found the end of the line. Good messages say where and what was expected.
+
+<Cells title="( 2 + 3 has no closing bracket" values={["(", "2", "+", "3", "end"]} hot={[4]} marks={{ 4: "expected )" }} />
+
+## Common misconceptions
+**"The parser runs the program."** It builds the tree. Something else runs or translates it.
+
+**"Parsing checks that the program makes sense."** It checks grammar. `"a" * "b"` parses and can still fail later.
+
+**"Brackets are stored in the tree."** Usually not. The shape records them.
+
+## Try it yourself
+About 40 minutes with Python 3.
+
+1. Save this as `parser.py`:
+
+```python
+import re
+
+def parse(text):
+    tokens = re.findall(r"\d+|\S", text) + ["end"]
+    pos = 0
+
+    def take():
+        nonlocal pos
+        pos += 1
+        return tokens[pos - 1]
+
+    def expression():
+        node = term()
+        while tokens[pos] in "+-":
+            node = (take(), node, term())
+        return node
+
+    def term():
+        node = factor()
+        while tokens[pos] in "*/":
+            node = (take(), node, factor())
+        return node
+
+    def factor():
+        t = take()
+        if t == "(":
+            node = expression()
+            if take() != ")":
+                raise SyntaxError("expected )")
+            return node
+        if not t.isdigit():
+            raise SyntaxError("expected a number, found " + t)
+        return int(t)
+
+    tree = expression()
+    if tokens[pos] != "end":
+        raise SyntaxError("unexpected " + tokens[pos])
+    return tree
+
+print(parse("2+3*4"))
+print(parse("(2+3)*4"))
+print(parse("10-3-2"))
+try:
+    parse("(2+3")
+except SyntaxError as e:
+    print(e)
+```
+
+2. Run `python parser.py`. You should see `('+', 2, ('*', 3, 4))`, then `('*', ('+', 2, 3), 4)`, then `('-', ('-', 10, 3), 2)`, and last `expected )`.
+3. Write `evaluate(tree)` that works out the value by recursion.
+4. Predict, then check: `parse("2 3")` reports `unexpected 3`.
+5. Add a power operator `^` that binds tighter than `*` and groups from the right.
+6. Python can show its own tree: `python -c "import ast; print(ast.dump(ast.parse('2+3*4')))"`.
+
+## Going further
+(General background, not from our sources.) Pratt parsing handles many operator levels with one function. Parser generators such as ANTLR and Bison build parsers from a grammar file. To go further, look up "context-free grammar", "Pratt parser" and "operator precedence".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a parser build?", options: ["Tokens", "A syntax tree", "Machine code", "A table of files"], answer: 1, why: "It shows how the pieces fit." },
+  { q: "Why does 2+3*4 give 14?", options: ["Addition is first", "Numbers are sorted", "The lexer decides", "The product is lower in the tree, so it is done first"], answer: 3, why: "Children are worked out before parents." },
+  { q: "In recursive descent, each grammar rule becomes", options: ["A function", "A variable", "A file", "A token"], answer: 0, why: "The functions call one another." },
+  { q: "What is 10-3-2 with left associativity?", options: ["5", "9", "11", "15"], answer: 0, why: "(10-3)-2." },
+  { q: "Are brackets kept in an abstract syntax tree?", options: ["Always", "Usually not: the shape records them", "Only the closing ones", "Only in Python"], answer: 1, why: "That is part of what abstract means." },
+  { q: "The input (2+3 gives", options: ["The number 5", "A lexing error", "Nothing", "A syntax error: expected )"], answer: 3, why: "The tokens are fine but the grammar is not met." },
+]} />

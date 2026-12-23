@@ -1,0 +1,117 @@
+## In one minute
+Look at this: `thecatsat`. You split it into "the cat sat" without thinking. Only then can you ask what the sentence means.
+
+A <em>compiler</em> is a program that translates code you write into a form a machine can run. Its first job is the same as yours: split a long string of characters into words. This step is called <em>lexing</em>, or lexical analysis, and each word it produces is a <em>token</em>.
+
+<Flow title="Characters in, tokens out" nodes={[{ label: "characters", sub: "x=12+y" }, { label: "lexer", sub: "groups them" }, { label: "tokens", sub: "x · = · 12 · + · y" }, { label: "parser", sub: "next lesson" }]} hot={1} />
+
+## Why you should care
+Every language tool starts here: compilers, syntax highlighting in your editor, linters and formatters. It explains error messages such as "invalid character" or "unterminated string". And it is a small, neat technique you can use whenever you must read structured text.
+
+## How it works
+**A token has a kind and a value.** The kind says what sort of word it is. The value keeps the exact text.
+
+<Table title="The tokens of: total = price * 2" columns={["Text", "Kind"]} rows={[["total", "name"], ["=", "operator"], ["price", "name"], ["*", "operator"], [2, "number"]]} />
+
+Spaces separate words here and then disappear. (Some languages, such as Python, also use the space at the start of a line to mean something, so their lexers keep track of it.)
+
+**Read one character at a time.** The lexer looks at the next character and decides what kind of token is starting. Then it keeps reading for as long as the characters still fit.
+
+<Stepper title="Reading 12+y" frames={[
+  { say: "The first character is a digit, so a number is starting.", cells: { values: ["1", "2", "+", "y"], hot: [0] } },
+  { say: "The next is also a digit, so it belongs to the same number.", cells: { values: ["1", "2", "+", "y"], hot: [0, 1] } },
+  { say: "+ is not a digit. The number 12 is finished.", cells: { values: ["12", "+", "y"], hot: [0] } },
+  { say: "+ is a whole token by itself.", cells: { values: ["12", "+", "y"], hot: [1] } },
+  { say: "y is a letter, so a name starts. There is nothing after it, so we are done.", cells: { values: ["12", "+", "y"], hot: [2] } },
+]} />
+
+**Take the longest match.** When more than one token could start here, the lexer takes the longest that fits. That is why `>=` is one token and not `>` followed by `=`, and why `12` is not `1` then `2`.
+
+<Compare left={{ title: "Longest match", points: ["a >= b", "a · >= · b"] }} right={{ title: "Shortest match (wrong)", points: ["a >= b", "a · > · = · b"] }} />
+
+**Keywords are names with a special job.** `if` and `while` look like names. A common trick is to read the whole word first and then check a list of keywords. So `iffy` stays a name.
+
+<Stepper title="if or iffy?" frames={[
+  { say: "A letter starts a word. Keep reading while there are letters or digits.", cells: { values: ["i", "f", "f", "y"], hot: [0, 1] } },
+  { say: "Do not stop at 'if'. The word goes on.", cells: { values: ["i", "f", "f", "y"], hot: [0, 1, 2, 3] } },
+  { say: "Now check the whole word. 'iffy' is not a keyword, so it is a name.", cells: { values: ["iffy"], hot: [0] } },
+]} />
+
+**A lexer is a small machine with states.** At each moment it is doing one thing: waiting, reading a number or reading a name. Each character decides where it goes next.
+
+<Graph title="The states of a tiny lexer" directed nodes={[{ id: "start", x: 80, y: 120 }, { id: "number", x: 280, y: 50 }, { id: "name", x: 280, y: 190 }, { id: "emit", x: 450, y: 120 }]} edges={[{ from: "start", to: "number", label: "digit" }, { from: "start", to: "name", label: "letter" }, { from: "number", to: "emit", label: "other" }, { from: "name", to: "emit", label: "other" }]} walk={["start", "number", "emit"]} hot={["start"]} caption="The dot reads a number: it stays there for digits, and leaves at the first other character." />
+
+**Regular expressions describe token kinds.** A <em>regular expression</em> is a short pattern for a set of strings. `[0-9]+` means one or more digits. Many lexers are written as a list of such patterns.
+
+<Table title="Patterns for our tokens" columns={["Kind", "Pattern", "Matches"]} rows={[["number", "[0-9]+", "7, 42"], ["name", "[a-z]+", "x, total"], ["operator", "[=+*/-]", "one symbol"], ["space", "\\s+", "thrown away"]]} />
+
+**What the lexer does not know.** It checks words, not sentences. `= = 3 x` lexes happily into four tokens. Whether that order makes sense is the parser's job.
+
+<Compare left={{ title: "The lexer catches", points: ["A character no token starts with", "A string with no closing quote"] }} right={{ title: "It leaves to later stages", points: ["Missing brackets", "Using a name that was never set"] }} />
+
+## Common misconceptions
+**"Splitting on spaces is enough."** `x=12+y` has no spaces and still has five tokens. A string such as `"a b"` has a space and is one token.
+
+**"The lexer understands the program."** It only groups characters.
+
+**"Every compiler has a separate lexer."** Most do. Some combine lexing and parsing into one step.
+
+## Try it yourself
+About 30 minutes with Python 3.
+
+1. Save this as `lexer.py`:
+
+```python
+import re
+
+PATTERNS = [
+    ("number", r"[0-9]+"),
+    ("name", r"[A-Za-z_][A-Za-z_0-9]*"),
+    ("op", r">=|<=|==|[=+*/()<>-]"),
+    ("space", r"\s+"),
+]
+KEYWORDS = {"if", "while"}
+
+def lex(text):
+    tokens, i = [], 0
+    while i < len(text):
+        for kind, pattern in PATTERNS:
+            m = re.compile(pattern).match(text, i)
+            if m:
+                word = m.group()
+                if kind == "name" and word in KEYWORDS:
+                    kind = "keyword"
+                if kind != "space":
+                    tokens.append((kind, word))
+                i = m.end()
+                break
+        else:
+            raise ValueError("bad character %r at %d" % (text[i], i))
+    return tokens
+
+print(lex("x=12+y"))
+print([w for _, w in lex("if iffy >= 10")])
+try:
+    lex("a $ b")
+except ValueError as e:
+    print(e)
+```
+
+2. Run `python lexer.py`. You should see `[('name', 'x'), ('op', '='), ('number', '12'), ('op', '+'), ('name', 'y')]`, then `['if', 'iffy', '>=', '10']`, and last `bad character '$' at 2`.
+3. Move `[=+*/()<>-]` before `>=` inside the `op` pattern and lex `a >= b`. You now get two tokens where you had one. Order matters.
+4. Predict, then check: what kind is `while2`? It is a name, not a keyword.
+5. Add a `string` pattern for text in double quotes.
+6. Python shows its own tokens: run `python -m tokenize lexer.py`.
+
+## Going further
+(General background, not from our sources.) Tools such as Lex and Flex build a lexer from a list of patterns by turning them into a state machine. The theory is in the lesson on finite automata and regular expressions. To go further, look up "maximal munch" and "lexer generator".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What does a lexer produce?", options: ["Machine code", "A list of tokens", "A tree of the program", "A web page"], answer: 1, why: "It groups characters into words." },
+  { q: "How is >= usually read?", options: ["As two tokens", "It is an error", "As a name", "As one token, by longest match"], answer: 3, why: "The longest fitting token wins." },
+  { q: "What kind is iffy, if if is a keyword?", options: ["A name", "A number", "A keyword", "Two tokens"], answer: 0, why: "The whole word is read before checking." },
+  { q: "Which error would a lexer report?", options: ["A string with no closing quote", "A missing closing bracket", "A wrong type", "An unused variable"], answer: 0, why: "The word itself cannot be finished." },
+  { q: "What does [0-9]+ match?", options: ["One letter", "One or more digits", "A plus sign", "Spaces"], answer: 1, why: "The plus means repeated." },
+  { q: "What happens to spaces in most lexers?", options: ["They become names", "They cause errors", "They become operators", "They separate tokens and are thrown away"], answer: 3, why: "Python is a partial exception at line starts." },
+]} />

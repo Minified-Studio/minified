@@ -508,7 +508,7 @@
               "title": "String matching algorithms",
               "summary": "Naive search, KMP and Rabin-Karp.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "number-algorithms",

@@ -515,7 +515,7 @@
               "title": "Number algorithms",
               "summary": "GCD, primes and the sieve.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "randomized-algorithms",

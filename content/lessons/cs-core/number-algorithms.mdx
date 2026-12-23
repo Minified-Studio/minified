@@ -1,0 +1,126 @@
+## In one minute
+You have a floor 1071 cm by 462 cm and want to cover it exactly with the largest square tiles possible. How big can a tile be? Cut off as many full squares as you can, and then do the same with the strip that is left, until nothing remains. The last square size is the answer. That is <em>Euclid's algorithm</em>, more than two thousand years old, and it finds the <em>greatest common divisor</em> (GCD): the biggest number that divides both. Number algorithms like this one, and the <em>sieve</em> for finding primes, are small, beautiful, and still protect your online banking.
+
+<Stepper title="Tiling 1071 by 462" frames={[
+  { say: "1071 by 462: two 462 squares fit, leaving a strip 147 wide.", cells: { values: [1071, 462, "", ""], hot: [0, 1] } },
+  { say: "462 by 147: three 147 squares fit, leaving 21.", cells: { values: [1071, 462, 147, ""], hot: [1, 2] } },
+  { say: "147 by 21: seven squares fit exactly. Nothing is left, so the largest tile is 21 cm.", cells: { values: [1071, 462, 147, 21], hot: [3] } },
+]} />
+
+## Why you should care
+- **They show how a clever idea beats trying everything.** Euclid needs 3 steps where checking every number needs hundreds.
+- **Cryptography depends on them.** Primes, remainders and fast powers are behind secure web connections.
+- **They are common warm-up problems.** Simplifying fractions, repeating cycles and prime tests.
+
+## How it works
+**Euclid's rule.** The GCD of a and b is the same as the GCD of b and the remainder of a divided by b. When the remainder is 0, the other number is the answer.
+
+<Table title="gcd(1071, 462)" columns={["Divide", "Quotient", "Remainder"]} rows={[["1071 by 462", 2, 147], ["462 by 147", 3, 21], ["147 by 21", 7, 0]]} hot={[2]} caption="The last non-zero remainder, 21, is the GCD. So 1071/462 simplifies to 51/22." />
+
+Why is the rule true? Any number that divides both a and b also divides what is left after taking b away from a. So the pair changes but the common divisors do not.
+
+<Flow title="The loop" nodes={[{ label: "a, b" }, { label: "r = a mod b" }, { label: "a, b = b, r" }, { label: "b is 0?", sub: "answer is a" }]} />
+
+**Is it prime?** A <em>prime</em> has exactly two divisors: 1 and itself. To test n, try dividing by 2, 3, 4 and so on, but only up to the square root of n. If n = a × b, the smaller of the two cannot be larger than the square root.
+
+<Table title="Divisor pairs of 36" columns={["a", "b"]} rows={[[1, 36], [2, 18], [3, 12], [4, 9], [6, 6]]} hot={[4]} caption="Each pair has one side no bigger than 6, the square root. Past 6 the pairs only repeat." />
+
+**Finding many primes: the sieve of Eratosthenes.** Write the numbers up to 30. Take 2 and cross out its multiples. Take the next number not crossed out, 3, and cross out its multiples. Continue. What survives is prime.
+
+<Stepper title="Sieving the numbers 2 to 30" frames={[
+  { say: "All the numbers from 2 to 30. Start with 2.", grid: { rows: [[2,3,4,5,6,7,8,9,10,11],[12,13,14,15,16,17,18,19,20,21],[22,23,24,25,26,27,28,29,30,""]], hot: [[0,0]] } },
+  { say: "Cross out the multiples of 2 (lit).", grid: { rows: [[2,3,4,5,6,7,8,9,10,11],[12,13,14,15,16,17,18,19,20,21],[22,23,24,25,26,27,28,29,30,""]], hot: [[0,2],[0,4],[0,6],[0,8],[1,0],[1,2],[1,4],[1,6],[1,8],[2,0],[2,2],[2,4],[2,6],[2,8]] } },
+  { say: "3 survived. Cross out its multiples from 9: 9, 15, 21, 27.", grid: { rows: [[2,3,"·",5,"·",7,"·",9,"·",11],["·",13,"·",15,"·",17,"·",19,"·",21],["·",23,"·",25,"·",27,"·",29,"·",""]], hot: [[0,7],[1,3],[1,9],[2,5]] } },
+  { say: "5 survived. Only 25 is left to cross out.", grid: { rows: [[2,3,"·",5,"·",7,"·","·","·",11],["·",13,"·","·","·",17,"·",19,"·","·"],["·",23,"·",25,"·","·","·",29,"·",""]], hot: [[2,3]] } },
+  { say: "The next survivor is 7, and 7 × 7 = 49 is past 30. Done: ten primes remain.", grid: { rows: [[2,3,"·",5,"·",7,"·","·","·",11],["·",13,"·","·","·",17,"·",19,"·","·"],["·",23,"·","·","·","·","·",29,"·",""]], hot: [[0,0],[0,1],[0,3],[0,5],[0,9],[1,1],[1,5],[1,7],[2,1],[2,7]] } },
+]} />
+
+Start crossing at the square of each prime: smaller multiples were already crossed by smaller primes.
+
+<Race title="Primes below one million" runners={[{ label: "Primes found", value: 78498, note: "of them" }, { label: "Numbers checked", value: 1000000, note: "in total" }]} hot={[0]} unit="numbers" caption="Computed by the code below. About 8 in every 100 numbers below a million are prime." />
+
+**Big powers, small steps.** What is 3 to the power 13, modulo 7? Multiplying 3 thirteen times works, but we can do better: square again and again, and use only the squares you need. 13 in binary is 1101, so 13 = 8 + 4 + 1.
+
+<Table title="Repeated squaring, everything modulo 7" columns={["Power", "Value mod 7", "Used?"]} rows={[["3 to the 1", 3, "yes"], ["3 to the 2", 2, "no"], ["3 to the 4", 4, "yes"], ["3 to the 8", 2, "yes"]]} hot={[0, 2, 3]} caption="3 × 4 × 2 = 24, which leaves 3 when divided by 7." />
+
+<Cells title="13 in binary tells you which squares to use" values={[1, 1, 0, 1]} hot={[0, 1, 3]} marks={{ 0: "8", 1: "4", 2: "2", 3: "1" }} />
+
+This takes about log₂ of the power steps, so even a power with hundreds of digits is quick. Encryption relies on exactly that.
+
+**Where you meet these.** Small ideas, used constantly.
+
+<Compare left={{ title: "Slow way", points: ["Try every number for the GCD", "Try every divisor to test a prime", "Multiply 13 times for 3 to the 13"] }} right={{ title: "Clever way", points: ["Euclid: a few remainders", "Stop at the square root, or sieve", "Square repeatedly"] }} />
+
+<Table title="Everyday uses" columns={["Idea", "Used for"]} rows={[["GCD", "Simplifying fractions, gear and tile sizes"], ["Primes", "Encryption keys, hash table sizes"], ["Fast powers with remainders", "Secure web connections"]]} />
+
+## Common misconceptions
+**"To test n, try every number below it."** Stopping at the square root is enough.
+
+**"1 is prime."** It has only one divisor, so it is not.
+
+**"Big powers must give huge numbers along the way."** Taking the remainder at every step keeps them small.
+
+## Try it yourself
+About 40 minutes with Python 3. It is entirely safe.
+
+1. Save this as `numbers.py`:
+
+```python
+def gcd(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+
+def is_prime(n):
+    if n < 2:
+        return False
+    d = 2
+    while d * d <= n:
+        if n % d == 0:
+            return False
+        d += 1
+    return True
+
+def sieve(limit):
+    prime = [True] * (limit + 1)
+    prime[0:2] = [False, False]
+    for p in range(2, int(limit ** 0.5) + 1):
+        if prime[p]:
+            for multiple in range(p * p, limit + 1, p):
+                prime[multiple] = False
+    return [n for n in range(limit + 1) if prime[n]]
+
+def power_mod(base, exponent, mod):
+    result = 1
+    while exponent:
+        if exponent & 1:
+            result = result * base % mod
+        base = base * base % mod
+        exponent >>= 1
+    return result
+
+print(gcd(1071, 462), 1071 // 21, 462 // 21)
+print(sieve(30))
+print(len(sieve(1_000_000)))
+print(is_prime(97), is_prime(91), is_prime(1_000_003))
+print(power_mod(3, 13, 7), pow(3, 13, 7))
+```
+
+2. Run `python numbers.py`. You should see `21 51 22`, then `[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]`, then `78498`, then `True False True`, and last `3 3`.
+3. Explain why 91 is not prime: it is 7 × 13.
+4. Predict, then check: `gcd(17, 5)`. It is 1, so they share no factor.
+5. Count the loop turns in `gcd` for two neighbouring Fibonacci numbers, such as 89 and 55. It is the slowest case for Euclid.
+6. Challenge: use `gcd` to find the lowest common multiple of 4 and 6.
+
+## Going further
+(General background, not from our sources.) The extended Euclidean algorithm also finds the numbers that combine a and b to give the GCD, which is how RSA keys are computed. The Miller-Rabin test checks very large numbers for primality with random trials. No efficient method is publicly known for factoring large numbers on ordinary computers, and much encryption depends on that. Never write your own cryptography for real use. To go further, look up "extended Euclidean algorithm", "Miller-Rabin" and "RSA".
+
+## Check yourself
+<Quiz questions={[
+  { q: "What is gcd(1071, 462)?", options: ["7", "21", "147", "462"], answer: 1, why: "Euclid's remainders are 147, 21, then 0." },
+  { q: "To test whether n is prime, how far do you need to try divisors?", options: ["Up to the square root of n", "Up to n / 2 only", "Only 2 and 3", "Up to n"], answer: 0, why: "A divisor bigger than the root pairs with one smaller than it." },
+  { q: "In the sieve, where can you start crossing out multiples of p?", options: ["At 2p always", "At 1", "At p", "At p × p"], answer: 3, why: "Smaller multiples were crossed by smaller primes." },
+  { q: "Which of these is prime?", options: ["99", "1", "91", "97"], answer: 3, why: "91 is 7 × 13 and 99 is 9 × 11. 1 is not prime." },
+  { q: "Why does repeated squaring help with big powers?", options: ["It avoids multiplication", "It needs only about log of the power steps", "It uses primes", "It is random"], answer: 1, why: "The binary digits of the power choose which squares to use." },
+  { q: "When does Euclid's loop stop?", options: ["When the remainder is 0", "After 10 steps", "When both are prime", "When a is 1"], answer: 0, why: "Then the other number is the GCD." },
+]} />

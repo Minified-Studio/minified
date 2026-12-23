@@ -1,56 +1,72 @@
 ## In one minute
-Imagine a manager who is handed a big pile of letters to sort. She splits the pile in two, hands each half to an assistant, and when they return, merges the two sorted halves herself. Each assistant does exactly the same with their half. How much work happens in total? You cannot answer by looking at one person, because the answer for a big pile depends on the answer for smaller piles. A <em>recurrence relation</em> writes that down: the cost of a problem of size n, stated using the cost of smaller problems, plus the work done here. It is the natural way to measure any function that calls itself. Once you can write the recurrence and solve it, you can say how fast a recursive algorithm is without running it.
+A manager is handed a big pile of letters to sort. She splits it in two, gives each half to an assistant, and when they come back she merges the two sorted halves herself. Each assistant does exactly the same with their half, and so on, until someone is holding a single letter.
 
-<Tree title="One pile of 8 letters, split until single letters" root={{ v: "8", kids: [{ v: "4a", kids: [{ v: "2a", kids: [{ v: "1a" }, { v: "1b" }] }, { v: "2b", kids: [{ v: "1c" }, { v: "1d" }] }] }, { v: "4b", kids: [{ v: "2c", kids: [{ v: "1e" }, { v: "1f" }] }, { v: "2d", kids: [{ v: "1g" }, { v: "1h" }] }] }] }} walk={["8", "4a", "2a", "1a", "2a", "1b", "2a", "4a", "8"]} caption="The number is the pile size; the letter only tells piles apart. The dot shows the work diving down one side and coming back." />
+How much work is that in total? You cannot answer by watching one person, because each person's work depends on what the people below them do. A <em>recurrence relation</em> is a way of writing that down: the cost of a job of size n, stated using the cost of smaller jobs, plus the work done on the spot. It is how you measure any function that calls itself.
+
+<Levels title="Sorting 8 letters: who holds how many, and the work at each level" levels={[{ jobs: 1, size: 8, each: 8 }, { jobs: 2, size: 4, each: 4 }, { jobs: 4, size: 2, each: 2 }, { jobs: 8, size: 1, each: 1 }]} caption="Each box is one person and the number is the size of their pile. Handling a pile of 8 costs 8 steps. Every level adds up to 8." />
 
 ## Why you should care
-- **Loops you can count, recursion you cannot.** Recurrences are how you count recursive work.
-- **It predicts speed before you write much code.** Splitting in half once or twice makes an enormous difference.
-- **It comes up in interviews.** "What is the running time of this recursive function?" is answered with a recurrence.
+You can count the work in a loop by looking at it: ten times round means ten lots of work. Recursion hides the count, because the repeats are tucked inside the calls. A recurrence brings them into the open. It lets you say, before running anything, that one design will cope with a million items and another will never finish. It is also the standard answer to the interview question "how fast is this recursive function?"
 
 ## How it works
-**Reading a recurrence.** Say T(n) out loud as "the time for size n". For the letter sorter: T(n) = 2 × T(n / 2) + n. In words: two half-sized jobs, plus n steps to merge. A recurrence also needs a place to stop, called the <em>base case</em>: T(1) = 1.
+**Writing one down.** Look at what a function does and ask three things. How many times does it call itself? How big is each of those jobs? How much work does it do apart from the calls? For the letters: two calls, each on half the pile, plus one step per letter to merge.
 
-<Table title="The parts of a recurrence" columns={["Part", "Meaning", "In merge sort"]} rows={[["The 2", "How many smaller jobs", "Two halves"], ["n / 2", "How big each smaller job is", "Half the letters"], ["+ n", "Work done here, outside the recursive calls", "Merging n letters"], ["T(1) = 1", "Where it stops", "One letter is already sorted"]]} hot={[2]} caption="Count the calls, the size of each, and the leftover work." />
+In symbols, with T(n) read aloud as "the time for a pile of size n":
 
-**Solving by unrolling.** Just keep substituting and look for the pattern. Take the simplest case, binary search: it throws away half each time, so T(n) = T(n / 2) + 1.
+<Table title="T(n) = 2 × T(n / 2) + n, piece by piece" columns={["Piece", "Say it as", "For the letters"]} rows={[["2 ×", "two smaller jobs", "Two assistants"], ["T(n / 2)", "each on half the size", "Half the pile each"], ["+ n", "plus n steps of my own", "Merging the two halves"], ["T(1) = 1", "where it stops", "One letter is already sorted"]]} hot={[3]} caption="The last line is the base case. Without it the splitting would never end." />
 
-<Stepper title="Unrolling T(n) = T(n / 2) + 1 for n = 16" frames={[
-  { say: "Start with size 16. One comparison here, then a problem of size 8. Steps so far: 1.", cells: { values: [16, "", "", "", ""], hot: [0] } },
-  { say: "Size 8: one comparison, then size 4. Steps so far: 2.", cells: { values: [16, 8, "", "", ""], hot: [1] } },
-  { say: "Size 4: one comparison, then size 2. Steps so far: 3.", cells: { values: [16, 8, 4, "", ""], hot: [2] } },
-  { say: "Size 2: one comparison, then size 1. Steps so far: 4.", cells: { values: [16, 8, 4, 2, ""], hot: [3] } },
-  { say: "Size 1 is the base case: 1 step. Total 5, which is log base 2 of 16 (that is 4), plus 1.", cells: { values: [16, 8, 4, 2, 1], hot: [4] } },
+**Using it for a small size.** A recurrence is a recipe you can follow by hand. Start at the bottom, where the answer is known, and work up.
+
+<Stepper title="Working T(n) = 2 T(n/2) + n upward" frames={[
+  { say: "The base case: a pile of 1 costs 1. T(1) = 1.", cells: { values: ["T(1) = 1", "", "", ""], hot: [0] } },
+  { say: "A pile of 2 is two piles of 1, plus 2 to merge: 2 × 1 + 2 = 4.", cells: { values: ["T(1) = 1", "T(2) = 4", "", ""], hot: [1] } },
+  { say: "A pile of 4 is two piles of 2, plus 4: 2 × 4 + 4 = 12.", cells: { values: ["T(1) = 1", "T(2) = 4", "T(4) = 12", ""], hot: [2] } },
+  { say: "A pile of 8: 2 × 12 + 8 = 32. That matches the picture at the top: four levels of 8.", cells: { values: ["T(1) = 1", "T(2) = 4", "T(4) = 12", "T(8) = 32"], hot: [3] } },
 ]} />
 
-**Solving with a tree.** Draw each call as a box. Add up the work on each level, then add the levels. For merge sort with 8 letters, every level does 8 steps of work in total.
+That gets an answer for one size. To know how it grows for any size, you need to see the pattern.
 
-<Table title="Merge sort, level by level, n = 8" columns={["Level", "Jobs", "Size of each", "Work on this level"]} rows={[[0, 1, 8, 8], [1, 2, 4, 8], [2, 4, 2, 8], [3, 8, 1, 8]]} hot={[0, 1, 2, 3]} caption="Four levels of 8 steps makes 32. In general there are log n + 1 levels of n steps, so about n log n." />
+**Seeing the pattern with a tree.** Add the work one level at a time. In merge sort, each level has twice as many jobs, but each job is half as big. The two effects cancel, so every level costs the same.
 
-<Bars title="Work per level stays the same" unit="steps" bars={[{ label: "level 0", value: 8 }, { label: "level 1", value: 8 }, { label: "level 2", value: 8 }, { label: "level 3", value: 8 }]} />
+<Stepper title="Adding merge sort's work level by level" frames={[
+  { say: "Level 0: one job of size 8. Work: 8.", levels: { levels: [{ jobs: 1, size: 8, each: 8 }, { jobs: 2, size: 4, each: 4 }, { jobs: 4, size: 2, each: 2 }, { jobs: 8, size: 1, each: 1 }], upto: 1 } },
+  { say: "Level 1: two jobs of size 4. Twice as many, half as big: still 8.", levels: { levels: [{ jobs: 1, size: 8, each: 8 }, { jobs: 2, size: 4, each: 4 }, { jobs: 4, size: 2, each: 2 }, { jobs: 8, size: 1, each: 1 }], upto: 2 } },
+  { say: "Level 2: four jobs of size 2. Again 8.", levels: { levels: [{ jobs: 1, size: 8, each: 8 }, { jobs: 2, size: 4, each: 4 }, { jobs: 4, size: 2, each: 2 }, { jobs: 8, size: 1, each: 1 }], upto: 3 } },
+  { say: "Level 3: eight jobs of size 1, the base case. 8 again. Four levels of 8 gives 32.", levels: { levels: [{ jobs: 1, size: 8, each: 8 }, { jobs: 2, size: 4, each: 4 }, { jobs: 4, size: 2, each: 2 }, { jobs: 8, size: 1, each: 1 }] } },
+]} />
 
-**Where is the work? Three shapes.** The tree can be top heavy, even, or bottom heavy. That decides the answer.
+How many levels are there? As many times as you can halve 8 before reaching 1, plus the starting level: 3 + 1 = 4. That count is called the <em>logarithm</em> to base 2, written log n. So the total is n per level, times about log n levels: about n × log n.
 
-<Compare left={{ title: "Bottom heavy: T(n) = 2 T(n/2) + 1", points: ["Levels cost 1, 2, 4, 8, ...", "The many tiny leaves dominate", "Total 2n - 1, so about n"] }} right={{ title: "Top heavy: T(n) = 2 T(n/2) + n squared", points: ["Levels cost n squared, then half of it, then a quarter", "The first call dominates", "Total under 2 n squared, so about n squared"] }} caption="And when every level costs the same, as in merge sort, multiply one level by the number of levels." />
+**Where the work piles up.** Change only the "work of my own" and the shape changes completely. There are three shapes. First, suppose each job does just 1 step. Then the cost is simply the number of jobs, and most of them are at the bottom.
 
-<Cells title="Leaves at the bottom of the tree, n = 8" values={[1, 1, 1, 1, 1, 1, 1, 1]} caption="With two halves each time, 8 letters end as 8 leaves. With four jobs of half the size there would be 64." />
+<Levels title="Bottom heavy: T(n) = 2 T(n/2) + 1" levels={[{ jobs: 1, size: 8, each: 1 }, { jobs: 2, size: 4, each: 1 }, { jobs: 4, size: 2, each: 1 }, { jobs: 8, size: 1, each: 1 }]} caption="The last level holds more than all the others together. Total 15, which is 2n − 1: about n." />
 
-**The master theorem, in plain words.** For recurrences shaped like T(n) = a × T(n / b) + f(n), with a jobs each b times smaller, compare two things: the number of leaves in the tree, which is n to the power (log base b of a), and the work at the top, f(n).
+Now suppose each job does n × n steps of its own. Halving the size quarters that work, much faster than the number of jobs doubles.
 
-<Table title="Which one is bigger?" columns={["If", "Then the total is about", "Example"]} rows={[["The leaves grow faster than f(n)", "The number of leaves", "4 T(n/2) + n gives n squared"], ["They grow at the same rate", "f(n) times log n", "2 T(n/2) + n gives n log n"], ["f(n) grows faster (by a power of n, and behaves regularly)", "f(n)", "2 T(n/2) + n squared gives n squared"]]} hot={[1]} caption="General background, not from our sources. It does not cover every recurrence." />
+<Levels title="Top heavy: T(n) = 2 T(n/2) + n × n" levels={[{ jobs: 1, size: 8, each: 64 }, { jobs: 2, size: 4, each: 16 }, { jobs: 4, size: 2, each: 4 }, { jobs: 8, size: 1, each: 1 }]} caption="The first call alone is more than half of the total 120: about n squared." />
 
-**Shrinking by one is different.** If each call only removes one item, there are n levels, not log n.
+So ask: do the levels grow, shrink or stay level? If they grow going down, the bottom decides the answer. If they shrink, the top does. If they are all equal, multiply one level by the number of levels.
 
-<Table title="Common recurrences" columns={["Recurrence", "Solution", "Where you meet it"]} rows={[["T(n) = T(n/2) + 1", "about log n", "Binary search"], ["T(n) = T(n-1) + 1", "about n", "Walking a list"], ["T(n) = T(n-1) + n", "about n squared", "Selection sort, worst-case quicksort"], ["T(n) = 2 T(n/2) + n", "about n log n", "Merge sort"], ["T(n) = 2 T(n-1) + 1", "about 2 to the n", "Towers of Hanoi"]]} hot={[4]} caption="A small change in the recurrence changes the speed enormously." />
+**The master theorem.** Mathematicians have packaged that comparison for recurrences of the form T(n) = a × T(n / b) + f(n): a jobs, each b times smaller, plus f(n) of your own work. You compare f(n) with the number of jobs at the bottom, which is n to the power (log base b of a). (General background, not from our sources.)
 
-<Race title="Exact counts at n = 1024" runners={[{ label: "T(n/2) + 1", value: 11, note: "binary search" }, { label: "T(n-1) + 1", value: 1024, note: "one at a time" }, { label: "2 T(n/2) + n", value: 11264, note: "merge sort" }, { label: "T(n-1) + n", value: 524800, note: "quadratic" }]} hot={[0]} unit="steps" caption="Computed by the code below. 2 T(n-1) + 1 is left off: at n = 1024 it has 309 digits." />
+<Table title="The three cases are the three shapes" columns={["Shape", "What wins", "Total is about", "Example"]} rows={[["Bottom heavy", "The number of bottom jobs", "That number", "2 T(n/2) + 1 gives n"], ["Level", "Neither", "f(n) × log n", "2 T(n/2) + n gives n log n"], ["Top heavy", "f(n), if it grows fast and steadily enough", "f(n)", "2 T(n/2) + n² gives n²"]]} hot={[1]} caption="It does not cover every recurrence: the jobs must all be the same size." />
+
+**Shrinking by one is a different world.** So far each call cut the problem in half, which gives only a few levels. If each call removes just one item, there are n levels.
+
+<Table title="How the size shrinks matters most" columns={["Recurrence", "Levels", "Total is about", "Where you meet it"]} rows={[["T(n) = T(n/2) + 1", "log n", "log n", "Binary search"], ["T(n) = T(n−1) + 1", "n", "n", "Walking a list"], ["T(n) = T(n−1) + n", "n", "n²", "Selection sort, unlucky quicksort"], ["T(n) = 2 T(n/2) + n", "log n", "n log n", "Merge sort"], ["T(n) = 2 T(n−1) + 1", "n", "2 to the power n", "Towers of Hanoi"]]} hot={[4]} />
+
+The last row is the one to fear. Two calls, each barely smaller than the parent, doubles the work at every one of n levels.
+
+<Hanoi title="Towers of Hanoi with 3 discs" pegs={[[3, 2, 1], [], []]} caption="Moving 3 discs takes 7 moves. To move n, you move n − 1 twice and the largest once, so each extra disc doubles the work." />
+
+<Race title="Exact counts when n = 1024" runners={[{ label: "T(n/2) + 1", value: 11, note: "binary search" }, { label: "T(n−1) + 1", value: 1024, note: "one at a time" }, { label: "2 T(n/2) + n", value: 11264, note: "merge sort" }, { label: "T(n−1) + n", value: 524800, note: "quadratic" }]} hot={[0]} unit="steps" caption="From the program below. 2 T(n−1) + 1 is left off: its count at this size has 309 digits." />
 
 ## Common misconceptions
-**"Two recursive calls always means 2 to the n."** Only if each call shrinks the problem by a fixed amount. If each call halves it, the total can be n or n log n.
+**"Two recursive calls means 2 to the n."** Only if each call shrinks the problem by a fixed amount. If each halves it, you get n or n log n.
 
-**"The base case does not matter."** It changes exact counts, and a missing one means the recursion never ends.
+**"The base case does not matter."** It changes the exact count, and without it the recursion never stops.
 
-**"The master theorem solves everything."** It only covers equal-sized parts. Uneven splits need a tree or another method.
+**"The master theorem solves every recurrence."** It needs equal-sized parts. A split into a third and two thirds needs a tree or another method.
 
 ## Try it yourself
 About 30 minutes with Python 3. It is entirely safe.

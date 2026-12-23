@@ -116,7 +116,9 @@ export function Race({
 }) {
   const top = max ?? Math.max(...runners.map((r) => r.value), 1);
   const lw = 130;
-  const bw = 300;
+  // Shorten the bars when a value and its note would run off the right edge (about 7.2 units a character).
+  const text = (r: (typeof runners)[number]) => `${r.value}${unit ? ` ${unit}` : ""}${r.note ? ` · ${r.note}` : ""}`;
+  const bw = Math.max(60, Math.min(300, ...runners.map((r) => (570 - lw - 12 - text(r).length * 7.2) / Math.max(r.value / top, 0.01))));
   const rowH = 36;
   const H = runners.length * rowH + 8;
   const total = runners.length * 0.6 + 3;
@@ -143,7 +145,7 @@ export function Race({
   };
   return (
     <Figure title={title} caption={caption}>
-      <svg viewBox={`0 0 ${lw + bw + 140} ${H}`} className="mx-auto w-full max-w-2xl" role="img" aria-label="Bars showing the work done in each case">
+      <svg viewBox={`0 0 570 ${H}`} className="mx-auto w-full max-w-2xl" role="img" aria-label="Bars showing the work done in each case">
         <Animated still={runners.map((r, i) => bar(r, i, false))}>{runners.map((r, i) => bar(r, i, true))}</Animated>
       </svg>
     </Figure>
@@ -399,6 +401,72 @@ export function Gantt({
         })}
         {now !== undefined && <line x1={X(now)} x2={X(now)} y1="4" y2={rows.length * rowH + 4} className="stroke-ice" strokeWidth="2" />}
         {play && <Animated still={null}>{marker}</Animated>}
+      </svg>
+    </Figure>
+  );
+}
+
+/* ---------- Levels ---------- */
+
+/**
+ * A recursion drawn level by level: one row per level, one box per call, the row's total on the right.
+ * levels are { jobs, size, each }: how many calls, the problem size of each, and the work each does
+ * itself. upto shows only the first rows, for a Stepper. Keep a row to eight boxes or fewer.
+ */
+export function Levels({
+  levels,
+  upto,
+  title,
+  caption,
+}: {
+  levels: { jobs: number; size: number; each: number }[];
+  upto?: number;
+  title?: string;
+  caption?: string;
+}) {
+  const shown = upto ?? levels.length;
+  const rowH = 46;
+  const H = levels.length * rowH + 30;
+  const span = 340;
+  const total = levels.slice(0, shown).reduce((sum, l) => sum + l.jobs * l.each, 0);
+  return (
+    <Figure title={title} caption={caption}>
+      <svg viewBox={`0 0 500 ${H}`} className="mx-auto w-full max-w-2xl" role="img" aria-label={`Work per level: ${levels.slice(0, shown).map((l) => l.jobs * l.each).join(", ")}; total ${total}`}>
+        {levels.slice(0, shown).map((l, row) => {
+          const w = span / l.jobs;
+          const y = row * rowH + 4;
+          return (
+            <g key={row}>
+              {Array.from({ length: l.jobs }, (_, j) => {
+                const x = 10 + j * w + 3;
+                const box = (
+                  <>
+                    <rect x={x} y={y} width={w - 6} height="28" rx="4" className="fill-carbon stroke-lime" strokeWidth="1.5" />
+                    <text x={x + (w - 6) / 2} y={y + 18} textAnchor="middle" fontSize="12" className={`${T} fill-paper`}>
+                      {l.size}
+                    </text>
+                  </>
+                );
+                return (
+                  <g key={j}>
+                    <Animated still={box}>
+                      <g>
+                        <animate attributeName="opacity" values="0;0;1;1" keyTimes={`0;${(row / levels.length) * 0.6};${(row / levels.length) * 0.6 + 0.1};1`} dur="6s" repeatCount="indefinite" />
+                        {box}
+                      </g>
+                    </Animated>
+                  </g>
+                );
+              })}
+              <text x="490" y={y + 18} textAnchor="end" fontSize="12" className={`${T} fill-ice`}>
+                {l.jobs} × {l.each} = {l.jobs * l.each}
+              </text>
+            </g>
+          );
+        })}
+        <text x="490" y={H - 6} textAnchor="end" fontSize="13" className={`${T} fill-lime`}>
+          total {total}
+        </text>
       </svg>
     </Figure>
   );

@@ -1,0 +1,92 @@
+## In one minute
+Neighbouring countries tell each other which destinations their roads can reach.
+
+<em>BGP</em>, the Border Gateway Protocol, is how large networks announce which addresses they can reach. Each such network is an <em>autonomous system</em>, or AS, with a number.
+
+<Flow title="News travels" nodes={[{ label: "I have these addresses" }, { label: "neighbour passes it on" }, { label: "the world learns a path" }]} hot={0} />
+
+## Why you should care
+A BGP mistake can make large services unreachable.
+
+## How it works
+(General background, not from our sources. The AS numbers are reserved for examples.)
+
+**Each AS announces prefixes,** blocks of addresses.
+
+<Table title="Announcements" columns={["AS", "says it has"]} rows={[["64500", "192.0.2.0/24"], ["64501", "198.51.100.0/24"]]} />
+
+**The path is recorded as it spreads.**
+
+<Graph title="An announcement spreading" directed nodes={[{ id: "AS 64500", x: 60, y: 110 }, { id: "AS 64502", x: 240, y: 45 }, { id: "AS 64503", x: 240, y: 180 }, { id: "AS 64504", x: 430, y: 110 }]} edges={[{ from: "AS 64500", to: "AS 64502" }, { from: "AS 64500", to: "AS 64503" }, { from: "AS 64502", to: "AS 64504" }]} walk={["AS 64500", "AS 64502", "AS 64504"]} />
+
+<Stepper title="The AS path grows" frames={[
+  { say: "64500 announces its block.", cells: { values: ["64500"], hot: [0] } },
+  { say: "64502 adds itself before passing it on.", cells: { values: ["64502", "64500"], hot: [0] } },
+  { say: "64504 now knows the way, and adds itself if it passes it on.", cells: { values: ["64504", "64502", "64500"], hot: [0] } },
+]} />
+
+**Choosing between paths is mostly policy,** such as cost, and then path length.
+
+<Compare left={{ title: "Shorter path", points: ["through a paid carrier"] }} right={{ title: "Longer path", points: ["through a free peer", "often preferred"] }} />
+
+**The most specific prefix wins,** whoever announces it.
+
+<Table title="Traffic for 192.0.2.7" columns={["announcement", "used?"]} rows={[["192.0.0.0/16", "no, less specific"], ["192.0.2.0/24", "yes"]]} hot={[1]} />
+
+**A wrong announcement can pull traffic away,** by accident or on purpose.
+
+<Flow title="A hijack" nodes={[{ label: "real owner: /16" }, { label: "other AS announces /24" }, { label: "traffic goes there" }]} hot={2} />
+
+**Filtering and signed records help.** <em>RPKI</em> lets networks check who may announce a prefix.
+
+<Layers title="Defences" layers={[{ label: "monitoring" }, { label: "RPKI origin checks" }, { label: "filters on what neighbours may send" }]} />
+
+**Changes take time to settle.**
+
+<Gantt title="Convergence after a failure (illustration)" rows={[{ label: "nearby", runs: [[0, 1]] }, { label: "regional", runs: [[0, 3]] }, { label: "far", runs: [[0, 6]] }]} until={6} waits={false} play />
+
+<Table title="Inside and between" columns={["where", "typical protocol"]} rows={[["inside one network", "OSPF or IS-IS"], ["between networks", "BGP"]]} />
+
+## Common misconceptions
+**"BGP picks the fastest path."** It follows policy.
+
+**"One authority plans all routes."** Each network decides.
+
+**"Announcements are always checked."** Not everywhere.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `bgp.py`:
+
+```python
+import ipaddress
+
+routes = [("10.0.0.0/16", [64502, 64500]), ("10.0.5.0/24", [64503, 64509, 64511])]
+
+def path_to(address):
+    ip = ipaddress.ip_address(address)
+    found = [(ipaddress.ip_network(p), path) for p, path in routes
+             if ip in ipaddress.ip_network(p)]
+    return max(found, key=lambda f: f[0].prefixlen)[1]
+
+print(path_to("10.0.1.1"))
+print(path_to("10.0.5.1"))
+```
+
+2. Run `python bgp.py`. You should see `[64502, 64500]`, then `[64503, 64509, 64511]`.
+3. The second path is longer. Why was it still chosen?
+4. Which AS would you suspect if `10.0.5.0/24` belonged to 64500?
+
+## Going further
+(General background, not from our sources.) To go further, look up "autonomous system", "BGP hijacking" and "RPKI".
+
+## Check yourself
+<Quiz questions={[
+  { q: "BGP is used", options: ["Between large networks", "Inside a keyboard", "To style pages", "To resolve names"], answer: 0, why: "Inter-domain routing." },
+  { q: "An autonomous system is", options: ["A network under one routing policy", "A cable", "An app", "A robot"], answer: 0, why: "It has a number." },
+  { q: "The AS path lists", options: ["Networks the announcement passed through", "Wi-Fi channels", "Passwords", "Files"], answer: 0, why: "Also avoids loops." },
+  { q: "For an address matching /16 and /24, traffic uses", options: ["The /24", "The /16", "Both equally", "Neither"], answer: 0, why: "More specific." },
+  { q: "Route choice is driven strongly by", options: ["Screen size", "Business policy", "Alphabet", "Time of birth"], answer: 1, why: "Costs and agreements." },
+  { q: "RPKI helps check", options: ["Wi-Fi strength", "Disk health", "Page speed", "Who may announce a prefix"], answer: 3, why: "Origin validation." },
+]} />

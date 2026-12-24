@@ -1,0 +1,85 @@
+## In one minute
+A lorry full of discs carries a huge amount, but takes a day to arrive.
+
+<em>Latency</em> is how long one piece takes to get there. <em>Bandwidth</em> is how much a link can carry each second. <em>Throughput</em> is how much actually gets through.
+
+<Compare left={{ title: "Latency", points: ["delay", "milliseconds"] }} right={{ title: "Bandwidth", points: ["capacity", "bits per second"] }} />
+
+## Why you should care
+A faster plan may not make pages feel faster.
+
+## How it works
+(General background, not from our sources.)
+
+**Think of a pipe:** length gives delay, width gives capacity.
+
+<Flow title="Total time" nodes={[{ label: "latency", sub: "to start arriving" }, { label: "size divided by rate", sub: "to finish" }, { label: "total" }]} hot={1} />
+
+**Bits and bytes differ by eight.** 100 megabits a second is 12.5 megabytes a second.
+
+<Table title="Units" columns={["written", "means"]} rows={[["Mb/s", "million bits a second"], ["MB/s", "million bytes a second"]]} hot={[1]} />
+
+**Small files are ruled by latency, big ones by bandwidth.**
+
+<Stepper title="At 100 Mb/s with 50 ms delay" frames={[
+  { say: "A 10 KB file: under 1 ms to send, 50 ms of delay.", memory: { slots: [{ name: "total", value: "about 51 ms" }] } },
+  { say: "A 100 MB file: 8 seconds to send, plus the delay.", memory: { slots: [{ name: "total", value: "about 8.05 s" }], hot: [0] } },
+]} />
+
+<Race title="Seconds for 100 MB" runners={[{ label: "10 Mb/s", value: 80 }, { label: "100 Mb/s", value: 8 }, { label: "1000 Mb/s", value: 0.8 }]} unit="s" hot={[2]} />
+
+**Distance sets a floor** for latency. Light in fibre is fast, not infinite.
+
+<LineChart title="Minimum round trip by distance" xLabel="1000 km" yLabel="ms" series={[{ name: "round trip", points: [[0, 0], [5, 50], [10, 100], [15, 150]] }]} />
+
+**Waiting in queues adds delay.** A full link can raise it a lot.
+
+<Gantt title="One small request (illustration)" rows={[{ label: "idle link", runs: [[0, 2]] }, { label: "during a big upload", runs: [[0, 9]] }]} until={9} waits={false} play />
+
+**Round trips add up.** Each step that must wait costs one.
+
+<Graph title="Three trips before data" directed nodes={[{ id: "DNS", x: 60, y: 110 }, { id: "connect", x: 190, y: 110 }, { id: "secure", x: 310, y: 110 }, { id: "request", x: 430, y: 110 }]} edges={[{ from: "DNS", to: "connect" }, { from: "connect", to: "secure" }, { from: "secure", to: "request" }]} walk={["DNS", "connect", "secure", "request"]} />
+
+**Also watch jitter and loss.** <em>Jitter</em> is uneven delay. Calls suffer from it.
+
+<Table title="What matters most" columns={["activity", "needs"]} rows={[["big download", "bandwidth"], ["web browsing", "latency"], ["video call", "low jitter and loss"], ["online game", "latency"]]} />
+
+<Layers title="The slowest link limits throughput" layers={[{ label: "server upload" }, { label: "long-distance path" }, { label: "your line" }, { label: "your Wi-Fi" }]} />
+
+## Common misconceptions
+**"More bandwidth fixes lag."** It does not shorten distance.
+
+**"MB and Mb are the same."** Eight times apart.
+
+**"I get the advertised speed to every site."** The slowest part limits you.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `transfer.py`:
+
+```python
+def seconds(megabytes, megabits_per_second, delay_ms):
+    return delay_ms / 1000 + megabytes * 8 / megabits_per_second
+
+for size in [0.01, 100]:
+    for rate in [100, 1000]:
+        print(size, rate, round(seconds(size, rate, 50), 3))
+```
+
+2. Run `python transfer.py`. You should see `0.01 100 0.051`, `0.01 1000 0.05`, `100 100 8.05`, `100 1000 0.85`.
+3. Which file gained from the faster line?
+4. Run `ping example.com` and note your own round trip time.
+
+## Going further
+(General background, not from our sources.) To go further, look up "latency numbers", "bandwidth delay product" and "bufferbloat".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Latency is", options: ["Delay", "Capacity", "Price", "Cable colour"], answer: 0, why: "Time to arrive." },
+  { q: "80 megabits a second is", options: ["10 MB/s", "640 MB/s", "8 MB/s", "80 MB/s"], answer: 0, why: "Divide by 8." },
+  { q: "For a tiny file, total time is mostly", options: ["Latency", "Screen size", "Bandwidth", "Disk size"], answer: 0, why: "Little to send." },
+  { q: "Jitter means", options: ["Uneven delay", "Low price", "High capacity", "Lost cables"], answer: 0, why: "Hurts calls." },
+  { q: "Throughput is", options: ["The advertised maximum", "What actually gets through", "The delay", "The address"], answer: 1, why: "Real result." },
+  { q: "Upgrading bandwidth will not", options: ["Speed large downloads", "Help many users", "Cost money", "Shorten the distance delay"], answer: 3, why: "Physics." },
+]} />

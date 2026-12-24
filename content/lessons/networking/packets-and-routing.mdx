@@ -1,0 +1,91 @@
+## In one minute
+To post a long book in small envelopes, number each one and address them all.
+
+A <em>packet</em> is a small chunk of data with a label saying where it is going. <em>Routing</em> is choosing where to send it next.
+
+<Flow title="Split, send, rebuild" nodes={[{ label: "message" }, { label: "numbered packets" }, { label: "rebuilt message" }]} hot={1} />
+
+## Why you should care
+It explains why downloads can survive a broken link.
+
+## How it works
+(General background, not from our sources.)
+
+**A packet is a header plus a payload.**
+
+<Table title="Inside an IP header, in part" columns={["field", "for"]} rows={[["source", "who sent it"], ["destination", "where it goes"], ["TTL", "hops it may still take"], ["protocol", "what is inside"]]} />
+
+**Links have a size limit,** the <em>MTU</em>, often about 1500 bytes on Ethernet.
+
+<Race title="Packets for 1 MB, by data carried in each" runners={[{ label: "1460 bytes", value: 685 }, { label: "500 bytes", value: 2000 }]} />
+
+**Each router decides one hop at a time.**
+
+<Graph title="One packet's path" directed nodes={[{ id: "A", x: 40, y: 110 }, { id: "R1", x: 140, y: 110 }, { id: "R2", x: 270, y: 45 }, { id: "R3", x: 270, y: 180 }, { id: "B", x: 420, y: 110 }]} edges={[{ from: "A", to: "R1" }, { from: "R1", to: "R2" }, { from: "R1", to: "R3" }, { from: "R2", to: "B" }, { from: "R3", to: "B" }]} walk={["A", "R1", "R2", "B"]} />
+
+**It looks in a routing table** and picks the most specific match.
+
+<Stepper title="Where does 192.0.2.7 go?" frames={[
+  { say: "Default route: matches everything.", memory: { slots: [{ name: "best", value: "0.0.0.0/0" }] } },
+  { say: "192.0.0.0/16 also matches, and is more specific.", memory: { slots: [{ name: "best", value: "/16" }], hot: [0] } },
+  { say: "192.0.2.0/24 matches too. Longest wins.", memory: { slots: [{ name: "best", value: "/24" }], hot: [0] } },
+]} />
+
+**TTL stops loops.** Each router subtracts one, and at zero the packet is dropped.
+
+<Gantt title="A packet with TTL 3 caught in a loop" rows={[{ label: "TTL 3", runs: [[0, 1]] }, { label: "TTL 2", runs: [[1, 2]] }, { label: "TTL 1", runs: [[2, 3]] }]} until={3} waits={false} play />
+
+**Packets may be lost, repeated or reordered.** IP does not fix this; TCP can.
+
+<Compare left={{ title: "IP promises", points: ["to try"] }} right={{ title: "TCP adds", points: ["order", "resending"] }} />
+
+**Routes change when links fail.**
+
+<Table title="R2 fails" columns={["before", "after"]} rows={[["A, R1, R2, B", "A, R1, R3, B"]]} />
+
+<Layers title="Wrapping on the way out" layers={[{ label: "your data" }, { label: "TCP header" }, { label: "IP header" }, { label: "Ethernet frame" }]} />
+
+## Common misconceptions
+**"All packets take one path."** They may not.
+
+**"Routers know the whole route."** Each picks the next hop.
+
+**"IP guarantees delivery."** It does not.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `route.py`:
+
+```python
+import ipaddress
+
+table = {"0.0.0.0/0": "isp", "192.0.0.0/16": "office", "192.0.2.0/24": "lab"}
+
+def next_hop(address):
+    ip = ipaddress.ip_address(address)
+    matches = [ipaddress.ip_network(n) for n in table
+               if ip in ipaddress.ip_network(n)]
+    best = max(matches, key=lambda net: net.prefixlen)
+    return table[str(best)]
+
+for a in ["192.0.2.7", "192.0.9.1", "8.8.8.8"]:
+    print(a, next_hop(a))
+```
+
+2. Run `python route.py`. You should see `192.0.2.7 lab`, `192.0.9.1 office`, `8.8.8.8 isp`.
+3. Remove the default route. What happens to the last address?
+4. Run `netstat -rn` to see your own routing table.
+
+## Going further
+(General background, not from our sources.) To go further, look up "longest prefix match", "time to live" and "path MTU discovery".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A packet header includes", options: ["The destination address", "The whole website", "Your password always", "The cable length"], answer: 0, why: "So it can be routed." },
+  { q: "A router chooses", options: ["The next hop", "The page layout", "Your address", "The whole journey"], answer: 0, why: "Hop by hop." },
+  { q: "With several matches, use", options: ["The longest prefix", "A random one", "The shortest prefix", "The first typed"], answer: 0, why: "Most specific." },
+  { q: "TTL prevents", options: ["Packets circling for ever", "Encryption", "Typing errors", "High bandwidth"], answer: 0, why: "It counts down." },
+  { q: "IP by itself", options: ["Guarantees order", "Does not guarantee delivery", "Resends lost data", "Encrypts all"], answer: 1, why: "Best effort." },
+  { q: "MTU is", options: ["A router brand", "A port number", "A delay", "The largest packet a link carries"], answer: 3, why: "Size limit." },
+]} />

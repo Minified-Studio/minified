@@ -1535,70 +1535,70 @@
               "title": "A short history of the internet",
               "summary": "From ARPANET to today.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "isps-and-peering",
               "title": "ISPs, peering and the backbone",
               "summary": "Who carries your traffic.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "latency-and-bandwidth",
               "title": "Latency, bandwidth and throughput",
               "summary": "What 'fast' means for a network.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "ip-addresses",
               "title": "IP addresses",
               "summary": "How every device on a network gets found.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "ipv6",
               "title": "IPv6",
               "summary": "Why we needed more addresses and how they work.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "mac-addresses-and-arp",
               "title": "MAC addresses and ARP",
               "summary": "How local delivery finds a device.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "packets-and-routing",
               "title": "Packets and routing",
               "summary": "Why data is cut into pieces and how it finds its way.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "bgp-and-internet-routing",
               "title": "BGP and internet routing",
               "summary": "How networks tell each other where things are.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "tcp-ip-vs-osi",
               "title": "TCP/IP versus OSI",
               "summary": "The two layering models and how they map.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "network-models",
               "title": "The OSI and TCP/IP models",
               "summary": "A layered way to think about networks.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

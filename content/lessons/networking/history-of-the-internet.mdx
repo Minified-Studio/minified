@@ -1,0 +1,88 @@
+## In one minute
+Roads that once joined a few towns can grow into a world map.
+
+The internet began as a small research network and grew by agreeing on common rules, called <em>protocols</em>, so that different networks could join.
+
+<Flow title="The shape of the story" nodes={[{ label: "a few research computers" }, { label: "shared rules" }, { label: "networks of networks" }]} hot={1} />
+
+## Why you should care
+Many odd features of today's network are choices made long ago.
+
+## How it works
+(General background, not from our sources.)
+
+**The milestones.**
+
+<Timeline title="Selected dates" events={[{ when: "1969", what: "ARPANET sends its first messages" }, { when: "1983", what: "ARPANET switches to TCP/IP" }, { when: "1983", what: "the DNS naming system is introduced" }, { when: "1989", what: "the World Wide Web is proposed at CERN" }, { when: "1991", what: "the Web becomes publicly available" }]} />
+
+**The big idea was packet switching:** cut messages into pieces and share the lines.
+
+<Compare left={{ title: "Circuit (old phone calls)", points: ["a path held for you", "idle time is wasted"] }} right={{ title: "Packets", points: ["pieces share links", "routes can change"] }} />
+
+<Stepper title="Two messages sharing one line" frames={[
+  { say: "Ann's message is A1 A2. Ben's is B1 B2.", cells: { values: ["A1", "A2", "B1", "B2"] } },
+  { say: "The pieces take turns on the line.", cells: { values: ["A1", "B1", "A2", "B2"], hot: [1, 3] } },
+  { say: "Each side puts its own pieces back together.", cells: { values: ["A1", "A2", "B1", "B2"], hot: [0, 1] } },
+]} />
+
+**Joining networks was the next step.** "Internet" comes from internetworking.
+
+<Graph title="Networks joined by routers" directed nodes={[{ id: "lab net", x: 50, y: 110 }, { id: "router A", x: 180, y: 110 }, { id: "router B", x: 310, y: 110 }, { id: "uni net", x: 440, y: 110 }]} edges={[{ from: "lab net", to: "router A" }, { from: "router A", to: "router B" }, { from: "router B", to: "uni net" }]} walk={["lab net", "router A", "router B", "uni net"]} />
+
+**The Web is not the internet.** It is one service that runs on it.
+
+<Layers title="What runs on what" layers={[{ label: "web pages, email, calls", sub: "services" }, { label: "TCP and UDP" }, { label: "IP", sub: "the internet" }, { label: "cables and radio" }]} />
+
+**Open rules let anyone join.** Many are published as documents called <em>RFCs</em>.
+
+<Flow title="How a standard grows" nodes={[{ label: "idea" }, { label: "draft" }, { label: "discussion" }, { label: "published RFC" }]} hot={2} />
+
+**Then it spread.**
+
+<Table title="Waves of use (rough)" columns={["period", "mostly used by"]} rows={[["1970s and 80s", "researchers"], ["1990s", "businesses and homes"], ["2000s", "broadband and mobile"], ["2010s on", "phones, cloud, devices"]]} />
+
+**Early design trusted its users,** so security was added later.
+
+<Compare left={{ title: "Then", points: ["few known users", "plain text"] }} right={{ title: "Now", points: ["anyone can connect", "encryption added on top"] }} />
+
+<Race title="Years since each was specified, as of 2026" runners={[{ label: "IPv4 (1981)", value: 45 }, { label: "IPv6 (1998)", value: 28 }]} unit="years" />
+
+## Common misconceptions
+**"The Web and the internet are the same."** The Web runs on the internet.
+
+**"One organisation runs it."** Many cooperate.
+
+**"It was built for today's use."** It grew and adapted.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `packets.py`:
+
+```python
+import random
+
+message = "PACKETS CAN ARRIVE IN ANY ORDER"
+pieces = [(i, message[i:i + 4]) for i in range(0, len(message), 4)]
+
+random.shuffle(pieces)
+print(len(pieces))
+print("".join(text for _, text in sorted(pieces)))
+```
+
+2. Run `python packets.py`. You should see `8`, then the original sentence.
+3. What would happen without the number on each piece?
+4. Remove one piece before joining. How would the receiver know?
+
+## Going further
+(General background, not from our sources.) To go further, look up "ARPANET history", "packet switching" and "RFC Editor".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An early ancestor of the internet was", options: ["ARPANET", "Bluetooth", "The fax", "USB"], answer: 0, why: "A research network." },
+  { q: "Packet switching", options: ["Cuts data into pieces that share links", "Stops routing", "Needs one cable", "Holds one line per call"], answer: 0, why: "Sharing." },
+  { q: "The Web is", options: ["A service running on the internet", "A router", "The same as the internet", "A cable"], answer: 0, why: "One use of it." },
+  { q: "ARPANET moved to TCP/IP in", options: ["1983", "1969", "1991", "2000"], answer: 0, why: "A common set of rules." },
+  { q: "An RFC is", options: ["A radio", "A published document, often a standard", "A password", "A server room"], answer: 1, why: "Open rules." },
+  { q: "Early protocols often lacked", options: ["Any rules", "Addresses", "Packets", "Built-in security"], answer: 3, why: "Added later." },
+]} />

@@ -1,0 +1,87 @@
+## In one minute
+When a town runs out of house numbers, it needs a longer numbering scheme.
+
+<em>IPv6</em> is the newer version of the internet's addressing. Its addresses are 128 bits long, against 32 for IPv4.
+
+<Compare left={{ title: "IPv4", points: ["32 bits", "192.0.2.10"] }} right={{ title: "IPv6", points: ["128 bits", "2001:db8::10"] }} />
+
+## Why you should care
+Many networks, especially mobile ones, already use it.
+
+## How it works
+(General background, not from our sources.)
+
+**The space is enormous.**
+
+<Table title="How many" columns={["version", "addresses"]} rows={[["IPv4", "about 4.3 billion"], ["IPv6", "about 340 trillion trillion trillion"]]} hot={[1]} />
+
+**It is written in eight groups of hexadecimal,** with shortcuts.
+
+<Stepper title="Shortening an address" frames={[
+  { say: "In full.", cells: { values: ["2001", "0db8", "0000", "0000", "0000", "0000", "0000", "0010"] } },
+  { say: "Drop leading zeros in each group.", cells: { values: ["2001", "db8", "0", "0", "0", "0", "0", "10"], hot: [1, 7] } },
+  { say: "Replace one run of zero groups with a double colon: 2001:db8::10.", cells: { values: ["2001", "db8", "::", "10"], hot: [2] } },
+]} />
+
+**Usually the first half is the network,** the second half the interface.
+
+<Compare left={{ title: "First 64 bits", points: ["where"] }} right={{ title: "Last 64 bits", points: ["which interface"] }} />
+
+**A device often has several addresses.**
+
+<Table title="Kinds" columns={["starts with", "use"]} rows={[["fe80", "this link only"], ["fd", "private, inside a site"], ["2 or 3", "public"]]} />
+
+**Devices can make their own address** from what the router announces.
+
+<Graph title="Self configuration" directed nodes={[{ id: "router", x: 60, y: 110 }, { id: "prefix", x: 190, y: 110 }, { id: "device", x: 310, y: 110 }, { id: "address", x: 430, y: 110 }]} edges={[{ from: "router", to: "prefix" }, { from: "prefix", to: "device" }, { from: "device", to: "address" }]} walk={["router", "prefix", "device", "address"]} />
+
+**Both versions run side by side,** called <em>dual stack</em>.
+
+<Layers title="Dual stack" layers={[{ label: "application" }, { label: "TCP or UDP" }, { label: "IPv4 and IPv6" }, { label: "link" }]} />
+
+<Gantt title="Try both, use the quicker (illustration)" rows={[{ label: "IPv6", runs: [[0, 2]] }, { label: "IPv4", runs: [[0, 3]] }]} until={3} waits={false} play />
+
+**NAT is not needed for lack of space,** but firewalls still are.
+
+<Flow title="Reaching a device" nodes={[{ label: "public address" }, { label: "firewall decides" }, { label: "device" }]} hot={1} />
+
+<Timeline title="A slow change" events={[{ when: "1998", what: "IPv6 specification published" }, { when: "2012", what: "World IPv6 Launch" }, { when: "today", what: "both versions in wide use" }]} />
+
+## Common misconceptions
+**"IPv6 replaces IPv4 overnight."** They coexist.
+
+**"No NAT means no protection."** Use a firewall.
+
+**"IPv6 is faster by itself."** It depends on the path.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `six.py`:
+
+```python
+import ipaddress
+
+a = ipaddress.ip_address("2001:0db8:0000:0000:0000:0000:0000:0010")
+print(a)
+print(a.exploded)
+print(ipaddress.ip_address("fe80::1").is_link_local)
+print(2 ** 128)
+```
+
+2. Run `python six.py`. You should see `2001:db8::10`, the full form, `True`, then `340282366920938463463374607431768211456`.
+3. Why may `::` appear only once?
+4. Look for an `fe80` address in your network settings.
+
+## Going further
+(General background, not from our sources.) To go further, look up "IPv6 addressing", "SLAAC" and "dual stack".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An IPv6 address has", options: ["128 bits", "32 bits", "48 bits", "256 bytes"], answer: 0, why: "Four times as long." },
+  { q: "The double colon stands for", options: ["A run of zero groups", "A port", "A password", "An error"], answer: 0, why: "Once per address." },
+  { q: "fe80 addresses are for", options: ["The local link", "Testing disks", "The whole internet", "Email"], answer: 0, why: "Link-local." },
+  { q: "Dual stack means", options: ["Running IPv4 and IPv6 together", "Two cables", "Two routers always", "Two passwords"], answer: 0, why: "Transition." },
+  { q: "Without NAT, you still need", options: ["Nothing", "A firewall", "A modem sound", "Fewer addresses"], answer: 1, why: "Control access." },
+  { q: "The main reason for IPv6", options: ["Colour screens", "Faster CPUs", "Shorter typing", "IPv4 ran short of addresses"], answer: 3, why: "More space." },
+]} />

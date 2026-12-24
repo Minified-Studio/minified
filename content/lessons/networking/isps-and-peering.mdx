@@ -1,0 +1,80 @@
+## In one minute
+Your street joins a main road, which joins a motorway run by somebody else.
+
+An <em>ISP</em>, internet service provider, connects you to the internet. ISPs connect to each other, and the biggest long-distance networks are often called the <em>backbone</em>.
+
+<Flow title="The way out" nodes={[{ label: "your home" }, { label: "your ISP" }, { label: "bigger networks" }, { label: "the website's host" }]} hot={1} />
+
+## Why you should care
+Slowness is often between networks, not in your house.
+
+## How it works
+(General background, not from our sources.)
+
+**The internet is many networks,** each run by someone.
+
+<Graph title="A request crossing networks" directed nodes={[{ id: "you", x: 40, y: 110 }, { id: "ISP", x: 140, y: 110 }, { id: "carrier", x: 260, y: 110 }, { id: "host", x: 370, y: 110 }, { id: "site", x: 440, y: 110 }]} edges={[{ from: "you", to: "ISP" }, { from: "ISP", to: "carrier" }, { from: "carrier", to: "host" }, { from: "host", to: "site" }]} walk={["you", "ISP", "carrier", "host", "site"]} />
+
+**Two kinds of deal join them.**
+
+<Compare left={{ title: "Transit", points: ["pay to reach everywhere"] }} right={{ title: "Peering", points: ["swap each other's traffic", "often without payment"] }} />
+
+<Stepper title="Should two networks peer?" frames={[
+  { say: "A sends B's traffic the long way, through a paid carrier.", flow: { nodes: [{ label: "A" }, { label: "carrier" }, { label: "B" }], hot: 1 } },
+  { say: "They connect directly: shorter, and cheaper for both.", flow: { nodes: [{ label: "A" }, { label: "direct link" }, { label: "B" }], hot: 1 } },
+]} />
+
+**Networks often meet at an exchange point,** a shared site with switches.
+
+<Graph title="One connection, many peers" directed nodes={[{ id: "ISP 1", x: 60, y: 45 }, { id: "ISP 2", x: 60, y: 180 }, { id: "exchange", x: 240, y: 110 }, { id: "video co", x: 430, y: 45 }, { id: "cloud", x: 430, y: 180 }]} edges={[{ from: "ISP 1", to: "exchange" }, { from: "ISP 2", to: "exchange" }, { from: "exchange", to: "video co" }, { from: "exchange", to: "cloud" }]} walk={["ISP 1", "exchange", "video co"]} />
+
+**Networks are often described in tiers.** The words are informal.
+
+<Layers title="A rough picture" layers={[{ label: "tier 1", sub: "reach everything without buying transit" }, { label: "regional networks" }, { label: "access ISPs", sub: "serve homes" }]} />
+
+**Cables under the sea** carry most traffic between continents.
+
+<Race title="Minimum one-way delay in fibre (about 200,000 km/s)" runners={[{ label: "200 km", value: 1 }, { label: "5,600 km", value: 28 }, { label: "17,000 km", value: 85 }]} unit="ms" />
+
+**Big services bring content closer** by placing servers inside or near ISPs.
+
+<Gantt title="Fetching a video piece (illustration)" rows={[{ label: "from far away", runs: [[0, 9]] }, { label: "from nearby", runs: [[0, 2]] }]} until={9} waits={false} play />
+
+**Why one site can be slow while others are fine.**
+
+<Table title="Where trouble may sit" columns={["symptom", "likely area"]} rows={[["everything slow", "your Wi-Fi or ISP"], ["one site slow", "the path to it, or the site"], ["slow at evenings", "a busy link"]]} />
+
+<Table title="Who pays in this example" columns={["link", "deal", "money"]} rows={[["small ISP to carrier", "transit", "ISP pays"], ["ISP to ISP at an exchange", "peering", "often none"]]} />
+
+## Common misconceptions
+**"The internet has a centre."** It is many networks.
+
+**"My ISP carries my data all the way."** Usually others do too.
+
+**"Satellites carry most traffic."** Cables do.
+
+## Try it yourself
+About 20 minutes.
+
+1. Run `traceroute example.com` (on Windows, `tracert example.com`). Each line is a hop on the way. Your output depends on where you are.
+2. Look for a jump in time between two hops: it may be a long distance.
+3. Some lines show `*`. That router did not reply in time.
+4. Save this as `delay.py` and run `python delay.py`. You should see `200 1.0`, `5600 28.0`, `17000 85.0`:
+
+```python
+for km in [200, 5600, 17000]:
+    print(km, km / 200_000 * 1000)
+```
+
+## Going further
+(General background, not from our sources.) To go further, look up "internet exchange point", "peering and transit" and "submarine cable map".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An ISP", options: ["Connects you to the internet", "Writes web pages", "Is a cable type", "Stores passwords"], answer: 0, why: "Your way in." },
+  { q: "Peering means", options: ["Networks exchanging each other's traffic directly", "Buying a laptop", "Blocking sites", "Looking at traffic"], answer: 0, why: "Often free." },
+  { q: "Transit is", options: ["Paying a network to reach others", "A protocol version", "A bus", "Free by law"], answer: 0, why: "Reach beyond." },
+  { q: "Most traffic between continents travels by", options: ["Undersea cable", "Satellite", "Post", "Radio masts"], answer: 0, why: "High capacity." },
+  { q: "An exchange point is", options: ["A shop", "A site where many networks connect", "A money market", "A browser"], answer: 1, why: "Shared meeting place." },
+  { q: "Fibre delay per 200 km is about", options: ["1 second", "200 ms", "Nothing", "1 ms"], answer: 3, why: "About 200,000 km/s." },
+]} />

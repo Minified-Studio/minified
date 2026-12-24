@@ -1,0 +1,84 @@
+## In one minute
+Two maps of one city can divide it into different districts.
+
+<em>OSI</em> and <em>TCP/IP</em> are two ways to divide networking into layers. OSI has seven. TCP/IP is usually described with four.
+
+<Compare left={{ title: "OSI", points: ["seven layers", "a reference for talking"] }} right={{ title: "TCP/IP", points: ["four layers", "what the internet runs"] }} />
+
+## Why you should care
+People say "layer 7" and "layer 4" at work, using OSI numbers for TCP/IP things.
+
+## How it works
+(General background, not from our sources. The next lesson covers what each layer does.)
+
+**The seven and the four.**
+
+<Table title="How they line up (roughly)" columns={["OSI", "TCP/IP"]} rows={[["7 application", "application"], ["6 presentation", "application"], ["5 session", "application"], ["4 transport", "transport"], ["3 network", "internet"], ["2 data link", "link"], ["1 physical", "link"]]} />
+
+**Three OSI layers fold into one.**
+
+<Graph title="Folding the top" directed nodes={[{ id: "7", x: 60, y: 30 }, { id: "6", x: 60, y: 110 }, { id: "5", x: 60, y: 190 }, { id: "application", x: 350, y: 110 }]} edges={[{ from: "7", to: "application" }, { from: "6", to: "application" }, { from: "5", to: "application" }]} walk={["6", "application"]} />
+
+**And two at the bottom.**
+
+<Layers title="TCP/IP" layers={[{ label: "application", sub: "OSI 5 to 7" }, { label: "transport", sub: "OSI 4" }, { label: "internet", sub: "OSI 3" }, { label: "link", sub: "OSI 1 and 2" }]} />
+
+**The shorthand you will hear.**
+
+<Stepper title="What does 'layer' mean here?" frames={[
+  { say: "A layer 2 switch forwards using MAC addresses.", cells: { values: ["L2 MAC", "L3 IP", "L4 port", "L7 content"], hot: [0] } },
+  { say: "A layer 3 router uses IP addresses.", cells: { values: ["L2 MAC", "L3 IP", "L4 port", "L7 content"], hot: [1] } },
+  { say: "A layer 4 load balancer looks at ports.", cells: { values: ["L2 MAC", "L3 IP", "L4 port", "L7 content"], hot: [2] } },
+  { say: "A layer 7 one reads the request, such as the URL.", cells: { values: ["L2 MAC", "L3 IP", "L4 port", "L7 content"], hot: [3] } },
+]} />
+
+**Real protocols do not always fit neatly.**
+
+<Table title="Awkward cases" columns={["protocol", "often placed"]} rows={[["TLS", "between transport and application"], ["ARP", "between link and internet"], ["QUIC", "transport, built on UDP"]]} />
+
+**Use the models to narrow a fault,** from the bottom up.
+
+<Flow title="Troubleshooting order" nodes={[{ label: "cable or Wi-Fi?" }, { label: "address and route?" }, { label: "port open?" }, { label: "application reply?" }]} hot={0} />
+
+<Gantt title="Checking layer by layer (illustration)" rows={[{ label: "link", runs: [[0, 1]] }, { label: "internet", runs: [[1, 2]] }, { label: "transport", runs: [[2, 3]] }, { label: "application", runs: [[3, 4]] }]} until={4} waits={false} play />
+
+<Table title="One web request, both ways" columns={["part", "OSI", "TCP/IP"]} rows={[["HTTP", "7", "application"], ["TCP", "4", "transport"], ["IP", "3", "internet"], ["Wi-Fi", "1 and 2", "link"]]} />
+
+<Compare left={{ title: "Use OSI numbers to", points: ["name where a fault or device sits"] }} right={{ title: "Use TCP/IP to", points: ["name what is really running"] }} />
+
+## Common misconceptions
+**"The internet runs on OSI."** It runs on the TCP/IP protocols.
+
+**"Every protocol has exactly one layer."** Some straddle.
+
+**"TCP/IP means only TCP and IP."** It is a whole family.
+
+## Try it yourself
+About 10 minutes with Python 3.
+
+1. Save this as `layers.py`:
+
+```python
+mapping = {7: "application", 6: "application", 5: "application",
+           4: "transport", 3: "internet", 2: "link", 1: "link"}
+
+for thing, layer in [("Ethernet", 2), ("IP", 3), ("TCP", 4), ("HTTP", 7)]:
+    print(thing, layer, mapping[layer])
+```
+
+2. Run `python layers.py`. You should see four lines, from `Ethernet 2 link` to `HTTP 7 application`.
+3. Add UDP and DNS. Which layers?
+4. A page will not load but `ping` works. Which layers have you checked?
+
+## Going further
+(General background, not from our sources.) To go further, look up "OSI model", "internet protocol suite" and "RFC 1122".
+
+## Check yourself
+<Quiz questions={[
+  { q: "OSI has", options: ["Seven layers", "Four layers", "Two layers", "Ten layers"], answer: 0, why: "A reference model." },
+  { q: "The internet's protocols follow", options: ["TCP/IP", "USB", "HDMI", "OSI code"], answer: 0, why: "In practice." },
+  { q: "A 'layer 7' device looks at", options: ["Application content", "Cable length", "Voltage", "MAC only"], answer: 0, why: "For example the URL." },
+  { q: "IP is at OSI layer", options: ["3", "1", "4", "7"], answer: 0, why: "Network layer." },
+  { q: "TCP/IP's link layer covers OSI", options: ["5 to 7", "1 and 2", "3 and 4", "Only 4"], answer: 1, why: "Physical and data link." },
+  { q: "A useful way to troubleshoot is", options: ["At random", "Restart for ever", "Only the top", "Layer by layer"], answer: 3, why: "Narrow it down." },
+]} />

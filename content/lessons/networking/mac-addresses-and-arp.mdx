@@ -1,0 +1,90 @@
+## In one minute
+In a classroom you call a name, and the person with that name raises a hand.
+
+A <em>MAC address</em> identifies a network interface on the local network. <em>ARP</em>, the Address Resolution Protocol, finds which MAC address goes with an IPv4 address.
+
+<Flow title="From IP to MAC" nodes={[{ label: "I want 192.0.2.1" }, { label: "ask everyone here" }, { label: "it answers with its MAC" }]} hot={1} />
+
+## Why you should care
+Data cannot leave your machine until this step succeeds.
+
+## How it works
+(General background, not from our sources.)
+
+**A MAC address is 48 bits,** usually written as six pairs.
+
+<Table title="Parts" columns={["part", "example", "says"]} rows={[["first half", "3c:22:fb", "maker's block, usually"], ["second half", "a1:09:5e", "this interface"]]} />
+
+**Two addresses, two jobs.**
+
+<Compare left={{ title: "MAC", points: ["the next step only", "changes at each hop"] }} right={{ title: "IP", points: ["the final destination", "usually stays the same"] }} />
+
+**ARP asks by broadcast,** meaning to everyone on the link.
+
+<Stepper title="Finding the router" frames={[
+  { say: "Who has 192.0.2.1? Sent to all.", flow: { nodes: [{ label: "laptop asks" }, { label: "all hear" }, { label: "router replies" }, { label: "remembered" }], hot: 0 } },
+  { say: "Every device on the link hears it.", flow: { nodes: [{ label: "laptop asks" }, { label: "all hear" }, { label: "router replies" }, { label: "remembered" }], hot: 1 } },
+  { say: "Only the owner answers.", flow: { nodes: [{ label: "laptop asks" }, { label: "all hear" }, { label: "router replies" }, { label: "remembered" }], hot: 2 } },
+  { say: "The answer is cached for a while.", flow: { nodes: [{ label: "laptop asks" }, { label: "all hear" }, { label: "router replies" }, { label: "remembered" }], hot: 3 } },
+]} />
+
+<Graph title="The question goes to all" directed nodes={[{ id: "laptop", x: 60, y: 110 }, { id: "printer", x: 390, y: 40 }, { id: "router", x: 390, y: 110 }, { id: "phone", x: 390, y: 180 }]} edges={[{ from: "laptop", to: "printer" }, { from: "laptop", to: "router" }, { from: "laptop", to: "phone" }]} walk={["laptop", "router"]} />
+
+**The cache saves asking again.**
+
+<Gantt title="First packet and the next (illustration)" rows={[{ label: "first", runs: [[0, 2], [2, 3]] }, { label: "next", runs: [[0, 1]] }]} until={3} waits={false} play />
+
+**For far destinations, you ask for the router's MAC,** not the server's.
+
+<Table title="Sending to a website" columns={["field", "value"]} rows={[["destination IP", "the web server"], ["destination MAC", "your router"]]} hot={[1]} />
+
+**ARP trusts answers,** so a bad device can lie. This is <em>ARP spoofing</em>.
+
+<Compare left={{ title: "Honest", points: ["router answers for itself"] }} right={{ title: "Spoofed", points: ["attacker claims to be the router", "encryption still protects content"] }} />
+
+<Layers title="Where it sits" layers={[{ label: "IP", sub: "needs a next hop" }, { label: "ARP", sub: "finds its MAC" }, { label: "Ethernet or Wi-Fi" }]} />
+
+IPv6 does this job with <em>Neighbor Discovery</em> instead.
+
+## Common misconceptions
+**"A MAC address crosses the internet."** It is for the local link.
+
+**"It cannot be changed."** Software can often set it, and phones may randomise it.
+
+**"ARP is secure."** It has no built-in proof.
+
+## Try it yourself
+About 20 minutes.
+
+1. In a terminal, run `arp -a`. It lists neighbours your machine has learned. Your output depends on your network.
+2. Find your router's entry.
+3. Save this as `arp_cache.py`:
+
+```python
+table = {}
+neighbours = {"192.0.2.1": "3c:22:fb:a1:09:5e"}
+
+def lookup(ip):
+    if ip not in table:
+        print("who has", ip + "?")
+        table[ip] = neighbours[ip]
+    return table[ip]
+
+print(lookup("192.0.2.1"))
+print(lookup("192.0.2.1"))
+```
+
+4. Run `python arp_cache.py`. You should see `who has 192.0.2.1?` once, then the MAC address twice.
+
+## Going further
+(General background, not from our sources.) To go further, look up "Address Resolution Protocol", "ARP spoofing" and "neighbor discovery".
+
+## Check yourself
+<Quiz questions={[
+  { q: "ARP finds", options: ["The MAC address for an IPv4 address", "The website for a name", "A password", "The fastest route"], answer: 0, why: "Local delivery." },
+  { q: "An ARP request is sent to", options: ["Everyone on the local link", "The DNS root", "Nobody", "One server abroad"], answer: 0, why: "Broadcast." },
+  { q: "Sending to a distant site, the destination MAC is", options: ["Your router's", "Random", "The site's", "Empty"], answer: 0, why: "The next hop." },
+  { q: "An ARP cache", options: ["Remembers recent answers", "Stores web pages", "Encrypts data", "Assigns IPs"], answer: 0, why: "Fewer questions." },
+  { q: "ARP spoofing works because", options: ["Cables leak", "ARP accepts unproven answers", "MACs are too long", "DNS is off"], answer: 1, why: "No authentication." },
+  { q: "A MAC address has", options: ["32 bits", "128 bits", "8 bits", "48 bits"], answer: 3, why: "Six bytes." },
+]} />

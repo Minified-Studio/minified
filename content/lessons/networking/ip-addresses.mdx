@@ -1,0 +1,89 @@
+## In one minute
+A letter needs an address before the post can deliver it.
+
+An <em>IP address</em> is a number that identifies a place on a network, so data can be sent to it. IPv4 addresses look like `192.0.2.10`.
+
+<Flow title="Every packet carries two" nodes={[{ label: "source address" }, { label: "packet" }, { label: "destination address" }]} hot={2} />
+
+## Why you should care
+Almost every connection problem involves an address at some point.
+
+## How it works
+(General background, not from our sources.)
+
+**An IPv4 address is 32 bits,** written as four numbers from 0 to 255.
+
+<Grid title="192.0.2.10 in bits" colHeads={["192", "0", "2", "10"]} rowHeads={["bits"]} rows={[["11000000", "00000000", "00000010", "00001010"]]} />
+
+<Stepper title="Building the number 10" frames={[
+  { say: "Eight places: 128, 64, 32, 16, 8, 4, 2, 1.", cells: { values: [0, 0, 0, 0, 0, 0, 0, 0] } },
+  { say: "Switch on the 8.", cells: { values: [0, 0, 0, 0, 1, 0, 0, 0], hot: [4] } },
+  { say: "Switch on the 2. 8 + 2 = 10.", cells: { values: [0, 0, 0, 0, 1, 0, 1, 0], hot: [6] } },
+]} />
+
+**It has a network part and a host part.** `/24` means the first 24 bits name the network.
+
+<Compare left={{ title: "Network part", points: ["192.0.2", "which neighbourhood"] }} right={{ title: "Host part", points: ["10", "which house"] }} />
+
+**Public or private.** Private ranges are used inside homes and offices.
+
+<Table title="Private ranges" columns={["range", "often seen in"]} rows={[["10.0.0.0/8", "large networks"], ["172.16.0.0/12", "offices, containers"], ["192.168.0.0/16", "homes"]]} />
+
+**Many devices can share one public address** through your router.
+
+<Graph title="One public address" directed nodes={[{ id: "phone", x: 60, y: 45 }, { id: "laptop", x: 60, y: 180 }, { id: "router", x: 240, y: 110 }, { id: "internet", x: 430, y: 110 }]} edges={[{ from: "phone", to: "router" }, { from: "laptop", to: "router" }, { from: "router", to: "internet" }]} walk={["phone", "router", "internet"]} />
+
+This is called <em>NAT</em>, network address translation.
+
+**Some addresses are special.**
+
+<Table title="Worth knowing" columns={["address", "means"]} rows={[["127.0.0.1", "this same machine"], ["169.254.x.x", "no address was given"], ["192.0.2.x", "reserved for examples"]]} />
+
+**Addresses are usually lent** by a server, so they can change.
+
+<Timeline title="Joining a network" events={[{ when: "1", what: "device asks for an address" }, { when: "2", what: "the router offers one" }, { when: "3", what: "device uses it for a while" }]} />
+
+**32 bits allow about 4.3 billion,** which was not enough.
+
+<Race title="Addresses compared with people (billions)" runners={[{ label: "IPv4 addresses", value: 4.3 }, { label: "people", value: 8 }]} />
+
+<Table title="Private or public?" columns={["address", "kind"]} rows={[["192.168.0.12", "private"], ["10.4.4.4", "private"], ["8.8.8.8", "public"]]} hot={[2]} />
+
+## Common misconceptions
+**"An IP address identifies a person."** It identifies a connection point, often shared.
+
+**"192.168.x.x can be reached from anywhere."** It is private.
+
+**"My address never changes."** Often it does.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `addr.py`:
+
+```python
+import ipaddress
+
+for text in ["192.168.1.20", "8.8.8.8", "127.0.0.1"]:
+    a = ipaddress.ip_address(text)
+    print(text, a.is_private, a.is_loopback)
+
+print(format(int(ipaddress.ip_address("192.0.2.10")), "032b"))
+```
+
+2. Run `python addr.py`. You should see `192.168.1.20 True False`, `8.8.8.8 False False`, `127.0.0.1 True True`, then `11000000000000000000001000001010`.
+3. Split the last line into four groups of eight.
+4. Find your own device's address in its network settings. Is it private?
+
+## Going further
+(General background, not from our sources.) To go further, look up "IPv4", "private address space" and "CIDR notation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An IPv4 address has", options: ["32 bits", "8 bits", "128 bits", "64 bytes"], answer: 0, why: "Four bytes." },
+  { q: "Which is private?", options: ["192.168.1.5", "1.1.1.1", "93.184.0.1", "8.8.8.8"], answer: 0, why: "Home range." },
+  { q: "127.0.0.1 means", options: ["This same machine", "No network", "The router", "The internet"], answer: 0, why: "Loopback." },
+  { q: "NAT lets", options: ["Many devices share one public address", "Cables be longer", "Addresses be letters", "Sites load without DNS"], answer: 0, why: "The router translates." },
+  { q: "In /24, the network part is", options: ["8 bits", "24 bits", "32 bits", "4 bits"], answer: 1, why: "The prefix length." },
+  { q: "IPv4 has about how many addresses?", options: ["4.3 million", "340 trillion", "65 thousand", "4.3 billion"], answer: 3, why: "2 to the 32." },
+]} />

@@ -1,0 +1,89 @@
+## In one minute
+To send a gift you wrap it, box it, label it and hand it to a courier. Each step ignores the contents of the one inside.
+
+A <em>network model</em> splits networking into <em>layers</em>. Each layer does one job and relies on the layer below.
+
+<Flow title="Down, across, up" nodes={[{ label: "wrap on the way down" }, { label: "travel" }, { label: "unwrap on the way up" }]} hot={1} />
+
+## Why you should care
+Layers let you change Wi-Fi for a cable without rewriting your browser.
+
+## How it works
+(General background, not from our sources.)
+
+**Four jobs.**
+
+<Layers title="TCP/IP layers" layers={[{ label: "application", sub: "what you mean, such as HTTP" }, { label: "transport", sub: "which program, how reliably" }, { label: "internet", sub: "which machine, anywhere" }, { label: "link", sub: "the next hop" }]} />
+
+**Each adds its own header.** This is <em>encapsulation</em>.
+
+<Stepper title="Sending 'GET /'" frames={[
+  { say: "The application writes its message.", cells: { values: ["GET /"], hot: [0] } },
+  { say: "Transport adds ports.", cells: { values: ["TCP", "GET /"], hot: [0] } },
+  { say: "Internet adds IP addresses.", cells: { values: ["IP", "TCP", "GET /"], hot: [0] } },
+  { say: "Link adds MAC addresses.", cells: { values: ["Eth", "IP", "TCP", "GET /"], hot: [0] } },
+]} />
+
+**Each layer has its own name for the bundle.**
+
+<Table title="Names" columns={["layer", "unit", "addresses with"]} rows={[["transport", "segment or datagram", "port"], ["internet", "packet", "IP address"], ["link", "frame", "MAC address"]]} />
+
+**Routers open only what they need.**
+
+<Graph title="Who reads what" directed nodes={[{ id: "your app", x: 50, y: 110 }, { id: "switch", x: 170, y: 110 }, { id: "router", x: 300, y: 110 }, { id: "server app", x: 430, y: 110 }]} edges={[{ from: "your app", to: "switch" }, { from: "switch", to: "router" }, { from: "router", to: "server app" }]} walk={["your app", "switch", "router", "server app"]} />
+
+<Table title="Headers looked at" columns={["device", "reads up to"]} rows={[["switch", "link"], ["router", "internet"], ["the two ends", "application"]]} />
+
+**Peers talk layer to layer,** though the data really goes down and up.
+
+<Compare left={{ title: "It seems", points: ["browser talks to web server"] }} right={{ title: "It happens", points: ["down your stack, across, up theirs"] }} />
+
+**Headers cost space.**
+
+<Race title="Bytes for a 1-byte message (typical minimum headers)" runners={[{ label: "data", value: 1 }, { label: "TCP + IPv4 headers", value: 40 }]} unit="B" hot={[1]} />
+
+**The benefit is swapping parts.**
+
+<Compare left={{ title: "Change the link", points: ["Ethernet to Wi-Fi"] }} right={{ title: "Unchanged above", points: ["IP, TCP, HTTP"] }} />
+
+<Gantt title="One request down and up (illustration)" rows={[{ label: "wrap", runs: [[0, 1]] }, { label: "travel", runs: [[1, 4]] }, { label: "unwrap", runs: [[4, 5]] }]} until={5} waits={false} play />
+
+## Common misconceptions
+**"Layers are separate boxes of hardware."** Mostly they are software jobs.
+
+**"Every device reads everything."** Usually only what it needs.
+
+**"The model is a strict law."** Real protocols bend it.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `wrap.py`:
+
+```python
+message = "GET /"
+for header in ["TCP", "IP", "ETH"]:
+    message = f"[{header}]{message}"
+    print(message)
+
+while message.startswith("["):
+    message = message.split("]", 1)[1]
+    print(message)
+```
+
+2. Run `python wrap.py`. You should see the message grow to `[ETH][IP][TCP]GET /`, then shrink back to `GET /`.
+3. Why is the last header added the first removed?
+4. Add a `[TLS]` wrapper in the right place.
+
+## Going further
+(General background, not from our sources.) To go further, look up "encapsulation", "protocol data unit" and "end-to-end principle".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Encapsulation means", options: ["Each layer adds its own header", "Deleting data", "Compressing video", "Locking a room"], answer: 0, why: "Wrapping." },
+  { q: "Ports belong to the", options: ["Transport layer", "Physical cable", "Screen", "Link layer"], answer: 0, why: "Which program." },
+  { q: "A frame is the unit at the", options: ["Link layer", "Database", "Application layer", "Transport layer"], answer: 0, why: "Local hop." },
+  { q: "A router mainly reads up to", options: ["The internet layer", "Application", "Nothing", "Page content"], answer: 0, why: "IP addresses." },
+  { q: "Layering lets you", options: ["Avoid addresses", "Change one layer without rewriting others", "Skip cables", "Remove headers"], answer: 1, why: "Separation." },
+  { q: "For a tiny message, headers are", options: ["Zero", "Optional", "Smaller than one bit", "Large compared with the data"], answer: 3, why: "Overhead." },
+]} />

@@ -1,0 +1,87 @@
+## In one minute
+Before locking up a shop, you ask what is worth taking, how someone might get in, and what you would do about it.
+
+<em>Threat modeling</em> is asking those questions about a system before something goes wrong.
+
+<Flow title="Four questions" nodes={[{ label: "what are we building?" }, { label: "what can go wrong?" }, { label: "what will we do?" }, { label: "did it work?" }]} hot={1} />
+
+## Why you should care
+A flaw found on a whiteboard is far cheaper than one found in production.
+
+## How it works
+(General background, not from our sources.)
+
+**Draw the system first,** as boxes and arrows.
+
+<Graph title="A small shop" directed nodes={[{ id: "customer", x: 50, y: 110 }, { id: "web app", x: 210, y: 110 }, { id: "database", x: 400, y: 45 }, { id: "payment firm", x: 390, y: 180 }]} edges={[{ from: "customer", to: "web app" }, { from: "web app", to: "database" }, { from: "web app", to: "payment firm" }]} walk={["customer", "web app", "database"]} />
+
+**Mark trust boundaries:** places where data passes from less trusted to more trusted.
+
+<Compare left={{ title: "Outside", points: ["customer's browser", "anything it sends"] }} right={{ title: "Inside", points: ["your server", "check before you believe"] }} />
+
+**Use a checklist to think of threats.** A common one is <em>STRIDE</em>.
+
+<Table title="STRIDE" columns={["threat", "means", "defence"]} rows={[["Spoofing", "pretending to be someone", "authentication"], ["Tampering", "changing data", "integrity checks"], ["Repudiation", "denying an action", "logs"], ["Information disclosure", "leaking", "access control, encryption"], ["Denial of service", "making it unavailable", "limits"], ["Elevation of privilege", "gaining more power", "authorization"]]} />
+
+**Walk each arrow and ask.**
+
+<Stepper title="The arrow from customer to web app" frames={[
+  { say: "Spoofing: can someone log in as another?", flow: { nodes: [{ label: "spoof" }, { label: "tamper" }, { label: "disclose" }, { label: "overload" }], hot: 0 } },
+  { say: "Tampering: can the price be changed in the request?", flow: { nodes: [{ label: "spoof" }, { label: "tamper" }, { label: "disclose" }, { label: "overload" }], hot: 1 } },
+  { say: "Disclosure: could one customer see another's order?", flow: { nodes: [{ label: "spoof" }, { label: "tamper" }, { label: "disclose" }, { label: "overload" }], hot: 2 } },
+  { say: "Overload: what if thousands of requests arrive?", flow: { nodes: [{ label: "spoof" }, { label: "tamper" }, { label: "disclose" }, { label: "overload" }], hot: 3 } },
+]} />
+
+**Rank them,** by how likely and how bad.
+
+<Grid title="Priority" colHeads={["low harm", "high harm"]} rowHeads={["likely", "unlikely"]} rows={[["soon", "first"], ["later", "plan"]]} />
+
+**Decide what to do with each.**
+
+<Table title="Four choices" columns={["choice", "example"]} rows={[["reduce", "check prices on the server"], ["remove", "stop storing card numbers"], ["transfer", "use a payment firm"], ["accept", "write down why"]]} />
+
+**Keep it short and repeat it** when the design changes.
+
+<Gantt title="When to revisit (illustration)" rows={[{ label: "design", runs: [[0, 1]] }, { label: "new feature", runs: [[4, 5]] }, { label: "incident", runs: [[8, 9]] }]} until={9} waits={false} play />
+
+## Common misconceptions
+**"Only security experts can do it."** Anyone who knows the system can start.
+
+**"It must be a big document."** A drawing and a list are enough.
+
+**"Do it once."** Systems change.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `threats.py`:
+
+```python
+threats = [
+    ("change price in request", 3, 3),
+    ("guess admin password", 2, 3),
+    ("flood the search page", 2, 1),
+    ("steal backup disk", 1, 3),
+]
+
+ranked = sorted(threats, key=lambda t: t[1] * t[2], reverse=True)
+for name, likely, harm in ranked:
+    print(likely * harm, name)
+```
+
+2. Run `python threats.py`. You should see scores `9`, `6`, `3`, `2` with the price change first, the password guess next, the backup disk third and the flood last.
+3. These scores are guesses. What would change one?
+4. Draw an app you know, mark one trust boundary and list three threats.
+
+## Going further
+(General background, not from our sources.) To go further, look up "STRIDE", "OWASP threat modeling" and the "Threat Modeling Manifesto".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Threat modeling is", options: ["Asking what can go wrong before it does", "Writing malware", "Buying a firewall", "Testing speed"], answer: 0, why: "Think ahead." },
+  { q: "A trust boundary is", options: ["Where data passes between trust levels", "A password", "A log file", "A fence"], answer: 0, why: "Check what crosses." },
+  { q: "In STRIDE, T stands for", options: ["Tampering", "Testing", "Timing", "Transport"], answer: 0, why: "Changing data." },
+  { q: "Which is a way to remove a risk?", options: ["Stop storing the sensitive data", "Ignore it", "Hope", "Log it only"], answer: 0, why: "Nothing to steal." },
+  { q: "Which should come first?", options: ["Unlikely and minor", "Likely and harmful", "Whatever is newest", "The easiest to draw"], answer: 1, why: "Highest risk." },
+  { q: "Accepting a risk should be", options: ["Kept secret", "Automatic", "Never allowed", "Written down with a reason"], answer: 3, why: "A conscious choice." },
+]} />

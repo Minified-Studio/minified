@@ -1,0 +1,96 @@
+## In one minute
+A house with two doors is easier to guard than one with twenty. And the cleaner needs a key to the hall, not the safe.
+
+The <em>attack surface</em> is every place an attacker could try. <em>Least privilege</em> means each person or program gets only the access it needs.
+
+<Compare left={{ title: "Attack surface", points: ["how many doors"] }} right={{ title: "Least privilege", points: ["what each key opens"] }} />
+
+## Why you should care
+You cannot be attacked through what is not there, and a stolen key that opens little does little.
+
+## How it works
+(General background, not from our sources.)
+
+**Count the ways in.**
+
+<Graph title="Ways into a small service" directed nodes={[{ id: "attacker", x: 50, y: 110 }, { id: "website", x: 250, y: 40 }, { id: "admin page", x: 250, y: 110 }, { id: "database port", x: 250, y: 180 }, { id: "data", x: 430, y: 110 }]} edges={[{ from: "attacker", to: "website" }, { from: "attacker", to: "admin page" }, { from: "attacker", to: "database port" }, { from: "website", to: "data" }, { from: "admin page", to: "data" }, { from: "database port", to: "data" }]} walk={["attacker", "database port", "data"]} />
+
+**It is not only network ports.**
+
+<Table title="Kinds of surface" columns={["kind", "example"]} rows={[["network", "open ports, APIs"], ["software", "every dependency"], ["people", "who can be tricked"], ["physical", "laptops, USB ports"]]} />
+
+**Shrink it.**
+
+<Stepper title="Closing doors" frames={[
+  { say: "Three ways in.", cells: { values: ["website", "admin", "db port"] } },
+  { say: "Make the database reachable only from the app.", cells: { values: ["website", "admin", "closed"], hot: [2] } },
+  { say: "Put the admin page behind a VPN and MFA.", cells: { values: ["website", "guarded", "closed"], hot: [1] } },
+  { say: "Delete features nobody uses.", cells: { values: ["website", "guarded", "closed"], hot: [0] } },
+]} />
+
+**Give the smallest access that works.**
+
+<Table title="A reporting job" columns={["grant", "needed?"]} rows={[["read sales table", "yes"], ["write sales table", "no"], ["read passwords table", "no"], ["admin of the server", "no"]]} hot={[0]} />
+
+**See what a stolen key would cost.**
+
+<Compare left={{ title: "Broad key stolen", points: ["read and delete everything"] }} right={{ title: "Narrow key stolen", points: ["read one table"] }} />
+
+**Separate duties,** so no one person can both request and approve.
+
+<Flow title="A payment" nodes={[{ label: "Ann requests" }, { label: "Ben approves" }, { label: "money moves" }]} hot={1} />
+
+**Grant for a while, not for ever.**
+
+<Gantt title="Temporary admin (illustration)" rows={[{ label: "normal", runs: [[0, 3], [5, 9]] }, { label: "admin", runs: [[3, 5]] }]} until={9} waits={false} play />
+
+**Review regularly,** because access piles up.
+
+<Flow title="Quarterly review" nodes={[{ label: "list access" }, { label: "still needed?" }, { label: "remove the rest" }]} hot={2} />
+
+**Deny unless allowed.**
+
+<Layers title="Default deny everywhere" layers={[{ label: "firewall rules" }, { label: "cloud permissions" }, { label: "database grants" }]} />
+
+## Common misconceptions
+**"Hidden means not exposed."** Scanners find unlisted things.
+
+**"Trusted staff can have everything."** Their account can be stolen.
+
+**"Set once."** Surfaces grow with every change.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `privilege.py`:
+
+```python
+granted = {"sales:read", "sales:write", "users:read", "server:admin"}
+used_last_90_days = {"sales:read"}
+
+unused = sorted(granted - used_last_90_days)
+print(unused)
+print(len(unused), "of", len(granted), "could go")
+
+def allowed(action, grants):
+    return action in grants
+
+print(allowed("users:read", used_last_90_days))
+```
+
+2. Run `python privilege.py`. You should see `['sales:write', 'server:admin', 'users:read']`, then `3 of 4 could go`, then `False`.
+3. Why check with a person before removing?
+4. List the apps with access to your email account and remove one you no longer use.
+
+## Going further
+(General background, not from our sources.) To go further, look up "principle of least privilege" and "attack surface management".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The attack surface is", options: ["All the places an attacker could try", "A firewall", "The server case", "One password"], answer: 0, why: "Every entry point." },
+  { q: "Least privilege means", options: ["Only the access needed", "Everyone is admin", "No logs", "No users"], answer: 0, why: "Minimum necessary." },
+  { q: "Removing an unused feature", options: ["Shrinks the surface", "Needs more ports", "Adds risk", "Has no effect ever"], answer: 0, why: "Fewer doors." },
+  { q: "Separation of duties means", options: ["Different people request and approve", "One person does all", "No approvals", "Shared passwords"], answer: 0, why: "A check on each other." },
+  { q: "Temporary access", options: ["Is kept for ever", "Expires when the task is done", "Needs no record", "Is always public"], answer: 1, why: "Less standing power." },
+  { q: "A dependency is part of the surface because", options: ["It is a cable", "It has no code", "It is free", "Its flaws become yours"], answer: 3, why: "It runs in your system." },
+]} />

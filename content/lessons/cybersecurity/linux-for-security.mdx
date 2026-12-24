@@ -1,0 +1,93 @@
+## In one minute
+A mechanic needs to know the toolbox before fixing engines.
+
+Many servers and security tools run on <em>Linux</em>, so you need to read files, permissions, processes and logs from the command line.
+
+<Flow title="Four things to inspect" nodes={[{ label: "files" }, { label: "permissions" }, { label: "processes" }, { label: "logs" }]} hot={1} />
+
+## Why you should care
+Investigating and securing systems mostly means asking these questions.
+
+## How it works
+(General background, not from our sources.)
+
+**Everything hangs from one tree.**
+
+<Graph title="Part of the file tree" directed nodes={[{ id: "/", x: 60, y: 110 }, { id: "/etc", x: 240, y: 40 }, { id: "/var/log", x: 240, y: 110 }, { id: "/home", x: 240, y: 180 }, { id: "settings", x: 420, y: 40 }, { id: "logs", x: 420, y: 110 }]} edges={[{ from: "/", to: "/etc" }, { from: "/", to: "/var/log" }, { from: "/", to: "/home" }, { from: "/etc", to: "settings" }, { from: "/var/log", to: "logs" }]} walk={["/", "/var/log", "logs"]} />
+
+**Each file has an owner, a group and permissions.**
+
+<Table title="Reading -rw-r-----" columns={["part", "who", "may"]} rows={[["rw-", "owner", "read, write"], ["r--", "group", "read"], ["---", "others", "nothing"]]} />
+
+**Numbers are a shorthand:** read is 4, write 2, execute 1, added up.
+
+<Stepper title="What is 640?" frames={[
+  { say: "Owner: 6 is 4 + 2, read and write.", cells: { values: ["6", "4", "0"], hot: [0] } },
+  { say: "Group: 4 is read.", cells: { values: ["6", "4", "0"], hot: [1] } },
+  { say: "Others: 0 is nothing.", cells: { values: ["6", "4", "0"], hot: [2] } },
+]} />
+
+**Root can do nearly anything,** so use it only when needed.
+
+<Compare left={{ title: "Log in as root", points: ["every slip is serious"] }} right={{ title: "Ordinary user with sudo", points: ["raise rights per command", "leaves a record"] }} />
+
+**See what is running and listening.**
+
+<Table title="Useful commands" columns={["command", "shows"]} rows={[["ps aux", "processes"], ["ss -tulpn", "listening ports"], ["whoami, id", "who you are"], ["last", "recent logins"]]} />
+
+**Search logs by combining small tools.**
+
+<Flow title="A pipeline" nodes={[{ label: "grep 'Failed'" }, { label: "pick the address" }, { label: "sort, count" }]} hot={2} />
+
+<Race title="Failed logins by address (example)" runners={[{ label: "203.0.113.9", value: 120 }, { label: "198.51.100.4", value: 7 }, { label: "10.0.0.5", value: 2 }]} hot={[0]} />
+
+**Connect remotely with SSH keys,** not passwords.
+
+<Flow title="Key login" nodes={[{ label: "private key stays with you" }, { label: "public key on the server" }, { label: "prove you hold the key" }]} hot={2} />
+
+**Keep software updated.**
+
+<Layers title="Basic hardening" layers={[{ label: "updates" }, { label: "no unused services" }, { label: "firewall" }, { label: "key-only SSH" }]} />
+
+## Common misconceptions
+**"chmod 777 fixes it."** It lets everyone change the file.
+
+**"Linux is secure by itself."** Configuration decides.
+
+**"Logs are only for after a disaster."** Read them while things are normal.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `loglook.py`:
+
+```python
+from collections import Counter
+
+log = """Failed password for root from 203.0.113.9
+Accepted publickey for ann from 10.0.0.5
+Failed password for admin from 203.0.113.9
+Failed password for ann from 198.51.100.4"""
+
+addresses = [line.split()[-1] for line in log.splitlines()
+             if line.startswith("Failed")]
+print(Counter(addresses).most_common())
+print(oct(0o640), 6 == 4 + 2)
+```
+
+2. Run `python loglook.py`. You should see `[('203.0.113.9', 2), ('198.51.100.4', 1)]`, then `0o640 True`.
+3. Which address would you look into?
+4. On Linux or macOS, run `id`, then `ls -l` in a folder and read one line's permissions.
+
+## Going further
+(General background, not from our sources.) To go further, read `man chmod` and look up "SSH keys" and "Linux hardening".
+
+## Check yourself
+<Quiz questions={[
+  { q: "In chmod numbers, read is", options: ["4", "2", "1", "7"], answer: 0, why: "Read 4, write 2, execute 1." },
+  { q: "640 lets others", options: ["Do nothing", "Write", "Run it", "Read"], answer: 0, why: "Last digit 0." },
+  { q: "Logs usually live under", options: ["/var/log", "/dev", "/home/tmp", "/bin"], answer: 0, why: "A common location." },
+  { q: "sudo is used to", options: ["Run a command with higher rights", "Delete logs", "Make files public", "Open ports"], answer: 0, why: "Only when needed." },
+  { q: "chmod 777 is risky because", options: ["It is slow", "Everyone can read, change and run it", "It hides the file", "It encrypts it"], answer: 1, why: "No restriction." },
+  { q: "With SSH keys, the private key", options: ["Is placed on every server", "Is emailed", "Is public", "Stays with you"], answer: 3, why: "Never share it." },
+]} />

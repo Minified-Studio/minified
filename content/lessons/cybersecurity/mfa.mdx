@@ -1,0 +1,95 @@
+## In one minute
+A bank card alone is not enough at a cash machine. You also need the PIN.
+
+<em>Multi-factor authentication</em> (MFA) asks for two different kinds of proof.
+
+<Table title="Kinds of proof" columns={["factor", "example"]} rows={[["something you know", "password"], ["something you have", "phone, security key"], ["something you are", "fingerprint"]]} />
+
+## Why you should care
+Passwords get stolen. A second factor often stops the thief there.
+
+## How it works
+(General background, not from our sources.)
+
+**Two of the same kind is not MFA.**
+
+<Compare left={{ title: "Not MFA", points: ["password plus secret question"] }} right={{ title: "MFA", points: ["password plus security key"] }} />
+
+**A stolen password then is not enough.**
+
+<Flow title="Attacker with your password" nodes={[{ label: "password accepted" }, { label: "second factor asked" }, { label: "attacker stuck" }]} hot={2} />
+
+**Authenticator apps compute a code** from a shared secret and the time, called TOTP.
+
+<Stepper title="How the 6 digits match" frames={[
+  { say: "At setup, the site and phone share a secret.", memory: { slots: [{ name: "phone", value: "secret" }, { name: "site", value: "secret" }], hot: [0, 1] } },
+  { say: "Both count 30 second steps of time.", memory: { slots: [{ name: "phone", value: "step 1" }, { name: "site", value: "step 1" }] } },
+  { say: "Both compute the same code.", memory: { slots: [{ name: "phone", value: "287082" }, { name: "site", value: "287082" }], hot: [0, 1] } },
+]} />
+
+<Gantt title="A new code every 30 seconds" rows={[{ label: "code A", runs: [[0, 30]] }, { label: "code B", runs: [[30, 60]] }, { label: "code C", runs: [[60, 90]] }]} until={90} waits={false} play />
+
+**Not all second factors are equal.**
+
+<Table title="Strength" columns={["method", "main weakness"]} rows={[["text message", "SIM swaps, interception"], ["app code", "can be typed into a fake site"], ["push approval", "tapped without thinking"], ["security key or passkey", "resists fake sites"]]} hot={[3]} />
+
+**Why keys resist fake sites:** the key's answer is tied to the real site's address.
+
+<Graph title="A fake site relaying a code" directed nodes={[{ id: "you", x: 60, y: 110 }, { id: "fake site", x: 240, y: 110 }, { id: "real site", x: 430, y: 110 }]} edges={[{ from: "you", to: "fake site", label: "code" }, { from: "fake site", to: "real site", label: "code" }]} walk={["you", "fake site", "real site"]} />
+
+<Compare left={{ title: "Typed code", points: ["works wherever it is relayed, briefly"] }} right={{ title: "Security key", points: ["signs for the fake address, which the real site rejects"] }} />
+
+**Plan for a lost phone.**
+
+<Layers title="Recovery" layers={[{ label: "backup codes, stored safely" }, { label: "a second key" }, { label: "a careful help desk process" }]} />
+
+**Protect email first,** since it can reset other accounts.
+
+<Flow title="Order" nodes={[{ label: "email" }, { label: "password manager" }, { label: "bank" }, { label: "the rest" }]} hot={0} />
+
+## Common misconceptions
+**"MFA makes me unhackable."** Sessions can be stolen and people tricked.
+
+**"Text codes are useless."** They are better than nothing.
+
+**"Approve any prompt to stop the noise."** Unexpected prompts mean someone has your password.
+
+## Try it yourself
+About 20 minutes with Python 3. This computes real TOTP codes using a public test secret.
+
+1. Save this as `totp.py`:
+
+```python
+import hashlib
+import hmac
+import struct
+
+def totp(secret, seconds, digits=6):
+    counter = struct.pack(">Q", seconds // 30)
+    digest = hmac.new(secret, counter, hashlib.sha1).digest()
+    offset = digest[-1] & 0x0F
+    number = struct.unpack(">I", digest[offset:offset + 4])[0] & 0x7FFFFFFF
+    return str(number % 10 ** digits).zfill(digits)
+
+secret = b"12345678901234567890"
+print(totp(secret, 59))
+print(totp(secret, 31) == totp(secret, 59))
+print(totp(secret, 59, 8))
+```
+
+2. Run `python totp.py`. You should see `287082`, `True`, then `94287082`, which matches the test value in RFC 6238.
+3. Why do 31 and 59 seconds give the same code?
+4. Turn on MFA for your email and save the backup codes.
+
+## Going further
+(General background, not from our sources.) To go further, look up "TOTP RFC 6238", "WebAuthn" and "MFA fatigue".
+
+## Check yourself
+<Quiz questions={[
+  { q: "MFA needs", options: ["Different kinds of proof", "Two passwords", "Two usernames", "A long name"], answer: 0, why: "Separate factors." },
+  { q: "An authenticator code depends on", options: ["A shared secret and the time", "The screen size", "A text message", "Your IP only"], answer: 0, why: "TOTP." },
+  { q: "Which best resists phishing?", options: ["Security key or passkey", "Secret question", "SMS code", "Push tap"], answer: 0, why: "Bound to the site." },
+  { q: "An unexpected approval prompt means", options: ["Someone may have your password", "Approve it", "Nothing", "Your phone is charging"], answer: 0, why: "Deny and change it." },
+  { q: "Backup codes are for", options: ["Sharing", "Getting in if you lose the device", "Faster login daily", "Encrypting disks"], answer: 1, why: "Keep them safe." },
+  { q: "Secure first", options: ["A game forum", "A newsletter", "A coupon site", "Your email account"], answer: 3, why: "It resets others." },
+]} />

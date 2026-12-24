@@ -1,0 +1,90 @@
+## In one minute
+You insure a house against fire, not against a meteor, and you may also have to meet the building code.
+
+<em>Risk</em> is how likely something bad is and how much it would hurt. <em>Compliance</em> is meeting rules that others set. A <em>framework</em> is a structured list of good practice.
+
+<Table title="Three words" columns={["word", "asks"]} rows={[["risk", "what could it cost us?"], ["compliance", "what must we do?"], ["framework", "what is good practice?"]]} />
+
+## Why you should care
+Budgets and priorities are argued in these terms.
+
+## How it works
+(General background, not from our sources.)
+
+**Estimate risk as likelihood times impact.**
+
+<Grid title="A simple matrix, scored 1 to 3" colHeads={["impact 1", "impact 2", "impact 3"]} rowHeads={["likely 3", "likely 2", "likely 1"]} rows={[["3", "6", "9"], ["2", "4", "6"], ["1", "2", "3"]]} />
+
+**Money can make it concrete.** A yearly loss estimate is the cost of one event times how often per year.
+
+<Flow title="Example" nodes={[{ label: "one laptop loss: 2,000" }, { label: "3 a year" }, { label: "about 6,000 a year" }]} hot={2} />
+
+**Then treat it.**
+
+<Table title="Treatment" columns={["choice", "laptop example"]} rows={[["reduce", "encrypt the disks"], ["transfer", "insure them"], ["avoid", "keep data off laptops"], ["accept", "if cheaper than fixing"]]} />
+
+**Keep a <em>risk register</em>,** with an owner for each.
+
+<Stepper title="One entry over time" frames={[
+  { say: "Record the risk and its owner.", memory: { slots: [{ name: "risk", value: "lost laptop" }, { name: "score", value: "9" }] } },
+  { say: "Encrypt disks. Impact falls.", memory: { slots: [{ name: "risk", value: "lost laptop" }, { name: "score", value: "3" }], hot: [1] } },
+  { say: "Review it next quarter.", memory: { slots: [{ name: "risk", value: "lost laptop" }, { name: "score", value: "3" }], hot: [0] } },
+]} />
+
+**Well known frameworks.**
+
+<Table title="Examples" columns={["name", "what it is"]} rows={[["NIST CSF", "guidance from a US agency"], ["ISO/IEC 27001", "a standard you can be certified against"], ["SOC 2", "an auditor's report on a service"], ["PCI DSS", "rules for handling card data"]]} />
+
+**NIST CSF 2.0 groups work into six functions.**
+
+<Flow title="Six functions" nodes={[{ label: "govern" }, { label: "identify" }, { label: "protect" }, { label: "detect" }, { label: "respond" }, { label: "recover" }]} hot={0} />
+
+**Auditors want evidence,** not promises.
+
+<Compare left={{ title: "Claim", points: ["we review access"] }} right={{ title: "Evidence", points: ["dated review list with sign-off"] }} />
+
+<Gantt title="A yearly rhythm (illustration)" rows={[{ label: "assess", runs: [[0, 2]] }, { label: "fix", runs: [[2, 8]] }, { label: "audit", runs: [[9, 11]] }]} until={12} waits={false} play />
+
+**Some laws apply by where your users are,** such as GDPR for people in the EU. Ask a lawyer about yours.
+
+<Layers title="Where duties come from" layers={[{ label: "laws" }, { label: "contracts" }, { label: "standards you choose" }]} />
+
+## Common misconceptions
+**"Compliant means secure."** It is a floor, checked at a point in time.
+
+**"Risk can be zero."** You reduce it.
+
+**"Only the security team owns risk."** The business does.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `risk.py`:
+
+```python
+single_loss = 2000
+per_year = 3
+yearly = single_loss * per_year
+print(yearly)
+
+after = 200 * per_year
+control_cost = 1500
+print(after, yearly - after - control_cost)
+```
+
+2. Run `python risk.py`. You should see `6000`, then `600 3900`.
+3. The last number is the yearly saving after paying for the control. These inputs are invented: how would you get real ones?
+4. List three risks to your own data and score them 1 to 3.
+
+## Going further
+(General background, not from our sources.) To go further, read the NIST Cybersecurity Framework and look up "ISO 27001" and "risk register".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Risk combines", options: ["Likelihood and impact", "Price and colour", "Users and ports", "Speed and size"], answer: 0, why: "How often and how bad." },
+  { q: "Buying insurance is", options: ["Transferring", "Accepting", "Ignoring", "Avoiding"], answer: 0, why: "Someone else bears cost." },
+  { q: "Which can you be certified against?", options: ["ISO/IEC 27001", "A password", "A blog post", "A risk matrix"], answer: 0, why: "A formal standard." },
+  { q: "PCI DSS concerns", options: ["Payment card data", "Music", "Health records only", "Cables"], answer: 0, why: "Card industry rules." },
+  { q: "An auditor mainly looks for", options: ["Promises", "Evidence", "Slogans", "New hardware"], answer: 1, why: "Proof it happens." },
+  { q: "Being compliant", options: ["Removes all risk", "Is the same as secure", "Needs no review", "Does not guarantee security"], answer: 3, why: "A baseline." },
+]} />

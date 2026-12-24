@@ -2457,42 +2457,42 @@
               "title": "Threat modeling",
               "summary": "Asking who would attack, how, and what they would get.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "attack-surface",
               "title": "Attack surface and least privilege",
               "summary": "Fewer doors, and fewer keys.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "security-mindset",
               "title": "The security mindset",
               "summary": "Thinking like an attacker, acting like a defender.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "risk-and-compliance",
               "title": "Risk, compliance and frameworks",
               "summary": "NIST, ISO 27001 and what auditors look for.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "linux-for-security",
               "title": "Linux for security work",
               "summary": "The command-line skills security work assumes.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "security-ethics-and-law",
               "title": "Ethics and the law",
               "summary": "Authorisation, disclosure and staying legal.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },
@@ -2505,14 +2505,14 @@
               "title": "Passwords and hashing",
               "summary": "How passwords should be stored, and how they get cracked.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "mfa",
               "title": "Multi-factor authentication",
               "summary": "Why a second proof matters.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "authorization-models",

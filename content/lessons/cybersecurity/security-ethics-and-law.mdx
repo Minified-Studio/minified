@@ -1,0 +1,93 @@
+## In one minute
+Knowing how to pick a lock is one thing. Picking your neighbour's is another.
+
+Security skills are legal to learn and use <em>with permission</em>. Without it, testing a system can be a crime.
+
+<Flow title="The first question" nodes={[{ label: "do I have permission?" }, { label: "what exactly is in scope?" }, { label: "what do I do with findings?" }]} hot={0} />
+
+## Why you should care
+Good intentions are not a defence you can count on.
+
+## How it works
+(General background, not from our sources. This is not legal advice, and laws differ by country.)
+
+**Many countries outlaw unauthorised access.** Examples include the Computer Misuse Act in the UK and the Computer Fraud and Abuse Act in the US.
+
+<Compare left={{ title: "Generally fine", points: ["your own machines", "practice labs built for it", "written engagement"] }} right={{ title: "Not fine", points: ["a stranger's site", "scanning 'just to see'", "going beyond what was agreed"] }} />
+
+**Get permission in writing,** from someone able to give it.
+
+<Table title="A scope should say" columns={["item", "example"]} rows={[["systems", "staging.example.com only"], ["dates", "1 to 5 March"], ["methods", "no denial of service"], ["data", "do not copy customer records"], ["contact", "who to call"]]} />
+
+**Stay inside the scope.**
+
+<Graph title="What a test may touch" directed nodes={[{ id: "tester", x: 50, y: 110 }, { id: "staging", x: 260, y: 45 }, { id: "production", x: 260, y: 180 }, { id: "allowed", x: 430, y: 45 }, { id: "stop", x: 430, y: 180 }]} edges={[{ from: "tester", to: "staging" }, { from: "staging", to: "allowed" }, { from: "tester", to: "production" }, { from: "production", to: "stop" }]} walk={["tester", "staging", "allowed"]} />
+
+**If you find a flaw, stop at proof.**
+
+<Stepper title="You see another user's invoice by changing an id" frames={[
+  { say: "Stop. One example is enough.", flow: { nodes: [{ label: "stop" }, { label: "note" }, { label: "report" }, { label: "wait" }], hot: 0 } },
+  { say: "Write down the steps, without collecting more data.", flow: { nodes: [{ label: "stop" }, { label: "note" }, { label: "report" }, { label: "wait" }], hot: 1 } },
+  { say: "Report privately to the owner.", flow: { nodes: [{ label: "stop" }, { label: "note" }, { label: "report" }, { label: "wait" }], hot: 2 } },
+  { say: "Give them time to fix it.", flow: { nodes: [{ label: "stop" }, { label: "note" }, { label: "report" }, { label: "wait" }], hot: 3 } },
+]} />
+
+**Responsible disclosure** gives time to fix before details are public.
+
+<Gantt title="A disclosure (illustration, in weeks)" rows={[{ label: "report", runs: [[0, 1]] }, { label: "fix", runs: [[1, 8]] }, { label: "publish", runs: [[10, 11]] }]} until={12} waits={false} play />
+
+**Look for the owner's policy,** often at `/.well-known/security.txt` or a bug bounty page.
+
+<Flow title="Where to report" nodes={[{ label: "security.txt or policy page" }, { label: "bug bounty platform" }, { label: "national CERT if no reply" }]} hot={0} />
+
+**Practise in legal places.**
+
+<Table title="Safe practice" columns={["option", "why it is safe"]} rows={[["your own virtual machines", "you own them"], ["capture the flag events", "built to be attacked"], ["intentionally weak apps, run locally", "no one else affected"]]} />
+
+**Data you stumble on is not yours.**
+
+<Layers title="Handle with care" layers={[{ label: "do not copy more than needed" }, { label: "do not share" }, { label: "delete when agreed" }]} />
+
+## Common misconceptions
+**"It was not locked, so it was allowed."** An open door is not permission.
+
+**"I only scanned."** Some places treat that as part of an offence.
+
+**"I meant to help."** That does not make it authorised.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `scope.py`:
+
+```python
+scope = {"hosts": {"staging.example.com"}, "dos_allowed": False}
+
+def permitted(host, method):
+    if host not in scope["hosts"]:
+        return False
+    if method == "dos" and not scope["dos_allowed"]:
+        return False
+    return True
+
+print(permitted("staging.example.com", "scan"))
+print(permitted("example.com", "scan"))
+print(permitted("staging.example.com", "dos"))
+```
+
+2. Run `python scope.py`. You should see `True`, `False`, `False`.
+3. Why is `example.com` refused although the names are related?
+4. Find the security contact or disclosure policy of a service you use.
+
+## Going further
+(General background, not from our sources.) To go further, look up your country's computer misuse law, "coordinated vulnerability disclosure" and RFC 9116 (security.txt).
+
+## Check yourself
+<Quiz questions={[
+  { q: "Before testing a system you need", options: ["Permission from the owner", "A fast laptop", "A good motive only", "Anonymity"], answer: 0, why: "Authorisation." },
+  { q: "A site has an obvious weakness and no lock. You may", options: ["Not treat that as permission", "Download the data", "Publish it at once", "Explore it fully"], answer: 0, why: "Open is not allowed." },
+  { q: "A scope document", options: ["Says what may be tested and how", "Replaces the law", "Is optional decoration", "Lists passwords"], answer: 0, why: "Boundaries." },
+  { q: "On seeing another user's data you should", options: ["Stop, note it and report privately", "Collect more as proof", "Tell social media", "Change it"], answer: 0, why: "Minimal proof." },
+  { q: "Responsible disclosure gives the owner", options: ["Money", "Time to fix first", "Your passwords", "Ownership of your work"], answer: 1, why: "Users stay safer." },
+  { q: "A safe place to practise is", options: ["A bank's site", "A school network", "A random server", "Your own lab"], answer: 3, why: "You control it." },
+]} />

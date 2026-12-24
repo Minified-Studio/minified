@@ -1,0 +1,96 @@
+## In one minute
+A locksmith looks at your door and thinks about how to open it, so as to make it harder.
+
+The <em>security mindset</em> is asking how something could be misused, then defending it.
+
+<Flow title="Two hats" nodes={[{ label: "how would I break it?" }, { label: "how do I stop that?" }, { label: "how would I notice?" }]} hot={0} />
+
+## Why you should care
+Software is built to work for honest users. Attackers use it in ways nobody planned.
+
+## How it works
+(General background, not from our sources.)
+
+**Question assumptions.**
+
+<Table title="Assumption and the question" columns={["we assume", "but what if"]} rows={[["the field holds a number", "it holds a command"], ["users click once", "a script sends thousands"], ["only our app calls this", "anyone can call it"]]} />
+
+**Never trust input,** including from your own front end.
+
+<Graph title="The browser can be bypassed" directed nodes={[{ id: "browser form", x: 70, y: 45 }, { id: "a script", x: 70, y: 180 }, { id: "server", x: 280, y: 110 }, { id: "data", x: 430, y: 110 }]} edges={[{ from: "browser form", to: "server" }, { from: "a script", to: "server" }, { from: "server", to: "data" }]} walk={["a script", "server", "data"]} />
+
+**A worked example: a transfer form.**
+
+<Stepper title="Poking at amount = 50" frames={[
+  { say: "Honest: send 50.", cells: { values: ["50", "-50", "999999", "abc"], hot: [0] } },
+  { say: "What about minus 50? Money flows backwards.", cells: { values: ["50", "-50", "999999", "abc"], hot: [1] } },
+  { say: "Far more than the balance?", cells: { values: ["50", "-50", "999999", "abc"], hot: [2] } },
+  { say: "Not a number at all?", cells: { values: ["50", "-50", "999999", "abc"], hot: [3] } },
+]} />
+
+**Use several layers,** so one failure is not the end.
+
+<Layers title="Defence in depth" layers={[{ label: "validate input" }, { label: "check permission" }, { label: "limit the damage" }, { label: "log and alert" }]} />
+
+**Fail closed:** if a check breaks, deny.
+
+<Compare left={{ title: "Fail open", points: ["error in the check, access given"] }} right={{ title: "Fail closed", points: ["error in the check, access refused"] }} />
+
+**Assume breach:** plan for someone already inside.
+
+<Flow title="If one server falls" nodes={[{ label: "what can it reach?" }, { label: "limit that" }, { label: "detect the movement" }]} hot={1} />
+
+**Attackers choose the weakest point.**
+
+<Race title="Effort to get in (illustration)" runners={[{ label: "break the encryption", value: 1000 }, { label: "guess a weak password", value: 5 }, { label: "ask someone nicely", value: 1 }]} />
+
+**Balance with usability,** or people work around you.
+
+<Compare left={{ title: "Too strict", points: ["passwords on sticky notes"] }} right={{ title: "Well designed", points: ["the safe way is the easy way"] }} />
+
+**Practise only where you are allowed.** The same thinking used without permission is a crime in many places.
+
+<Flow title="Before testing anything" nodes={[{ label: "do I own it or have written permission?" }, { label: "no: stop" }, { label: "yes: stay in scope" }]} hot={0} />
+
+## Common misconceptions
+**"Nobody would do that."** Automated tools try everything.
+
+**"We are too small to be targeted."** Many attacks are not targeted.
+
+**"Secrecy of the design protects us."** Assume the design is known.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `transfer.py`:
+
+```python
+def transfer(balance, amount):
+    if type(amount) is not int:
+        return "rejected: not a whole number"
+    if amount <= 0:
+        return "rejected: must be positive"
+    if amount > balance:
+        return "rejected: not enough money"
+    return balance - amount
+
+for amount in [50, -50, 999999, "abc"]:
+    print(transfer(100, amount))
+```
+
+2. Run `python transfer.py`. You should see `50`, then `rejected: must be positive`, `rejected: not enough money`, `rejected: not a whole number`.
+3. What happens if two transfers arrive at the same instant?
+4. Pick a form you use and list three odd inputs you would test in your own copy.
+
+## Going further
+(General background, not from our sources.) To go further, look up "defense in depth", "secure by default" and "assume breach".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The security mindset asks", options: ["How could this be misused?", "How fast is it?", "What colour is it?", "Who wrote it?"], answer: 0, why: "Think like an attacker." },
+  { q: "Input from your own web page", options: ["Must still be checked by the server", "Cannot be changed", "Is encrypted so trusted", "Is always safe"], answer: 0, why: "Requests can be crafted." },
+  { q: "Fail closed means", options: ["Deny on error", "Ignore", "Allow on error", "Restart"], answer: 0, why: "Safe default." },
+  { q: "Defence in depth is", options: ["Several layers", "One strong wall", "No walls", "Secrecy only"], answer: 0, why: "Backups for failures." },
+  { q: "Testing a system you do not own without permission", options: ["Is fine if careful", "May be illegal", "Is required", "Is threat modeling"], answer: 1, why: "Permission matters." },
+  { q: "Very awkward rules often lead to", options: ["Perfect safety", "Fewer users only", "Faster CPUs", "Workarounds"], answer: 3, why: "People route around them." },
+]} />

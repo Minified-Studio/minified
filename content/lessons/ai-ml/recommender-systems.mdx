@@ -1,0 +1,102 @@
+## In one minute
+A friend who likes the same films as you says "you should see this one". You trust the tip because your tastes have matched before.
+
+A <em>recommender system</em> does this with data. It guesses which items you will like, then shows the best guesses first.
+
+<Flow title="What a recommender does" nodes={[{ label: "what people did" }, { label: "find patterns" }, { label: "score unseen items" }, { label: "show the best" }]} hot={2} />
+
+## Why you should care
+Shops, video apps and news feeds all use one. It shapes what you see, and so what you do.
+
+## How it works
+(General background, not from our sources.)
+
+**Start with a table of who liked what.** Rows are people, columns are items. Most boxes are empty, because nobody watches everything. The job is to guess the empty ones.
+
+<Grid title="Ratings out of 5" colHeads={["Alien", "Up", "Heat", "Dune"]} rowHeads={["Ann", "Ben", "Cat"]} rows={[[5, 1, 4, "?"], [4, 1, 5, 5], [1, 5, 2, 1]]} hot={[[0, 3]]} />
+
+**Find people like you.** Compare Ann with the others on the films both rated. A <em>similarity</em> score near 1 means their ratings point the same way.
+
+<Race title="How alike is Ann to each person?" runners={[{ label: "Ben", value: 0.98 }, { label: "Cat", value: 0.51 }]} hot={[0]} />
+
+**Let similar people count more.** Ann's guess for Dune is an average of Ben's 5 and Cat's 1, weighted by similarity. It lands nearer Ben.
+
+<Stepper title="Guessing Ann's rating for Dune" frames={[
+  { say: "Ben gave Dune 5 and is 0.98 alike. That is 4.90.", memory: { slots: [{ name: "from Ben", value: "4.90" }] } },
+  { say: "Cat gave Dune 1 and is 0.51 alike. That is 0.51.", memory: { slots: [{ name: "from Ben", value: "4.90" }, { name: "from Cat", value: "0.51" }] } },
+  { say: "Add them: 5.41. Divide by the weights, 1.49.", memory: { slots: [{ name: "guess", value: "3.6" }], hot: [0] } },
+]} />
+
+This is <em>collaborative filtering</em>: it uses other people's behaviour and never looks at the film itself.
+
+<Graph title="Taste travels between similar people" directed nodes={[{ id: "Ben", x: 80, y: 60 }, { id: "Ann", x: 80, y: 190 }, { id: "Dune", x: 370, y: 60 }]} edges={[{ from: "Ben", to: "Dune", label: "liked" }, { from: "Ann", to: "Ben", label: "alike" }]} walk={["Ann", "Ben", "Dune"]} />
+
+**Or look at the items.** <em>Content-based</em> filtering suggests things that resemble what you liked: same director, same topic.
+
+<Compare left={{ title: "Collaborative", points: ["Uses other people", "Can surprise you", "Needs history"] }} right={{ title: "Content-based", points: ["Uses item details", "Works for new items", "Stays close to old tastes"] }} />
+
+**The cold start.** A brand new person or film has no history, so there is nothing to compare. Systems fall back on popular items, item details or a few questions.
+
+<Table title="When there is no history" columns={["who is new", "a fallback"]} rows={[["a person", "popular items, ask their interests"], ["an item", "match it by its details"]]} />
+
+**Large systems work in stages.** Scoring millions of items carefully for every visit is too slow. So a cheap step picks candidates and a careful one ranks them.
+
+<Race title="Narrowing down (illustration)" runners={[{ label: "all items", value: 1000000 }, { label: "candidates", value: 500 }, { label: "shown", value: 10 }]} hot={[2]} />
+
+**Feedback loops.** People can only click what they are shown. The clicks train the next model, which may show even more of the same.
+
+<Graph title="The loop" directed nodes={[{ id: "show", x: 100, y: 60 }, { id: "click", x: 370, y: 60 }, { id: "learn", x: 235, y: 190 }]} edges={[{ from: "show", to: "click" }, { from: "click", to: "learn" }, { from: "learn", to: "show" }]} walk={["show", "click", "learn", "show"]} />
+
+**Pick what to measure with care.** Clicks are easy to count, but a click is not the same as being glad you watched.
+
+<Seesaw title="Two aims" left="clicks now" right="happy later" tilt={0} />
+
+## Common misconceptions
+**"It reads your mind."** It finds patterns in behaviour.
+
+**"More clicks means better."** People click things they later regret.
+
+**"It needs to understand the film."** Collaborative filtering never looks inside it.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `recommend.py`:
+
+```python
+import math
+
+ratings = {
+    "Ann": {"Alien": 5, "Up": 1, "Heat": 4},
+    "Ben": {"Alien": 4, "Up": 1, "Heat": 5, "Dune": 5},
+    "Cat": {"Alien": 1, "Up": 5, "Heat": 2, "Dune": 1},
+}
+
+def similarity(a, b):
+    shared = ratings[a].keys() & ratings[b].keys()
+    top = sum(ratings[a][k] * ratings[b][k] for k in shared)
+    size_a = math.sqrt(sum(ratings[a][k] ** 2 for k in shared))
+    size_b = math.sqrt(sum(ratings[b][k] ** 2 for k in shared))
+    return top / (size_a * size_b)
+
+ben, cat = similarity("Ann", "Ben"), similarity("Ann", "Cat")
+print(round(ben, 2), round(cat, 2))
+print(round((ben * 5 + cat * 1) / (ben + cat), 1))
+```
+
+2. Run `python recommend.py`. You should see `0.98 0.51`, then `3.6`.
+3. Cat disliked what Ann liked, yet scores 0.51. All ratings are positive, so subtract each person's average first. What happens to Cat's score?
+4. Add a fourth person who matches Cat. Does Ann's guess change?
+
+## Going further
+(General background, not from our sources.) To go further, look up "collaborative filtering", "matrix factorization" and "cold start problem".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A recommender tries to", options: ["Delete items", "Guess what you will like", "Sort files by size", "Translate text"], answer: 1, why: "Then it ranks the guesses." },
+  { q: "Collaborative filtering uses", options: ["Only the item's description", "The screen size", "Random choice", "Behaviour of other people"], answer: 3, why: "Similar tastes." },
+  { q: "The cold start problem is", options: ["No history for a new user or item", "Too many ratings", "A slow server", "A winter bug"], answer: 0, why: "Nothing to compare." },
+  { q: "Why rank in two stages?", options: ["Scoring everything carefully is too slow", "To look busy", "To use more memory", "To hide items"], answer: 0, why: "Cheap first, careful second." },
+  { q: "A feedback loop means", options: ["Users send emails", "What is shown shapes what is clicked and learned", "The code repeats a line", "Ratings are deleted"], answer: 1, why: "It can narrow what you see." },
+  { q: "Ann's guess for Dune is nearer Ben's 5 because", options: ["Ben is listed first", "5 is bigger", "Cat has no rating", "Ben is more similar to Ann"], answer: 3, why: "Weight 0.98 against 0.51." },
+]} />

@@ -1,0 +1,100 @@
+## In one minute
+To guess what a letter is about, you could just count its words. Lots of "goal" and "match"? Probably sport.
+
+<em>Natural language processing</em>, or <em>NLP</em>, means getting computers to work with human language. Before large language models, counting words did much of the job, and it still does.
+
+<Flow title="The classic recipe" nodes={[{ label: "text" }, { label: "split into words" }, { label: "count" }, { label: "compare or classify" }]} hot={2} />
+
+## Why you should care
+These methods are fast, cheap and easy to explain. For many jobs they are enough.
+
+## How it works
+(General background, not from our sources.)
+
+**Clean and split.** Lowercase the text and cut it into words, called <em>tokens</em>. Some pipelines also trim words to a common root, so "running" and "runs" match.
+
+<Stepper title="Preparing a sentence" frames={[
+  { say: "Start with the raw text.", cells: { values: ["The cats sat!"] } },
+  { say: "Lowercase and drop punctuation.", cells: { values: ["the cats sat"] } },
+  { say: "Split into words.", cells: { values: ["the", "cats", "sat"] } },
+  { say: "Trim to roots.", cells: { values: ["the", "cat", "sat"], hot: [1] } },
+]} />
+
+**Bag of words.** Make a column for every word, and count how often each text uses it. The order of words is thrown away, like letters tipped into a bag.
+
+<Grid title="Three tiny documents" colHeads={["the", "cat", "dog", "sat", "ran"]} rowHeads={["d1", "d2", "d3"]} rows={[[1, 1, 0, 1, 0], [1, 0, 1, 1, 0], [1, 1, 0, 0, 1]]} />
+
+That loses meaning that depends on order.
+
+<Compare left={{ title: "dog bites man", points: ["counts: dog, bites, man"] }} right={{ title: "man bites dog", points: ["exactly the same counts"] }} />
+
+**Not all words are equal.** "the" is in every document, so it tells you nothing about any one of them. A rare word says much more.
+
+**TF-IDF** multiplies two numbers: how often a word appears in this document (<em>term frequency</em>), and how rare it is across all documents (<em>inverse document frequency</em>). Here the second is the logarithm of 3 documents divided by the number that contain the word.
+
+<Race title="Rarity score in our three documents" runners={[{ label: "the (in 3)", value: 0 }, { label: "cat (in 2)", value: 0.41 }, { label: "dog (in 1)", value: 1.1 }]} hot={[2]} />
+
+<Stepper title="Scoring document 2: the dog sat" frames={[
+  { say: "'the' is everywhere, so it scores 0.", cells: { values: ["the 0", "dog", "sat"], hot: [0] } },
+  { say: "'dog' is only here, so it scores highest.", cells: { values: ["the 0", "dog 1.10", "sat"], hot: [1] } },
+  { say: "'sat' is in two of three.", cells: { values: ["the 0", "dog 1.10", "sat 0.41"], hot: [2] } },
+]} />
+
+**Then use the numbers.** Each document is now a list of numbers, so a simple model can sort mail into spam and not spam, or find the closest document to a search.
+
+<Flow title="Spam filter" nodes={[{ label: "email" }, { label: "word scores" }, { label: "classifier" }, { label: "spam or not" }]} hot={2} />
+
+**Named entity recognition** finds names of people, places, dates and money inside a sentence.
+
+<Table title="Sam flew to Paris on Friday" columns={["text", "label"]} rows={[["Sam", "person"], ["Paris", "place"], ["Friday", "date"]]} />
+
+**Where counting falls short.** It does not know that "car" and "automobile" are related, or that "not good" reverses "good".
+
+<Venn a="counting" b="language models" aOnly={["cheap"]} both={["sorting"]} bOnly={["meaning"]} />
+
+<Layers title="A sensible order to try" layers={[{ label: "large language model", sub: "when meaning matters" }, { label: "TF-IDF and a small model", sub: "a strong baseline" }, { label: "rules and keywords", sub: "start here" }]} />
+
+## Common misconceptions
+**"Old methods are useless now."** They are a cheap, strong baseline.
+
+**"Bag of words reads sentences."** It ignores order.
+
+**"A common word is an important one."** Common everywhere usually means uninformative.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `tfidf.py`:
+
+```python
+import math
+
+docs = ["the cat sat", "the dog sat", "the cat ran"]
+split = [d.split() for d in docs]
+
+def idf(word):
+    containing = sum(word in words for words in split)
+    return math.log(len(split) / containing)
+
+for word in ["the", "cat", "dog"]:
+    print(word, round(idf(word), 2))
+
+print({w: round(split[1].count(w) * idf(w), 2) for w in split[1]})
+```
+
+2. Run `python tfidf.py`. You should see `the 0.0`, `cat 0.41`, `dog 1.1`, then `{'the': 0.0, 'dog': 1.1, 'sat': 0.41}`.
+3. Add the document "a dog ran". Which scores change?
+4. Ask for the score of a word in no document. Why does it fail, and how would you fix it?
+
+## Going further
+(General background, not from our sources.) To go further, look up "TF-IDF", "stemming and lemmatization" and "named entity recognition".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Bag of words ignores", options: ["The words", "Word order", "The counts", "The document"], answer: 1, why: "Only counts remain." },
+  { q: "In TF-IDF, a word in every document scores", options: ["The highest", "One", "A negative number", "Zero"], answer: 3, why: "The logarithm of 1 is 0." },
+  { q: "Named entity recognition finds", options: ["Names, places and dates", "Fonts", "Spelling errors", "Grammar rules"], answer: 0, why: "And labels them." },
+  { q: "'dog bites man' and 'man bites dog' look", options: ["The same to bag of words", "Opposite", "Unrelated", "Longer"], answer: 0, why: "Same counts." },
+  { q: "A benefit of classic methods is", options: ["They understand everything", "They are cheap and easy to explain", "They need huge GPUs", "They never fail"], answer: 1, why: "A good baseline." },
+  { q: "'car' and 'automobile' to a word counter are", options: ["The same word", "A date", "Ignored", "Two unrelated columns"], answer: 3, why: "It has no idea of meaning." },
+]} />

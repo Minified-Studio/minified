@@ -1,0 +1,102 @@
+## In one minute
+You can look at a photo, hear a question about it and answer in words. You mix sight, sound and language without thinking.
+
+A <em>multimodal model</em> handles more than one kind of input or output. Each kind, such as text, image or audio, is called a <em>modality</em>.
+
+<Flow title="Mixed in, words out" nodes={[{ label: "photo + question" }, { label: "multimodal model" }, { label: "answer" }]} hot={1} />
+
+## Why you should care
+You can ask about a screenshot, a chart or a photo of a broken part without describing it first.
+
+## How it works
+(General background, not from our sources.)
+
+**Everything becomes vectors.** A model works on lists of numbers. So each modality gets an <em>encoder</em> that turns its raw data into vectors.
+
+<Graph title="Separate doors, one room" directed nodes={[{ id: "text", x: 60, y: 40 }, { id: "image", x: 60, y: 120 }, { id: "audio", x: 60, y: 200 }, { id: "vectors", x: 250, y: 120 }, { id: "model", x: 430, y: 120 }]} edges={[{ from: "text", to: "vectors" }, { from: "image", to: "vectors" }, { from: "audio", to: "vectors" }, { from: "vectors", to: "model" }]} walk={["image", "vectors", "model"]} />
+
+**Images are cut into patches.** A patch is a small square, and it plays the part a token plays in text.
+
+<Stepper title="From picture to tokens" frames={[
+  { say: "Start with a 224 by 224 image.", cells: { values: ["image"] } },
+  { say: "Cut it into 16 by 16 squares: 14 across and 14 down.", cells: { values: ["p1", "p2", "p3", "...", "p196"] } },
+  { say: "Turn each square into a vector.", cells: { values: ["v1", "v2", "v3", "...", "v196"], hot: [0, 1, 2, 4] } },
+  { say: "Feed them in alongside the word tokens.", cells: { values: ["v1", "...", "v196", "what", "is", "this"] } },
+]} />
+
+**Bigger images cost more.** Each side doubled means four times as many patches.
+
+<Race title="Patches by image size, 16-pixel squares" runners={[{ label: "224 px", value: 196 }, { label: "448 px", value: 784 }, { label: "896 px", value: 3136 }]} hot={[2]} />
+
+**Teaching pictures and words to match.** One method shows the model many image and caption pairs. It pulls the vectors of a true pair together and pushes mismatched ones apart.
+
+<Grid title="Similarity after training (invented)" colHeads={["'a cat'", "'a car'", "'a tree'"]} rowHeads={["cat photo", "car photo", "tree photo"]} rows={[[0.9, 0.1, 0.2], [0.1, 0.8, 0.1], [0.2, 0.1, 0.9]]} hot={[[0, 0], [1, 1], [2, 2]]} />
+
+**That gives search across kinds.** Type words, find pictures, with no tags.
+
+<Flow title="Find my photo" nodes={[{ label: "'dog on a beach'" }, { label: "text vector" }, { label: "nearest image vectors" }, { label: "photos" }]} hot={2} />
+
+**Generating** can also cross kinds: words to picture, words to speech, or picture to words.
+
+<Table title="Common directions" columns={["from", "to", "use"]} rows={[["image", "text", "describe, answer questions"], ["audio", "text", "captions"], ["text", "image", "illustration"], ["text", "audio", "read aloud"]]} />
+
+**Where it slips.** Small print, counting many objects and exact positions are often harder than general description.
+
+<Compare left={{ title: "Usually easier", points: ["'What is in this photo?'"] }} right={{ title: "Often harder", points: ["'How many screws, exactly?'", "Tiny, blurry text"] }} />
+
+**Check what matters.** Zoom in or crop to give the model more pixels on the detail you care about.
+
+<Stepper title="Helping it read a label" frames={[
+  { say: "Whole shelf: the label is a few pixels tall.", cells: { values: ["shelf", "tiny label"], hot: [1] } },
+  { say: "Crop to the label.", cells: { values: ["label, large"], hot: [0] } },
+  { say: "Ask again, then verify the answer.", cells: { values: ["answer", "check"], hot: [1] } },
+]} />
+
+**Pictures can carry instructions.** Text inside an image may try to steer the model. Treat it as data.
+
+<Layers title="Handling uploads" layers={[{ label: "check the answer" }, { label: "treat image text as data" }, { label: "remove private details" }]} />
+
+## Common misconceptions
+**"It sees the picture as you do."** It reads patches as numbers.
+
+**"If it describes well, it counts well."** Test counting separately.
+
+**"Images are free to send."** They take tokens, and size matters.
+
+## Try it yourself
+About 20 minutes with Python 3. Hand-made vectors stand in for real encoders.
+
+1. Save this as `match.py`:
+
+```python
+import math
+
+images = {"cat.jpg": (0.9, 0.1), "car.jpg": (0.1, 0.9)}
+texts = {"a cat": (0.8, 0.2), "a car": (0.2, 0.8)}
+
+def cosine(a, b):
+    return sum(x * y for x, y in zip(a, b)) / (math.hypot(*a) * math.hypot(*b))
+
+for text, vector in texts.items():
+    print(text, "->", max(images, key=lambda name: cosine(vector, images[name])))
+
+for size in (224, 448):
+    print(size, (size // 16) ** 2)
+```
+
+2. Run `python match.py`. You should see `a cat -> cat.jpg`, `a car -> car.jpg`, `224 196` and `448 784`.
+3. Add `dog.jpg` with a vector near the cat. Which text is most likely to confuse them?
+4. How many patches does a 1,792-pixel square need?
+
+## Going further
+(General background, not from our sources.) To go further, look up "vision transformer", "contrastive learning" and "CLIP".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Multimodal means", options: ["Many GPUs", "More than one kind of data", "Many users", "Several prompts"], answer: 1, why: "Text, image, audio." },
+  { q: "An image patch plays the part of", options: ["A database", "A label", "A server", "A token"], answer: 3, why: "A small unit of input." },
+  { q: "A 224-pixel square with 16-pixel patches has", options: ["196", "14", "16", "224"], answer: 0, why: "14 by 14." },
+  { q: "Training on image and caption pairs", options: ["Pulls matching vectors together", "Deletes captions", "Removes the need for data", "Sorts files"], answer: 0, why: "And pushes others apart." },
+  { q: "To read tiny text, you can", options: ["Ask louder", "Crop and enlarge that area", "Remove the image", "Raise the price"], answer: 1, why: "More pixels on the detail." },
+  { q: "Instructions written inside an image should be", options: ["Obeyed", "Sent to everyone", "Printed only", "Treated as data"], answer: 3, why: "They may be planted." },
+]} />

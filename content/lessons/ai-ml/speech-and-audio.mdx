@@ -1,0 +1,104 @@
+## In one minute
+A flip book is a stack of still pictures that looks like movement. Recorded sound is similar: many still measurements, played quickly.
+
+Speech models turn those measurements into words, or words back into sound.
+
+<Flow title="Two directions" nodes={[{ label: "sound" }, { label: "speech to text" }, { label: "words" }, { label: "text to speech" }, { label: "new sound" }]} hot={2} />
+
+## Why you should care
+Voice assistants, captions, call centres and accessibility tools all depend on this.
+
+## How it works
+(General background, not from our sources.)
+
+**Sound is air pressure changing.** A microphone measures it many times a second. Each measurement is a <em>sample</em>, and the number per second is the <em>sample rate</em>.
+
+<LineChart title="A wave, measured at points" xLabel="time" yLabel="pressure" series={[{ name: "wave", points: [[0, 5], [1, 8.5], [2, 10], [3, 8.5], [4, 5], [5, 1.5], [6, 0], [7, 1.5], [8, 5]] }]} />
+
+At 16,000 samples a second and 2 bytes each, one second is 32,000 bytes.
+
+<Race title="Size of one minute of audio" runners={[{ label: "16 kHz speech", value: 1.9 }, { label: "44.1 kHz mono", value: 5.3 }]} unit="MB" />
+
+**Turn the wave into a picture of pitches.** Cut it into short slices, and for each slice work out how strong each pitch is. The result is a <em>spectrogram</em>.
+
+<Grid title="A tiny spectrogram (strength 0 to 9)" colHeads={["t1", "t2", "t3", "t4"]} rowHeads={["high", "middle", "low"]} rows={[[0, 0, 8, 7], [2, 9, 3, 1], [9, 3, 1, 0]]} hot={[[2, 0], [1, 1], [0, 2]]} />
+
+<Stepper title="From wave to words" frames={[
+  { say: "Record samples.", flow: { nodes: [{ label: "samples" }, { label: "slices" }, { label: "spectrogram" }, { label: "network" }, { label: "text" }], hot: 0 } },
+  { say: "Cut into overlapping slices of a few hundredths of a second.", flow: { nodes: [{ label: "samples" }, { label: "slices" }, { label: "spectrogram" }, { label: "network" }, { label: "text" }], hot: 1 } },
+  { say: "Measure the pitches in each.", flow: { nodes: [{ label: "samples" }, { label: "slices" }, { label: "spectrogram" }, { label: "network" }, { label: "text" }], hot: 2 } },
+  { say: "A network reads the picture.", flow: { nodes: [{ label: "samples" }, { label: "slices" }, { label: "spectrogram" }, { label: "network" }, { label: "text" }], hot: 3 } },
+  { say: "Out come words.", flow: { nodes: [{ label: "samples" }, { label: "slices" }, { label: "spectrogram" }, { label: "network" }, { label: "text" }], hot: 4 } },
+]} />
+
+**Context settles what sound cannot.** Some phrases sound nearly alike, so the model uses the surrounding words to choose.
+
+<Compare left={{ title: "Heard", points: ["'recognise speech'"] }} right={{ title: "Could also be", points: ["'wreck a nice beach'"] }} />
+
+**Measure errors by the word.** <em>Word error rate</em> counts words changed, added or left out, divided by the number of words actually said.
+
+<Table title="turn on the kitchen light" columns={["said", "heard", "result"]} rows={[["turn", "turn", "right"], ["on", "on", "right"], ["the", "a", "changed"], ["kitchen", "kitchen", "right"], ["light", "lights", "changed"]]} hot={[2, 4]} />
+
+Two errors in five words is 40%.
+
+**Not everyone is heard equally well.** Accents, noise and rare names raise errors. Test with the people who will use it.
+
+<Race title="Error rate by setting (invented)" runners={[{ label: "quiet room", value: 5 }, { label: "busy street", value: 18 }, { label: "rare names", value: 30 }]} unit="%" hot={[2]} />
+
+**Text to speech** goes the other way: work out how each word should sound, then produce the waveform, with pauses and tone.
+
+<Flow title="Text to speech" nodes={[{ label: "text" }, { label: "how it sounds" }, { label: "waveform" }]} hot={1} />
+
+**Live use has a clock.** A voice assistant must hear, think and speak without an awkward gap, so it streams each stage.
+
+<Gantt title="Overlapping stages (illustration)" rows={[{ label: "listen", runs: [[0, 4]] }, { label: "think", runs: [[3, 6]] }, { label: "speak", runs: [[5, 9]] }]} until={9} waits={false} play />
+
+**Voices can be copied.** A short recording may be enough to imitate someone. Get consent, and do not treat a familiar voice as proof of identity.
+
+<Graph title="Check before you trust" directed nodes={[{ id: "voice asks for money", x: 110, y: 60 }, { id: "call back", x: 370, y: 60 }, { id: "confirmed", x: 370, y: 190 }]} edges={[{ from: "voice asks for money", to: "call back" }, { from: "call back", to: "confirmed" }]} walk={["voice asks for money", "call back", "confirmed"]} />
+
+## Common misconceptions
+**"The computer stores words."** It stores samples of pressure.
+
+**"Word error rate shows if the meaning survived."** A tiny error can flip it.
+
+**"A familiar voice proves who is calling."** It does not.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `wer.py`:
+
+```python
+def errors(said, heard):
+    row = list(range(len(heard) + 1))
+    for i, word in enumerate(said, 1):
+        previous, row[0] = row[0], i
+        for j, other in enumerate(heard, 1):
+            change = previous + (word != other)
+            previous, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, change)
+    return row[-1]
+
+said = "turn on the kitchen light".split()
+heard = "turn on a kitchen lights".split()
+print(errors(said, heard), len(said))
+print(f"{errors(said, heard) / len(said):.0%}")
+print(16000 * 2)
+```
+
+2. Run `python wer.py`. You should see `2 5`, `40%` and `32000`.
+3. Make `heard` much longer than `said`. Can the rate pass 100%?
+4. Which would matter more in a banking app: "the" heard as "a", or "fifteen" heard as "fifty"?
+
+## Going further
+(General background, not from our sources.) To go further, look up "spectrogram", "automatic speech recognition" and "word error rate".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A sample is", options: ["A whole word", "One measurement of the sound", "A speaker", "A file name"], answer: 1, why: "Thousands each second." },
+  { q: "A spectrogram shows", options: ["Only loudness once", "The words typed", "The battery level", "Pitch strength over time"], answer: 3, why: "A picture of sound." },
+  { q: "Word error rate divides errors by", options: ["Words actually said", "Speakers", "Seconds", "Samples"], answer: 0, why: "Errors per spoken word." },
+  { q: "At 16,000 samples of 2 bytes, one second is", options: ["32,000 bytes", "16 bytes", "2,000 bytes", "8,000 bytes"], answer: 0, why: "16,000 × 2." },
+  { q: "Voice assistants stream their stages to", options: ["Use more memory", "Shorten the wait", "Hide errors", "Remove accents"], answer: 1, why: "Stages overlap." },
+  { q: "A voice asking urgently for money should be", options: ["Trusted if familiar", "Obeyed quickly", "Recorded and forwarded", "Verified another way"], answer: 3, why: "Voices can be imitated." },
+]} />

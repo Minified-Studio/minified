@@ -1,0 +1,97 @@
+## In one minute
+Look at a photo of a kitchen. You can say "a kitchen", point at the cat, trace its outline and read the label on a jar. Those are four different jobs.
+
+<em>Computer vision</em> teaches computers to get information from pictures, and each of those jobs has its own name.
+
+<Table title="Four jobs, one photo" columns={["task", "answer"]} rows={[["classification", "this is a kitchen"], ["detection", "a cat, in this box"], ["segmentation", "these exact pixels are cat"], ["OCR", "the jar says 'rice'"]]} />
+
+## Why you should care
+Picking the right task decides what labels you must collect and what the model can tell you.
+
+## How it works
+(General background, not from our sources.)
+
+**A picture is a grid of numbers.** Each <em>pixel</em> is a number for brightness, or three numbers for red, green and blue. The model only ever sees these.
+
+<Grid title="A tiny grey image (0 dark, 9 bright)" colHeads={["c1", "c2", "c3", "c4"]} rowHeads={["r1", "r2", "r3"]} rows={[[0, 0, 9, 9], [0, 0, 9, 9], [0, 0, 9, 9]]} hot={[[0, 2], [1, 2], [2, 2]]} />
+
+**Classification** gives one label for the whole image.
+
+<Flow title="Classification" nodes={[{ label: "image" }, { label: "network" }, { label: "cat 0.92" }]} hot={2} />
+
+**Detection** finds each object and draws a box around it, with a label and a confidence.
+
+<Stepper title="Detecting objects" frames={[
+  { say: "The model proposes many boxes.", cells: { values: ["cat 0.9", "cat 0.8", "cup 0.7", "cat 0.2"] } },
+  { say: "Drop the unsure ones.", cells: { values: ["cat 0.9", "cat 0.8", "cup 0.7"] } },
+  { say: "Two boxes overlap on one cat. Keep the best.", cells: { values: ["cat 0.9", "cup 0.7"], hot: [0, 1] } },
+]} />
+
+**How good is a box?** Divide the area where your box and the true box overlap by the area they cover together. This is <em>intersection over union</em>, or <em>IoU</em>. 1 is perfect and 0 is a miss.
+
+<Compare left={{ title: "Two 4 by 4 boxes, shifted by 2", points: ["overlap: 8", "covered together: 24"] }} right={{ title: "IoU", points: ["8 divided by 24", "about 0.33"] }} />
+
+<LineChart title="IoU as a 4-wide box slides off its target" xLabel="shift" yLabel="IoU" series={[{ name: "IoU", points: [[0, 1], [1, 0.6], [2, 0.33], [3, 0.14], [4, 0]] }]} />
+
+**Segmentation** labels every pixel, so you get an exact shape and not a box.
+
+<Grid title="Which pixels are cat?" colHeads={["c1", "c2", "c3", "c4"]} rowHeads={["r1", "r2", "r3"]} rows={[["", "cat", "", ""], ["cat", "cat", "cat", ""], ["cat", "cat", "cat", "cat"]]} hot={[[0, 1], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [2, 3]]} />
+
+**OCR**, optical character recognition, turns pictures of text into text.
+
+<Flow title="OCR" nodes={[{ label: "photo of a receipt" }, { label: "find text areas" }, { label: "read characters" }, { label: "text" }]} hot={1} />
+
+**Labels get dearer** as the task gets finer. One word per image is quick. Tracing outlines is slow.
+
+<Race title="Labelling effort per image (rough illustration)" runners={[{ label: "class name", value: 1 }, { label: "boxes", value: 5 }, { label: "pixel outlines", value: 30 }]} unit="x" hot={[2]} />
+
+**Pictures differ in the real world.** Light, angle and camera change. A model trained only on bright studio photos may fail at night.
+
+<Graph title="Test where it will be used" directed nodes={[{ id: "train photos", x: 80, y: 60 }, { id: "model", x: 260, y: 60 }, { id: "night photos", x: 260, y: 190 }, { id: "failures", x: 430, y: 60 }]} edges={[{ from: "train photos", to: "model" }, { from: "night photos", to: "model" }, { from: "model", to: "failures" }]} walk={["night photos", "model", "failures"]} />
+
+**Uses involving people need care.** Face recognition and surveillance raise serious privacy and fairness questions, and may be restricted by law.
+
+<Layers title="Ask before you build" layers={[{ label: "does it work for everyone?", sub: "test across groups" }, { label: "did people agree?" }, { label: "is it allowed?" }]} />
+
+## Common misconceptions
+**"The model sees like we do."** It sees numbers and patterns in them.
+
+**"Detection and segmentation are the same."** A box is not an outline.
+
+**"One accuracy number is enough."** Check each class and each condition.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `iou.py`:
+
+```python
+def area(box):
+    x1, y1, x2, y2 = box
+    return max(0, x2 - x1) * max(0, y2 - y1)
+
+def iou(a, b):
+    overlap = area((max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])))
+    return overlap / (area(a) + area(b) - overlap)
+
+truth = (0, 0, 4, 4)
+for guess in [(0, 0, 4, 4), (2, 0, 6, 4), (5, 5, 9, 9)]:
+    print(round(iou(truth, guess), 2))
+```
+
+2. Run `python iou.py`. You should see `1.0`, `0.33` and `0.0`.
+3. A common rule counts a detection as correct at IoU 0.5 or more. How far can the box shift and still pass?
+4. Try a huge guess box that contains the truth. Why is its IoU low?
+
+## Going further
+(General background, not from our sources.) To go further, look up "object detection", "semantic segmentation" and "non-maximum suppression".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Detection gives", options: ["One word per image", "A box and label for each object", "Only text", "A sound"], answer: 1, why: "Where and what." },
+  { q: "Segmentation labels", options: ["Only the file", "The camera", "One corner", "Every pixel"], answer: 3, why: "Exact shapes." },
+  { q: "OCR turns", options: ["Pictures of text into text", "Boxes into colours", "Text into pictures", "Sound into text"], answer: 0, why: "Reading characters." },
+  { q: "An IoU of 1 means", options: ["The boxes match exactly", "No overlap", "Half overlap", "An error"], answer: 0, why: "Overlap equals union." },
+  { q: "Which labels are usually the most work?", options: ["Class names", "Pixel outlines", "File dates", "None"], answer: 1, why: "Tracing is slow." },
+  { q: "A model trained only on daytime photos", options: ["Works everywhere", "Cannot run", "Needs no testing", "May fail at night"], answer: 3, why: "Conditions differ." },
+]} />

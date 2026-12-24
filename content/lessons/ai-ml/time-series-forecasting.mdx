@@ -1,0 +1,100 @@
+## In one minute
+You guess tomorrow's temperature from today's, the time of year and whether it has been getting warmer.
+
+A <em>time series</em> is measurements in time order, such as daily sales. <em>Forecasting</em> is predicting the next ones.
+
+<LineChart title="Daily sales" xLabel="day" yLabel="sold" series={[{ name: "sales", points: [[1, 10], [2, 12], [3, 11], [4, 13], [5, 15], [6, 14], [7, 16]] }]} />
+
+## Why you should care
+Shops order stock, grids plan power and teams size servers from forecasts.
+
+## How it works
+(General background, not from our sources.)
+
+**Look for the parts.** A series often has a slow <em>trend</em>, a repeating <em>season</em>, and <em>noise</em> left over.
+
+<Layers title="What a series is made of" layers={[{ label: "noise", sub: "random wiggle" }, { label: "season", sub: "weekly or yearly repeat" }, { label: "trend", sub: "long rise or fall" }]} />
+
+<Cells values={["Mon 10", "Sat 30", "Mon 12", "Sat 33"]} hot={[1, 3]} caption="Saturdays repeat high: a weekly season on a rising trend" />
+
+**Start with a very simple guess.** The <em>naive</em> forecast says tomorrow equals today. A <em>moving average</em> takes the mean of the last few days.
+
+<Stepper title="Forecasting day 4" frames={[
+  { say: "We know days 1 to 3.", cells: { values: ["10", "12", "11"] } },
+  { say: "Naive: repeat the last value, 11.", cells: { values: ["10", "12", "11", "11"], hot: [3] } },
+  { say: "Average of three: (10 + 12 + 11) / 3, also 11.", cells: { values: ["10", "12", "11", "11"], hot: [0, 1, 2] } },
+  { say: "The real value was 13. Both missed by 2.", cells: { values: ["10", "12", "11", "13"], hot: [3] } },
+]} />
+
+**Score it.** <em>Mean absolute error</em> is the average size of the misses, ignoring whether they were high or low.
+
+<Race title="Average miss over days 4 to 7" runners={[{ label: "naive", value: 1.75 }, { label: "average of 3", value: 2 }]} hot={[0]} />
+
+The simpler method won here, because the sales are rising and an average lags behind.
+
+<LineChart title="The average trails a rising series" xLabel="day" yLabel="sold" series={[{ name: "actual", points: [[4, 13], [5, 15], [6, 14], [7, 16]] }, { name: "average", points: [[4, 11], [5, 12], [6, 13], [7, 14]] }]} />
+
+**Never peek at the future.** When testing, train on the past and test on what came after. Shuffling would let the model learn from days it should not know.
+
+<Compare left={{ title: "Right", points: ["train: January to September", "test: October onwards"] }} right={{ title: "Wrong", points: ["shuffle all days", "train on tomorrow, test on today"] }} />
+
+<Stepper title="Rolling test" frames={[
+  { say: "Train on days 1-3, forecast day 4.", cells: { values: ["1", "2", "3", "4"], hot: [3] } },
+  { say: "Train on days 1-4, forecast day 5.", cells: { values: ["1", "2", "3", "4", "5"], hot: [4] } },
+  { say: "Train on days 1-5, forecast day 6.", cells: { values: ["1", "2", "3", "4", "5", "6"], hot: [5] } },
+]} />
+
+**Say how sure you are.** The further ahead, the wider the range of likely values.
+
+<LineChart title="Uncertainty grows with distance (illustration)" xLabel="days ahead" yLabel="units" series={[{ name: "high", points: [[1, 17], [3, 19], [7, 23]] }, { name: "best", points: [[1, 16], [3, 16.5], [7, 17]] }, { name: "low", points: [[1, 15], [3, 14], [7, 11]] }]} />
+
+**Fancier models** can use extra inputs, such as price or holidays. Use them only if they beat the simple guess.
+
+<Flow title="Earn the complexity" nodes={[{ label: "naive baseline" }, { label: "try a model" }, { label: "beats it on later data?" }, { label: "then use it" }]} hot={2} />
+
+**The past can stop being a guide.** A new competitor or a sudden event breaks the pattern, so keep checking errors.
+
+<Graph title="Keep watching" directed nodes={[{ id: "forecast", x: 100, y: 60 }, { id: "actual", x: 370, y: 60 }, { id: "compare", x: 235, y: 190 }]} edges={[{ from: "forecast", to: "actual" }, { from: "actual", to: "compare" }, { from: "compare", to: "forecast" }]} walk={["forecast", "actual", "compare", "forecast"]} />
+
+## Common misconceptions
+**"A complex model always wins."** Simple baselines are often hard to beat.
+
+**"Test data can be picked at random."** Keep time order.
+
+**"A forecast is a single certain number."** It has a range.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `forecast.py`:
+
+```python
+sales = [10, 12, 11, 13, 15, 14, 16]
+
+def naive(history):
+    return history[-1]
+
+def average(history):
+    return sum(history[-3:]) / 3
+
+for method in (naive, average):
+    misses = [abs(sales[i] - method(sales[:i])) for i in range(3, len(sales))]
+    print(method.__name__, sum(misses) / len(misses))
+```
+
+2. Run `python forecast.py`. You should see `naive 1.75`, then `average 2.0`.
+3. Invent a flat but noisy series, such as `[10, 12, 9, 11, 10, 12, 9]`. Which wins now?
+4. Add a method that repeats the last value plus the average rise so far.
+
+## Going further
+(General background, not from our sources.) To go further, look up "ARIMA", "exponential smoothing" and "backtesting".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A time series is", options: ["A shuffled list", "Measurements in time order", "A single number", "A kind of clock"], answer: 1, why: "Order matters." },
+  { q: "The naive forecast is", options: ["Always zero", "The biggest value", "A random value", "The last value again"], answer: 3, why: "A baseline." },
+  { q: "A season is", options: ["A pattern that repeats regularly", "A test set", "Random noise", "A long rise"], answer: 0, why: "Such as weekly peaks." },
+  { q: "Test data should come", options: ["After the training data", "From anywhere", "Before the training data", "From another shop"], answer: 0, why: "No peeking." },
+  { q: "A moving average on a rising series", options: ["Runs ahead", "Lags behind", "Is always exact", "Turns negative"], answer: 1, why: "It averages older, lower values." },
+  { q: "Forecasts further ahead are", options: ["More certain", "Exact", "Free", "Less certain"], answer: 3, why: "The range widens." },
+]} />

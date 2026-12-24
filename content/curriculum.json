@@ -2327,42 +2327,42 @@
               "title": "Recommender systems",
               "summary": "Predicting what you will like.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "nlp-classics",
               "title": "Classic NLP",
               "summary": "Bag of words, TF-IDF and named entities.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "computer-vision-tasks",
               "title": "Computer vision tasks",
               "summary": "Detection, segmentation and OCR.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "speech-and-audio",
               "title": "Speech and audio models",
               "summary": "Recognising and generating speech.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "time-series-forecasting",
               "title": "Time series forecasting",
               "summary": "Predicting what happens next.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "multimodal-models",
               "title": "Multimodal models",
               "summary": "Text, images and audio together.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

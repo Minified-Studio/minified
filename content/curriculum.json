@@ -2519,42 +2519,42 @@
               "title": "Authorization models",
               "summary": "RBAC, ABAC and least privilege.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "single-sign-on-and-saml",
               "title": "SSO, SAML and OpenID Connect",
               "summary": "One login for many apps.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "password-managers-and-passkeys",
               "title": "Password managers and passkeys",
               "summary": "Better than passwords.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "oauth",
               "title": "OAuth and single sign-on",
               "summary": "Logging in with another service, safely.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "jwt",
               "title": "JSON Web Tokens",
               "summary": "A signed note that says who you are.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "phishing",
               "title": "Phishing and social engineering",
               "summary": "Attacks on people, not machines.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },
@@ -2567,14 +2567,14 @@
               "title": "Symmetric and asymmetric encryption",
               "summary": "One shared key, or a public and private pair.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "hashing-and-signatures",
               "title": "Hashing and digital signatures",
               "summary": "Proving data was not changed, and who sent it.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "certificates-and-pki",

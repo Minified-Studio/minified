@@ -1,0 +1,108 @@
+## In one minute
+A signed note says "this is Ann, until 5 o'clock". Anyone can read it. Nobody can change it without breaking the signature.
+
+A <em>JSON Web Token</em> (JWT) is such a note.
+
+<Flow title="Three parts, joined by dots" nodes={[{ label: "header" }, { label: "payload" }, { label: "signature" }]} hot={2} />
+
+## Why you should care
+Many APIs use them, and checking them wrongly lets anyone in.
+
+## How it works
+(General background, not from our sources.)
+
+**Header and payload are JSON, encoded** with base64url.
+
+<Table title="Decoded" columns={["part", "example"]} rows={[["header", "alg: HS256"], ["payload", "sub: ann, exp: 2000"], ["signature", "made from both and a key"]]} />
+
+**Encoded is not encrypted.** Never put secrets in the payload.
+
+<Compare left={{ title: "Encoded", points: ["anyone can decode"] }} right={{ title: "Encrypted", points: ["needs a key to read"] }} />
+
+**The signature detects changes.**
+
+<Stepper title="Tampering" frames={[
+  { say: "Issued: role is user.", memory: { slots: [{ name: "payload", value: "user" }, { name: "signature", value: "valid" }] } },
+  { say: "Someone edits it to admin.", memory: { slots: [{ name: "payload", value: "admin" }, { name: "signature", value: "old" }], hot: [0] } },
+  { say: "The server recomputes: no match. Rejected.", memory: { slots: [{ name: "payload", value: "admin" }, { name: "signature", value: "fail" }], hot: [1] } },
+]} />
+
+**Two kinds of key.**
+
+<Table title="Algorithms" columns={["kind", "who can create", "who can verify"]} rows={[["HS256, shared secret", "anyone with the secret", "the same"], ["RS256, key pair", "private key holder", "anyone with public key"]]} />
+
+**Verify properly.**
+
+<Table title="Checks" columns={["check", "why"]} rows={[["signature, with the algorithm you chose", "the header cannot decide"], ["exp", "not expired"], ["iss", "expected issuer"], ["aud", "meant for you"]]} hot={[0]} />
+
+**Never accept `alg: none`.**
+
+<Flow title="A known trick" nodes={[{ label: "attacker sets alg none" }, { label: "removes signature" }, { label: "bad library accepts" }]} hot={2} />
+
+**Revoking is hard,** since the server may not look anything up.
+
+<Gantt title="Stolen token, short lifetime (illustration, minutes)" rows={[{ label: "usable", runs: [[0, 15]] }, { label: "expired", runs: [[15, 30]] }]} until={30} waits={false} play />
+
+**Where to keep it in a browser** is a trade-off.
+
+<Compare left={{ title: "Page-readable storage", points: ["an injected script can take it"] }} right={{ title: "HttpOnly cookie", points: ["script cannot read it", "needs CSRF care"] }} />
+
+**Do you need one at all?** A plain session is often simpler.
+
+<Layers title="Choosing" layers={[{ label: "one web app: server session" }, { label: "several services: signed tokens can help" }]} />
+
+## Common misconceptions
+**"Signed means secret."** It can be read.
+
+**"Logging out destroys the token."** A copy stays valid until it expires.
+
+**"The header's algorithm can be trusted."** Fix it in your code.
+
+## Try it yourself
+About 25 minutes with Python 3. Build and check one by hand.
+
+1. Save this as `jwt_demo.py`:
+
+```python
+import base64
+import hashlib
+import hmac
+import json
+
+key = b"demo-secret-for-learning-only-123456"
+
+def b64(data):
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+def sign(body):
+    return b64(hmac.new(key, body.encode(), hashlib.sha256).digest())
+
+header = b64(json.dumps({"alg": "HS256"}).encode())
+payload = b64(json.dumps({"sub": "ann", "role": "user"}).encode())
+token = f"{header}.{payload}.{sign(header + '.' + payload)}"
+
+def check(t):
+    h, p, s = t.split(".")
+    return hmac.compare_digest(s, sign(h + "." + p))
+
+forged = b64(json.dumps({"sub": "ann", "role": "admin"}).encode())
+print(check(token), check(f"{header}.{forged}.{token.split('.')[2]}"))
+print(base64.urlsafe_b64decode(payload + "=="))
+```
+
+2. Run `python jwt_demo.py`. You should see `True False`, then `b'{"sub": "ann", "role": "user"}'`.
+3. The last line needed no key. What does that tell you?
+4. In a real project, use a maintained library. Which checks would you confirm it does?
+
+## Going further
+(General background, not from our sources.) To go further, read RFC 7519 and RFC 8725 (JWT best current practices).
+
+## Check yourself
+<Quiz questions={[
+  { q: "A JWT has", options: ["Header, payload and signature", "Two passwords", "Only a number", "A certificate chain only"], answer: 0, why: "Three parts." },
+  { q: "The payload of a signed JWT is", options: ["Readable by anyone who has the token", "Always compressed audio", "Unchangeable text on disk", "Secret"], answer: 0, why: "Encoded only." },
+  { q: "Accepting alg none means", options: ["Unsigned tokens could pass", "Longer expiry", "Faster and safe", "Encrypted tokens"], answer: 0, why: "No verification." },
+  { q: "With RS256, services verify using", options: ["The public key", "The private key", "No key", "The user's password"], answer: 0, why: "They cannot create tokens." },
+  { q: "To limit a stolen token", options: ["Never expire", "Use short lifetimes", "Put it in the URL", "Log it"], answer: 1, why: "Less time to abuse." },
+  { q: "The aud claim tells", options: ["The sound", "The port", "The key length", "Who the token is meant for"], answer: 3, why: "Audience." },
+]} />

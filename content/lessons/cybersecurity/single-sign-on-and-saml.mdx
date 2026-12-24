@@ -1,0 +1,98 @@
+## In one minute
+A festival wristband: show your ticket once at the gate, then every tent accepts the band.
+
+<em>Single sign-on</em> (SSO) lets you sign in once and use many apps. <em>SAML</em> and <em>OpenID Connect</em> (OIDC) are two ways to do it.
+
+<Flow title="The idea" nodes={[{ label: "you" }, { label: "identity provider" }, { label: "many apps trust it" }]} hot={1} />
+
+## Why you should care
+Workplaces use it daily, and one account then opens many doors.
+
+## How it works
+(General background, not from our sources.)
+
+**Two roles.** The <em>identity provider</em> checks who you are. The app, called the <em>service provider</em> or relying party, trusts its statement.
+
+<Graph title="Trust" directed nodes={[{ id: "provider", x: 240, y: 45 }, { id: "mail app", x: 60, y: 180 }, { id: "wiki", x: 240, y: 180 }, { id: "payroll", x: 420, y: 180 }]} edges={[{ from: "provider", to: "mail app" }, { from: "provider", to: "wiki" }, { from: "provider", to: "payroll" }]} walk={["mail app", "provider", "wiki"]} />
+
+**The flow is a round of redirects.**
+
+<Stepper title="Signing in to the wiki" frames={[
+  { say: "You visit the wiki. It sends you to the provider.", flow: { nodes: [{ label: "app" }, { label: "redirect" }, { label: "sign in" }, { label: "statement back" }], hot: 1 } },
+  { say: "You sign in there, with MFA.", flow: { nodes: [{ label: "app" }, { label: "redirect" }, { label: "sign in" }, { label: "statement back" }], hot: 2 } },
+  { say: "The provider sends a signed statement.", flow: { nodes: [{ label: "app" }, { label: "redirect" }, { label: "sign in" }, { label: "statement back" }], hot: 3 } },
+  { say: "The wiki checks it and starts a session.", flow: { nodes: [{ label: "app" }, { label: "redirect" }, { label: "sign in" }, { label: "statement back" }], hot: 0 } },
+]} />
+
+**The app never sees your password.**
+
+<Compare left={{ title: "Separate logins", points: ["each app stores a password"] }} right={{ title: "SSO", points: ["only the provider checks it"] }} />
+
+**SAML and OIDC differ mainly in format and age.**
+
+<Table title="Two standards" columns={["", "SAML 2.0", "OpenID Connect"]} rows={[["format", "XML assertion", "JSON Web Token"], ["built on", "its own flows", "OAuth 2.0"], ["common in", "enterprise apps", "web and mobile apps"]]} />
+
+**The app must check the statement carefully.**
+
+<Table title="Checks" columns={["check", "stops"]} rows={[["signature", "forged statements"], ["audience", "a statement meant for another app"], ["expiry", "old statements"], ["single use", "replays"]]} />
+
+<Gantt title="A short-lived statement (illustration, minutes)" rows={[{ label: "valid", runs: [[0, 5]] }, { label: "rejected", runs: [[5, 10]] }]} until={10} waits={false} play />
+
+**One account is a bigger prize,** so protect it well.
+
+<Layers title="Around the provider" layers={[{ label: "strong MFA" }, { label: "alerts on unusual sign-ins" }, { label: "a plan if it is down" }]} />
+
+**Leaving should remove access everywhere.**
+
+<Flow title="Someone leaves" nodes={[{ label: "disable at provider" }, { label: "no new sign-ins" }, { label: "end existing sessions too" }]} hot={2} />
+
+## Common misconceptions
+**"SSO and password managers are the same."** A manager fills many passwords; SSO uses one sign-in.
+
+**"Signing out of one app signs out of all."** Not necessarily.
+
+**"Disabling the account ends every session at once."** Sessions can last until they expire.
+
+## Try it yourself
+About 20 minutes with Python 3. A toy signed statement, using a shared key.
+
+1. Save this as `assertion.py`:
+
+```python
+import hashlib
+import hmac
+
+key = b"demo-key-only"
+
+def sign(text):
+    return hmac.new(key, text.encode(), hashlib.sha256).hexdigest()
+
+def accept(text, signature, me, now):
+    user, audience, expires = text.split("|")
+    if not hmac.compare_digest(sign(text), signature):
+        return "bad signature"
+    if audience != me:
+        return "wrong audience"
+    return user if now < int(expires) else "expired"
+
+s = "ann|wiki|100"
+print(accept(s, sign(s), "wiki", 50), accept(s, sign(s), "payroll", 50))
+print(accept(s, sign(s), "wiki", 150), accept("eve|wiki|100", sign(s), "wiki", 50))
+```
+
+2. Run `python assertion.py`. You should see `ann wrong audience`, then `expired bad signature`.
+3. Real SAML and OIDC use public key signatures. Why is that better than a shared key here?
+4. Which apps at work or school use one sign-in?
+
+## Going further
+(General background, not from our sources.) To go further, look up "SAML 2.0", "OpenID Connect" and "SCIM provisioning".
+
+## Check yourself
+<Quiz questions={[
+  { q: "SSO means", options: ["One sign-in for many apps", "No passwords ever", "One app only", "Shared accounts"], answer: 0, why: "Sign in once." },
+  { q: "The identity provider", options: ["Checks who you are", "Is the browser", "Is a firewall", "Stores the app's data"], answer: 0, why: "It vouches for you." },
+  { q: "OpenID Connect is built on", options: ["OAuth 2.0", "FTP", "SMTP", "DNS"], answer: 0, why: "Adds identity." },
+  { q: "Checking the audience stops", options: ["A statement for one app being used at another", "Slow networks", "Weak passwords", "Disk failure"], answer: 0, why: "Meant for someone else." },
+  { q: "A risk of SSO is", options: ["Too many passwords", "One compromised account opens many apps", "No logging possible", "Apps see passwords"], answer: 1, why: "So protect it." },
+  { q: "SAML statements are", options: ["Images", "Audio", "DNS records", "XML"], answer: 3, why: "XML assertions." },
+]} />

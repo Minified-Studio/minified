@@ -1,0 +1,96 @@
+## In one minute
+A caller says they are from your bank and it is urgent. The voice is calm and convincing. It is not your bank.
+
+<em>Phishing</em> is a message that tricks you into giving away secrets, money or access.
+
+<Flow title="The pattern" nodes={[{ label: "a trusted name" }, { label: "urgency" }, { label: "an action" }]} hot={1} />
+
+## Why you should care
+It works on careful people too, and it is a very common way in.
+
+## How it works
+(General background, not from our sources.)
+
+**It borrows trust and hurries you.**
+
+<Table title="Warning signs" columns={["sign", "example"]} rows={[["pressure", "within 1 hour"], ["unusual request", "buy gift cards"], ["mismatched address", "paypa1.example"], ["secrecy", "do not tell anyone"]]} />
+
+**A link's text is not its destination.**
+
+<Compare left={{ title: "Shown", points: ["yourbank.example/login"] }} right={{ title: "Goes to", points: ["yourbank.example.secure-check.example"] }} />
+
+**Read the domain from the right.**
+
+<Stepper title="yourbank.example.secure-check.example" frames={[
+  { say: "Start at the end.", cells: { values: ["yourbank", "example", "secure-check", "example"], hot: [3] } },
+  { say: "The registered domain is secure-check.example.", cells: { values: ["yourbank", "example", "secure-check", "example"], hot: [2, 3] } },
+  { say: "The bank's name at the front proves nothing.", cells: { values: ["yourbank", "example", "secure-check", "example"], hot: [0, 1] } },
+]} />
+
+**Forms differ.**
+
+<Table title="Kinds" columns={["kind", "how"]} rows={[["email phishing", "sent to many"], ["spear phishing", "aimed at you"], ["smishing", "by text"], ["vishing", "by phone"], ["business email compromise", "poses as a boss or supplier"]]} />
+
+**Verify by another route** that you choose yourself.
+
+<Graph title="Check before paying" directed nodes={[{ id: "request", x: 60, y: 110 }, { id: "call a known number", x: 260, y: 110 }, { id: "pay or refuse", x: 440, y: 110 }]} edges={[{ from: "request", to: "call a known number" }, { from: "call a known number", to: "pay or refuse" }]} walk={["request", "call a known number", "pay or refuse"]} />
+
+**If you clicked, act quickly** and tell someone.
+
+<Gantt title="Sooner is better (illustration)" rows={[{ label: "report", runs: [[0, 1]] }, { label: "change password", runs: [[1, 2]] }, { label: "end sessions", runs: [[2, 3]] }]} until={3} waits={false} play />
+
+**Systems should catch what people miss.**
+
+<Layers title="Defences" layers={[{ label: "mail filtering and sender checks" }, { label: "phishing-resistant sign-in" }, { label: "two people for large payments" }, { label: "easy reporting" }]} />
+
+**Do not blame people who report.**
+
+<Compare left={{ title: "Blame", points: ["people hide mistakes"] }} right={{ title: "Thanks", points: ["you hear early"] }} />
+
+**AI makes messages more fluent,** so bad spelling is no longer a reliable clue.
+
+<Flow title="Judge the request" nodes={[{ label: "not the polish" }, { label: "what is asked?" }, { label: "can I verify it?" }]} hot={2} />
+
+## Common misconceptions
+**"I would spot it."** Tired, busy people miss things.
+
+**"The padlock means it is safe."** Fake sites can have one.
+
+**"Only email."** Calls, texts and chats too.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `domains.py`:
+
+```python
+from urllib.parse import urlsplit
+
+def is_under(url, real):
+    host = urlsplit(url).hostname
+    return host == real or host.endswith("." + real)
+
+real = "yourbank.example"
+for url in ["https://yourbank.example/login",
+            "https://login.yourbank.example",
+            "https://yourbank.example.secure-check.example",
+            "https://notyourbank.example"]:
+    print(is_under(url, real), url)
+```
+
+2. Run `python domains.py`. You should see `True`, `True`, `False`, `False`.
+3. Why is the dot in `"." + real` important? Try removing it.
+4. Look at a real message in your spam folder without clicking: what hurried you?
+
+## Going further
+(General background, not from our sources.) To go further, look up "business email compromise" and "phishing-resistant MFA".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Phishing is", options: ["Tricking people into giving things away", "A network cable", "A kind of encryption", "A backup method"], answer: 0, why: "It targets people." },
+  { q: "In a.bank.example.evil.example, the real domain is", options: ["evil.example", "a.bank", "example.bank", "bank.example"], answer: 0, why: "Read from the right." },
+  { q: "An urgent payment request by email should be", options: ["Verified by a known separate route", "Forwarded to all", "Paid at once", "Replied to with details"], answer: 0, why: "Do not use their contact." },
+  { q: "A padlock on a page", options: ["Does not prove the site is genuine", "Proves it is honest", "Blocks phishing", "Means no forms"], answer: 0, why: "Fake sites use TLS too." },
+  { q: "After entering a password on a fake page", options: ["Wait a week", "Report it and change it now", "Delete the email only", "Do nothing"], answer: 1, why: "Speed matters." },
+  { q: "Spear phishing is", options: ["Sent to everyone", "Only by post", "A firewall rule", "Aimed at a particular person"], answer: 3, why: "Targeted." },
+]} />

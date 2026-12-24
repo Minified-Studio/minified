@@ -1,0 +1,94 @@
+## In one minute
+Your building pass proves who you are. Which doors it opens is a separate question.
+
+<em>Authentication</em> is who you are. <em>Authorization</em> is what you may do.
+
+<Flow title="Two checks" nodes={[{ label: "who are you?" }, { label: "may you do this?" }, { label: "do it or refuse" }]} hot={1} />
+
+## Why you should care
+Getting the second check wrong lets users read or change what is not theirs.
+
+## How it works
+(General background, not from our sources.)
+
+**Role-based access control (RBAC)** gives permissions to roles, and roles to people.
+
+<Graph title="People, roles, permissions" directed nodes={[{ id: "Ann", x: 50, y: 110 }, { id: "editor", x: 210, y: 110 }, { id: "read", x: 410, y: 45 }, { id: "write", x: 410, y: 180 }]} edges={[{ from: "Ann", to: "editor" }, { from: "editor", to: "read" }, { from: "editor", to: "write" }]} walk={["Ann", "editor", "write"]} />
+
+<Table title="Roles" columns={["role", "read", "write", "delete"]} rows={[["viewer", "yes", "no", "no"], ["editor", "yes", "yes", "no"], ["admin", "yes", "yes", "yes"]]} />
+
+**Attribute-based access control (ABAC)** decides from facts about the person, the thing and the moment.
+
+<Stepper title="May Ann edit this report?" frames={[
+  { say: "Is Ann in the report's department?", memory: { slots: [{ name: "dept match", value: "yes" }, { name: "time", value: "?" }], hot: [0] } },
+  { say: "Is it working hours?", memory: { slots: [{ name: "dept match", value: "yes" }, { name: "time", value: "yes" }], hot: [1] } },
+  { say: "Both true: allow.", memory: { slots: [{ name: "dept match", value: "yes" }, { name: "time", value: "yes" }] } },
+]} />
+
+**Ownership and relationships** matter too: "may edit documents they own or were shared".
+
+<Flow title="Shared document" nodes={[{ label: "Ben" }, { label: "shared by owner" }, { label: "may comment" }]} hot={1} />
+
+**Choose by how your rules look.**
+
+<Table title="Which model" columns={["your rules", "consider"]} rows={[["a few job types", "RBAC"], ["depend on context", "ABAC"], ["sharing between users", "relationship based"]]} />
+
+**Check on the server, on every request.**
+
+<Compare left={{ title: "Hiding the button", points: ["the request still works"] }} right={{ title: "Server check", points: ["refused no matter how it is sent"] }} />
+
+**Check the object, not only the role.**
+
+<Graph title="Changing an id in the address" directed nodes={[{ id: "Ben", x: 60, y: 110 }, { id: "/invoice/8", x: 240, y: 110 }, { id: "Ann's data", x: 430, y: 110 }]} edges={[{ from: "Ben", to: "/invoice/8" }, { from: "/invoice/8", to: "Ann's data" }]} walk={["Ben", "/invoice/8", "Ann's data"]} />
+
+**Deny by default,** and keep rules in one place.
+
+<Layers title="A request passes" layers={[{ label: "authenticate" }, { label: "one policy check" }, { label: "action" }]} />
+
+**Watch roles multiply.**
+
+<Race title="Roles if each team needs its own (3 kinds of role)" runners={[{ label: "1 team", value: 3 }, { label: "10 teams", value: 30 }, { label: "50 teams", value: 150 }]} />
+
+## Common misconceptions
+**"Logged in means allowed."** That is only the first check.
+
+**"Unguessable ids are enough."** Ids leak.
+
+**"Admins need everything."** Split powerful roles.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `authz.py`:
+
+```python
+roles = {"viewer": {"read"}, "editor": {"read", "write"}}
+users = {"ann": "editor", "ben": "viewer"}
+owner = {"invoice-8": "ann"}
+
+def may(user, action, item):
+    if action not in roles[users[user]]:
+        return False
+    return owner[item] == user
+
+print(may("ann", "write", "invoice-8"))
+print(may("ben", "read", "invoice-8"))
+print(may("ben", "write", "invoice-8"))
+```
+
+2. Run `python authz.py`. You should see `True`, `False`, `False`.
+3. Ben's role allows reading. Why is the second line `False`?
+4. Add a `shared` list so an owner can let someone read.
+
+## Going further
+(General background, not from our sources.) To go further, look up "RBAC", "ABAC" and the OWASP Authorization Cheat Sheet.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Authorization decides", options: ["What you may do", "Who you are", "Your password", "Your IP"], answer: 0, why: "Permissions." },
+  { q: "In RBAC, permissions attach to", options: ["Roles", "Ports", "Passwords", "Cables"], answer: 0, why: "People get roles." },
+  { q: "A rule using time and department is", options: ["ABAC", "Hashing", "RBAC only", "Encryption"], answer: 0, why: "Attributes." },
+  { q: "Hiding a button in the page", options: ["Does not stop a crafted request", "Is enough", "Encrypts data", "Logs the user out"], answer: 0, why: "Check on the server." },
+  { q: "Changing an id to see another's data is a", options: ["DNS error", "Missing object-level check", "Slow query", "Cable fault"], answer: 1, why: "Ownership not verified." },
+  { q: "A safe default is", options: ["Allow", "Ask later", "Log only", "Deny"], answer: 3, why: "Grant explicitly." },
+]} />

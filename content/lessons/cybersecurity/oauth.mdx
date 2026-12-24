@@ -1,0 +1,96 @@
+## In one minute
+A hotel key card opens your room and the gym, not the safe, and stops working on Friday.
+
+<em>OAuth 2.0</em> lets an app get limited access to your data elsewhere without your password.
+
+<Flow title="The idea" nodes={[{ label: "you approve" }, { label: "app gets a token" }, { label: "token opens some things" }]} hot={1} />
+
+## Why you should care
+It is behind "Connect your calendar" and many "Sign in with" buttons.
+
+## How it works
+(General background, not from our sources.)
+
+**Four parties.**
+
+<Table title="Who is who" columns={["role", "example"]} rows={[["resource owner", "you"], ["client", "a photo printing app"], ["authorization server", "the photo site's sign-in"], ["resource server", "the photo site's API"]]} />
+
+**The authorization code flow, with PKCE.**
+
+<Stepper title="Connecting a printing app" frames={[
+  { say: "The app sends you to the photo site, with a hashed secret.", flow: { nodes: [{ label: "redirect" }, { label: "approve" }, { label: "code" }, { label: "token" }], hot: 0 } },
+  { say: "You sign in there and approve 'read photos'.", flow: { nodes: [{ label: "redirect" }, { label: "approve" }, { label: "code" }, { label: "token" }], hot: 1 } },
+  { say: "You return to the app with a short-lived code.", flow: { nodes: [{ label: "redirect" }, { label: "approve" }, { label: "code" }, { label: "token" }], hot: 2 } },
+  { say: "The app swaps code plus original secret for a token.", flow: { nodes: [{ label: "redirect" }, { label: "approve" }, { label: "code" }, { label: "token" }], hot: 3 } },
+]} />
+
+**PKCE protects the code.** Whoever steals it lacks the original secret.
+
+<Graph title="A stolen code" directed nodes={[{ id: "thief", x: 60, y: 110 }, { id: "server", x: 250, y: 110 }, { id: "refused", x: 430, y: 110 }]} edges={[{ from: "thief", to: "server", label: "code" }, { from: "server", to: "refused" }]} walk={["thief", "server", "refused"]} />
+
+**Scopes limit what the token can do.**
+
+<Compare left={{ title: "Good", points: ["photos:read"] }} right={{ title: "Too much", points: ["full account access"] }} />
+
+**Tokens expire.** A refresh token gets new ones.
+
+<Gantt title="Short access, longer refresh (illustration, hours)" rows={[{ label: "access 1", runs: [[0, 1]] }, { label: "access 2", runs: [[1, 2]] }, { label: "refresh", runs: [[0, 8]] }]} until={8} waits={false} play />
+
+**Register exact redirect addresses,** so codes cannot be sent elsewhere.
+
+<Table title="Redirect check" columns={["address", "result"]} rows={[["https://print.example/cb", "allowed"], ["https://print.example.evil.example/cb", "refused"]]} hot={[1]} />
+
+**Use `state` to tie the reply to your request.**
+
+<Flow title="Check state" nodes={[{ label: "send random state" }, { label: "it comes back" }, { label: "must match" }]} hot={2} />
+
+**OAuth is about access, not identity.** For "who is this?", use OpenID Connect on top.
+
+<Layers title="The layers" layers={[{ label: "OpenID Connect", sub: "who you are" }, { label: "OAuth 2.0", sub: "what the app may do" }, { label: "HTTPS" }]} />
+
+**Let users revoke.**
+
+<Flow title="Changed your mind" nodes={[{ label: "open connected apps" }, { label: "remove it" }, { label: "tokens stop working" }]} hot={1} />
+
+## Common misconceptions
+**"The app learns my password."** It should not.
+
+**"An access token proves who I am."** It grants access.
+
+**"Approval is permanent."** You can revoke.
+
+## Try it yourself
+About 20 minutes with Python 3. How PKCE links the two requests.
+
+1. Save this as `pkce.py`:
+
+```python
+import base64
+import hashlib
+
+def challenge(verifier):
+    digest = hashlib.sha256(verifier.encode()).digest()
+    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+
+verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1r1wW1gFWFOEjXk"
+stored = challenge(verifier)
+print(stored)
+print(challenge(verifier) == stored, challenge("stolen-guess") == stored)
+```
+
+2. Run `python pkce.py`. You should see a 43 character string, then `True False`.
+3. The server stored only the challenge. Why can a thief not reverse it?
+4. Review the connected apps on one of your accounts.
+
+## Going further
+(General background, not from our sources.) To go further, read RFC 7636 (PKCE) and the OAuth 2.0 security best current practice.
+
+## Check yourself
+<Quiz questions={[
+  { q: "OAuth gives an app", options: ["Limited access without your password", "Your password", "Full control always", "A new email"], answer: 0, why: "Delegated access." },
+  { q: "A scope", options: ["Limits what the token may do", "Is a server", "Stores passwords", "Encrypts traffic"], answer: 0, why: "Least privilege." },
+  { q: "PKCE protects", options: ["The authorization code from being used by a thief", "Passwords at rest", "The screen", "DNS"], answer: 0, why: "Needs the verifier." },
+  { q: "For signing a user in, use", options: ["OpenID Connect", "OAuth alone", "SMTP", "Cookies from the other site"], answer: 0, why: "Identity layer." },
+  { q: "Access tokens are usually", options: ["Permanent", "Short lived", "Public", "Emailed"], answer: 1, why: "Limits theft." },
+  { q: "Redirect addresses should be", options: ["Any on the domain", "Chosen by the user", "Left open", "Registered and matched exactly"], answer: 3, why: "Stops code theft." },
+]} />

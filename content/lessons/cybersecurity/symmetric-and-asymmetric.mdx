@@ -1,0 +1,94 @@
+## In one minute
+One kind of box locks and unlocks with the same key. Another has a slot anyone can post into, but only you can open.
+
+<em>Symmetric</em> encryption uses one shared key. <em>Asymmetric</em> encryption uses a public key and a private key.
+
+<Compare left={{ title: "Symmetric", points: ["same key both ways", "fast"] }} right={{ title: "Asymmetric", points: ["public to lock, private to open", "slower"] }} />
+
+## Why you should care
+Nearly every secure connection uses both.
+
+## How it works
+(General background, not from our sources.)
+
+**Encryption turns readable text into ciphertext,** and a key turns it back.
+
+<Flow title="Round trip" nodes={[{ label: "hello" }, { label: "encrypt with key" }, { label: "scrambled" }, { label: "decrypt" }]} hot={1} />
+
+**The symmetric problem is sharing the key.**
+
+<Graph title="How does Ben get it?" directed nodes={[{ id: "Ann", x: 60, y: 110 }, { id: "eavesdropper", x: 240, y: 45 }, { id: "Ben", x: 430, y: 110 }]} edges={[{ from: "Ann", to: "Ben", label: "key?" }, { from: "Ann", to: "eavesdropper" }]} walk={["Ann", "eavesdropper"]} />
+
+**More people need many more shared keys.**
+
+<Race title="Keys so that each pair has its own" runners={[{ label: "5 people", value: 10 }, { label: "50 people", value: 1225 }, { label: "500 people", value: 124750 }]} />
+
+**A key pair solves sharing.** Publish one half.
+
+<Stepper title="Sending Ben a secret" frames={[
+  { say: "Ben publishes a public key.", memory: { slots: [{ name: "Ann has", value: "public" }, { name: "Ben has", value: "private" }], hot: [0] } },
+  { say: "Ann encrypts with it.", memory: { slots: [{ name: "Ann has", value: "locked" }, { name: "Ben has", value: "private" }], hot: [0] } },
+  { say: "Only Ben's private key opens it.", memory: { slots: [{ name: "Ann has", value: "sent" }, { name: "Ben has", value: "opened" }], hot: [1] } },
+]} />
+
+**In practice they are combined,** called hybrid encryption.
+
+<Flow title="Hybrid" nodes={[{ label: "public key method agrees a key" }, { label: "shared key encrypts the data" }]} hot={1} />
+
+**Common names.**
+
+<Table title="Algorithms" columns={["kind", "examples"]} rows={[["symmetric", "AES, ChaCha20"], ["asymmetric", "RSA, elliptic curves"]]} />
+
+**Also protect against changes.** Use a mode that does both, such as AES-GCM, which gives <em>authenticated encryption</em>.
+
+<Compare left={{ title: "Encryption only", points: ["may be altered unnoticed"] }} right={{ title: "Authenticated", points: ["alteration is rejected"] }} />
+
+**Do not build your own.** Use a well tested library.
+
+<Layers title="Where mistakes happen" layers={[{ label: "reusing a number that must be unique" }, { label: "keys in source code" }, { label: "home-made schemes" }]} />
+
+**The secret is the key, not the method.** Good methods are public and studied.
+
+<Table title="What should be secret" columns={["thing", "secret?"]} rows={[["algorithm", "no"], ["public key", "no"], ["private and shared keys", "yes"]]} hot={[2]} />
+
+## Common misconceptions
+**"Longer key always means safer across kinds."** Sizes are not comparable between methods.
+
+**"Encrypted means unchanged."** Only with integrity checks.
+
+**"A secret method is safer."** It gets less testing.
+
+## Try it yourself
+About 20 minutes with Python 3. Toy RSA with tiny numbers, to see the idea. Never use it for real.
+
+1. Save this as `toyrsa.py`:
+
+```python
+p, q = 61, 53
+n = p * q
+e = 17
+d = pow(e, -1, (p - 1) * (q - 1))
+
+message = 65
+locked = pow(message, e, n)
+print(n, d)
+print(locked, pow(locked, d, n))
+print(5 * 4 // 2, 500 * 499 // 2)
+```
+
+2. Run `python toyrsa.py`. You should see `3233 2753`, then `2790 65`, then `10 124750`.
+3. The public key is `(3233, 17)`. Why would tiny primes be easy to break?
+4. Check the certificate of a site and see which key type it uses.
+
+## Going further
+(General background, not from our sources.) To go further, look up "authenticated encryption", "AES-GCM" and "public key cryptography".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Symmetric encryption uses", options: ["One shared key", "No key", "Two unrelated passwords", "Only a hash"], answer: 0, why: "Same key both ways." },
+  { q: "To send Ben a secret with a key pair, use", options: ["Ben's public key", "Ben's private key", "No key", "Your private key to hide it"], answer: 0, why: "Only Ben can open." },
+  { q: "Hybrid encryption", options: ["Agrees a key with public key methods, then uses shared key", "Needs no maths", "Uses neither", "Is only hashing"], answer: 0, why: "Best of both." },
+  { q: "For 50 people, pairwise shared keys number", options: ["1225", "50", "100", "2500"], answer: 0, why: "50 times 49 over 2." },
+  { q: "Authenticated encryption also", options: ["Compresses video", "Detects tampering", "Removes keys", "Makes text public"], answer: 1, why: "Integrity." },
+  { q: "A good practice is", options: ["Invent your own cipher", "Keep keys in code", "Reuse every number", "Use a tested library"], answer: 3, why: "Subtle mistakes are easy." },
+]} />

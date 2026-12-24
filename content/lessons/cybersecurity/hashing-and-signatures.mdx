@@ -1,0 +1,95 @@
+## In one minute
+A wax seal shows a letter was not opened, and whose ring sealed it.
+
+A <em>hash</em> is a short fingerprint of data. A <em>digital signature</em> proves who approved that fingerprint.
+
+<Flow title="Two questions" nodes={[{ label: "was it changed?" }, { label: "who signed it?" }]} hot={1} />
+
+## Why you should care
+Software updates, certificates and tokens rely on both.
+
+## How it works
+(General background, not from our sources.)
+
+**Any size in, fixed size out.**
+
+<Table title="SHA-256, first 8 hex digits" columns={["input", "hash starts"]} rows={[["hello", "2cf24dba"], ["hellp", "a completely different value"], ["a whole book", "still 64 hex digits"]]} />
+
+**Good hashes are one way and hard to collide.**
+
+<Compare left={{ title: "One way", points: ["cannot get input from hash"] }} right={{ title: "Collision resistant", points: ["hard to find two inputs with one hash"] }} />
+
+**A hash detects changes** only if you get the expected value safely.
+
+<Graph title="An attacker who controls the page" directed nodes={[{ id: "attacker", x: 60, y: 110 }, { id: "file", x: 250, y: 45 }, { id: "listed hash", x: 250, y: 180 }, { id: "you", x: 430, y: 110 }]} edges={[{ from: "attacker", to: "file" }, { from: "attacker", to: "listed hash" }, { from: "file", to: "you" }, { from: "listed hash", to: "you" }]} walk={["attacker", "listed hash", "you"]} />
+
+**A keyed hash (HMAC) needs a shared secret,** so outsiders cannot forge it.
+
+<Flow title="HMAC" nodes={[{ label: "message + secret" }, { label: "tag" }, { label: "receiver recomputes" }]} hot={2} />
+
+**A signature uses a key pair.**
+
+<Stepper title="Signing an update" frames={[
+  { say: "The maker hashes the file.", flow: { nodes: [{ label: "hash" }, { label: "sign" }, { label: "send" }, { label: "verify" }], hot: 0 } },
+  { say: "Signs the hash with a private key.", flow: { nodes: [{ label: "hash" }, { label: "sign" }, { label: "send" }, { label: "verify" }], hot: 1 } },
+  { say: "Ships file and signature.", flow: { nodes: [{ label: "hash" }, { label: "sign" }, { label: "send" }, { label: "verify" }], hot: 2 } },
+  { say: "Your device checks with the public key.", flow: { nodes: [{ label: "hash" }, { label: "sign" }, { label: "send" }, { label: "verify" }], hot: 3 } },
+]} />
+
+**Compare the tools.**
+
+<Table title="What each proves" columns={["tool", "unchanged", "who"]} rows={[["hash", "if the value is trusted", "no"], ["HMAC", "yes", "someone with the secret"], ["signature", "yes", "private key holder"]]} />
+
+**Signing is not encrypting.** The file can still be read.
+
+<Compare left={{ title: "Signature", points: ["authenticity"] }} right={{ title: "Encryption", points: ["secrecy"] }} />
+
+**Old hashes break.** Do not use MD5 or SHA-1 where security matters.
+
+<Timeline title="Public collisions" events={[{ when: "2004", what: "MD5 collisions shown" }, { when: "2017", what: "a practical SHA-1 collision published" }]} />
+
+**Plain fast hashes are wrong for passwords.**
+
+<Layers title="Pick by job" layers={[{ label: "files: SHA-256" }, { label: "messages with a shared key: HMAC" }, { label: "passwords: a slow salted hash" }]} />
+
+## Common misconceptions
+**"Hashing is encryption."** There is no way back.
+
+**"A signature hides the message."** It does not.
+
+**"A matching hash proves it is safe software."** Only that it matches.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `fingerprint.py`:
+
+```python
+import hashlib
+import hmac
+
+a = hashlib.sha256(b"hello").hexdigest()
+b = hashlib.sha256(b"hellp").hexdigest()
+print(a[:8], len(a), a == b)
+
+tag = hmac.new(b"secret", b"pay 10", hashlib.sha256).hexdigest()
+fake = hmac.new(b"secret", b"pay 99", hashlib.sha256).hexdigest()
+print(hmac.compare_digest(tag, fake))
+```
+
+2. Run `python fingerprint.py`. You should see `2cf24dba 64 False`, then `False`.
+3. Why compare tags with `compare_digest` rather than `==`?
+4. Download pages often list a checksum. What would it protect you against, and what not?
+
+## Going further
+(General background, not from our sources.) To go further, look up "HMAC", "digital signature" and "code signing".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A hash", options: ["Is a fixed-size fingerprint", "Can be reversed with a key", "Encrypts files", "Is a password manager"], answer: 0, why: "One way." },
+  { q: "Who can make a valid signature?", options: ["The private key holder", "Anyone with the public key", "The receiver", "Anyone"], answer: 0, why: "Public key only verifies." },
+  { q: "HMAC needs", options: ["A shared secret", "A certificate only", "No key", "Two public keys"], answer: 0, why: "Both sides know it." },
+  { q: "A signature provides", options: ["Authenticity and integrity", "Secrecy", "Compression", "Speed"], answer: 0, why: "Not hiding." },
+  { q: "For new security uses, avoid", options: ["SHA-256", "MD5 and SHA-1", "HMAC", "Signatures"], answer: 1, why: "Collisions are practical." },
+  { q: "A checksum on the same hacked page", options: ["Is always safe", "Encrypts the file", "Proves the author", "May be replaced along with the file"], answer: 3, why: "Get it by a trusted route." },
+]} />

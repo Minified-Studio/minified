@@ -1,0 +1,94 @@
+## In one minute
+On a crowded road, if everyone speeds up, everyone stops.
+
+<em>Congestion control</em> is how TCP limits how fast it sends, so that it does not overload the network between the two ends.
+
+<Flow title="Feel the way" nodes={[{ label: "send a little" }, { label: "it arrives: send more" }, { label: "loss: slow down" }]} hot={2} />
+
+## Why you should care
+It explains why a download starts slowly and then speeds up.
+
+## How it works
+(General background, not from our sources. This describes the classic method in simple form.)
+
+**Routers have queues.** When a queue is full, packets are dropped.
+
+<Graph title="Two senders, one narrow link" directed nodes={[{ id: "A", x: 50, y: 45 }, { id: "B", x: 50, y: 180 }, { id: "router", x: 220, y: 110 }, { id: "far end", x: 420, y: 110 }]} edges={[{ from: "A", to: "router" }, { from: "B", to: "router" }, { from: "router", to: "far end" }]} walk={["A", "router", "far end"]} />
+
+**The sender keeps a window:** how much may be in flight without a reply.
+
+**Slow start** doubles it each round trip.
+
+<Stepper title="Slow start" frames={[
+  { say: "Round 1: 1 packet (real systems start nearer 10).", cells: { values: [1], hot: [0] } },
+  { say: "Round 2: 2.", cells: { values: [1, 2], hot: [1] } },
+  { say: "Round 3: 4.", cells: { values: [1, 2, 4], hot: [2] } },
+  { say: "Round 4: 8.", cells: { values: [1, 2, 4, 8], hot: [3] } },
+]} />
+
+**Then it grows gently,** by about one packet each round trip.
+
+**On loss it cuts back,** here by half.
+
+<LineChart title="Window over time, the sawtooth (simplified)" xLabel="round trips" yLabel="packets" series={[{ name: "window", points: [[0, 1], [1, 2], [2, 4], [3, 8], [4, 16], [5, 17], [6, 18], [7, 19], [8, 20], [9, 10], [10, 11], [11, 12], [12, 13]] }]} />
+
+<Table title="The rules, simplified" columns={["event", "window"]} rows={[["early, all good", "doubles"], ["later, all good", "plus 1"], ["loss noticed", "halves"], ["long silence", "back to very small"]]} />
+
+**This shares a link fairly-ish** among connections.
+
+<Race title="A 100 Mb/s link shared by equal connections" runners={[{ label: "1 connection", value: 100 }, { label: "each of 2", value: 50 }, { label: "each of 10", value: 10 }]} unit="Mb/s" />
+
+**Short transfers finish before reaching full speed.**
+
+<Gantt title="Round trips needed (illustration)" rows={[{ label: "3 packets", runs: [[0, 2]] }, { label: "1000 packets", runs: [[0, 12]] }]} until={12} waits={false} play />
+
+**Loss is not always congestion.** Weak Wi-Fi loses packets too.
+
+<Compare left={{ title: "Loss-based", points: ["CUBIC, common on Linux", "backs off when packets drop"] }} right={{ title: "Model-based", points: ["BBR", "estimates speed and delay"] }} />
+
+<Layers title="Two different limits" layers={[{ label: "congestion window", sub: "protects the network" }, { label: "receive window", sub: "protects the receiver" }, { label: "the sender obeys the smaller" }]} />
+
+## Common misconceptions
+**"TCP sends at full speed at once."** It ramps up.
+
+**"More connections are always better."** They take a bigger share from others.
+
+**"Every loss means a full link."** Not on noisy links.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `window.py`:
+
+```python
+window, threshold, history = 1, 16, []
+
+for round_trip in range(12):
+    history.append(window)
+    if round_trip == 8:
+        threshold = window // 2
+        window = threshold
+    elif window < threshold:
+        window *= 2
+    else:
+        window += 1
+
+print(history)
+```
+
+2. Run `python window.py`. You should see `[1, 2, 4, 8, 16, 17, 18, 19, 20, 10, 11, 12]`.
+3. Move the loss to round 4. What changes?
+4. Add up the list: how many packets went in 12 round trips?
+
+## Going further
+(General background, not from our sources.) To go further, look up "TCP slow start", "CUBIC" and "BBR".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Congestion control protects", options: ["The network between the ends", "Only the disk", "The screen", "Passwords"], answer: 0, why: "Avoid overload." },
+  { q: "In slow start the window", options: ["About doubles each round trip", "Halves", "Is random", "Stays at one"], answer: 0, why: "Fast growth from small." },
+  { q: "On loss, the classic response is to", options: ["Cut the window", "Close the computer", "Speed up", "Ignore it"], answer: 0, why: "Back off." },
+  { q: "A short transfer may", options: ["End before full speed is reached", "Use a satellite", "Skip the handshake", "Need no replies"], answer: 0, why: "Still ramping." },
+  { q: "The sender is limited by", options: ["The larger window", "The smaller of congestion and receive windows", "Neither", "The DNS"], answer: 1, why: "Both apply." },
+  { q: "Loss on weak Wi-Fi", options: ["Always means a full router", "Cannot happen", "Is encryption", "May not mean congestion"], answer: 3, why: "Radio errors." },
+]} />

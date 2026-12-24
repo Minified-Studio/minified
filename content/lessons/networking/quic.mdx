@@ -1,0 +1,91 @@
+## In one minute
+A shop opens several tills, so one slow customer does not hold everyone up.
+
+<em>QUIC</em> is a transport protocol that runs on top of UDP. It gives reliable delivery, encryption and several independent <em>streams</em> in one connection. HTTP/3 uses it.
+
+<Flow title="The stack" nodes={[{ label: "HTTP/3" }, { label: "QUIC" }, { label: "UDP" }, { label: "IP" }]} hot={1} />
+
+## Why you should care
+A good share of web traffic already uses it.
+
+## How it works
+(General background, not from our sources.)
+
+**Why not improve TCP?** It lives in operating systems and many network boxes, so it changes slowly.
+
+<Compare left={{ title: "TCP", points: ["mostly in the system kernel", "boxes expect its old shape"] }} right={{ title: "QUIC", points: ["often inside the app", "mostly encrypted, can evolve"] }} />
+
+<Layers title="Old stack and new" layers={[{ label: "HTTP/2 + TLS + TCP", sub: "three parts" }, { label: "HTTP/3 + QUIC (TLS 1.3 inside) + UDP", sub: "combined" }]} />
+
+**Fewer round trips to start.**
+
+<Gantt title="Before the request can go (round trips, new visit)" rows={[{ label: "TCP + TLS 1.3", runs: [[0, 1], [1, 2]] }, { label: "QUIC", runs: [[0, 1]] }]} until={2} waits={false} play />
+
+On a return visit QUIC can sometimes send data at once, called <em>0-RTT</em>. Such data could be replayed by an attacker, so it should only carry safe requests.
+
+**Independent streams:** a loss delays only its own stream.
+
+<Stepper title="A packet for stream B is lost" frames={[
+  { say: "Three streams share one connection.", cells: { values: ["A", "B", "C"] } },
+  { say: "B is waiting for a resend.", cells: { values: ["A", "B", "C"], hot: [1] } },
+  { say: "A and C carry on. Over TCP, all three would wait.", cells: { values: ["A", "B", "C"], hot: [0, 2] } },
+]} />
+
+<Gantt title="Delivery times with one loss (illustration)" rows={[{ label: "TCP: A", runs: [[0, 5]] }, { label: "TCP: C", runs: [[0, 5]] }, { label: "QUIC: A", runs: [[0, 2]] }, { label: "QUIC: C", runs: [[0, 2]] }]} until={5} waits={false} play />
+
+**A connection can survive a change of network.**
+
+<Graph title="Leaving home Wi-Fi" directed nodes={[{ id: "phone", x: 50, y: 110 }, { id: "Wi-Fi", x: 230, y: 45 }, { id: "mobile", x: 230, y: 180 }, { id: "server", x: 420, y: 110 }]} edges={[{ from: "phone", to: "Wi-Fi" }, { from: "phone", to: "mobile" }, { from: "Wi-Fi", to: "server" }, { from: "mobile", to: "server" }]} walk={["phone", "mobile", "server"]} />
+
+It works because packets carry a <em>connection ID</em>, not only addresses.
+
+<Table title="How a connection is recognised" columns={["protocol", "by"]} rows={[["TCP", "both addresses and ports"], ["QUIC", "a connection ID"]]} hot={[1]} />
+
+**Trade-offs remain.** Some networks block or slow UDP, so browsers fall back.
+
+<Flow title="Fallback" nodes={[{ label: "try QUIC" }, { label: "blocked?" }, { label: "use TCP" }]} hot={1} />
+
+## Common misconceptions
+**"QUIC is unreliable because it uses UDP."** It adds reliability itself.
+
+**"It removes all head-of-line blocking."** Within one stream, order still applies.
+
+**"It is only for big sites."** Common servers support it.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `streams.py`:
+
+```python
+arrived = [("A", 1), ("C", 1), ("A", 2), ("C", 2)]  # B1 was lost
+
+def single_stream(packets, lost_position=1):
+    return packets[:lost_position]
+
+def per_stream(packets):
+    out = {}
+    for name, number in packets:
+        out.setdefault(name, []).append(number)
+    return out
+
+print(single_stream(arrived))
+print(per_stream(arrived))
+```
+
+2. Run `python streams.py`. You should see `[('A', 1)]`, then `{'A': [1, 2], 'C': [1, 2]}`.
+3. The first function assumes B1 was due second. What got stuck behind it?
+4. In your browser's network tools, add the "Protocol" column and look for `h3`.
+
+## Going further
+(General background, not from our sources.) QUIC is defined in RFC 9000. To go further, look up "HTTP/3", "0-RTT replay" and "connection migration".
+
+## Check yourself
+<Quiz questions={[
+  { q: "QUIC runs on top of", options: ["UDP", "TCP", "ARP", "Ethernet only"], answer: 0, why: "Then adds reliability." },
+  { q: "Encryption in QUIC is", options: ["Built in, using TLS 1.3", "Done by DNS", "Not possible", "Optional and rare"], answer: 0, why: "Part of the protocol." },
+  { q: "A lost packet in one stream", options: ["Delays that stream, not the others", "Is ignored", "Stops all streams", "Closes the connection"], answer: 0, why: "Independent order." },
+  { q: "Switching from Wi-Fi to mobile is helped by", options: ["A connection ID", "MAC addresses", "Ports below 1024", "DNS records"], answer: 0, why: "Not tied to an address." },
+  { q: "0-RTT data carries a risk of", options: ["Overheating", "Being replayed", "Losing DNS", "Larger screens"], answer: 1, why: "Use for safe requests." },
+  { q: "If UDP is blocked, browsers", options: ["Give up always", "Use ARP", "Turn off encryption", "Fall back to TCP"], answer: 3, why: "HTTP/2 or 1.1." },
+]} />

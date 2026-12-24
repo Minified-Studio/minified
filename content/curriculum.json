@@ -1611,49 +1611,49 @@
               "title": "TCP",
               "summary": "Making an unreliable network behave reliably.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "congestion-control",
               "title": "Congestion control",
               "summary": "How TCP avoids drowning the network.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "flow-control-and-windows",
               "title": "Flow control and windows",
               "summary": "Not sending faster than the receiver can read.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "udp",
               "title": "UDP",
               "summary": "Fast and careless, and why that is sometimes right.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "ports-and-sockets",
               "title": "Ports and sockets",
               "summary": "How one machine tells programs apart.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "socket-programming",
               "title": "Socket programming",
               "summary": "Writing a client and server from scratch.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "quic",
               "title": "QUIC",
               "summary": "Reliable transport over UDP.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

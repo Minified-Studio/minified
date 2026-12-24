@@ -1,0 +1,112 @@
+## In one minute
+To take a phone call, one side waits by the phone and the other dials.
+
+<em>Socket programming</em> is writing that code: a <em>server</em> that waits, and a <em>client</em> that connects, then both send and receive bytes.
+
+<Compare left={{ title: "Server", points: ["bind, listen, accept"] }} right={{ title: "Client", points: ["connect"] }} />
+
+## Why you should care
+Every web framework and database driver does this for you. Seeing it once removes the mystery.
+
+## How it works
+(General background, not from our sources.)
+
+**The calls, in order.**
+
+<Stepper title="One conversation" frames={[
+  { say: "Server listens.", flow: { nodes: [{ label: "listen" }, { label: "connect" }, { label: "send and receive" }, { label: "close" }], hot: 0 } },
+  { say: "Client connects. The server accepts.", flow: { nodes: [{ label: "listen" }, { label: "connect" }, { label: "send and receive" }, { label: "close" }], hot: 1 } },
+  { say: "Bytes flow both ways.", flow: { nodes: [{ label: "listen" }, { label: "connect" }, { label: "send and receive" }, { label: "close" }], hot: 2 } },
+  { say: "Each side closes.", flow: { nodes: [{ label: "listen" }, { label: "connect" }, { label: "send and receive" }, { label: "close" }], hot: 3 } },
+]} />
+
+**Calls can block:** the program waits there.
+
+<Gantt title="A blocking accept (illustration)" rows={[{ label: "server waits", runs: [[0, 4]] }, { label: "serves", runs: [[4, 6]] }]} until={6} waits={false} play />
+
+**Text must become bytes,** and back again.
+
+<Flow title="Encoding" nodes={[{ label: "'hi'" }, { label: "encode to bytes" }, { label: "send" }, { label: "decode" }]} hot={1} />
+
+**One receive may give part of a message.** You need a rule for where it ends.
+
+<Stepper title="Reading until a newline" frames={[
+  { say: "First read gets 'hel'. No newline yet.", memory: { slots: [{ name: "buffer", value: "hel" }] } },
+  { say: "Second read gets 'lo' and a newline.", memory: { slots: [{ name: "buffer", value: "hello" }], hot: [0] } },
+  { say: "Now the message is complete.", memory: { slots: [{ name: "message", value: "hello" }], hot: [0] } },
+]} />
+
+<Table title="Ways to mark the end" columns={["method", "example"]} rows={[["a separator", "a newline"], ["a length first", "5, then 5 bytes"], ["close the connection", "one message only"]]} />
+
+**An empty read means the other side closed.**
+
+<Compare left={{ title: "recv gives data", points: ["keep going"] }} right={{ title: "recv gives nothing", points: ["they closed", "stop the loop"] }} />
+
+**Serving many at once** needs threads or an event loop.
+
+<Graph title="One listener, several conversations" directed nodes={[{ id: "listener", x: 60, y: 110 }, { id: "client A", x: 330, y: 40 }, { id: "client B", x: 330, y: 110 }, { id: "client C", x: 330, y: 180 }]} edges={[{ from: "listener", to: "client A" }, { from: "listener", to: "client B" }, { from: "listener", to: "client C" }]} walk={["listener", "client B"]} />
+
+<Race title="Seconds to serve 3 slow clients of 2 s each" runners={[{ label: "one at a time", value: 6 }, { label: "at once", value: 2 }]} unit="s" />
+
+**Always set timeouts,** and do not trust what arrives.
+
+<Layers title="What sits on top" layers={[{ label: "your framework" }, { label: "HTTP parsing" }, { label: "sockets" }, { label: "operating system" }]} />
+
+## Common misconceptions
+**"One send equals one receive."** TCP is a stream.
+
+**"send always sends everything."** Use `sendall`.
+
+**"Closing is optional."** Unclosed sockets pile up.
+
+## Try it yourself
+About 25 minutes with Python 3. Server and client in one file.
+
+1. Save this as `echo.py`:
+
+```python
+import socket
+import threading
+
+def serve(listener):
+    conn, _ = listener.accept()
+    with conn:
+        data = b""
+        while not data.endswith(b"\n"):
+            chunk = conn.recv(3)
+            if not chunk:
+                return
+            data += chunk
+        conn.sendall(data.upper())
+
+listener = socket.socket()
+listener.bind(("127.0.0.1", 0))
+listener.listen()
+thread = threading.Thread(target=serve, args=(listener,))
+thread.start()
+
+with socket.create_connection(listener.getsockname(), timeout=5) as client:
+    client.sendall(b"hello\n")
+    with client.makefile("rb") as reply:
+        print(reply.readline().decode().strip())
+
+thread.join()
+listener.close()
+```
+
+2. Run `python echo.py`. You should see `HELLO`.
+3. The server reads 3 bytes at a time. Why does it still work?
+4. Change the loop to read just once. What comes back?
+
+## Going further
+(General background, not from our sources.) To go further, look up "socket programming HOWTO", "message framing" and "asyncio streams".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The server's order is", options: ["bind, listen, accept", "connect, bind, close", "send, connect, listen", "accept, bind, socket"], answer: 0, why: "Then talk." },
+  { q: "One recv call", options: ["May get only part", "Gets two messages always", "Deletes data", "Always gets a whole message"], answer: 0, why: "It is a stream." },
+  { q: "An empty result from recv means", options: ["The other side closed", "Bad password", "Wait for ever", "Speed up"], answer: 0, why: "End of stream." },
+  { q: "To send all the bytes use", options: ["sendall", "print", "bind", "listen"], answer: 0, why: "send may send less." },
+  { q: "To serve many clients at once", options: ["Use one blocking loop only", "Use threads or an event loop", "Use DNS", "Add ports to the cable"], answer: 1, why: "Concurrency." },
+  { q: "A newline in the protocol", options: ["Encrypts it", "Opens a port", "Picks the server", "Marks where a message ends"], answer: 3, why: "Framing." },
+]} />

@@ -1,0 +1,92 @@
+## In one minute
+On a bad phone line you say "did you get that?" and repeat what was missed.
+
+<em>TCP</em>, the Transmission Control Protocol, gives two programs a reliable, ordered stream of bytes over a network that can lose and reorder packets.
+
+<Flow title="What it adds to IP" nodes={[{ label: "number the bytes" }, { label: "acknowledge" }, { label: "resend what is lost" }]} hot={1} />
+
+## Why you should care
+Web pages, email and most APIs ride on it.
+
+## How it works
+(General background, not from our sources.)
+
+**A connection starts with three messages.**
+
+<Stepper title="The handshake" frames={[
+  { say: "Client: SYN. I want to talk, my numbering starts here.", flow: { nodes: [{ label: "SYN" }, { label: "SYN-ACK" }, { label: "ACK" }], hot: 0 } },
+  { say: "Server: SYN-ACK. Heard you, here is my start.", flow: { nodes: [{ label: "SYN" }, { label: "SYN-ACK" }, { label: "ACK" }], hot: 1 } },
+  { say: "Client: ACK. Now data can flow.", flow: { nodes: [{ label: "SYN" }, { label: "SYN-ACK" }, { label: "ACK" }], hot: 2 } },
+]} />
+
+<Gantt title="Time before the first reply, 50 ms each way" rows={[{ label: "handshake", runs: [[0, 100]] }, { label: "request and reply", runs: [[100, 200]] }]} until={200} waits={false} play />
+
+**Every byte has a number.** The receiver says which byte it expects next.
+
+<Table title="Sending 300 bytes, starting at 1000" columns={["segment", "bytes", "reply: next wanted"]} rows={[["first", "1000 to 1099", 1100], ["second", "1100 to 1199", 1200], ["third", "1200 to 1299", 1300]]} />
+
+**A loss shows up as a gap.**
+
+<Stepper title="The second segment is lost" frames={[
+  { say: "First arrives. Reply: send me 1100.", memory: { slots: [{ name: "have", value: "1000-1099" }, { name: "ack", value: "1100" }] } },
+  { say: "Third arrives, but 1100 is missing. Reply: still 1100.", memory: { slots: [{ name: "have", value: "+1200-1299" }, { name: "ack", value: "1100" }], hot: [1] } },
+  { say: "The sender resends the second. Reply jumps to 1300.", memory: { slots: [{ name: "have", value: "all" }, { name: "ack", value: "1300" }], hot: [1] } },
+]} />
+
+**The program sees a stream, not messages.**
+
+<Compare left={{ title: "You send", points: ["'hel'", "'lo'"] }} right={{ title: "They may receive", points: ["'hello' in one go", "or other splits"] }} />
+
+**Two sides close separately,** each saying it has finished.
+
+<Flow title="Closing one direction" nodes={[{ label: "FIN: I am done" }, { label: "ACK: understood" }, { label: "other side closes later" }]} hot={0} />
+
+**Reliability costs time.** A lost piece holds back everything after it.
+
+<Gantt title="Waiting for a resend (illustration)" rows={[{ label: "piece 1", runs: [[0, 1]] }, { label: "piece 2", runs: [[0, 5]] }, { label: "piece 3", runs: [[5, 6]] }]} until={6} waits={false} play />
+
+This is <em>head-of-line blocking</em>.
+
+<Layers title="TCP's place" layers={[{ label: "HTTP, SMTP, SSH" }, { label: "TCP", sub: "order and reliability" }, { label: "IP", sub: "best effort" }]} />
+
+## Common misconceptions
+**"TCP keeps message boundaries."** It is a byte stream.
+
+**"Reliable means it always arrives."** A broken path still fails, and you are told.
+
+**"TCP encrypts."** That is TLS.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `ack.py`:
+
+```python
+def next_wanted(received, start=1000, size=100):
+    wanted = start
+    while wanted in received:
+        wanted += size
+    return wanted
+
+got = set()
+for first_byte in [1000, 1200, 1100]:
+    got.add(first_byte)
+    print(first_byte, "->", next_wanted(got))
+```
+
+2. Run `python ack.py`. You should see `1000 -> 1100`, `1200 -> 1100`, `1100 -> 1300`.
+3. Why did the middle answer not move?
+4. Add a duplicate segment. Does anything change?
+
+## Going further
+(General background, not from our sources.) To go further, look up "TCP three-way handshake", "sequence numbers" and "RFC 9293".
+
+## Check yourself
+<Quiz questions={[
+  { q: "TCP gives programs", options: ["A reliable ordered byte stream", "Fixed messages that may vanish", "Encryption", "Names for sites"], answer: 0, why: "Order and resending." },
+  { q: "The handshake messages are", options: ["SYN, SYN-ACK, ACK", "ARP, DNS, IP", "FIN only", "GET, POST, PUT"], answer: 0, why: "Three steps." },
+  { q: "An acknowledgement number says", options: ["The next byte expected", "The password", "The port", "The time"], answer: 0, why: "All before it arrived." },
+  { q: "Head-of-line blocking is", options: ["Later data waiting for a lost piece", "A firewall", "A DNS error", "A full disk"], answer: 0, why: "Order is kept." },
+  { q: "Two writes of 'hel' and 'lo' may arrive", options: ["Only as two messages", "Joined or split differently", "Reversed", "Encrypted"], answer: 1, why: "It is a stream." },
+  { q: "Encryption is provided by", options: ["TCP", "ARP", "IP", "TLS"], answer: 3, why: "A layer above." },
+]} />

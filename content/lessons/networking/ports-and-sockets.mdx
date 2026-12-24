@@ -1,0 +1,97 @@
+## In one minute
+A block of flats has one street address and many flat numbers.
+
+The IP address finds the machine. A <em>port</em> is a number that picks the program on it. A <em>socket</em> is the program's handle for one end of a network conversation.
+
+<Flow title="Address plus port" nodes={[{ label: "192.0.2.10", sub: "which machine" }, { label: "443", sub: "which program" }, { label: "the web server" }]} hot={1} />
+
+## Why you should care
+"Port already in use" is one of the commonest errors you will meet.
+
+## How it works
+(General background, not from our sources.)
+
+**Ports run from 0 to 65535.** Some have usual jobs.
+
+<Table title="Common ports" columns={["port", "usually"]} rows={[[22, "SSH"], [53, "DNS"], [80, "HTTP"], [443, "HTTPS"], [5432, "PostgreSQL"]]} hot={[3]} />
+
+**A server listens. A client connects** from a temporary port.
+
+<Graph title="Traffic finds its program" directed nodes={[{ id: "packet", x: 50, y: 110 }, { id: "system", x: 200, y: 110 }, { id: "web :443", x: 390, y: 45 }, { id: "ssh :22", x: 390, y: 180 }]} edges={[{ from: "packet", to: "system" }, { from: "system", to: "web :443" }, { from: "system", to: "ssh :22" }]} walk={["packet", "system", "web :443"]} />
+
+**A server's socket goes through steps.**
+
+<Stepper title="Server side" frames={[
+  { say: "Create a socket.", flow: { nodes: [{ label: "socket" }, { label: "bind" }, { label: "listen" }, { label: "accept" }], hot: 0 } },
+  { say: "Bind it to a port.", flow: { nodes: [{ label: "socket" }, { label: "bind" }, { label: "listen" }, { label: "accept" }], hot: 1 } },
+  { say: "Listen for callers.", flow: { nodes: [{ label: "socket" }, { label: "bind" }, { label: "listen" }, { label: "accept" }], hot: 2 } },
+  { say: "Accept one: you get a new socket just for them.", flow: { nodes: [{ label: "socket" }, { label: "bind" }, { label: "listen" }, { label: "accept" }], hot: 3 } },
+]} />
+
+**Four values identify a TCP connection.**
+
+<Table title="Two visitors, one server port" columns={["from", "from port", "to", "to port"]} rows={[["198.51.100.5", 51000, "192.0.2.10", 443], ["198.51.100.5", 51001, "192.0.2.10", 443]]} hot={[1]} />
+
+So one port can serve thousands of clients.
+
+**Which address you listen on matters.**
+
+<Compare left={{ title: "127.0.0.1", points: ["only this machine"] }} right={{ title: "0.0.0.0", points: ["every IPv4 interface", "others may reach it"] }} />
+
+**Two programs usually cannot listen on the same port.**
+
+<Flow title="The error" nodes={[{ label: "app A holds 3000" }, { label: "app B asks for 3000" }, { label: "address already in use" }]} hot={2} />
+
+**After closing, a connection lingers briefly** (TIME_WAIT), so late packets are not confused.
+
+<Gantt title="A closed connection (illustration)" rows={[{ label: "open", runs: [[0, 3]] }, { label: "lingering", runs: [[3, 9]] }]} until={9} waits={false} play />
+
+<Layers title="From wire to program" layers={[{ label: "program" }, { label: "socket" }, { label: "TCP or UDP", sub: "reads the port" }, { label: "IP", sub: "reads the address" }]} />
+
+## Common misconceptions
+**"A port is a physical hole."** It is a number.
+
+**"One port, one connection."** Many share it.
+
+**"Listening on 0.0.0.0 is the same as localhost."** It exposes more.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `ports.py`:
+
+```python
+import socket
+
+first = socket.socket()
+first.bind(("127.0.0.1", 0))
+first.listen()
+port = first.getsockname()[1]
+print(port > 1023)
+
+second = socket.socket()
+try:
+    second.bind(("127.0.0.1", port))
+except OSError:
+    print("in use")
+
+second.close()
+first.close()
+```
+
+2. Run `python ports.py`. You should see `True`, then `in use`.
+3. Port `0` asked the system to choose. Print the number.
+4. On your machine, run `netstat -an` and find a line that says LISTEN.
+
+## Going further
+(General background, not from our sources.) To go further, look up "Berkeley sockets", "ephemeral port" and "TIME_WAIT".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A port identifies", options: ["A program's endpoint on a machine", "A country", "A cable", "A user's name"], answer: 0, why: "Which program." },
+  { q: "HTTPS usually uses", options: ["443", "53", "80", "22"], answer: 0, why: "By convention." },
+  { q: "Many clients can share a server port because", options: ["Each connection differs in address or client port", "DNS splits them", "Ports are copied", "Only one is served"], answer: 0, why: "Four values." },
+  { q: "Binding to 127.0.0.1 means", options: ["Only this machine can connect", "The whole internet can connect", "No one can", "Only the router can"], answer: 0, why: "Loopback." },
+  { q: "accept returns", options: ["A new port for DNS", "A new socket for that client", "A file name", "Nothing"], answer: 1, why: "The listener keeps listening." },
+  { q: "'Address already in use' means", options: ["No network", "Wrong password", "Full memory", "Another socket holds the port"], answer: 3, why: "Choose another or stop it." },
+]} />

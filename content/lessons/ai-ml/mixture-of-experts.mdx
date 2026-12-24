@@ -1,0 +1,93 @@
+## In one minute
+A clinic has many specialists, but you only see one or two on a visit. The clinic knows a lot, and each visit stays quick.
+
+A <em>mixture of experts</em>, or <em>MoE</em>, is a model built this way. It has several blocks called <em>experts</em>, and a small <em>router</em> picks only a few for each token.
+
+<Graph title="Two of four experts are used" directed nodes={[{ id: "token", x: 50, y: 120 }, { id: "router", x: 170, y: 120 }, { id: "E1", x: 310, y: 35 }, { id: "E2", x: 310, y: 90 }, { id: "E3", x: 310, y: 150 }, { id: "E4", x: 310, y: 205 }, { id: "sum", x: 440, y: 120 }]} edges={[{ from: "token", to: "router" }, { from: "router", to: "E1" }, { from: "router", to: "E3" }, { from: "E1", to: "sum" }, { from: "E3", to: "sum" }]} walk={["token", "router", "E3", "sum"]} />
+
+## Why you should care
+It lets a model hold many more weights without doing all that work for every token.
+
+## How it works
+(General background, not from our sources.)
+
+**In an ordinary model every weight works on every token.** More weights mean more work, in step.
+
+<Compare left={{ title: "Dense model", points: ["Uses all weights each time"] }} right={{ title: "MoE model", points: ["Holds many weights", "Uses a chosen few"] }} />
+
+**The router scores each expert** for the current token and keeps the best ones.
+
+<Race title="Router scores for one token (invented)" runners={[{ label: "E1", value: 0.55 }, { label: "E2", value: 0.05 }, { label: "E3", value: 0.3 }, { label: "E4", value: 0.1 }]} hot={[0, 2]} />
+
+<Stepper title="One token through an expert layer" frames={[
+  { say: "The router scores four experts.", cells: { values: ["0.55", "0.05", "0.30", "0.10"] } },
+  { say: "Keep the top two.", cells: { values: ["0.55", "0.05", "0.30", "0.10"], hot: [0, 2] } },
+  { say: "Only those two compute.", cells: { values: ["E1 runs", "skip", "E3 runs", "skip"], hot: [0, 2] } },
+  { say: "Blend the two results by their scores.", cells: { values: ["blended result"], hot: [0] } },
+]} />
+
+**Count it.** Say there are 8 experts of 5 billion weights each, 2 billion shared, and 2 experts are chosen.
+
+<Race title="Weights stored and weights used" runners={[{ label: "stored", value: 42 }, { label: "used per token", value: 12 }]} unit="billion" hot={[1]} />
+
+**Memory is still needed for all of them.** Any expert may be chosen next, so they must all be loaded.
+
+<Layers title="What must be in memory" layers={[{ label: "shared parts", sub: "used every time" }, { label: "all eight experts", sub: "two used at a time" }]} />
+
+**Experts are not tidy subjects.** You might imagine a maths expert and a French expert. In practice the split is learned and is often hard to describe.
+
+<Venn a="what you imagine" b="what is learned" aOnly={["topics"]} both={["split"]} bOnly={["murky"]} />
+
+**Balance has to be encouraged.** Left alone, the router may keep favouring a few experts while others learn little.
+
+<LineChart title="Share of tokens sent to the busiest expert (illustration)" xLabel="training" yLabel="%" series={[{ name: "no balancing", points: [[0, 25], [1, 45], [2, 70], [3, 85]] }, { name: "balanced", points: [[0, 25], [1, 30], [2, 28], [3, 27]] }]} />
+
+**Spread over several chips,** tokens have to travel to wherever their expert lives, and that traffic costs time.
+
+<Flow title="Across chips" nodes={[{ label: "token on chip A" }, { label: "send to chip with E3" }, { label: "send result back" }]} hot={1} />
+
+## Common misconceptions
+**"Only the used weights need memory."** All of them must be available.
+
+**"Each expert is a subject specialist."** Usually it is not so neat.
+
+**"It is free speed."** Routing, balancing and traffic add work.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `moe.py`:
+
+```python
+experts = {
+    "E1": lambda x: x + 1,
+    "E2": lambda x: x * 10,
+    "E3": lambda x: x * 2,
+    "E4": lambda x: -x,
+}
+scores = {"E1": 0.55, "E2": 0.05, "E3": 0.30, "E4": 0.10}
+
+top = sorted(scores, key=scores.get, reverse=True)[:2]
+total = sum(scores[name] for name in top)
+result = sum(scores[name] / total * experts[name](4) for name in top)
+
+print(top)
+print(round(result, 2))
+```
+
+2. Run `python moe.py`. You should see `['E1', 'E3']`, then `6.06`.
+3. Keep only the top one. What is the result?
+4. Route 1,000 random tokens and count how often each expert is picked.
+
+## Going further
+(General background, not from our sources.) To go further, look up "mixture of experts", "sparse models" and "load balancing loss".
+
+## Check yourself
+<Quiz questions={[
+  { q: "In an MoE, each token uses", options: ["Every expert", "A few chosen experts", "No weights", "Only the router"], answer: 1, why: "The router picks." },
+  { q: "The router", options: ["Stores data", "Cools the chip", "Splits words", "Chooses which experts run"], answer: 3, why: "A small network." },
+  { q: "Memory must hold", options: ["All the experts", "Nothing", "Only two experts", "Only the router"], answer: 0, why: "Any may be needed." },
+  { q: "With 8 experts of 5 billion, 2 shared and 2 chosen, a token uses", options: ["12 billion", "42 billion", "40 billion", "5 billion"], answer: 0, why: "2 × 5 + 2." },
+  { q: "Balancing is needed so that", options: ["Fewer tokens exist", "Work does not pile onto a few experts", "Replies are shorter", "Weights vanish"], answer: 1, why: "All should learn." },
+  { q: "Experts usually correspond to", options: ["One school subject each", "One user each", "One language each, always", "Splits that are hard to describe"], answer: 3, why: "The split is learned." },
+]} />

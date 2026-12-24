@@ -1,0 +1,89 @@
+## In one minute
+You can stream a film, or keep a copy on your own shelf. The copy works offline and nobody sees you watch it, but it takes up room.
+
+A <em>local model</em> is a model that runs on your own computer, not on someone else's servers.
+
+<Compare left={{ title: "Hosted", points: ["Nothing to install", "Pay per use", "Your text is sent away"] }} right={{ title: "Local", points: ["Your machine does the work", "Works offline", "Limited by your hardware"] }} />
+
+## Why you should care
+It can keep data on your machine, work without internet and cost nothing per request.
+
+## How it works
+(General background, not from our sources.)
+
+**You need three things:** the weights (a big file), a program that runs them, and enough memory.
+
+<Layers title="A local setup" layers={[{ label: "your app or chat window" }, { label: "runner program", sub: "does the maths" }, { label: "model weights file" }, { label: "memory and processor" }]} />
+
+**Will it fit?** Multiply the number of weights by the bytes per weight. 7 billion weights at 4 bits, half a byte, is about 3.5 GB.
+
+<Stepper title="Sizing a 7 billion weight model" frames={[
+  { say: "Weights at 4 bits.", memory: { slots: [{ name: "weights", value: "3.5 GB" }] } },
+  { say: "Add the KV cache for your conversation.", memory: { slots: [{ name: "weights", value: "3.5 GB" }, { name: "cache", value: "1 GB" }] } },
+  { say: "Leave room for the system.", memory: { slots: [{ name: "weights", value: "3.5 GB" }, { name: "cache", value: "1 GB" }, { name: "system", value: "4 GB" }] } },
+  { say: "About 8.5 GB: tight on 8, fine on 16.", memory: { slots: [{ name: "total", value: "8.5 GB" }], hot: [0] } },
+]} />
+
+<Race title="Weights at 4 bits (rough)" runners={[{ label: "3 billion", value: 1.5 }, { label: "7 billion", value: 3.5 }, { label: "13 billion", value: 6.5 }, { label: "70 billion", value: 35 }]} unit="GB" hot={[1]} />
+
+**Where it runs matters.** A graphics card is fast but has its own limited memory. A processor can use ordinary memory and is slower.
+
+<Table title="Places to run" columns={["where", "strength", "limit"]} rows={[["graphics card", "fast", "its own memory is limited"], ["processor", "more memory available", "slower"], ["split between both", "bigger models fit", "speed drops"]]} />
+
+**Speed is limited by memory reads.** For each token the weights are read again, so a rough ceiling is the memory speed divided by the model size.
+
+<LineChart title="Ceiling at 50 GB per second (rough)" xLabel="model GB" yLabel="tokens/s" series={[{ name: "ceiling", points: [[2, 25], [5, 10], [10, 5], [25, 2], [50, 1]] }]} />
+
+**Smaller versions trade quality for size.** Try a task you care about on more than one size.
+
+<Flow title="Choosing" nodes={[{ label: "what will fit" }, { label: "try on your tasks" }, { label: "smallest that does well" }]} hot={2} />
+
+**Read the licence.** A model you can download is not always free to use for anything.
+
+<Venn a="downloadable" b="free for your use" aOnly={["limits"]} both={["fine"]} bOnly={[]} />
+
+**Download from a source you trust.** A model file is something your computer loads. Some formats can run code when opened, so prefer formats that hold only data.
+
+<Graph title="Before you load a file" directed nodes={[{ id: "download", x: 70, y: 110 }, { id: "check source", x: 230, y: 110 }, { id: "safe format?", x: 390, y: 110 }, { id: "load", x: 390, y: 200 }]} edges={[{ from: "download", to: "check source" }, { from: "check source", to: "safe format?" }, { from: "safe format?", to: "load" }]} walk={["download", "check source", "safe format?", "load"]} />
+
+**Local is not automatically private.** The app around the model may still send data out. Check its settings.
+
+<Flow title="Where can text go?" nodes={[{ label: "you type" }, { label: "the app" }, { label: "local model" }, { label: "any network calls?" }]} hot={3} />
+
+## Common misconceptions
+**"Local means as good as the biggest hosted model."** It often is not.
+
+**"Only the file size matters."** The cache and system need memory too.
+
+**"Downloaded means free to use."** Read the terms.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `fits.py`:
+
+```python
+def size_gb(billions, bits):
+    return billions * bits / 8
+
+for billions in (3, 7, 13, 70):
+    need = size_gb(billions, 4) + 1 + 4
+    print(billions, size_gb(billions, 4), need <= 16)
+```
+
+2. Run `python fits.py`. You should see `3 1.5 True`, `7 3.5 True`, `13 6.5 True` and `70 35.0 False`.
+3. Change to 8 bits. Which sizes still fit in 16 GB?
+4. Change 16 to your own computer's memory.
+
+## Going further
+(General background, not from our sources.) Tools for this change quickly. To go further, look up "local LLM runner", "GGUF" and "safetensors".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A local model runs", options: ["On the provider's servers", "On your own machine", "In the router", "Nowhere"], answer: 1, why: "Your hardware does the work." },
+  { q: "7 billion weights at 4 bits take about", options: ["28 GB", "7 GB", "0.5 GB", "3.5 GB"], answer: 3, why: "Half a byte each." },
+  { q: "Besides weights you need memory for", options: ["The cache and the system", "Nothing", "The screen colour", "The licence"], answer: 0, why: "Leave room." },
+  { q: "Speed per token is often limited by", options: ["How fast memory can be read", "Keyboard speed", "Disk labels", "Screen size"], answer: 0, why: "Weights are read for every token." },
+  { q: "Before using a downloaded model, check", options: ["Its icon", "Its licence and source", "The day of the week", "Nothing"], answer: 1, why: "Terms and safety." },
+  { q: "A local model keeps data private", options: ["Always", "Never", "Only on battery", "Only if nothing around it sends it out"], answer: 3, why: "Check the app." },
+]} />

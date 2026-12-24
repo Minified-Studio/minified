@@ -1,0 +1,99 @@
+## In one minute
+A car makes a strange noise. You can guess from outside, or you can open the bonnet and look.
+
+<em>Interpretability</em> is opening the bonnet of a model: finding out why it gave an output.
+
+<Flow title="The question" nodes={[{ label: "input" }, { label: "model: why?" }, { label: "output" }]} hot={1} />
+
+## Why you should care
+It helps you find bugs and unfair shortcuts, and decide how far to trust a system.
+
+## How it works
+(General background, not from our sources.)
+
+**Some models are readable.** A simple scoring model multiplies each input by a weight and adds up. You can see what each part contributed.
+
+<Stepper title="Why was this loan scored 7?" frames={[
+  { say: "Income 5, weight 2: adds 10.", memory: { slots: [{ name: "income", value: "+10" }] } },
+  { say: "Debt 3, weight -2: takes away 6.", memory: { slots: [{ name: "income", value: "+10" }, { name: "debt", value: "-6" }] } },
+  { say: "Years at address 6, weight 0.5: adds 3.", memory: { slots: [{ name: "income", value: "+10" }, { name: "debt", value: "-6" }, { name: "years", value: "+3" }] } },
+  { say: "Total 7. Each part is visible.", memory: { slots: [{ name: "score", value: "7" }], hot: [0] } },
+]} />
+
+**Deep networks are harder.** Billions of weights interact, and no single one means much alone.
+
+<Race title="Parts to read (illustration)" runners={[{ label: "scoring model", value: 3 }, { label: "small network", value: 10000 }, { label: "language model", value: 1000000000 }]} />
+
+**Test by changing the input.** Hide or alter one thing and see how much the output moves.
+
+<Table title="Hiding words from 'not a good film'" columns={["hidden", "positive score"]} rows={[["nothing", "0.10"], ["'film'", "0.11"], ["'good'", "0.30"], ["'not'", "0.90"]]} hot={[3]} />
+
+Removing "not" changes the most, so the model was relying on it.
+
+**Highlight maps** colour the pixels that mattered. They can reveal a shortcut.
+
+<Grid title="Where a 'wolf' detector looked (invented)" colHeads={["c1", "c2", "c3", "c4"]} rowHeads={["top", "middle", "snow"]} rows={[["", "", "", ""], ["", "wolf", "wolf", ""], ["used", "used", "used", "used"]]} hot={[[2, 0], [2, 1], [2, 2], [2, 3]]} />
+
+It learned "snow", not "wolf", and will call a dog in snow a wolf.
+
+<Venn a="what you meant" b="what it used" aOnly={["animal"]} both={["photo"]} bOnly={["snow"]} />
+
+**Probing** asks whether some fact can be read from the model's internal numbers, by training a small reader on them.
+
+<Flow title="A probe" nodes={[{ label: "sentence" }, { label: "inner activations" }, { label: "small classifier" }, { label: "plural or not?" }]} hot={2} />
+
+**Looking for circuits.** Researchers also try to find directions and connected parts that stand for ideas, then change them to see if behaviour changes.
+
+<Graph title="Trace and test" directed nodes={[{ id: "find a part", x: 90, y: 60 }, { id: "switch it off", x: 370, y: 60 }, { id: "behaviour changed?", x: 235, y: 190 }]} edges={[{ from: "find a part", to: "switch it off" }, { from: "switch it off", to: "behaviour changed?" }, { from: "behaviour changed?", to: "find a part" }]} walk={["find a part", "switch it off", "behaviour changed?", "find a part"]} />
+
+**A model's own explanation is not proof.** It can give a tidy reason that is not what drove the answer.
+
+<Compare left={{ title: "What it says", points: ["'I chose B for its reasoning.'"] }} right={{ title: "What tests may show", points: ["It was swayed by option order"] }} />
+
+<Stepper title="Checking a claimed reason" frames={[
+  { say: "The model picks B.", cells: { values: ["A", "B"], hot: [1] } },
+  { say: "Swap the order of the options.", cells: { values: ["B", "A"] } },
+  { say: "It still picks the second one. Order mattered.", cells: { values: ["B", "A"], hot: [1] } },
+]} />
+
+## Common misconceptions
+**"A highlight map is the full explanation."** It is one clue.
+
+**"If it explains itself, that is why."** Test it.
+
+**"We fully understand large models."** We do not.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `why.py`:
+
+```python
+weights = {"income": 2, "debt": -2, "years": 0.5}
+person = {"income": 5, "debt": 3, "years": 6}
+
+parts = {name: weights[name] * person[name] for name in weights}
+print(parts)
+print(sum(parts.values()))
+
+for name in weights:
+    without = sum(v for k, v in parts.items() if k != name)
+    print("without", name, without)
+```
+
+2. Run `python why.py`. You should see `{'income': 10, 'debt': -6, 'years': 3.0}`, then `7.0`, then `without income -3.0`, `without debt 13.0` and `without years 4`.
+3. Which input matters most for this person?
+4. Change the debt to 0. Does the ranking of inputs change?
+
+## Going further
+(General background, not from our sources.) To go further, look up "feature attribution", "probing classifiers" and "mechanistic interpretability".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Interpretability asks", options: ["How fast is it?", "Why did it give this output?", "How big is the file?", "Who sells it?"], answer: 1, why: "Looking inside." },
+  { q: "In a weighted score, a feature's part is", options: ["Value only", "Always zero", "The file name", "Weight times value"], answer: 3, why: "Then add them up." },
+  { q: "A wolf detector that uses snow has", options: ["Learned a shortcut", "Too few pixels", "Perfect skill", "No inputs"], answer: 0, why: "It will fail elsewhere." },
+  { q: "Hiding a word and watching the score", options: ["Shows how much it relied on the word", "Trains the model", "Deletes data", "Is encryption"], answer: 0, why: "A change test." },
+  { q: "A model's stated reason", options: ["Is always accurate", "May not be what drove the answer", "Cannot be tested", "Is the weights"], answer: 1, why: "Check it." },
+  { q: "Probing trains", options: ["The whole model again", "A new tokenizer", "A GPU", "A small reader on inner numbers"], answer: 3, why: "To see what is encoded." },
+]} />

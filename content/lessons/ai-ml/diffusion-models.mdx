@@ -1,0 +1,94 @@
+## In one minute
+A sculptor starts with a rough block and removes a little at a time until a shape appears.
+
+A <em>diffusion model</em> makes pictures that way. It starts with random speckles, called <em>noise</em>, and cleans them up step by step until an image appears.
+
+<Stepper title="From noise to picture" frames={[
+  { say: "Pure noise.", cells: { values: ["?", "?", "?", "?"] } },
+  { say: "Remove a little noise. Vague shapes.", cells: { values: ["dim", "dim", "lit", "dim"] } },
+  { say: "Again. A clearer outline.", cells: { values: ["0", "4", "9", "4"] } },
+  { say: "After many steps: the picture.", cells: { values: ["0", "5", "9", "5"], hot: [2] } },
+]} />
+
+## Why you should care
+This idea is behind many image, video and audio generators.
+
+## How it works
+(General background, not from our sources.)
+
+**Training runs the other way.** Take a real picture and add noise a bit at a time until nothing is left of it.
+
+<LineChart title="How much of the picture is left" xLabel="noising step" yLabel="%" series={[{ name: "picture", points: [[0, 100], [250, 72], [500, 28], [750, 6], [1000, 1]] }]} />
+
+**The lesson to learn:** given a noisy picture, guess the noise that was added. We know the true noise, because we added it.
+
+<Flow title="One training example" nodes={[{ label: "real picture" }, { label: "add known noise" }, { label: "model guesses the noise" }, { label: "compare and adjust" }]} hot={2} />
+
+**A tiny example.** Treat one pixel as a number.
+
+<Table title="One pixel" columns={["thing", "value"]} rows={[["real value", "8"], ["noise added", "-3"], ["noisy value", "5"], ["model's guess of noise", "-2"], ["cleaned value", "7"]]} />
+
+The guess was close, not exact. That is why it takes many small steps, each correcting a little.
+
+**Generating** starts from fresh noise and repeats: guess the noise, take some of it away.
+
+<Graph title="The sampling loop" directed nodes={[{ id: "noisy", x: 90, y: 60 }, { id: "guess noise", x: 370, y: 60 }, { id: "remove some", x: 235, y: 190 }]} edges={[{ from: "noisy", to: "guess noise" }, { from: "guess noise", to: "remove some" }, { from: "remove some", to: "noisy" }]} walk={["noisy", "guess noise", "remove some", "noisy"]} />
+
+**A different starting noise gives a different picture.** The starting point is set by a number called a <em>seed</em>.
+
+<Compare left={{ title: "Same prompt, seed 1", points: ["a cat facing left"] }} right={{ title: "Same prompt, seed 2", points: ["a cat on a chair"] }} />
+
+**The prompt steers each step.** Your words become vectors the model looks at while cleaning.
+
+<Flow title="Guided by text" nodes={[{ label: "'a red boat'" }, { label: "text vectors" }, { label: "denoising steps" }, { label: "picture" }]} hot={2} />
+
+**Working in a smaller space.** Many systems clean a compressed version of the image, then expand it. That is much cheaper.
+
+<Race title="Numbers to clean (illustration)" runners={[{ label: "full 512 px image", value: 786432 }, { label: "compressed", value: 16384 }]} hot={[1]} />
+
+**More steps, more time.** Quality usually improves and then levels off.
+
+<LineChart title="Steps and quality (shape only)" xLabel="steps" yLabel="quality" series={[{ name: "quality", points: [[5, 3], [10, 6], [20, 8.5], [40, 9.3], [80, 9.5]] }]} />
+
+**Handle with care.** These tools can make convincing false images. Do not use one to show a real person doing what they did not do. Training data also raises consent and copyright questions.
+
+<Layers title="Responsible use" layers={[{ label: "say it is generated" }, { label: "no fakes of real people" }, { label: "check rights to the material" }]} />
+
+## Common misconceptions
+**"It searches a library and pastes pieces."** It builds by repeated cleaning, though it can sometimes reproduce training material.
+
+**"The picture appears in one pass."** It usually takes many steps.
+
+**"Realistic means real."** It does not.
+
+## Try it yourself
+About 20 minutes with Python 3. The "model" here is told the answer, to show the loop.
+
+1. Save this as `denoise.py`:
+
+```python
+target = [0, 5, 9, 5]
+image = [7, 1, 2, 8]
+
+for step in range(1, 5):
+    noise = [x - t for x, t in zip(image, target)]
+    image = [x - n / 2 for x, n in zip(image, noise)]
+    print(step, [round(x, 1) for x in image])
+```
+
+2. Run `python denoise.py`. Step 1 is `[3.5, 3.0, 5.5, 6.5]` and step 4 is `[0.4, 4.8, 8.6, 5.2]`.
+3. Change the starting `image`. Where does it end up?
+4. A real model is not told the target. What does it use instead?
+
+## Going further
+(General background, not from our sources.) To go further, look up "denoising diffusion", "latent diffusion" and "classifier-free guidance".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Generation starts from", options: ["A finished photo", "Random noise", "A blank file name", "A database row"], answer: 1, why: "Then it is cleaned." },
+  { q: "In training, the model learns to", options: ["Add colour names", "Count files", "Compress text", "Guess the added noise"], answer: 3, why: "The true noise is known." },
+  { q: "A different seed gives", options: ["A different picture", "A faster GPU", "An error", "The same picture always"], answer: 0, why: "Different starting noise." },
+  { q: "Cleaning a compressed version", options: ["Saves computation", "Removes the prompt", "Needs no model", "Is slower"], answer: 0, why: "Fewer numbers." },
+  { q: "A realistic generated photo is", options: ["Proof it happened", "Not evidence on its own", "Always labelled", "A real capture"], answer: 1, why: "It can be made up." },
+  { q: "In the table, noisy 5 minus guessed noise -2 gives", options: ["3", "8", "-7", "7"], answer: 3, why: "5 − (−2) = 7." },
+]} />

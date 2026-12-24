@@ -1,0 +1,97 @@
+## In one minute
+A calculator does the arithmetic, but you still decide what to calculate and notice when the answer is silly.
+
+AI tools can draft code, explain errors and summarise documents. You still own the result.
+
+<Flow title="You stay in charge" nodes={[{ label: "you decide" }, { label: "tool drafts" }, { label: "you check" }, { label: "you ship" }]} hot={2} />
+
+## Why you should care
+Used well, these tools save time. Used carelessly, they put bugs and secrets where they should not be.
+
+## How it works
+(General background, not from our sources.)
+
+**Pick tasks you can check.**
+
+<Table title="Where to start" columns={["task", "how you check it"]} rows={[["explain an error", "try the suggested fix"], ["write tests", "read them, break the code"], ["first draft of a function", "run it on edge cases"], ["summarise a document", "compare key points"]]} />
+
+**Give it context:** the goal, the code, the error and what you tried.
+
+<Stepper title="Asking for help with a bug" frames={[
+  { say: "Vague: 'it is broken'.", cells: { values: ["broken"] } },
+  { say: "Add the exact error.", cells: { values: ["error"], hot: [0] } },
+  { say: "Add the code and what you expected.", cells: { values: ["error", "code", "expected"], hot: [1, 2] } },
+  { say: "Add what you already tried.", cells: { values: ["error", "code", "expected", "tried"], hot: [3] } },
+]} />
+
+**Review it like a colleague's work.** Code that looks right can still be wrong. Here the request was "average of a list".
+
+<Compare left={{ title: "Looks fine", points: ["return sum(x) / len(x)"] }} right={{ title: "But", points: ["an empty list crashes it"] }} />
+
+<Graph title="The review loop" directed nodes={[{ id: "read", x: 90, y: 60 }, { id: "test", x: 370, y: 60 }, { id: "fix", x: 370, y: 190 }, { id: "understand", x: 90, y: 190 }]} edges={[{ from: "read", to: "test" }, { from: "test", to: "fix" }, { from: "fix", to: "understand" }, { from: "understand", to: "read" }]} walk={["read", "test", "fix", "understand", "read"]} />
+
+**Watch for confident inventions,** such as a function or package that does not exist. Check the official documentation, and do not install a package just because a tool named it.
+
+<Flow title="Before installing" nodes={[{ label: "name suggested" }, { label: "does it exist?" }, { label: "is it the real one?" }, { label: "then install" }]} hot={2} />
+
+**Protect secrets.** Do not paste passwords, keys or customer data into a tool unless you are allowed to.
+
+<Layers title="Think before pasting" layers={[{ label: "passwords and keys", sub: "never" }, { label: "personal data", sub: "only if allowed" }, { label: "company code", sub: "follow the policy" }, { label: "public examples", sub: "usually fine" }]} />
+
+**Keep learning.** If you let the tool do everything, you may not be able to judge it. Try first, then compare.
+
+<Compare left={{ title: "To get it done", points: ["Ask for the answer", "Check it"] }} right={{ title: "To get better", points: ["Try yourself first", "Ask for a hint", "Explain it back"] }} />
+
+**Skills that stay useful:** stating problems clearly, reading code, testing and judging risk.
+
+<Venn a="tools" b="you" aOnly={["drafts"]} both={["speed"]} bOnly={["judgement"]} />
+
+**Be open about it** where your team, school or client expects you to be.
+
+<Timeline title="A sensible working day (an example)" events={[{ when: "morning", what: "ask it to explain unfamiliar code, then verify" }, { when: "midday", what: "write the logic yourself, have it suggest tests" }, { when: "later", what: "review every line before committing" }]} />
+
+## Common misconceptions
+**"If it runs, it is correct."** It may fail on other inputs.
+
+**"I do not need the basics now."** You need them to spot mistakes.
+
+**"The tool is responsible."** You are.
+
+## Try it yourself
+About 20 minutes with Python 3. Review a plausible draft.
+
+1. Save this as `review.py`:
+
+```python
+def average(values):
+    return sum(values) / len(values)
+
+def safe_average(values):
+    if not values:
+        return None
+    return sum(values) / len(values)
+
+print(average([2, 4, 6]))
+print(safe_average([]))
+try:
+    average([])
+except ZeroDivisionError as error:
+    print("crashed:", error)
+```
+
+2. Run `python review.py`. You should see `4.0`, `None` and `crashed: division by zero`.
+3. Should an empty list give `None` or an error? Decide, and say why.
+4. Ask an AI tool for a function you know well. Find one input it handles badly, or show that you could not.
+
+## Going further
+(General background, not from our sources.) To go further, look up "code review", "test-driven development" and your own organisation's AI usage policy.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Who is responsible for code a tool drafted?", options: ["The tool", "You", "Nobody", "The keyboard"], answer: 1, why: "You ship it." },
+  { q: "A good help request includes", options: ["Only 'help'", "Your password", "A screenshot of the desk", "The error, code and what you expected"], answer: 3, why: "Context." },
+  { q: "A suggested package you have never heard of should be", options: ["Checked to exist and be genuine", "Renamed", "Installed at once", "Ignored for ever"], answer: 0, why: "Names can be invented." },
+  { q: "Secrets and keys", options: ["Should not be pasted", "Are fine to paste", "Help the tool", "Should be in every prompt"], answer: 0, why: "They can leak." },
+  { q: "average([]) in the code", options: ["Returns 0", "Raises a division by zero error", "Returns None", "Returns an empty list"], answer: 1, why: "Length is 0." },
+  { q: "To keep your skills growing", options: ["Never read the output", "Avoid testing", "Copy everything", "Try first, then compare"], answer: 3, why: "Practise judgement." },
+]} />

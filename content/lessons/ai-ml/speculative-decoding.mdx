@@ -1,0 +1,101 @@
+## In one minute
+A junior writes a quick draft and a senior checks it. Reading and approving is much faster for the senior than writing every word.
+
+<em>Speculative decoding</em> does the same. A small, fast <em>draft model</em> guesses the next few tokens, and the large <em>target model</em> checks them all in one go.
+
+<Flow title="Guess, then check" nodes={[{ label: "draft guesses 4 tokens" }, { label: "target checks all 4" }, { label: "keep the good ones" }]} hot={1} />
+
+## Why you should care
+Text can arrive noticeably faster, without making the large model any less capable.
+
+## How it works
+(General background, not from our sources.)
+
+**The slow part is that tokens come one at a time.** Each needs a full pass, and much of that time is spent reading weights from memory.
+
+<Gantt title="One token per pass" rows={[{ label: "large model", runs: [[0, 2], [2, 4], [4, 6], [6, 8]] }]} until={8} waits={false} play />
+
+**Checking several is nearly as cheap as making one.** Once the guesses exist, the large model can look at all the positions together.
+
+<Gantt title="Draft, then one check (illustration)" rows={[{ label: "draft", runs: [[0, 0.5], [0.5, 1], [1, 1.5], [1.5, 2]] }, { label: "large model", runs: [[2, 4]] }]} until={8} waits={false} play />
+
+**Accept from the left until the first wrong guess.** The large model then supplies the right token at that spot, so every pass makes progress.
+
+<Stepper title="Completing: the cat sat" frames={[
+  { say: "The draft guesses four tokens.", cells: { values: ["on", "the", "red", "mat"] } },
+  { say: "The target agrees with the first two.", cells: { values: ["on", "the", "red", "mat"], hot: [0, 1] } },
+  { say: "It disagrees at 'red' and writes its own word.", cells: { values: ["on", "the", "old"], hot: [2] } },
+  { say: "'mat' is thrown away. Drafting restarts after 'old'.", cells: { values: ["on", "the", "old"], hot: [0, 1, 2] } },
+]} />
+
+Here one pass of the large model gave three tokens instead of one.
+
+**The gain depends on how often guesses are right.** With four guesses, this is the average number of tokens per large pass.
+
+<LineChart title="Tokens per large-model pass, 4 guesses" xLabel="chance a guess is accepted" yLabel="tokens" series={[{ name: "average", points: [[0, 1], [0.5, 1.94], [0.8, 3.36], [0.9, 4.1], [1, 5]] }]} />
+
+With perfect guesses you get five: the four, plus one more the large model adds itself.
+
+<Race title="Average tokens per pass" runners={[{ label: "no drafting", value: 1 }, { label: "guesses 50% right", value: 1.94 }, { label: "guesses 80% right", value: 3.36 }]} hot={[2]} />
+
+**Easy text speeds up most.** Common phrases and repeated code are easy to guess. Unusual names and numbers are not.
+
+<Compare left={{ title: "Easy to draft", points: ["Boilerplate code", "Quoting the input"] }} right={{ title: "Hard to draft", points: ["Fresh ideas", "Exact figures"] }} />
+
+**The output is designed to stay the same.** The accept rule is chosen so the results follow the large model's own behaviour.
+
+<Venn a="draft" b="target" aOnly={["speed"]} both={["text"]} bOnly={["judgement"]} />
+
+**It is not free.** The draft model needs memory and time. If it guesses badly, you can end up slower.
+
+<Seesaw title="The draft model" left="fast enough" right="accurate enough" tilt={0} />
+
+**Other ways to draft** reuse text already in the prompt, or add small extra prediction heads to the large model.
+
+<Table title="Where guesses can come from" columns={["source", "idea"]} rows={[["small model", "a separate, cheaper model"], ["the prompt", "copy a phrase that matched before"], ["extra heads", "predict several steps ahead"]]} />
+
+## Common misconceptions
+**"The small model writes the answer."** The large model has the final say.
+
+**"It always speeds things up."** Bad guesses waste effort.
+
+**"It saves total computation."** It trades extra work for less waiting.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `speculate.py`:
+
+```python
+def tokens_per_pass(p, guesses=4):
+    return sum(p ** i for i in range(guesses + 1))
+
+def accept(draft, target):
+    kept = []
+    for d, t in zip(draft, target):
+        kept.append(t)
+        if d != t:
+            break
+    return kept
+
+print(accept(["on", "the", "red", "mat"], ["on", "the", "old", "rug"]))
+for p in (0.5, 0.8, 1.0):
+    print(p, round(tokens_per_pass(p), 2))
+```
+
+2. Run `python speculate.py`. You should see `['on', 'the', 'old']`, then `0.5 1.94`, `0.8 3.36` and `1.0 5.0`.
+3. Try 8 guesses at 0.5. How much do the extra four add?
+4. In `accept`, what is missing when every guess is right?
+
+## Going further
+(General background, not from our sources.) To go further, look up "speculative decoding", "assisted generation" and "prompt lookup decoding".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The draft model is", options: ["Larger and slower", "Smaller and faster", "A database", "The tokenizer"], answer: 1, why: "It guesses cheaply." },
+  { q: "After the first wrong guess", options: ["All guesses are kept", "Generation stops", "The draft wins", "The target's token is used and later guesses are dropped"], answer: 3, why: "Later guesses built on it." },
+  { q: "Speed-up is larger when", options: ["Guesses are often accepted", "No guesses are made", "Text is surprising", "The draft is huge"], answer: 0, why: "More tokens per pass." },
+  { q: "The goal for output quality is", options: ["That of the large model", "Much worse", "Random", "That of the draft model"], answer: 0, why: "It only changes speed." },
+  { q: "A poor draft model can", options: ["Improve facts", "Make things slower", "Shrink the target", "Do nothing at all"], answer: 1, why: "Wasted work." },
+  { q: "At 0% accepted, tokens per large pass is", options: ["0", "4", "5", "1"], answer: 3, why: "The target still writes one." },
+]} />

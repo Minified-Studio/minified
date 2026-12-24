@@ -1,0 +1,93 @@
+## In one minute
+A new bridge is checked before people walk on it, someone is responsible for it, and there are rules about how it is built.
+
+AI systems affect people too. <em>Ethics</em> asks what we should do. <em>Regulation</em> is what the law says we must do.
+
+<Venn a="the right thing" b="the legal thing" aOnly={["duty"]} both={["most"]} bOnly={["paperwork"]} />
+
+## Why you should care
+If you build or use AI, you share responsibility for its effects, and some duties are legal ones.
+
+## How it works
+(General background, not from our sources, except where a source is linked.)
+
+**The main risks.**
+
+<Table title="What can go wrong" columns={["risk", "example"]} rows={[["unfair outcomes", "a hiring tool scores one group lower"], ["privacy harm", "personal data used without consent"], ["false information", "a confident, made-up claim"], ["misuse", "a fake voice used to steal"], ["over-reliance", "nobody checks the output"]]} />
+
+**Check outcomes by group.** An overall score can hide that the system works much worse for some people.
+
+<Stepper title="Looking under the average" frames={[
+  { say: "Overall: 84% correct. Looks fine.", cells: { values: ["all: 84%"] } },
+  { say: "Split into groups.", cells: { values: ["A: 90%", "B: 60%"], hot: [1] } },
+  { say: "Group A is 80 of 100 cases, so it hid group B.", cells: { values: ["A: 72 of 80", "B: 12 of 20"], hot: [0, 1] } },
+]} />
+
+<Race title="Share correct" runners={[{ label: "overall", value: 84 }, { label: "group A", value: 90 }, { label: "group B", value: 60 }]} unit="%" hot={[2]} />
+
+**Keep a person in charge** where a decision matters, with real power to disagree.
+
+<Flow title="Meaningful oversight" nodes={[{ label: "system suggests" }, { label: "person reviews with reasons" }, { label: "can override" }, { label: "affected person can appeal" }]} hot={2} />
+
+**Write down what you built:** what it is for, what data it used, how it was tested and where it fails.
+
+<Layers title="A short model record" layers={[{ label: "known limits" }, { label: "test results by group" }, { label: "data sources" }, { label: "intended use" }]} />
+
+**The law depends on where you are.** One large example is the European Union's <em>AI Act</em>, which sorts uses by risk.
+
+<Table title="The AI Act's tiers, simplified" columns={["tier", "roughly"]} rows={[["banned", "for example, social scoring"], ["high risk", "such as hiring or education; strict duties"], ["transparency", "tell people when AI is involved"], ["minimal", "most other uses"]]} />
+
+**Its duties start in stages.** These dates are as checked in December 2026. A 2026 amendment, [Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng/pdf), delayed the high-risk rules.
+
+<Timeline title="EU AI Act dates" events={[{ when: "Aug 2024", what: "the Act enters into force" }, { when: "Feb 2025", what: "first bans apply" }, { when: "Aug 2025", what: "duties for general-purpose models" }, { when: "Aug 2026", what: "transparency duties" }, { when: "Dec 2027", what: "high-risk uses such as hiring" }, { when: "Aug 2028", what: "high-risk AI inside regulated products" }]} />
+
+Rules change, and this is a summary and not legal advice. For a real project, read the current official text and ask a qualified person.
+
+**Other laws still apply.** Data protection, equality and copyright rules can cover an AI system even without an AI-specific law.
+
+<Venn a="AI-specific law" b="existing law" aOnly={["tiers"]} both={["duties"]} bOnly={["privacy"]} />
+
+**Ethics is a habit,** repeated through the whole life of a system.
+
+<Graph title="Keep asking" directed nodes={[{ id: "who is affected?", x: 110, y: 50 }, { id: "test", x: 370, y: 50 }, { id: "watch", x: 370, y: 190 }, { id: "fix", x: 110, y: 190 }]} edges={[{ from: "who is affected?", to: "test" }, { from: "test", to: "watch" }, { from: "watch", to: "fix" }, { from: "fix", to: "who is affected?" }]} walk={["who is affected?", "test", "watch", "fix", "who is affected?"]} />
+
+## Common misconceptions
+**"Legal means harmless."** Law often follows behind.
+
+**"A computer is neutral."** It learns from data made by people.
+
+**"Removing the group column removes bias."** Other details can stand in for it.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `fairness.py`:
+
+```python
+results = [("A", True)] * 72 + [("A", False)] * 8
+results += [("B", True)] * 12 + [("B", False)] * 8
+
+def accuracy(rows):
+    return f"{sum(ok for _, ok in rows) / len(rows):.0%}"
+
+print("all", accuracy(results))
+for group in ("A", "B"):
+    print(group, accuracy([r for r in results if r[0] == group]))
+```
+
+2. Run `python fairness.py`. You should see `all 84%`, `A 90%` and `B 60%`.
+3. How could you collect better evidence about group B?
+4. For a tool you use, write down who could be harmed by a wrong answer.
+
+## Going further
+(General background, not from our sources.) The European Commission publishes a plain [overview of the AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai). Also look up "model cards" and "algorithmic bias".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An overall accuracy number can", options: ["Prove fairness", "Hide poor results for a group", "Replace testing", "Fix bias"], answer: 1, why: "Split it by group." },
+  { q: "Meaningful oversight means a person can", options: ["Only press approve", "Watch from afar", "Delete the law", "Disagree and override"], answer: 3, why: "Real power to change it." },
+  { q: "The EU AI Act sorts uses by", options: ["Level of risk", "Programming language", "File size", "Company age"], answer: 0, why: "Stricter for higher risk." },
+  { q: "Removing a sensitive column", options: ["May not remove bias", "Guarantees fairness", "Breaks Python", "Is all the law needs"], answer: 0, why: "Other data can stand in." },
+  { q: "If there is no AI law where you are", options: ["Anything goes", "Privacy and equality laws may still apply", "Testing is pointless", "Only ethics of others counts"], answer: 1, why: "Existing laws cover uses." },
+  { q: "In the example, group B's accuracy is", options: ["90%", "84%", "12%", "60%"], answer: 3, why: "12 of 20." },
+]} />

@@ -2375,56 +2375,56 @@
               "title": "Mixture of experts",
               "summary": "Using only part of a model for each request.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "speculative-decoding",
               "title": "Speculative decoding",
               "summary": "Guessing ahead to generate faster.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "reinforcement-learning",
               "title": "Reinforcement learning",
               "summary": "Learning from reward instead of examples.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "diffusion-models",
               "title": "Diffusion models",
               "summary": "How image and video generators work.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "local-models",
               "title": "Running models locally",
               "summary": "What it takes to run a model on your own machine.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "ai-ethics-and-regulation",
               "title": "AI ethics and regulation",
               "summary": "Risks, rules and responsibility.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "interpretability",
               "title": "Interpretability",
               "summary": "Looking inside models to explain them.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "ai-for-your-career",
               "title": "AI in your career",
               "summary": "Using AI tools well as an engineer.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         }

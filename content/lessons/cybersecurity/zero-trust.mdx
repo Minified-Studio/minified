@@ -1,0 +1,88 @@
+## In one minute
+An office where every door checks your pass, not only the front one.
+
+<em>Zero trust</em> means no request is trusted merely because of where it comes from. Each is checked.
+
+<Compare left={{ title: "Castle and moat", points: ["inside is trusted"] }} right={{ title: "Zero trust", points: ["every request is checked"] }} />
+
+## Why you should care
+People work from anywhere, and attackers do get inside.
+
+## How it works
+(General background, not from our sources.)
+
+**The old model fails at one breach.**
+
+<Graph title="Inside the moat" directed nodes={[{ id: "attacker", x: 40, y: 110 }, { id: "edge", x: 160, y: 110 }, { id: "server", x: 290, y: 45 }, { id: "database", x: 440, y: 110 }, { id: "files", x: 290, y: 180 }]} edges={[{ from: "attacker", to: "edge" }, { from: "edge", to: "server" }, { from: "edge", to: "files" }, { from: "server", to: "database" }]} walk={["attacker", "edge", "server", "database"]} />
+
+**Check identity, device and context each time.**
+
+<Stepper title="A request for payroll" frames={[
+  { say: "Who is asking? Signed in with MFA.", flow: { nodes: [{ label: "identity" }, { label: "device" }, { label: "context" }, { label: "decision" }], hot: 0 } },
+  { say: "Is the device managed and updated?", flow: { nodes: [{ label: "identity" }, { label: "device" }, { label: "context" }, { label: "decision" }], hot: 1 } },
+  { say: "Is this a normal time and place?", flow: { nodes: [{ label: "identity" }, { label: "device" }, { label: "context" }, { label: "decision" }], hot: 2 } },
+  { say: "Allow this one resource, or refuse.", flow: { nodes: [{ label: "identity" }, { label: "device" }, { label: "context" }, { label: "decision" }], hot: 3 } },
+]} />
+
+**Grant the least, for a while.**
+
+<Gantt title="Access that expires (illustration, hours)" rows={[{ label: "session", runs: [[0, 4]] }, { label: "check again", runs: [[4, 5]] }]} until={6} waits={false} play />
+
+**Divide finely,** called microsegmentation.
+
+<Table title="Allowed" columns={["from", "to"]} rows={[["web service", "orders service"], ["orders service", "orders database"], ["anything else", "refused"]]} hot={[2]} />
+
+**Verify services too,** not only people.
+
+<Flow title="Service to service" nodes={[{ label: "each has an identity" }, { label: "mutual TLS" }, { label: "policy check" }]} hot={2} />
+
+**Assume breach and watch.**
+
+<Layers title="Always on" layers={[{ label: "logs of every decision" }, { label: "alerts on odd patterns" }, { label: "quick revocation" }]} />
+
+**Move in steps,** starting with what matters most.
+
+<Flow title="A path" nodes={[{ label: "MFA everywhere" }, { label: "know your devices" }, { label: "protect key apps" }, { label: "segment" }]} hot={0} />
+
+<Table title="Where to start" columns={["first", "because"]} rows={[["strong sign-in", "stolen passwords are common"], ["most sensitive data", "biggest harm"]]} />
+
+## Common misconceptions
+**"Zero trust is a product you buy."** It is a design approach.
+
+**"It means trusting no employee."** It checks requests, not character.
+
+**"A VPN is zero trust."** A VPN often grants broad network access.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `decide.py`:
+
+```python
+def decide(mfa, managed_device, resource, role):
+    if not mfa or not managed_device:
+        return "deny"
+    allowed = {"payroll": {"hr"}, "wiki": {"hr", "dev"}}
+    return "allow" if role in allowed.get(resource, set()) else "deny"
+
+print(decide(True, True, "payroll", "hr"))
+print(decide(True, False, "payroll", "hr"))
+print(decide(True, True, "payroll", "dev"))
+```
+
+2. Run `python decide.py`. You should see `allow`, `deny`, `deny`.
+3. Notice the function never asks which network you are on.
+4. Which of your own accounts still lack MFA?
+
+## Going further
+(General background, not from our sources.) Read NIST SP 800-207, Zero Trust Architecture.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Zero trust means", options: ["Check every request, wherever it is from", "Trust the office network", "No logins", "One big password"], answer: 0, why: "Location is not proof." },
+  { q: "A decision can consider", options: ["Identity, device and context", "Cable length", "The wallpaper", "Only the IP"], answer: 0, why: "Several signals." },
+  { q: "Microsegmentation", options: ["Allows only specific flows between parts", "Encrypts screens", "Removes all rules", "Is a chip"], answer: 0, why: "Fine-grained." },
+  { q: "Zero trust is mainly", options: ["A design approach", "A single appliance", "A programming language", "A cable"], answer: 0, why: "Principles." },
+  { q: "A sensible first step is", options: ["Turn off logging", "Strong sign-in with MFA", "Buy more disks", "Open all ports"], answer: 1, why: "Stops common attacks." },
+  { q: "Services should", options: ["Trust any caller inside", "Share one password", "Skip TLS", "Prove their identity to each other"], answer: 3, why: "Verify machines too." },
+]} />

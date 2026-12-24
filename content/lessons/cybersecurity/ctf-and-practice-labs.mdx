@@ -1,0 +1,99 @@
+## In one minute
+A climbing wall lets you fall safely before you try a cliff.
+
+A <em>capture the flag</em> (CTF) is a security puzzle: find a hidden string, the flag. A <em>practice lab</em> is a system built to be attacked.
+
+<Flow title="A puzzle" nodes={[{ label: "challenge" }, { label: "explore" }, { label: "find flag" }, { label: "write up" }]} hot={2} />
+
+## Why you should care
+It is legal, hands-on practice.
+
+## How it works
+(General background, not from our sources.)
+
+**Categories test different skills.**
+
+<Table title="Common categories" columns={["category", "you practise"]} rows={[["web", "site flaws"], ["cryptography", "weak encryption"], ["forensics", "finding traces"], ["reverse engineering", "reading programs"], ["binary", "memory bugs"]]} />
+
+**Formats differ.**
+
+<Compare left={{ title: "Jeopardy style", points: ["pick puzzles for points"] }} right={{ title: "Attack and defence", points: ["protect your service while probing others' in the game"] }} />
+
+**Solve a tiny one.**
+
+<Stepper title="An encoded flag" frames={[
+  { say: "You are given some odd text.", flow: { nodes: [{ label: "ZmxhZ3toaX0=" }, { label: "looks like base64" }, { label: "flag{hi}" }], hot: 0 } },
+  { say: "The = padding suggests base64.", flow: { nodes: [{ label: "ZmxhZ3toaX0=" }, { label: "looks like base64" }, { label: "flag{hi}" }], hot: 1 } },
+  { say: "Decode it to find the flag.", flow: { nodes: [{ label: "ZmxhZ3toaX0=" }, { label: "looks like base64" }, { label: "flag{hi}" }], hot: 2 } },
+]} />
+
+**A working habit.**
+
+<Flow title="Loop" nodes={[{ label: "observe" }, { label: "guess" }, { label: "test" }, { label: "note" }]} hot={3} />
+
+**Write up what you learned.** That is where it sticks.
+
+<Layers title="A write-up" layers={[{ label: "what the challenge was" }, { label: "what you tried" }, { label: "what worked" }, { label: "how to prevent it" }]} />
+
+**Build a lab safely.**
+
+<Graph title="Keep it apart" directed nodes={[{ id: "your machine", x: 60, y: 110 }, { id: "attack VM", x: 250, y: 45 }, { id: "weak VM", x: 430, y: 45 }, { id: "home network", x: 250, y: 180 }]} edges={[{ from: "your machine", to: "attack VM" }, { from: "attack VM", to: "weak VM" }, { from: "your machine", to: "home network" }]} walk={["your machine", "attack VM", "weak VM"]} />
+
+Use a host-only or isolated network, so a weak machine is never exposed.
+
+<Table title="Lab rules" columns={["rule", "why"]} rows={[["isolate it", "weak on purpose"], ["snapshot first", "easy reset"], ["no real data", "nothing to lose"]]} />
+
+**Stay inside the game.** Other players' machines and the scoring server are usually off limits.
+
+<Flow title="Before you touch it" nodes={[{ label: "read the rules" }, { label: "note what is in scope" }, { label: "stay there" }]} hot={1} />
+
+**Pace yourself.**
+
+<Gantt title="Short, regular practice (illustration, days)" rows={[{ label: "practise", runs: [[0, 1], [2, 3], [4, 5], [6, 7]] }]} until={8} waits={false} play />
+
+## Common misconceptions
+**"CTFs are only for experts."** Many are made for beginners.
+
+**"Skills transfer as permission."** They give no right to test real sites.
+
+**"Looking at write-ups is cheating."** After trying, it teaches a lot.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `flag.py`:
+
+```python
+import base64
+
+encoded = "ZmxhZ3toaX0="
+print(base64.b64decode(encoded).decode())
+
+def rot(text, n):
+    out = ""
+    for c in text:
+        if c.isalpha():
+            out += chr((ord(c) - 97 + n) % 26 + 97)
+        else:
+            out += c
+    return out
+
+print(rot("synt", 13))
+```
+
+2. Run `python flag.py`. You should see `flag{hi}`, then `flag`.
+3. Both are encodings, not encryption. Why?
+4. Try one beginner challenge on picoCTF.
+
+## Going further
+(General background, not from our sources.) Look up "picoCTF", "OverTheWire" and "OWASP Juice Shop".
+
+## Check yourself
+<Quiz questions={[
+  { q: "In a CTF, the flag is", options: ["A hidden string proving you solved it", "A network cable", "A firewall", "A password policy"], answer: 0, why: "Submit it for points." },
+  { q: "A practice lab should be", options: ["Isolated", "On your work network", "Full of real data", "On the open internet"], answer: 0, why: "It is deliberately weak." },
+  { q: "Base64 is", options: ["An encoding", "A firewall", "Strong encryption", "Hashing"], answer: 0, why: "Easily reversed." },
+  { q: "A snapshot lets you", options: ["Reset the machine", "Attack faster", "Hide logs", "Skip rules"], answer: 0, why: "Return to a clean state." },
+  { q: "Writing up solutions", options: ["Wastes time", "Helps you remember and explain", "Is illegal", "Replaces practice"], answer: 1, why: "Reflection." },
+  { q: "CTF practice gives you permission to test", options: ["Any site", "Your school", "A bank", "Only the game's in-scope targets"], answer: 3, why: "Scope." },
+]} />

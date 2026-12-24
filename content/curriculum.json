@@ -2767,14 +2767,14 @@
               "title": "Endpoint security and EDR",
               "summary": "Protecting laptops and servers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "zero-trust",
               "title": "Zero trust",
               "summary": "Never trust, always verify.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },
@@ -2787,42 +2787,42 @@
               "title": "CTFs and practice labs",
               "summary": "Safe places to practise.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "reconnaissance-and-osint",
               "title": "Reconnaissance and OSINT",
               "summary": "Learning about a target from public sources.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "reverse-engineering-basics",
               "title": "Reverse engineering basics",
               "summary": "Reading compiled programs.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "memory-corruption-basics",
               "title": "Memory corruption basics",
               "summary": "Buffer overflows and why mitigations exist.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "security-tools-nmap-wireshark",
               "title": "Security tools: Nmap and Wireshark",
               "summary": "Scanning and inspecting networks.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "bug-bounties",
               "title": "Bug bounties and disclosure",
               "summary": "Finding and reporting flaws responsibly.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

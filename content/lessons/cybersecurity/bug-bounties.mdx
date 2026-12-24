@@ -1,0 +1,88 @@
+## In one minute
+A notice says: "Find a broken lock, tell us, and we will reward you. Do not take anything."
+
+A <em>bug bounty</em> is a programme that pays people to report flaws, under stated rules.
+
+<Flow title="The deal" nodes={[{ label: "read the rules" }, { label: "find within scope" }, { label: "report privately" }, { label: "reward if valid" }]} hot={0} />
+
+## Why you should care
+It is a legal way to use testing skills on real systems.
+
+## How it works
+(General background, not from our sources.)
+
+**The policy is your permission, and its limits.**
+
+<Table title="Read before testing" columns={["section", "look for"]} rows={[["scope", "which sites and apps"], ["out of scope", "what is forbidden"], ["rules", "no flooding, no social engineering"], ["safe harbour", "what they promise about legal action"]]} hot={[0, 1]} />
+
+**Stay inside it.**
+
+<Graph title="Scope" directed nodes={[{ id: "you", x: 50, y: 110 }, { id: "app.example.com", x: 250, y: 45 }, { id: "partner site", x: 250, y: 180 }, { id: "test it", x: 440, y: 45 }, { id: "leave it", x: 440, y: 180 }]} edges={[{ from: "you", to: "app.example.com" }, { from: "app.example.com", to: "test it" }, { from: "you", to: "partner site" }, { from: "partner site", to: "leave it" }]} walk={["you", "app.example.com", "test it"]} />
+
+**A report's life.**
+
+<Stepper title="From find to fix" frames={[
+  { say: "Submit clear steps.", flow: { nodes: [{ label: "submit" }, { label: "triage" }, { label: "fix" }, { label: "reward" }], hot: 0 } },
+  { say: "Triagers reproduce it and rate it.", flow: { nodes: [{ label: "submit" }, { label: "triage" }, { label: "fix" }, { label: "reward" }], hot: 1 } },
+  { say: "Engineers fix it.", flow: { nodes: [{ label: "submit" }, { label: "triage" }, { label: "fix" }, { label: "reward" }], hot: 2 } },
+  { say: "Payment, and perhaps public credit.", flow: { nodes: [{ label: "submit" }, { label: "triage" }, { label: "fix" }, { label: "reward" }], hot: 3 } },
+]} />
+
+**A good report saves everyone time.**
+
+<Layers title="Report contents" layers={[{ label: "one-line summary" }, { label: "steps to reproduce" }, { label: "what an attacker gains" }, { label: "screenshots without others' data" }]} />
+
+**Expect duplicates and rejections.**
+
+<Table title="Possible outcomes" columns={["result", "why"]} rows={[["accepted", "valid and new"], ["duplicate", "someone reported it first"], ["informative", "no real impact"], ["out of scope", "outside the rules"]]} />
+
+**Show impact with your own test accounts.**
+
+<Compare left={{ title: "Weak", points: ["'your site is insecure'"] }} right={{ title: "Strong", points: ["'user B can read user A's invoice; steps below'"] }} />
+
+**Disclose only when allowed.**
+
+<Gantt title="Timeline (illustration, weeks)" rows={[{ label: "triage", runs: [[0, 1]] }, { label: "fix", runs: [[1, 6]] }, { label: "public note", runs: [[7, 8]] }]} until={9} waits={false} play />
+
+**Never demand money for silence.** That is extortion.
+
+<Flow title="If there is no programme" nodes={[{ label: "look for security.txt" }, { label: "report politely" }, { label: "do not probe further" }]} hot={2} />
+
+## Common misconceptions
+**"A bounty lets me test everything they own."** Only the listed scope.
+
+**"It is easy money."** Many reports are duplicates.
+
+**"A scanner dump is a report."** Verify and explain.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `scope_check.py`:
+
+```python
+in_scope = {"app.example.com", "api.example.com"}
+
+def may_test(host):
+    return host in in_scope
+
+for host in ["api.example.com", "blog.example.com", "example.com.evil.example"]:
+    print(host, may_test(host))
+```
+
+2. Run `python scope_check.py`. You should see `True`, then `False`, `False` beside the hosts.
+3. Why is an exact match safer than "contains example.com"?
+4. Read one public bounty policy and note two things it forbids.
+
+## Going further
+(General background, not from our sources.) Look up "bug bounty policy", "safe harbor" and "coordinated disclosure".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A bug bounty's policy defines", options: ["What you may test and how", "Your salary", "The DNS", "The hardware"], answer: 0, why: "Scope and rules." },
+  { q: "A duplicate means", options: ["It was reported before", "The bug is fake", "You are banned", "Two payments"], answer: 0, why: "First report counts." },
+  { q: "Evidence should use", options: ["Your own test accounts", "The whole database", "Real users' data", "Anyone's account"], answer: 0, why: "Avoid harm." },
+  { q: "A strong report has", options: ["Clear steps and impact", "Only a title", "Threats", "No steps"], answer: 0, why: "Reproducible." },
+  { q: "Demanding payment to stay quiet is", options: ["Normal", "Extortion", "Safe harbour", "Triage"], answer: 1, why: "A crime." },
+  { q: "If a host is not listed", options: ["Test gently", "Assume it is fine", "Test at night", "Do not test it"], answer: 3, why: "Outside permission." },
+]} />

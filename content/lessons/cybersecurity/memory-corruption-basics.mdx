@@ -1,0 +1,96 @@
+## In one minute
+Pour a litre into a half-litre cup, and it spills onto whatever is beside it.
+
+<em>Memory corruption</em> is a program writing or reading where it should not. A <em>buffer overflow</em> is writing past the end of a space.
+
+<Cells title="A buffer of 4, and what sits next to it" values={["a", "b", "c", "d", "flag"]} hot={[4]} />
+
+## Why you should care
+It has caused many serious flaws, especially in C and C++ programs.
+
+## How it works
+(General background, not from our sources.)
+
+**Memory is a long row of boxes,** and neighbours matter.
+
+<Stepper title="Writing 6 letters into 4 boxes" frames={[
+  { say: "Room for 4. 'admin' is 0.", cells: { values: ["_", "_", "_", "_", "0"] } },
+  { say: "Letters 1 to 4 fit.", cells: { values: ["h", "e", "l", "l", "0"], hot: [0, 1, 2, 3] } },
+  { say: "Letter 5 lands on the next value.", cells: { values: ["h", "e", "l", "l", "o"], hot: [4] } },
+  { say: "The program now reads a changed 'admin'.", cells: { values: ["h", "e", "l", "l", "o"], hot: [4] } },
+]} />
+
+**Other relatives.**
+
+<Table title="Kinds of memory bug" columns={["bug", "means"]} rows={[["out-of-bounds read", "leaks neighbouring data"], ["use after free", "using released memory"], ["double free", "releasing twice"], ["integer overflow", "a size wraps around"]]} />
+
+**A wrapped number can make a too-small buffer.**
+
+<Flow title="Size arithmetic" nodes={[{ label: "count x size too big" }, { label: "wraps to a small number" }, { label: "buffer too small" }]} hot={1} />
+
+**Modern systems add defences.**
+
+<Table title="Mitigations" columns={["defence", "effect"]} rows={[["stack canary", "notices some overwrites"], ["address randomisation", "positions are hard to guess"], ["non-executable memory", "data cannot run as code"]]} />
+
+**Mitigations make abuse harder, not impossible.**
+
+<Layers title="From strongest" layers={[{ label: "memory-safe language" }, { label: "bounds checks and safe libraries" }, { label: "compiler and system defences" }]} />
+
+**Memory-safe languages prevent most of these.**
+
+<Compare left={{ title: "C", points: ["you manage bounds"] }} right={{ title: "Python, Java, Rust (safe parts)", points: ["bounds are checked for you"] }} />
+
+**Find them before attackers do.**
+
+<Graph title="Testing with random input" directed nodes={[{ id: "fuzzer", x: 60, y: 110 }, { id: "program", x: 250, y: 110 }, { id: "crash report", x: 430, y: 110 }]} edges={[{ from: "fuzzer", to: "program" }, { from: "program", to: "crash report" }]} walk={["fuzzer", "program", "crash report"]} />
+
+**Patch promptly.**
+
+<Gantt title="Fix window (illustration, days)" rows={[{ label: "found", runs: [[0, 1]] }, { label: "patched", runs: [[5, 6]] }]} until={8} waits={false} play />
+
+## Common misconceptions
+**"A crash is only a nuisance."** Some crashes can be abused.
+
+**"Canaries make C safe."** They catch only some cases.
+
+**"Memory-safe means no bugs."** Logic flaws remain.
+
+## Try it yourself
+About 20 minutes with Python 3, a simulation of memory.
+
+1. Save this as `overflow.py`:
+
+```python
+memory = ["_", "_", "_", "_", 0]
+
+def unsafe_copy(text):
+    for i, char in enumerate(text):
+        memory[i] = char
+
+def safe_copy(text):
+    for i, char in enumerate(text[:4]):
+        memory[i] = char
+
+unsafe_copy("hell1")
+print(memory[4])
+memory[4] = 0
+safe_copy("hell1")
+print(memory[4])
+```
+
+2. Run `python overflow.py`. You should see `1`, then `0`.
+3. Which line in `safe_copy` made the difference?
+4. What happens in Python if `text` has six characters in `unsafe_copy`?
+
+## Going further
+(General background, not from our sources.) Look up "buffer overflow", "fuzzing", "ASLR" and "memory safety".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A buffer overflow is", options: ["Writing past the end of a space", "A full disk", "Too much network traffic", "A long password"], answer: 0, why: "Out of bounds." },
+  { q: "Use after free means", options: ["Using memory that was released", "A backup", "Two users", "Free software"], answer: 0, why: "Stale pointer." },
+  { q: "A stack canary", options: ["Helps notice some overwrites", "Removes all bugs", "Encrypts", "Speeds"], answer: 0, why: "A tripwire." },
+  { q: "Address randomisation", options: ["Makes locations hard to predict", "Changes IPs", "Is a password", "Deletes memory"], answer: 0, why: "ASLR." },
+  { q: "The strongest broad prevention is", options: ["Longer names", "A memory-safe language", "More RAM", "A firewall"], answer: 1, why: "Checks by design." },
+  { q: "Fuzzing", options: ["Blurs screens", "Encrypts logs", "Patches automatically", "Feeds many odd inputs to find crashes"], answer: 3, why: "Automated testing." },
+]} />

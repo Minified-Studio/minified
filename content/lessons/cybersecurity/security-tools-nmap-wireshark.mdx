@@ -1,0 +1,97 @@
+## In one minute
+One tool knocks on doors to see which open. Another records what passes through them.
+
+<em>Nmap</em> scans for hosts and open ports. <em>Wireshark</em> captures and shows packets.
+
+<Compare left={{ title: "Nmap", points: ["what is listening?"] }} right={{ title: "Wireshark", points: ["what is being said?"] }} />
+
+## Why you should care
+They show what your network really does.
+
+## How it works
+(General background, not from our sources. Scan and capture only what you are allowed to.)
+
+**Nmap asks each port.**
+
+<Table title="Port states" columns={["state", "means"]} rows={[["open", "something is listening"], ["closed", "reachable, nothing there"], ["filtered", "no clear answer, perhaps a firewall"]]} />
+
+**A simple connect scan.**
+
+<Stepper title="Trying three ports" frames={[
+  { say: "Port 22 answers: open.", cells: { values: ["22 open", "23 ?", "80 ?"], hot: [0] } },
+  { say: "Port 23 refuses: closed.", cells: { values: ["22 open", "23 closed", "80 ?"], hot: [1] } },
+  { say: "Port 80 stays silent: filtered.", cells: { values: ["22 open", "23 closed", "80 filtered"], hot: [2] } },
+]} />
+
+**Common commands.**
+
+<Table title="Nmap" columns={["command", "does"]} rows={[["nmap 127.0.0.1", "scan common ports on your machine"], ["nmap -p 1-100 host", "choose ports"], ["nmap -sV host", "guess service versions"]]} />
+
+**Scanning is visible,** and may be logged as hostile.
+
+<Graph title="What the target sees" directed nodes={[{ id: "scanner", x: 60, y: 110 }, { id: "target", x: 250, y: 110 }, { id: "logs and alerts", x: 430, y: 110 }]} edges={[{ from: "scanner", to: "target" }, { from: "target", to: "logs and alerts" }]} walk={["scanner", "target", "logs and alerts"]} />
+
+**Wireshark filters focus the view.**
+
+<Table title="Display filters" columns={["filter", "shows"]} rows={[["dns", "name lookups"], ["tcp.port == 443", "that port"], ["ip.addr == 10.0.0.5", "that host"]]} />
+
+**Use them together.**
+
+<Flow title="Investigating a surprise" nodes={[{ label: "Nmap: port 8080 open" }, { label: "find the program" }, { label: "Wireshark: what it sends" }, { label: "decide" }]} hot={1} />
+
+**Keep results private,** since they map your weaknesses.
+
+<Layers title="Handle output" layers={[{ label: "store securely" }, { label: "share only with those who need it" }, { label: "delete when done" }]} />
+
+**Compare over time.**
+
+<Compare left={{ title: "Last month", points: ["22, 443"] }} right={{ title: "Today", points: ["22, 443, 8080 (new)"] }} />
+
+<Gantt title="Regular checks (illustration, weeks)" rows={[{ label: "scan", runs: [[0, 1], [4, 5], [8, 9]] }]} until={10} waits={false} play />
+
+## Common misconceptions
+**"Scanning is always legal."** Not without permission.
+
+**"A closed scan means safe."** It shows ports, not every flaw.
+
+**"Wireshark sees all traffic on the network."** It sees what reaches your interface.
+
+## Try it yourself
+About 20 minutes with Python 3, against your own machine only.
+
+1. Save this as `ports.py`:
+
+```python
+import socket
+
+server = socket.socket()
+server.bind(("127.0.0.1", 0))
+server.listen()
+open_port = server.getsockname()[1]
+
+def state(port):
+    with socket.socket() as s:
+        s.settimeout(1)
+        return "open" if s.connect_ex(("127.0.0.1", port)) == 0 else "closed"
+
+print(state(open_port))
+server.close()
+print(state(open_port))
+```
+
+2. Run `python ports.py`. You should see `open`, then `closed`.
+3. This is the idea behind a connect scan.
+4. If Nmap is installed, run `nmap 127.0.0.1` and identify each open port.
+
+## Going further
+(General background, not from our sources.) Read the Nmap reference guide and the Wireshark user guide.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Nmap is mainly for", options: ["Finding hosts and open ports", "Editing photos", "Writing email", "Storing passwords"], answer: 0, why: "Network scanning." },
+  { q: "A 'filtered' port suggests", options: ["A firewall may be blocking", "No network", "A crash", "It is open"], answer: 0, why: "No clear reply." },
+  { q: "Wireshark shows", options: ["Captured packets", "Source code", "Disk use", "Screen colours"], answer: 0, why: "Traffic analysis." },
+  { q: "Scanning a network you do not control", options: ["May be unlawful", "Is harmless", "Is required", "Is invisible"], answer: 0, why: "Get permission." },
+  { q: "A new open port since last month", options: ["Is always fine", "Should be explained", "Means faster service", "Is a DNS record"], answer: 1, why: "Unexpected change." },
+  { q: "Scan results should be", options: ["Posted publicly", "Emailed to all", "Ignored", "Kept private"], answer: 3, why: "They map weaknesses." },
+]} />

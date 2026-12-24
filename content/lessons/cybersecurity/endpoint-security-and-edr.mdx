@@ -1,0 +1,90 @@
+## In one minute
+A guard who knows the faces stops known troublemakers. A better one also notices someone behaving oddly.
+
+An <em>endpoint</em> is a laptop, phone or server. <em>EDR</em>, endpoint detection and response, records what happens on it, flags suspicious behaviour and helps you act.
+
+<Compare left={{ title: "Antivirus", points: ["matches known bad files"] }} right={{ title: "EDR", points: ["watches behaviour", "can isolate the machine"] }} />
+
+## Why you should care
+Endpoints are where people click, and where attacks often start.
+
+## How it works
+(General background, not from our sources.)
+
+**Start with the basics that prevent.**
+
+<Layers title="Hardening a laptop" layers={[{ label: "automatic updates" }, { label: "disk encryption" }, { label: "no daily admin account" }, { label: "screen lock" }, { label: "protection software" }]} />
+
+**EDR collects events.**
+
+<Table title="Events" columns={["event", "example"]} rows={[["process start", "a document opens a shell"], ["file change", "many files renamed fast"], ["network", "connection to an unknown host"], ["login", "new admin created"]]} />
+
+**The chain of processes tells the story.**
+
+<Graph title="A suspicious chain" directed nodes={[{ id: "mail app", x: 50, y: 110 }, { id: "document", x: 180, y: 110 }, { id: "shell", x: 300, y: 110 }, { id: "download", x: 430, y: 45 }, { id: "unknown host", x: 430, y: 180 }]} edges={[{ from: "mail app", to: "document" }, { from: "document", to: "shell" }, { from: "shell", to: "download" }, { from: "shell", to: "unknown host" }]} walk={["mail app", "document", "shell", "unknown host"]} />
+
+**Detect, contain, investigate.**
+
+<Stepper title="Ransomware starting" frames={[
+  { say: "Hundreds of files change in a minute.", flow: { nodes: [{ label: "detect" }, { label: "isolate" }, { label: "investigate" }, { label: "restore" }], hot: 0 } },
+  { say: "The tool cuts the machine off the network.", flow: { nodes: [{ label: "detect" }, { label: "isolate" }, { label: "investigate" }, { label: "restore" }], hot: 1 } },
+  { say: "Someone reads the process chain.", flow: { nodes: [{ label: "detect" }, { label: "isolate" }, { label: "investigate" }, { label: "restore" }], hot: 2 } },
+  { say: "Rebuild and restore.", flow: { nodes: [{ label: "detect" }, { label: "isolate" }, { label: "investigate" }, { label: "restore" }], hot: 3 } },
+]} />
+
+**Speed limits damage.**
+
+<Gantt title="Isolating early (illustration, minutes)" rows={[{ label: "encrypting", runs: [[0, 2]] }, { label: "if unnoticed", runs: [[0, 10]] }]} until={10} waits={false} play />
+
+**Someone must read the alerts.**
+
+<Race title="Alerts in a day (illustration)" runners={[{ label: "raw", value: 500 }, { label: "after tuning", value: 20 }]} />
+
+**Know every device,** or you cannot protect it.
+
+<Flow title="Inventory" nodes={[{ label: "list devices" }, { label: "find gaps" }, { label: "enrol or remove" }]} hot={1} />
+
+**Respect privacy:** say what is collected, and why.
+
+<Table title="Be clear about" columns={["question"]} rows={[["what is recorded"], ["who can see it"], ["how long it is kept"]]} />
+
+## Common misconceptions
+**"Antivirus and EDR are the same."** EDR adds visibility and response.
+
+**"The tool handles everything."** People decide and act.
+
+**"Phones do not count."** They hold email and sign-in codes.
+
+## Try it yourself
+About 20 minutes with Python 3, on invented events.
+
+1. Save this as `edr.py`:
+
+```python
+events = [("mail", "document"), ("document", "shell"), ("shell", "net")]
+suspicious = {("document", "shell")}
+
+for parent, child in events:
+    if (parent, child) in suspicious:
+        print("alert:", parent, "started", child)
+
+renames = [3, 2, 400, 5]
+print([minute for minute, n in enumerate(renames, 1) if n > 100])
+```
+
+2. Run `python edr.py`. You should see `alert: document started shell`, then `[3]`.
+3. Why is a document starting a shell odd?
+4. Check that your own devices install updates automatically.
+
+## Going further
+(General background, not from our sources.) Look up "endpoint detection and response" and "application allow listing".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An endpoint is", options: ["A device such as a laptop or server", "A cable end only", "A DNS record", "A password"], answer: 0, why: "Where work happens." },
+  { q: "EDR adds", options: ["Behaviour monitoring and response", "More screens", "New passwords", "Longer cables"], answer: 0, why: "Detect and act." },
+  { q: "Isolating a machine", options: ["Cuts it off to stop spread", "Renames it", "Deletes it", "Speeds it"], answer: 0, why: "Contain." },
+  { q: "A document starting a command shell is", options: ["Suspicious", "Always normal", "A printer job", "A DNS lookup"], answer: 0, why: "Unusual chain." },
+  { q: "Too many untuned alerts cause", options: ["Better security", "People to miss real ones", "Fewer logs", "Faster disks"], answer: 1, why: "Fatigue." },
+  { q: "An unknown device is a problem because", options: ["It is slower", "It is new", "It uses Wi-Fi", "You cannot protect what you do not know about"], answer: 3, why: "Gaps." },
+]} />

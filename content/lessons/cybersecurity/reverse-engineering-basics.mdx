@@ -1,0 +1,88 @@
+## In one minute
+You taste a sauce and work out the recipe.
+
+<em>Reverse engineering</em> is working out how a program behaves without its source code.
+
+<Flow title="Going backwards" nodes={[{ label: "program" }, { label: "instructions" }, { label: "behaviour and intent" }]} hot={2} />
+
+## Why you should care
+It is how malware is understood and flaws are found.
+
+## How it works
+(General background, not from our sources. Licences and laws may limit this; check before you start.)
+
+**Source becomes something machines run.**
+
+<Graph title="From source to running" directed nodes={[{ id: "source", x: 50, y: 110 }, { id: "compiler", x: 180, y: 110 }, { id: "machine code", x: 320, y: 110 }, { id: "processor", x: 440, y: 110 }]} edges={[{ from: "source", to: "compiler" }, { from: "compiler", to: "machine code" }, { from: "machine code", to: "processor" }]} walk={["source", "compiler", "machine code", "processor"]} />
+
+**Two ways to look.**
+
+<Compare left={{ title: "Static", points: ["read it without running"] }} right={{ title: "Dynamic", points: ["run it in a safe box and watch"] }} />
+
+**Start with cheap clues.**
+
+<Table title="First looks" columns={["clue", "tells"]} rows={[["file type", "what kind of program"], ["printable strings", "messages, addresses"], ["imported functions", "what it may do"]]} />
+
+**Disassembly shows instructions.** Python's own bytecode is a gentle version.
+
+<Stepper title="What does add(a, b) do?" frames={[
+  { say: "Load a.", cells: { values: ["LOAD a", "LOAD b", "ADD", "RETURN"], hot: [0] } },
+  { say: "Load b.", cells: { values: ["LOAD a", "LOAD b", "ADD", "RETURN"], hot: [1] } },
+  { say: "Add them.", cells: { values: ["LOAD a", "LOAD b", "ADD", "RETURN"], hot: [2] } },
+  { say: "Return the result.", cells: { values: ["LOAD a", "LOAD b", "ADD", "RETURN"], hot: [3] } },
+]} />
+
+**Compiling loses information,** such as most names and comments.
+
+<Compare left={{ title: "Source", points: ["calculate_total(price, tax)"] }} right={{ title: "Recovered", points: ["func_401000(a, b)"] }} />
+
+**Analyse unknown programs in isolation.**
+
+<Layers title="A safe lab" layers={[{ label: "a virtual machine" }, { label: "no shared folders" }, { label: "no real network" }, { label: "snapshot to restore" }]} />
+
+**Hiding techniques exist,** such as packing and obfuscation.
+
+<Flow title="Packed program" nodes={[{ label: "scrambled on disk" }, { label: "unpacks in memory" }, { label: "analyse there" }]} hot={1} />
+
+**Take notes and name things as you learn.**
+
+<Gantt title="Understanding grows (illustration)" rows={[{ label: "clues", runs: [[0, 1]] }, { label: "key functions", runs: [[1, 4]] }, { label: "whole picture", runs: [[4, 7]] }]} until={7} waits={false} play />
+
+## Common misconceptions
+**"You get the original code back."** You get an approximation.
+
+**"Secrets in a compiled app are safe."** They can be extracted.
+
+**"Running it is harmless."** Unknown programs can do damage.
+
+## Try it yourself
+About 20 minutes with Python 3, on your own function.
+
+1. Save this as `peek.py`:
+
+```python
+import dis
+
+def check(word):
+    return word == "open-sesame"
+
+print([c for c in check.__code__.co_consts if isinstance(c, str)])
+dis.dis(check)
+```
+
+2. Run `python peek.py`. You should see `['open-sesame']`, then a list of bytecode instructions (the exact names depend on your Python version).
+3. The password was visible without reading the source. What does that mean for secrets in apps?
+4. Run `strings` on a program you wrote and compiled.
+
+## Going further
+(General background, not from our sources.) Look up "Ghidra", "disassembler" and "static and dynamic analysis".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Reverse engineering means", options: ["Learning how a program works from the program itself", "Writing it again from memory", "Running a backup", "Encrypting it"], answer: 0, why: "Without source." },
+  { q: "Static analysis", options: ["Examines it without running", "Needs a network", "Deletes it", "Runs the program"], answer: 0, why: "Read only." },
+  { q: "Compilation often removes", options: ["Names and comments", "Files", "All instructions", "The processor"], answer: 0, why: "Harder to read." },
+  { q: "A secret inside an app", options: ["Can be extracted", "Is always safe", "Is encrypted by compiling", "Cannot be read"], answer: 0, why: "Do not ship secrets." },
+  { q: "Unknown software should be run", options: ["On your main laptop", "In an isolated virtual machine", "On a server", "With admin rights"], answer: 1, why: "Contain harm." },
+  { q: "Before reversing commercial software", options: ["Share it", "Disable updates", "Nothing", "Check the licence and law"], answer: 3, why: "Restrictions may apply." },
+]} />

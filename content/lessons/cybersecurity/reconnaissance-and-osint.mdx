@@ -1,0 +1,85 @@
+## In one minute
+Before fixing your home security, you walk around outside and see what a stranger could learn.
+
+<em>Reconnaissance</em> is learning about a target before testing it. <em>OSINT</em>, open source intelligence, uses public information.
+
+<Flow title="Seeing yourself from outside" nodes={[{ label: "collect public facts" }, { label: "connect them" }, { label: "reduce exposure" }]} hot={2} />
+
+## Why you should care
+Attackers look first. You can look earlier.
+
+## How it works
+(General background, not from our sources. Use this on yourself or with written permission.)
+
+**Passive and active differ.**
+
+<Compare left={{ title: "Passive", points: ["read public records", "no contact with the target's systems"] }} right={{ title: "Active", points: ["probes the target", "needs permission"] }} />
+
+**Public sources say a lot.**
+
+<Table title="Sources" columns={["source", "may reveal"]} rows={[["DNS records", "hosts and mail provider"], ["certificate logs", "subdomain names"], ["job adverts", "software in use"], ["social posts", "names and habits"], ["code repositories", "keys and internal names"]]} />
+
+**Small facts add up.**
+
+<Graph title="Assembling a picture" directed nodes={[{ id: "job advert", x: 60, y: 40 }, { id: "certificate log", x: 70, y: 110 }, { id: "staff page", x: 60, y: 180 }, { id: "picture", x: 290, y: 110 }, { id: "likely target", x: 440, y: 110 }]} edges={[{ from: "job advert", to: "picture" }, { from: "certificate log", to: "picture" }, { from: "staff page", to: "picture" }, { from: "picture", to: "likely target" }]} walk={["certificate log", "picture", "likely target"]} />
+
+**Audit your own domain.**
+
+<Stepper title="Finding a forgotten server" frames={[
+  { say: "List names seen in certificate logs.", cells: { values: ["www", "mail", "test-old"] } },
+  { say: "Compare with what you meant to run.", cells: { values: ["www", "mail", "test-old"], hot: [2] } },
+  { say: "Nobody owns test-old. Remove or secure it.", cells: { values: ["www", "mail", "removed"], hot: [2] } },
+]} />
+
+**Files carry hidden details,** called metadata.
+
+<Table title="A photo may hold" columns={["field"]} rows={[["location"], ["device model"], ["time taken"]]} />
+
+**Reduce what you share.**
+
+<Flow title="Tidy up" nodes={[{ label: "strip metadata" }, { label: "trim staff details" }, { label: "remove old hosts" }]} hot={1} />
+
+**Respect people.** Collecting about individuals can break privacy law and cause harm.
+
+<Layers title="Before collecting" layers={[{ label: "do I have a purpose and permission?" }, { label: "is this necessary?" }, { label: "how will I protect and delete it?" }]} />
+
+**Check again over time,** since new things appear.
+
+<Gantt title="Periodic review (illustration, months)" rows={[{ label: "review", runs: [[0, 1], [3, 4], [6, 7]] }]} until={9} waits={false} play />
+
+## Common misconceptions
+**"Public means fine to collect and use."** Law and ethics still apply.
+
+**"Hidden subdomains are secret."** Certificate logs list them.
+
+**"Recon is harmless."** It can prepare an attack.
+
+## Try it yourself
+About 20 minutes with Python 3, on an invented list.
+
+1. Save this as `inventory.py`:
+
+```python
+seen_publicly = {"www", "mail", "test-old", "shop"}
+we_run = {"www", "mail", "shop"}
+
+print(sorted(seen_publicly - we_run))
+print(sorted(we_run - seen_publicly))
+```
+
+2. Run `python inventory.py`. You should see `['test-old']`, then `[]`.
+3. What is the risk of a server nobody owns?
+4. Search your own name, and remove one thing you would rather not share.
+
+## Going further
+(General background, not from our sources.) Look up "OSINT", "attack surface management" and "certificate transparency search".
+
+## Check yourself
+<Quiz questions={[
+  { q: "OSINT uses", options: ["Public information", "Stolen data", "Only malware", "Private messages"], answer: 0, why: "Open sources." },
+  { q: "Passive reconnaissance", options: ["Does not touch the target's systems", "Needs their password", "Is always illegal", "Floods the target"], answer: 0, why: "Reading records." },
+  { q: "Certificate logs can reveal", options: ["Subdomain names", "Salaries", "Passwords", "Disk contents"], answer: 0, why: "Certificates list names." },
+  { q: "Photo metadata may include", options: ["Location", "Your bank PIN", "Source code", "A firewall"], answer: 0, why: "Strip it before sharing." },
+  { q: "A forgotten server is risky because", options: ["It is fast", "Nobody patches or watches it", "It is new", "It costs nothing"], answer: 1, why: "Easy target." },
+  { q: "Before active probing you need", options: ["A logo", "A disguise", "Nothing", "Permission"], answer: 3, why: "Authorisation." },
+]} />

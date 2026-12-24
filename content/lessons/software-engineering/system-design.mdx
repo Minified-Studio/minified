@@ -1,0 +1,89 @@
+## In one minute
+An architect asks who will live there before drawing walls.
+
+<em>System design</em> is deciding what parts a large system needs and how they fit. A repeatable order of steps keeps you from guessing.
+
+<Flow title="Five steps" nodes={[{ label: "requirements" }, { label: "estimate" }, { label: "interface and data" }, { label: "draw" }, { label: "stress it" }]} hot={0} />
+
+## Why you should care
+It is used at work and in many interviews.
+
+## How it works
+(General background, not from our sources.)
+
+**Ask what it must do, and how well.**
+
+<Compare left={{ title: "Functional", points: ["post a photo", "see friends' photos"] }} right={{ title: "Non-functional", points: ["loads in under a second", "does not lose photos"] }} />
+
+**Say what you leave out.** A small scope is a good scope.
+
+<Table title="A photo app, first version" columns={["in", "out"]} rows={[["upload", "video"], ["follow", "payments"], ["feed", "search"]]} />
+
+**Estimate with round numbers.**
+
+<Stepper title="Photo storage per year" frames={[
+  { say: "1 million uploads a day.", memory: { slots: [{ name: "photos a day", value: "1,000,000" }] } },
+  { say: "About 0.5 MB each: 500 GB a day.", memory: { slots: [{ name: "per day", value: "500 GB" }], hot: [0] } },
+  { say: "Times 365: about 180 TB a year.", memory: { slots: [{ name: "per year", value: "180 TB" }], hot: [0] } },
+]} />
+
+**Write the interface and the data.**
+
+<Table title="First sketch" columns={["call", "does"]} rows={[["POST /photos", "upload"], ["POST /follows", "follow someone"], ["GET /feed", "recent photos"]]} />
+
+**Draw the simplest thing that works.**
+
+<Graph title="A first design" directed nodes={[{ id: "client", x: 50, y: 110 }, { id: "api", x: 190, y: 110 }, { id: "database", x: 390, y: 50 }, { id: "files", x: 390, y: 180 }]} edges={[{ from: "client", to: "api" }, { from: "api", to: "database" }, { from: "api", to: "files" }]} walk={["client", "api", "files"]} />
+
+**Then find what breaks first** and improve only that.
+
+<Table title="Problem and remedy" columns={["problem", "remedy"]} rows={[["reads too slow", "cache"], ["files far away", "delivery network"], ["slow work", "queue"], ["one database full", "shard"], ["a part can die", "copies"]]} />
+
+**Say the trade-off each time.**
+
+<Compare left={{ title: "Add a cache", points: ["gain: faster reads"] }} right={{ title: "And pay", points: ["possibly stale data"] }} />
+
+**Spend time where the risk is.**
+
+<Gantt title="A 45 minute session (suggestion)" rows={[{ label: "requirements", runs: [[0, 5]] }, { label: "estimate", runs: [[5, 10]] }, { label: "design", runs: [[10, 30]] }, { label: "stress it", runs: [[30, 45]] }]} until={45} waits={false} play />
+
+<Layers title="Think in layers" layers={[{ label: "clients" }, { label: "services" }, { label: "data stores" }]} />
+
+## Common misconceptions
+**"There is one right answer."** There are trade-offs.
+
+**"Use every technology you know."** Each must earn its place.
+
+**"Start drawing at once."** Ask questions first.
+
+## Try it yourself
+About 25 minutes with Python 3 and paper.
+
+1. Save this as `estimate.py`:
+
+```python
+uploads_per_day = 1_000_000
+megabytes_each = 0.5
+
+gb_per_day = uploads_per_day * megabytes_each / 1000
+tb_per_year = gb_per_day * 365 / 1000
+print(gb_per_day, round(tb_per_year, 1))
+print(round(uploads_per_day / 86_400, 1))
+```
+
+2. Run `python estimate.py`. You should see `500.0 182.5`, then `11.6`.
+3. Add the cost of keeping three copies.
+4. On paper, design a to-do app using the five steps.
+
+## Going further
+(General background, not from our sources.) To go further, look up "system design primer", "non-functional requirements" and the case studies that follow.
+
+## Check yourself
+<Quiz questions={[
+  { q: "The first step is to", options: ["Clarify requirements", "Pick a database", "Shard", "Write tests"], answer: 0, why: "Know the problem." },
+  { q: "A non-functional requirement is", options: ["How fast or reliable it must be", "A login form", "An upload", "A button label"], answer: 0, why: "Quality, not feature." },
+  { q: "Estimates should be", options: ["Round and clear about assumptions", "Secret", "Exact to the byte", "Skipped"], answer: 0, why: "Orders of magnitude." },
+  { q: "After a simple design you", options: ["Find the weakest part and improve it", "Stop", "Delete it", "Add every tool"], answer: 0, why: "Targeted changes." },
+  { q: "Adding a cache may cost", options: ["Nothing", "Freshness", "All reads", "The users"], answer: 1, why: "Copies go stale." },
+  { q: "A good design answer includes", options: ["Only brand names", "One diagram and no reasons", "Certainty", "Trade-offs"], answer: 3, why: "Explain the cost." },
+]} />

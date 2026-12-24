@@ -1,0 +1,101 @@
+## In one minute
+A post office takes your letter so you need not wait at the recipient's door.
+
+A <em>message broker</em> is a server that accepts messages from <em>producers</em> and hands them to <em>consumers</em>. An <em>event stream</em>, as in Apache Kafka, also keeps them so they can be read again.
+
+<Flow title="The middle man" nodes={[{ label: "producer" }, { label: "broker" }, { label: "consumer" }]} hot={1} />
+
+## Why you should care
+It lets parts of a system work at different speeds, and fail without taking each other down.
+
+## How it works
+(General background, not from our sources.)
+
+**Without one, the sender must know every receiver.**
+
+<Compare left={{ title: "Direct calls", points: ["orders calls email, stock, analytics", "all must be up"] }} right={{ title: "Through a broker", points: ["orders publishes once", "others read when ready"] }} />
+
+**Queue or publish and subscribe.**
+
+<Graph title="One event, several readers" directed nodes={[{ id: "orders", x: 50, y: 110 }, { id: "topic", x: 200, y: 110 }, { id: "email", x: 400, y: 40 }, { id: "stock", x: 400, y: 110 }, { id: "stats", x: 400, y: 180 }]} edges={[{ from: "orders", to: "topic" }, { from: "topic", to: "email" }, { from: "topic", to: "stock" }, { from: "topic", to: "stats" }]} walk={["orders", "topic", "stock"]} />
+
+<Table title="Two styles" columns={["", "work queue", "event stream"]} rows={[["after reading", "removed", "kept for a while"], ["each message goes to", "one worker", "every subscribing group"], ["replay", "usually no", "yes"]]} />
+
+**A stream is a numbered log.** Each reader remembers its place, the <em>offset</em>.
+
+<Stepper title="A reader restarts" frames={[
+  { say: "The log holds four events.", cells: { values: ["0: A", "1: B", "2: C", "3: D"] } },
+  { say: "The reader has finished 0 and 1.", cells: { values: ["0: A", "1: B", "2: C", "3: D"], hot: [0, 1] } },
+  { say: "It crashes, restarts and carries on at 2.", cells: { values: ["0: A", "1: B", "2: C", "3: D"], hot: [2] } },
+]} />
+
+**A topic is split into partitions.** Order holds within one partition only.
+
+<Grid title="Same order id, same partition" colHeads={["1st", "2nd", "3rd"]} rowHeads={["part 0", "part 1"]} rows={[["A new", "A paid", "A sent"], ["B new", "B paid", ""]]} />
+
+**Readers in a group share the partitions.**
+
+<Race title="Time to clear 600 messages at 100 a second per reader" runners={[{ label: "1 reader", value: 6 }, { label: "3 readers", value: 2 }]} unit="s" hot={[1]} />
+
+**Expect repeats.** Many setups deliver <em>at least once</em>, so handlers must cope.
+
+<Flow title="Safe handling" nodes={[{ label: "message with id" }, { label: "seen before?" }, { label: "if not, act and record" }]} hot={1} />
+
+**Watch the lag:** how far readers are behind.
+
+<LineChart title="Backlog when producers outpace consumers" xLabel="seconds" yLabel="waiting" series={[{ name: "backlog", points: [[0, 0], [10, 200], [20, 400], [30, 600]] }]} />
+
+**Set aside messages that keep failing** in a <em>dead letter queue</em>.
+
+<Gantt title="One bad message (illustration)" rows={[{ label: "retry forever", runs: [[0, 6]] }, { label: "move it aside", runs: [[0, 2]] }]} until={6} waits={false} play />
+
+## Common misconceptions
+**"A broker makes work faster."** It shifts it in time.
+
+**"Messages arrive once, in order."** Check what your setup promises.
+
+**"A queue never fills."** It does if producers stay faster.
+
+## Try it yourself
+About 20 minutes with Python 3. A log with offsets.
+
+1. Save this as `stream.py`:
+
+```python
+log = []
+offsets = {"email": 0, "stats": 0}
+
+def publish(event):
+    log.append(event)
+
+def read(group, limit):
+    start = offsets[group]
+    batch = log[start:start + limit]
+    offsets[group] += len(batch)
+    return batch
+
+for event in ["A", "B", "C"]:
+    publish(event)
+
+print(read("email", 2))
+print(read("stats", 10))
+print(read("email", 10))
+print(len(log))
+```
+
+2. Run `python stream.py`. You should see `['A', 'B']`, `['A', 'B', 'C']`, `['C']`, then `3`.
+3. Why is the log still 3 long after everyone has read it?
+4. Reset the `stats` offset to 0 and read again.
+
+## Going further
+(General background, not from our sources.) To go further, look up "Apache Kafka concepts", "consumer group" and "dead letter queue".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A message broker sits", options: ["Between producers and consumers", "Inside a keyboard", "Only in the browser", "Instead of code"], answer: 0, why: "It passes messages on." },
+  { q: "An offset is", options: ["A reader's position in the log", "A server's size", "A password", "A fee"], answer: 0, why: "Where to resume." },
+  { q: "In a partitioned topic, order is promised", options: ["Within one partition", "Only at night", "Across everything", "Never"], answer: 0, why: "Choose the key with care." },
+  { q: "At-least-once delivery means handlers should", options: ["Cope with duplicates", "Assume no repeats", "Delete the log", "Stop"], answer: 0, why: "Be idempotent." },
+  { q: "A growing backlog means", options: ["All is well", "Consumers are slower than producers", "The disk is empty", "Order is lost"], answer: 1, why: "Add capacity or slow input." },
+  { q: "A dead letter queue holds", options: ["Old staff mail", "Passwords", "Metrics only", "Messages that keep failing"], answer: 3, why: "So others can proceed." },
+]} />

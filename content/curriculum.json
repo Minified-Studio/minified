@@ -1380,42 +1380,42 @@
               "title": "Monoliths and microservices",
               "summary": "One big program or many small ones.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "scalability",
               "title": "Scalability",
               "summary": "What changes when ten users become ten million.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "sharding-and-replication",
               "title": "Sharding and replication",
               "summary": "Splitting and copying data across machines.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "message-brokers",
               "title": "Message brokers and event streams",
               "summary": "Kafka-style systems and when to use them.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "distributed-consensus",
               "title": "Distributed consensus",
               "summary": "How machines agree: Raft and Paxos in outline.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "designing-for-failure",
               "title": "Designing for failure",
               "summary": "Redundancy, graceful degradation and chaos testing.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "consistency-and-cap",
@@ -1424,49 +1424,49 @@
               "needs": [
                 "networking/how-the-internet-works"
               ],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "system-design",
               "title": "How to approach a system design problem",
               "summary": "A repeatable way to design something big on a whiteboard.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "design-a-url-shortener",
               "title": "Case study: URL shortener",
               "summary": "A small system design, end to end.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "design-a-chat-system",
               "title": "Case study: chat system",
               "summary": "Real-time messaging at scale.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "design-a-news-feed",
               "title": "Case study: news feed",
               "summary": "Fan-out and ranking.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "design-patterns",
               "title": "Design patterns and clean code",
               "summary": "Reusable shapes for organizing code.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "webassembly",
               "title": "WebAssembly",
               "summary": "Running fast, portable code in the browser and beyond.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

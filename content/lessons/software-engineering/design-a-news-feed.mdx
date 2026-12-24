@@ -1,0 +1,93 @@
+## In one minute
+A paper can be delivered to every door each morning, or each reader can walk to the stall.
+
+A <em>news feed</em> shows posts from the people you follow. The main question is when to assemble it: when someone posts, or when someone looks.
+
+<Compare left={{ title: "Fan-out on write", points: ["push to followers' feeds", "fast to read"] }} right={{ title: "Fan-out on read", points: ["gather when opened", "cheap to post"] }} />
+
+## Why you should care
+It is a clear case of choosing where to pay.
+
+## How it works
+(General background, not from our sources.)
+
+**The basic data.**
+
+<Table title="Three things" columns={["thing", "holds"]} rows={[["follows", "who follows whom"], ["posts", "author, text, time"], ["feed", "post ids for one reader"]]} />
+
+**On write:** copy the post id into each follower's feed.
+
+<Graph title="Ann posts" directed nodes={[{ id: "Ann", x: 50, y: 110 }, { id: "fan-out", x: 200, y: 110 }, { id: "Ben's feed", x: 390, y: 40 }, { id: "Cy's feed", x: 390, y: 110 }, { id: "Di's feed", x: 390, y: 180 }]} edges={[{ from: "Ann", to: "fan-out" }, { from: "fan-out", to: "Ben's feed" }, { from: "fan-out", to: "Cy's feed" }, { from: "fan-out", to: "Di's feed" }]} walk={["Ann", "fan-out", "Cy's feed"]} />
+
+**On read:** fetch recent posts from everyone you follow and merge them.
+
+<Stepper title="Opening the app" frames={[
+  { say: "You follow three people.", cells: { values: ["Ann: 9:00", "Ben: 9:05", "Cy: 8:50"] } },
+  { say: "Collect their recent posts and sort by time.", cells: { values: ["Ben: 9:05", "Ann: 9:00", "Cy: 8:50"], hot: [0] } },
+]} />
+
+**The celebrity problem.** One post can mean millions of writes.
+
+<Race title="Feed writes for one post" runners={[{ label: "200 followers", value: 200 }, { label: "10 million followers", value: 10000000 }]} hot={[1]} />
+
+**A hybrid is common.**
+
+<Flow title="Mix both" nodes={[{ label: "ordinary authors: push" }, { label: "huge authors: pull" }, { label: "merge when read" }]} hot={2} />
+
+**Do the fan-out in the background.**
+
+<Gantt title="Posting (illustration)" rows={[{ label: "save and reply", runs: [[0, 1]] }, { label: "fan out", runs: [[1, 5]] }]} until={5} waits={false} play />
+
+**Ranking** orders posts by predicted interest, not only by time.
+
+<Table title="A toy score" columns={["post", "age hours", "likes", "score"]} rows={[["A", 1, 10, 5], ["B", 9, 40, 4]]} hot={[0]} caption="score = likes / (age + 1)" />
+
+**Page with a cursor,** so new posts do not shift what you have seen.
+
+<Compare left={{ title: "Page numbers", points: ["new posts push items down", "you see repeats"] }} right={{ title: "Cursor", points: ["'older than post 812'", "stable"] }} />
+
+<Layers title="Where things live" layers={[{ label: "feed cache", sub: "ids, ready to show" }, { label: "post store", sub: "the content" }, { label: "follow graph" }]} />
+
+## Common misconceptions
+**"Push is always better."** Not for huge audiences.
+
+**"Feeds must be instantly consistent."** A short delay is usually fine.
+
+**"Ranking is neutral."** What it rewards shapes what people see.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `feed.py`:
+
+```python
+follows = {"ben": ["ann", "cy"]}
+posts = [(1, "cy", "coffee"), (2, "ann", "hello"), (3, "dee", "hi")]
+
+def feed_on_read(user):
+    mine = [p for p in posts if p[1] in follows[user]]
+    return [text for _, _, text in sorted(mine, reverse=True)]
+
+def score(likes, age_hours):
+    return likes / (age_hours + 1)
+
+print(feed_on_read("ben"))
+print(score(10, 1), score(40, 9))
+```
+
+2. Run `python feed.py`. You should see `['hello', 'coffee']`, then `5.0 4.0`.
+3. Why is `hi` missing?
+4. Add fan-out on write: a list per user, filled when a post is made.
+
+## Going further
+(General background, not from our sources.) To go further, look up "fan-out on write", "cursor pagination" and "feed ranking".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Fan-out on write means", options: ["Copying into followers' feeds when posted", "Building at read time", "Deleting posts", "Ranking by name"], answer: 0, why: "Work is done early." },
+  { q: "Its weakness is", options: ["Huge audiences cause huge write bursts", "No storage", "No follows", "Slow reads"], answer: 0, why: "The celebrity problem." },
+  { q: "A hybrid feed", options: ["Pushes most posts and pulls a few big ones", "Only sorts by age", "Uses no database", "Shows nothing"], answer: 0, why: "Best of both." },
+  { q: "Cursor pagination avoids", options: ["Repeats when new posts arrive", "All queries", "Network use", "Storage"], answer: 0, why: "It anchors on an item." },
+  { q: "Fan-out work is best done", options: ["Before the user types", "Asynchronously after saving", "In the reader's browser", "Never"], answer: 1, why: "Keep posting quick." },
+  { q: "Ranking decides", options: ["Server colour", "Password length", "Cable type", "The order posts appear"], answer: 3, why: "Predicted interest." },
+]} />

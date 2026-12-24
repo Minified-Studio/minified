@@ -1,0 +1,89 @@
+## In one minute
+A library can keep two copies of a popular book, or split its shelves over two buildings.
+
+<em>Replication</em> keeps copies of the same data on several machines. <em>Sharding</em> splits the data so each machine holds part.
+
+<Compare left={{ title: "Replication", points: ["same data everywhere", "survives failure, serves more reads"] }} right={{ title: "Sharding", points: ["different data on each", "holds more, takes more writes"] }} />
+
+## Why you should care
+One database machine eventually runs out of room, speed or luck.
+
+## How it works
+(General background, not from our sources.)
+
+**Commonly one leader takes writes** and followers copy it.
+
+<Graph title="Leader and followers" directed nodes={[{ id: "write", x: 50, y: 110 }, { id: "leader", x: 200, y: 110 }, { id: "copy 1", x: 400, y: 45 }, { id: "copy 2", x: 400, y: 180 }]} edges={[{ from: "write", to: "leader" }, { from: "leader", to: "copy 1" }, { from: "leader", to: "copy 2" }]} walk={["write", "leader", "copy 1"]} />
+
+**Copies can lag.** A read from a follower may be old.
+
+<Stepper title="Changing your name" frames={[
+  { say: "You save Sam. The leader has it.", memory: { slots: [{ name: "leader", value: "Sam" }, { name: "copy", value: "Alex" }], hot: [0] } },
+  { say: "You reload and read the copy: still Alex.", memory: { slots: [{ name: "leader", value: "Sam" }, { name: "copy", value: "Alex" }], hot: [1] } },
+  { say: "Soon the copy catches up.", memory: { slots: [{ name: "leader", value: "Sam" }, { name: "copy", value: "Sam" }], hot: [1] } },
+]} />
+
+**Wait for copies, or not.**
+
+<Gantt title="When the write is confirmed (illustration)" rows={[{ label: "not waiting", runs: [[0, 1]] }, { label: "waiting for a copy", runs: [[0, 1], [1, 3]] }]} until={3} waits={false} play />
+
+**Failover:** if the leader dies, a follower takes over. Writes it had not received can be lost.
+
+<Timeline title="A failover" events={[{ when: "0 s", what: "leader stops" }, { when: "10 s", what: "others notice" }, { when: "15 s", what: "a follower is promoted" }]} />
+
+**Sharding needs a key** that says where each row lives.
+
+<Table title="Choosing by first letter" columns={["shard", "users"]} rows={[["1", "A to H"], ["2", "I to P"], ["3", "Q to Z"]]} />
+
+**A bad key makes a hot shard.**
+
+<Race title="Writes per shard when keyed by date (today's writes)" runners={[{ label: "January", value: 0 }, { label: "February", value: 0 }, { label: "this month", value: 1000 }]} hot={[2]} />
+
+**Adding a shard moves data.** With `key % number`, most keys move. <em>Consistent hashing</em> moves far fewer.
+
+<Race title="Keys moved going from 4 to 5 shards" runners={[{ label: "key % n", value: 80 }, { label: "consistent hashing (ideal)", value: 20 }]} unit="%" hot={[1]} />
+
+**Queries across shards are harder.**
+
+<Flow title="Ask everyone" nodes={[{ label: "query" }, { label: "every shard" }, { label: "merge results" }]} hot={2} />
+
+<Layers title="Often used together" layers={[{ label: "shard A", sub: "leader and copies" }, { label: "shard B", sub: "leader and copies" }, { label: "router", sub: "picks the shard" }]} />
+
+## Common misconceptions
+**"Replicas are backups."** A bad delete is copied too.
+
+**"Shard early to be safe."** It adds lasting complexity.
+
+**"Any key will do."** It decides balance and which queries are cheap.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `shards.py`:
+
+```python
+keys = range(1000)
+
+def moved(old, new):
+    return sum(1 for k in keys if k % old != k % new) / len(keys)
+
+print(moved(4, 5))
+print(moved(4, 8))
+```
+
+2. Run `python shards.py`. You should see `0.8`, then `0.5`.
+3. Why does doubling move fewer keys than adding one?
+4. Pick a shard key for a chat app and name one query it makes hard.
+
+## Going further
+(General background, not from our sources.) To go further, look up "consistent hashing", "replication lag" and "shard key".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Sharding means", options: ["Splitting data across machines", "Copying all data everywhere", "Deleting old rows", "Encrypting"], answer: 0, why: "Each holds part." },
+  { q: "Replication lag means", options: ["A copy may show older data", "Data is split", "Writes are free", "The network is off"], answer: 0, why: "It catches up later." },
+  { q: "A hot shard is", options: ["One receiving far more load than others", "A backup", "A warm server room", "A new shard"], answer: 0, why: "Poor key choice." },
+  { q: "Are replicas backups?", options: ["No, mistakes are copied too", "Yes, always", "Only on Fridays", "They replace backups"], answer: 0, why: "Keep real backups." },
+  { q: "Consistent hashing helps by", options: ["Removing keys", "Moving fewer keys when shards change", "Making reads free", "Sorting by date"], answer: 1, why: "Less shuffling." },
+  { q: "With one leader, writes usually go to", options: ["Any follower", "The client", "The router's disk", "The leader"], answer: 3, why: "Followers copy it." },
+]} />

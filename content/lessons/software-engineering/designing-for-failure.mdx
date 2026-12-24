@@ -1,0 +1,93 @@
+## In one minute
+A car carries a spare wheel because punctures happen.
+
+<em>Designing for failure</em> means assuming parts will break, and arranging for the whole to carry on.
+
+<Flow title="The mindset" nodes={[{ label: "what can break?" }, { label: "what happens then?" }, { label: "how do we cope?" }]} hot={1} />
+
+## Why you should care
+With enough parts, something is always broken.
+
+## How it works
+(General background, not from our sources.)
+
+**Many parts means frequent failures.**
+
+<Race title="Failures a day if each disk has a 1 in 1000 daily chance" runners={[{ label: "10 disks", value: 0.01 }, { label: "1,000 disks", value: 1 }, { label: "100,000 disks", value: 100 }]} hot={[2]} />
+
+**Remove single points of failure.**
+
+<Compare left={{ title: "One database", points: ["it dies, the site dies"] }} right={{ title: "Database and standby", points: ["standby takes over"] }} />
+
+**Redundancy only helps if failures are independent.**
+
+<Table title="Two copies, each up 99% of the time" columns={["situation", "both down"]} rows={[["independent", "1 in 10,000"], ["same power supply fails", "as often as the supply"]]} hot={[0]} />
+
+**Set timeouts.** Waiting forever ties everything up.
+
+<Gantt title="A hung dependency (illustration)" rows={[{ label: "no timeout", runs: [[0, 8]] }, { label: "1 s timeout", runs: [[0, 1]] }]} until={8} waits={false} play />
+
+**A circuit breaker stops calling what is failing.**
+
+<Stepper title="The breaker" frames={[
+  { say: "Closed: calls go through.", flow: { nodes: [{ label: "closed" }, { label: "open" }, { label: "half open" }], hot: 0 } },
+  { say: "Too many failures: open. Fail at once.", flow: { nodes: [{ label: "closed" }, { label: "open" }, { label: "half open" }], hot: 1 } },
+  { say: "After a pause, let one trial through. It decides what comes next.", flow: { nodes: [{ label: "closed" }, { label: "open" }, { label: "half open" }], hot: 2 } },
+]} />
+
+**Degrade gracefully.** Lose a feature, not the whole page.
+
+<Graph title="Recommendations are down" directed nodes={[{ id: "page", x: 50, y: 110 }, { id: "products", x: 250, y: 50 }, { id: "tips", x: 250, y: 180 }, { id: "bestsellers", x: 420, y: 180 }]} edges={[{ from: "page", to: "products" }, { from: "page", to: "tips" }, { from: "tips", to: "bestsellers", label: "fallback" }]} walk={["page", "tips", "bestsellers"]} />
+
+**Shed load** when overwhelmed. Serving some well beats serving none.
+
+<LineChart title="Useful work under overload (illustration)" xLabel="offered" yLabel="served" series={[{ name: "shedding", points: [[0, 0], [50, 50], [100, 80], [200, 80]] }, { name: "no limit", points: [[0, 0], [50, 50], [100, 80], [200, 10]] }]} />
+
+**Practise failure.** <em>Chaos testing</em> breaks things on purpose, carefully.
+
+<Flow title="An experiment" nodes={[{ label: "predict" }, { label: "break one small thing" }, { label: "watch" }, { label: "fix the surprise" }]} hot={2} />
+
+<Timeline title="Test your backups" events={[{ when: "daily", what: "back up" }, { when: "monthly", what: "restore into a spare system" }, { when: "disaster", what: "you already know it works" }]} />
+
+## Common misconceptions
+**"Good code does not fail."** Hardware, networks and people do.
+
+**"Two of everything is enough."** Not if they share a cause.
+
+**"Retries fix outages."** Too many make them worse.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `breaker.py`:
+
+```python
+def run(results, limit=3):
+    failures, out = 0, []
+    for ok in results:
+        if failures >= limit:
+            out.append("skipped")
+            continue
+        failures = 0 if ok else failures + 1
+        out.append("ok" if ok else "fail")
+    return out
+
+print(run([True, False, False, False, True, True]))
+```
+
+2. Run `python breaker.py`. You should see `['ok', 'fail', 'fail', 'fail', 'skipped', 'skipped']`.
+3. This breaker never closes again. What is missing?
+4. Add a half open trial after two skipped calls.
+
+## Going further
+(General background, not from our sources.) To go further, look up "circuit breaker pattern", "graceful degradation" and "chaos engineering".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A single point of failure is", options: ["One part whose loss stops the system", "A test", "A bright light", "A log line"], answer: 0, why: "Remove them." },
+  { q: "Redundancy helps most when failures are", options: ["Independent", "Planned", "Silent", "Simultaneous"], answer: 0, why: "No shared cause." },
+  { q: "An open circuit breaker", options: ["Stops calls and fails quickly", "Restarts the site", "Calls harder", "Deletes data"], answer: 0, why: "Gives the dependency room." },
+  { q: "Graceful degradation means", options: ["Keeping the core working with less", "Shutting down", "Hiding errors forever", "Buying servers"], answer: 0, why: "Lose features first." },
+  { q: "A backup is trustworthy once you have", options: ["Named it", "Restored from it", "Copied the name", "Deleted it"], answer: 1, why: "Test the restore." },
+  { q: "Chaos testing", options: ["Ships untested code", "Is random typing", "Removes monitoring", "Breaks things deliberately to learn"], answer: 3, why: "With care and a plan." },
+]} />

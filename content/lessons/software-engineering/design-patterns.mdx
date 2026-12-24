@@ -1,0 +1,100 @@
+## In one minute
+Cooks share words like "roux". One word saves a paragraph of instructions.
+
+A <em>design pattern</em> is a named, reusable shape for a common problem in code. It is an idea to adapt, not code to copy.
+
+<Flow title="How to use one" nodes={[{ label: "notice the problem" }, { label: "recall the pattern" }, { label: "adapt it" }]} hot={0} />
+
+## Why you should care
+Patterns give teams shared names, and you will meet them in most codebases.
+
+## How it works
+(General background, not from our sources. Many names come from the 1994 book "Design Patterns".)
+
+**Strategy: swap the method.**
+
+<Compare left={{ title: "Without", points: ["if card ... elif cash ... elif voucher"] }} right={{ title: "Strategy", points: ["pass in a payment method", "checkout does not change"] }} />
+
+<Graph title="Checkout with a strategy" directed nodes={[{ id: "checkout", x: 60, y: 110 }, { id: "pay()", x: 220, y: 110 }, { id: "card", x: 400, y: 45 }, { id: "cash", x: 400, y: 180 }]} edges={[{ from: "checkout", to: "pay()" }, { from: "pay()", to: "card" }, { from: "pay()", to: "cash" }]} walk={["checkout", "pay()", "cash"]} />
+
+**Observer: tell whoever is interested.**
+
+<Stepper title="An order is placed" frames={[
+  { say: "Listeners sign up.", cells: { values: ["email", "stock", "stats"] } },
+  { say: "The order announces itself to the first.", cells: { values: ["email", "stock", "stats"], hot: [0] } },
+  { say: "Then the next.", cells: { values: ["email", "stock", "stats"], hot: [1] } },
+  { say: "And the last. The order knows none of their insides.", cells: { values: ["email", "stock", "stats"], hot: [2] } },
+]} />
+
+**Adapter: make one shape fit another.**
+
+<Flow title="Like a travel plug" nodes={[{ label: "your code wants pounds" }, { label: "adapter" }, { label: "library gives pence" }]} hot={1} />
+
+**Factory: one place decides what to create.**
+
+<Table title="notifier_for(kind)" columns={["kind", "you get"]} rows={[["email", "an email sender"], ["sms", "a text sender"]]} />
+
+**Decorator: wrap to add behaviour.**
+
+<Layers title="Each layer calls the one inside" layers={[{ label: "logging" }, { label: "caching" }, { label: "the real function" }]} />
+
+<Gantt title="One call through the wrappers (illustration)" rows={[{ label: "logging", runs: [[0, 6]] }, { label: "caching", runs: [[1, 5]] }, { label: "function", runs: [[2, 4]] }]} until={6} waits={false} play />
+
+**Some languages make patterns tiny.** A function can be a strategy.
+
+<Compare left={{ title: "Classes", points: ["an interface and two classes"] }} right={{ title: "Functions", points: ["pass a function"] }} />
+
+**Do not force them.**
+
+<Race title="Parts needed to choose between two greetings" runners={[{ label: "a plain if", value: 1 }, { label: "factory plus strategy classes", value: 5 }]} />
+
+<Table title="Which problem?" columns={["you need to", "consider"]} rows={[["swap a method", "strategy"], ["notify many", "observer"], ["fit a mismatched API", "adapter"], ["add behaviour around", "decorator"]]} />
+
+## Common misconceptions
+**"More patterns make better code."** Unneeded ones add indirection.
+
+**"A pattern is a library."** It is a shape you write yourself.
+
+**"Clean code means patterns."** Clear names and small functions come first.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `patterns.py`:
+
+```python
+def card(amount):
+    return f"card {amount}"
+
+def cash(amount):
+    return f"cash {amount}"
+
+def checkout(amount, pay):
+    return pay(amount)
+
+print(checkout(5, card))
+print(checkout(3, cash))
+
+listeners = []
+listeners.append(lambda order: print("email", order))
+listeners.append(lambda order: print("stock", order))
+for notify in listeners:
+    notify("A1")
+```
+
+2. Run `python patterns.py`. You should see `card 5`, `cash 3`, `email A1`, `stock A1`.
+3. Add a voucher method. Did `checkout` change?
+4. Write a decorator that logs each call to `card`.
+
+## Going further
+(General background, not from our sources.) To go further, look up "strategy pattern", "observer pattern" and "composition over inheritance".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A design pattern is", options: ["A reusable idea for a common problem", "A colour scheme", "A compiler", "A licence"], answer: 0, why: "Adapt it." },
+  { q: "Strategy lets you", options: ["Swap how a task is done", "Store files", "Encrypt", "Avoid functions"], answer: 0, why: "Same caller, different method." },
+  { q: "Observer is for", options: ["Notifying interested parts of an event", "Compiling", "Sorting", "Painting"], answer: 0, why: "Publish to listeners." },
+  { q: "An adapter", options: ["Makes one interface fit another", "Deletes an API", "Speeds the CPU", "Runs tests"], answer: 0, why: "Translate between them." },
+  { q: "If a plain if statement is clear", options: ["Add five classes", "It may be all you need", "Use three patterns", "Rewrite the app"], answer: 1, why: "Keep it simple." },
+  { q: "A decorator", options: ["Removes behaviour only", "Is a database", "Names variables", "Wraps something to add behaviour"], answer: 3, why: "Like layers." },
+]} />

@@ -1,0 +1,92 @@
+## In one minute
+Two bank branches lose their phone line. Do they refuse withdrawals, or allow them and risk overdrawing?
+
+The <em>CAP theorem</em> says that when machines cannot talk to each other, a system holding shared data must give up either <em>consistency</em> (everyone sees the latest value) or <em>availability</em> (every working node still answers).
+
+<Compare left={{ title: "Choose consistency", points: ["some requests are refused", "no stale answers"] }} right={{ title: "Choose availability", points: ["every node answers", "some answers are old"] }} />
+
+## Why you should care
+It explains why some databases show old data and others return errors.
+
+## How it works
+(General background, not from our sources.)
+
+**The three letters.**
+
+<Table title="CAP" columns={["letter", "means"]} rows={[["C", "a read sees the latest write"], ["A", "every working node replies"], ["P", "it keeps going when the network splits"]]} />
+
+**Networks do split,** so the real choice is between C and A during a split.
+
+<Graph title="A healthy pair" directed nodes={[{ id: "write", x: 50, y: 110 }, { id: "node 1", x: 220, y: 110 }, { id: "node 2", x: 420, y: 110 }]} edges={[{ from: "write", to: "node 1" }, { from: "node 1", to: "node 2", label: "copy" }]} walk={["write", "node 1", "node 2"]} />
+
+**Now cut the link.**
+
+<Stepper title="During a split" frames={[
+  { say: "Both hold 10.", memory: { slots: [{ name: "node 1", value: "10" }, { name: "node 2", value: "10" }] } },
+  { say: "The link breaks. Node 1 gets a write of 7.", memory: { slots: [{ name: "node 1", value: "7" }, { name: "node 2", value: "10" }], hot: [0] } },
+  { say: "A read at node 2: answer 10 (available) or refuse (consistent)?", memory: { slots: [{ name: "node 1", value: "7" }, { name: "node 2", value: "10" }], hot: [1] } },
+]} />
+
+**Eventual consistency:** copies agree after writes stop and messages get through.
+
+<Gantt title="How long node 2 is stale (illustration)" rows={[{ label: "link down", runs: [[0, 4]] }, { label: "node 2 stale", runs: [[0, 5]] }]} until={6} waits={false} play />
+
+**Conflicting writes need a rule.**
+
+<Compare left={{ title: "Last write wins", points: ["simple", "silently drops one"] }} right={{ title: "Merge", points: ["keep both cart items", "needs thought"] }} />
+
+**Quorums tune it.** With N copies, write to W and read from R. If W plus R is more than N, a read reaches at least one copy with the latest completed write.
+
+<Grid title="N = 3, W = 2, R = 2" colHeads={["copy 1", "copy 2", "copy 3"]} rowHeads={["write", "read"]} rows={[["yes", "yes", ""], ["", "yes", "yes"]]} hot={[[0, 1], [1, 1]]} caption="Copy 2 is in both." />
+
+**Even without a split, there is a trade.** Waiting for more copies takes longer.
+
+<Race title="Write time (illustration)" runners={[{ label: "wait for 1 copy", value: 5 }, { label: "wait for copies far away", value: 120 }]} unit="ms" />
+
+**Choose per piece of data.**
+
+<Table title="Which would you rather?" columns={["data", "lean to"]} rows={[["bank balance", "consistency"], ["like count", "availability"], ["last seat on a flight", "consistency"]]} />
+
+<Layers title="Weaker to stronger" layers={[{ label: "strong: acts like one copy" }, { label: "read your own writes" }, { label: "eventual" }]} />
+
+## Common misconceptions
+**"Pick any two of three."** You cannot opt out of splits.
+
+**"Eventual means unreliable."** It is a stated guarantee, and suits much data.
+
+**"CAP's C is the database C in ACID."** They are different ideas.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `quorum_read.py`:
+
+```python
+from itertools import combinations
+
+def always_overlaps(n, w, r):
+    nodes = range(n)
+    return all(set(a) & set(b)
+               for a in combinations(nodes, w)
+               for b in combinations(nodes, r))
+
+for n, w, r in [(3, 2, 2), (3, 1, 1), (3, 3, 1), (5, 3, 3)]:
+    print(n, w, r, always_overlaps(n, w, r))
+```
+
+2. Run `python quorum_read.py`. You should see `True`, `False`, `True`, `True`.
+3. Why is `W = 3, R = 1` fast to read but fragile to write?
+4. Pick N, W and R for a like counter.
+
+## Going further
+(General background, not from our sources.) To go further, look up "CAP theorem", "PACELC" and "quorum reads and writes".
+
+## Check yourself
+<Quiz questions={[
+  { q: "CAP forces a choice when", options: ["The network is split", "The screen is small", "Code is long", "It is raining"], answer: 0, why: "C or A then." },
+  { q: "Choosing availability may mean", options: ["Some reads are stale", "No servers", "No writes ever", "Refusing all reads"], answer: 0, why: "Every node answers." },
+  { q: "Eventual consistency means", options: ["Copies converge once updates get through", "Reads always fail", "Data is never correct", "Only one copy"], answer: 0, why: "Later, not instantly." },
+  { q: "With N = 3, which overlaps?", options: ["W=2, R=2", "W=1, R=1", "W=1, R=2", "W=0, R=3"], answer: 0, why: "2 + 2 is more than 3." },
+  { q: "Last write wins can", options: ["Keep every change", "Silently lose a write", "Prevent splits", "Add copies"], answer: 1, why: "One is dropped." },
+  { q: "A bank balance usually leans to", options: ["Guessing", "Random answers", "No storage", "Consistency"], answer: 3, why: "Wrong money is costly." },
+]} />

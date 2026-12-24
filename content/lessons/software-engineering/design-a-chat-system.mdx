@@ -1,0 +1,102 @@
+## In one minute
+A phone call keeps the line open. Sending letters does not.
+
+A <em>chat system</em> delivers messages between people quickly, and keeps them for anyone who is away.
+
+<Flow title="The journey" nodes={[{ label: "sender" }, { label: "server" }, { label: "recipient" }]} hot={1} />
+
+## Why you should care
+It combines live connections, storage and delivery guarantees.
+
+## How it works
+(General background, not from our sources.)
+
+**Keep a connection open.** <em>WebSockets</em> let both sides send at any time.
+
+<Compare left={{ title: "Polling", points: ["ask again and again", "mostly empty replies"] }} right={{ title: "WebSocket", points: ["one open connection", "server pushes"] }} />
+
+<Race title="Requests in one quiet minute, polling every 2 s" runners={[{ label: "polling", value: 30 }, { label: "open connection, new requests", value: 0 }]} />
+
+**Many chat servers hold the connections,** so something must know who is where.
+
+<Graph title="Ann messages Ben" directed nodes={[{ id: "Ann", x: 40, y: 110 }, { id: "server 1", x: 150, y: 110 }, { id: "router", x: 270, y: 110 }, { id: "server 2", x: 390, y: 110 }, { id: "Ben", x: 430, y: 200 }]} edges={[{ from: "Ann", to: "server 1" }, { from: "server 1", to: "router" }, { from: "router", to: "server 2" }, { from: "server 2", to: "Ben" }]} walk={["Ann", "server 1", "router", "server 2", "Ben"]} />
+
+**Store first, then confirm.**
+
+<Stepper title="One message" frames={[
+  { say: "Ann sends, with an id made by her phone.", flow: { nodes: [{ label: "sent" }, { label: "stored" }, { label: "delivered" }, { label: "read" }], hot: 0 } },
+  { say: "The server saves it and confirms.", flow: { nodes: [{ label: "sent" }, { label: "stored" }, { label: "delivered" }, { label: "read" }], hot: 1 } },
+  { say: "Ben's phone acknowledges receipt.", flow: { nodes: [{ label: "sent" }, { label: "stored" }, { label: "delivered" }, { label: "read" }], hot: 2 } },
+  { say: "Ben opens it.", flow: { nodes: [{ label: "sent" }, { label: "stored" }, { label: "delivered" }, { label: "read" }], hot: 3 } },
+]} />
+
+**Retries are safe with that id.** A repeat is recognised.
+
+<Timeline title="A lost confirmation" events={[{ when: "1", what: "message 42 is saved" }, { when: "2", what: "the reply is lost" }, { when: "3", what: "phone resends 42; server ignores the copy" }]} />
+
+**Order by a number per conversation,** not by phone clocks.
+
+<Table title="Phone clocks can be wrong" columns={["seq", "from", "phone time"]} rows={[[1, "Ann", "12:00"], [2, "Ben", "11:58"]]} hot={[1]} />
+
+**Offline people catch up** by asking for everything after their last number.
+
+<Flow title="Coming back online" nodes={[{ label: "I have up to 17" }, { label: "server sends 18, 19, 20" }, { label: "push alert while away" }]} hot={1} />
+
+**Groups multiply deliveries.**
+
+<Race title="Deliveries for one message" runners={[{ label: "pair", value: 1 }, { label: "group of 100", value: 99 }]} />
+
+<Gantt title="Fan out to a group (illustration)" rows={[{ label: "save once", runs: [[0, 1]] }, { label: "to member A", runs: [[1, 2]] }, { label: "to member B", runs: [[1, 3]] }]} until={3} waits={false} play />
+
+**Encryption.** With <em>end-to-end encryption</em>, only the people chatting can read the text.
+
+<Layers title="What the server can see" layers={[{ label: "who and when", sub: "often visible" }, { label: "message text", sub: "hidden if end to end" }]} />
+
+## Common misconceptions
+**"Sent means read."** They are separate steps.
+
+**"Sort by the sender's clock."** Clocks differ.
+
+**"One server can hold everyone."** Connections and failures say otherwise.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `chat.py`:
+
+```python
+messages, seen = [], set()
+
+def send(msg_id, text):
+    if msg_id in seen:
+        return
+    seen.add(msg_id)
+    messages.append((len(messages) + 1, text))
+
+def after(seq):
+    return [text for number, text in messages if number > seq]
+
+send("a1", "hi")
+send("a1", "hi")
+send("b1", "hello")
+send("a2", "lunch?")
+print(len(messages))
+print(after(1))
+```
+
+2. Run `python chat.py`. You should see `3`, then `['hello', 'lunch?']`.
+3. Which line stops the duplicate?
+4. Give each conversation its own numbering.
+
+## Going further
+(General background, not from our sources.) To go further, look up "WebSockets", "message delivery semantics" and "end-to-end encryption".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A WebSocket allows", options: ["Both sides to send over one open connection", "Only downloads", "No servers", "Printing"], answer: 0, why: "Two-way." },
+  { q: "A client-made message id lets the server", options: ["Spot duplicates", "Read encrypted text", "Delete users", "Speed up the phone"], answer: 0, why: "Safe retries." },
+  { q: "Order messages by", options: ["A sequence number per conversation", "Alphabet", "Each phone's clock", "Length"], answer: 0, why: "One source of order." },
+  { q: "An offline user later", options: ["Asks for messages after the last one seen", "Loses messages", "Gets a new account", "Must poll forever"], answer: 0, why: "Catch up." },
+  { q: "In a group of 100, one message needs about", options: ["1 delivery", "99 deliveries", "10,000 deliveries", "None"], answer: 1, why: "Everyone else." },
+  { q: "End-to-end encryption means", options: ["The server reads all", "No ids are needed", "Messages cannot be stored", "Only the participants can read the content"], answer: 3, why: "Keys stay with users." },
+]} />

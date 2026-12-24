@@ -1,0 +1,94 @@
+## In one minute
+Sheet music can be played by any orchestra that reads the notation.
+
+<em>WebAssembly</em>, or Wasm, is a compact low-level format that programs in many languages can be compiled into. Browsers and other runtimes can run it safely and fast.
+
+<Flow title="Write, compile, run" nodes={[{ label: "C, Rust and others" }, { label: ".wasm file" }, { label: "browser or runtime" }]} hot={1} />
+
+## Why you should care
+It brings heavy work, such as editors, games and codecs, to the web.
+
+## How it works
+(General background, not from our sources.)
+
+**It is a target for compilers,** not a language you usually write.
+
+<Graph title="Many sources, one format" directed nodes={[{ id: "C", x: 50, y: 45 }, { id: "Rust", x: 50, y: 180 }, { id: "wasm", x: 240, y: 110 }, { id: "browser", x: 420, y: 45 }, { id: "server", x: 420, y: 180 }]} edges={[{ from: "C", to: "wasm" }, { from: "Rust", to: "wasm" }, { from: "wasm", to: "browser" }, { from: "wasm", to: "server" }]} walk={["Rust", "wasm", "browser"]} />
+
+**It is compact binary,** with a readable text form.
+
+<Table title="Adding two numbers, as text" columns={["instruction", "does"]} rows={[["local.get 0", "push the first"], ["local.get 1", "push the second"], ["i32.add", "add them"]]} />
+
+**It runs like a stack machine.**
+
+<Stepper title="5 + 3" frames={[
+  { say: "local.get 0 pushes 5.", cells: { values: [5], hot: [0] } },
+  { say: "local.get 1 pushes 3.", cells: { values: [5, 3], hot: [1] } },
+  { say: "i32.add takes both and pushes 8.", cells: { values: [8], hot: [0] } },
+]} />
+
+**It is sandboxed.** By itself it cannot touch files or the page. The host must hand it each ability.
+
+<Flow title="Asking the host" nodes={[{ label: "wasm module" }, { label: "imported function" }, { label: "JavaScript does it" }]} hot={1} />
+
+**It works with JavaScript,** not instead of it.
+
+<Compare left={{ title: "JavaScript", points: ["page and events", "quick to change"] }} right={{ title: "WebAssembly", points: ["heavy calculation", "reuse existing code"] }} />
+
+**Why it can be fast:** types are fixed and the format is quick to decode.
+
+<Gantt title="Getting ready to run (illustration)" rows={[{ label: "parse JavaScript", runs: [[0, 3]] }, { label: "decode wasm", runs: [[0, 1]] }]} until={3} waits={false} play />
+
+**Crossing between the two has a cost.**
+
+<Compare left={{ title: "Chatty", points: ["many tiny calls", "overhead adds up"] }} right={{ title: "Chunky", points: ["one call with lots of work"] }} />
+
+**Outside browsers,** <em>WASI</em> is a set of standard ways to reach the system.
+
+<Layers title="On a server" layers={[{ label: "your module" }, { label: "WASI", sub: "files, clocks and more, as allowed" }, { label: "runtime" }, { label: "operating system" }]} />
+
+<Table title="When to consider it" columns={["task", "fit"]} rows={[["video processing", "good"], ["porting a C library", "good"], ["a contact form", "not needed"]]} />
+
+## Common misconceptions
+**"It replaces JavaScript."** They work together.
+
+**"It is always faster."** Not for work dominated by page updates.
+
+**"Sandboxed code is bug free."** It can still compute the wrong thing.
+
+## Try it yourself
+About 20 minutes with Node.js. This module is written as raw bytes.
+
+1. Save this as `add.js`:
+
+```js
+const bytes = new Uint8Array([
+  0, 97, 115, 109, 1, 0, 0, 0,
+  1, 7, 1, 96, 2, 127, 127, 1, 127,
+  3, 2, 1, 0,
+  7, 7, 1, 3, 97, 100, 100, 0, 0,
+  10, 9, 1, 7, 0, 32, 0, 32, 1, 106, 11,
+]);
+
+const module_ = new WebAssembly.Module(bytes);
+const { add } = new WebAssembly.Instance(module_).exports;
+console.log(add(5, 3));
+console.log(add(2147483647, 1));
+```
+
+2. Run `node add.js`. You should see `8`, then `-2147483648`.
+3. Find `32, 0, 32, 1, 106`: they are the three instructions above.
+4. Why is the second answer negative?
+
+## Going further
+(General background, not from our sources.) To go further, look up "WebAssembly text format", "WASI" and your language's Wasm toolchain.
+
+## Check yourself
+<Quiz questions={[
+  { q: "WebAssembly is mainly", options: ["A compile target run by browsers and runtimes", "A styling language", "A database", "A cable"], answer: 0, why: "Many languages compile to it." },
+  { q: "By itself a module can", options: ["Only use what the host gives it", "Edit the operating system", "Send email", "Read any file"], answer: 0, why: "Sandboxed." },
+  { q: "It relates to JavaScript by", options: ["Working alongside it", "Ignoring it", "Replacing it", "Deleting it"], answer: 0, why: "Each has strengths." },
+  { q: "The add example computes using", options: ["A stack", "Named variables only", "A spreadsheet", "Network calls"], answer: 0, why: "Push, push, add." },
+  { q: "Many tiny calls across the boundary", options: ["Are free", "Can waste time on overhead", "Fix bugs", "Are required"], answer: 1, why: "Batch the work." },
+  { q: "WASI is for", options: ["Drawing icons", "Writing CSS", "Voting", "System access outside the browser"], answer: 3, why: "Standard interfaces." },
+]} />

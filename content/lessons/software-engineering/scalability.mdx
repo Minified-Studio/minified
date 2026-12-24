@@ -1,0 +1,92 @@
+## In one minute
+A shop with one till is fine until the queue reaches the door.
+
+<em>Scalability</em> is how well a system copes with more load by adding resources.
+
+<Compare left={{ title: "Scale up (vertical)", points: ["a bigger machine", "simple, but has a ceiling"] }} right={{ title: "Scale out (horizontal)", points: ["more machines", "needs sharing out the work"] }} />
+
+## Why you should care
+What works for ten users can fall over at ten thousand.
+
+## How it works
+(General background, not from our sources.)
+
+**Estimate the load first.**
+
+<Flow title="Users to requests per second" nodes={[{ label: "1,000,000 users a day" }, { label: "20 requests each" }, { label: "about 230 a second" }]} hot={2} />
+
+**Peaks are higher than averages.** Plan for them.
+
+<LineChart title="Requests per second over a day (example)" xLabel="hour" yLabel="per second" series={[{ name: "load", points: [[0, 40], [6, 80], [12, 500], [18, 700], [24, 60]] }]} />
+
+**Waiting grows sharply as a server nears full.**
+
+<LineChart title="Wait by how busy (a simple queue model)" xLabel="busy %" yLabel="times service time" series={[{ name: "wait", points: [[0, 0], [50, 1], [80, 4], [90, 9], [95, 19]] }]} />
+
+**Scale out with a load balancer.**
+
+<Graph title="Sharing requests" directed nodes={[{ id: "users", x: 50, y: 110 }, { id: "balancer", x: 200, y: 110 }, { id: "app 1", x: 390, y: 40 }, { id: "app 2", x: 390, y: 110 }, { id: "app 3", x: 390, y: 180 }]} edges={[{ from: "users", to: "balancer" }, { from: "balancer", to: "app 1" }, { from: "balancer", to: "app 2" }, { from: "balancer", to: "app 3" }]} walk={["users", "balancer", "app 2"]} />
+
+**Keep app servers stateless,** so any of them can serve anyone.
+
+<Compare left={{ title: "Session on server 1", points: ["user must return to it", "lost if it dies"] }} right={{ title: "Session in a shared store", points: ["any server works"] }} />
+
+**Find the bottleneck.** The slowest part sets the limit.
+
+<Race title="Requests per second each tier can handle (example)" runners={[{ label: "balancer", value: 20000 }, { label: "app servers", value: 3000 }, { label: "database", value: 800 }]} hot={[2]} />
+
+**Relieve it in steps.**
+
+<Stepper title="Growing a site" frames={[
+  { say: "One server runs everything.", cells: { values: ["app+db"], hot: [0] } },
+  { say: "Give the database its own machine.", cells: { values: ["app", "db"], hot: [1] } },
+  { say: "Add app servers.", cells: { values: ["app", "app", "app", "db"], hot: [1, 2] } },
+  { say: "Cache, then add read copies of the database.", cells: { values: ["app", "cache", "db", "copy"], hot: [1, 3] } },
+]} />
+
+**Move slow work to a queue.**
+
+<Gantt title="Reply time (illustration)" rows={[{ label: "email inline", runs: [[0, 1], [1, 6]] }, { label: "email queued", runs: [[0, 1]] }]} until={6} waits={false} play />
+
+<Layers title="Where to absorb load" layers={[{ label: "content delivery network", sub: "static files" }, { label: "cache", sub: "repeated reads" }, { label: "database", sub: "the hardest to grow" }]} />
+
+## Common misconceptions
+**"Add servers and it scales."** Only if they are the bottleneck.
+
+**"Design for millions on day one."** It costs time you may need elsewhere.
+
+**"Fast and scalable are the same."** One is speed, the other is coping with growth.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `load.py`:
+
+```python
+users, each = 1_000_000, 20
+average = users * each / 86_400
+print(round(average), round(average * 3))
+
+def wait(busy):
+    return round(busy / (1 - busy), 1)
+
+for busy in [0.5, 0.9, 0.99]:
+    print(busy, wait(busy))
+```
+
+2. Run `python load.py`. You should see `231 694`, then `0.5 1.0`, `0.9 9.0` and `0.99 99.0`.
+3. If one server handles 200 requests a second, how many do you need at the peak of 694?
+4. Why add one or two spare?
+
+## Going further
+(General background, not from our sources.) To go further, look up "horizontal scaling", "back of the envelope estimation" and "queueing theory".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Scaling out means", options: ["Adding more machines", "A bigger machine", "A bigger screen", "Removing users"], answer: 0, why: "Horizontal." },
+  { q: "Stateless app servers", options: ["Let any server handle any request", "Have no code", "Need one user", "Store sessions locally"], answer: 0, why: "State lives elsewhere." },
+  { q: "As a server nears full, waiting", options: ["Rises sharply", "Stops mattering", "Falls", "Stays flat"], answer: 0, why: "Queues build." },
+  { q: "The bottleneck is", options: ["The part that limits throughput", "The newest part", "The cheapest part", "The logo"], answer: 0, why: "Fix it first." },
+  { q: "Capacity should be planned around", options: ["The quietest hour", "Peak load", "Zero", "The number of files"], answer: 1, why: "Peaks hurt." },
+  { q: "Slow work that need not block the reply can", options: ["Be done twice", "Run in the browser title", "Be ignored", "Go on a queue"], answer: 3, why: "Do it later." },
+]} />

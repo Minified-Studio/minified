@@ -1,0 +1,93 @@
+## In one minute
+Five friends pick a restaurant by majority, even if two have no signal.
+
+<em>Consensus</em> is how several machines agree on a value, such as who is in charge, even when some fail. <em>Raft</em> and <em>Paxos</em> are well-known methods.
+
+<Flow title="The aim" nodes={[{ label: "propose" }, { label: "majority accepts" }, { label: "decided for good" }]} hot={1} />
+
+## Why you should care
+Databases and cluster tools rely on it so that two machines do not both act as boss.
+
+## How it works
+(General background, not from our sources.)
+
+**A message can be late or lost,** and you cannot tell a dead machine from a slow one.
+
+<Compare left={{ title: "Is it dead?", points: ["no reply"] }} right={{ title: "Or just slow?", points: ["no reply yet"] }} />
+
+**Ask for a majority.** Any two majorities share a member.
+
+<Table title="How many failures survive" columns={["machines", "majority", "may fail"]} rows={[[3, 2, 1], [5, 3, 2], [7, 4, 3]]} hot={[1]} />
+
+**In Raft, one machine leads for a numbered term.**
+
+<Stepper title="Electing a leader, five machines" frames={[
+  { say: "Followers hear nothing from a leader.", cells: { values: ["A", "B", "C", "D", "E"] } },
+  { say: "C times out first, starts a new term and asks for votes.", cells: { values: ["A", "B", "C", "D", "E"], hot: [2] } },
+  { say: "A and B vote for C. With its own vote that is three.", cells: { values: ["A", "B", "C", "D", "E"], hot: [0, 1, 2] } },
+  { say: "C is leader and sends regular heartbeats.", cells: { values: ["A", "B", "C", "D", "E"], hot: [2] } },
+]} />
+
+**Random timeouts** make two candidates at once unlikely.
+
+<Gantt title="Who times out first (illustration)" rows={[{ label: "A", runs: [[0, 6]] }, { label: "B", runs: [[0, 5]] }, { label: "C", runs: [[0, 3]] }]} until={6} waits={false} play />
+
+**The leader copies a log of commands.**
+
+<Graph title="Replicating one entry" directed nodes={[{ id: "client", x: 50, y: 110 }, { id: "leader", x: 200, y: 110 }, { id: "node 1", x: 400, y: 45 }, { id: "node 2", x: 400, y: 180 }]} edges={[{ from: "client", to: "leader" }, { from: "leader", to: "node 1" }, { from: "leader", to: "node 2" }]} walk={["client", "leader", "node 1"]} />
+
+**An entry counts once a majority has stored it.**
+
+<Grid title="Logs on five machines" colHeads={["1", "2", "3"]} rowHeads={["leader", "B", "C", "D", "E"]} rows={[["x", "y", "z"], ["x", "y", "z"], ["x", "y", "z"], ["x", "y", ""], ["x", "", ""]]} hot={[[0, 2], [1, 2], [2, 2]]} caption="Entry 3 is on 3 of 5, so it can be committed." />
+
+**A split network leaves only one side able to decide.**
+
+<Compare left={{ title: "Side with 3", points: ["has a majority", "keeps working"] }} right={{ title: "Side with 2", points: ["cannot commit", "waits"] }} />
+
+**Use a proven implementation.** The edge cases are subtle.
+
+<Layers title="How it is usually used" layers={[{ label: "your application" }, { label: "a coordination service", sub: "such as etcd or ZooKeeper" }, { label: "consensus protocol" }]} />
+
+<Timeline title="A leader change" events={[{ when: "term 4", what: "C leads" }, { when: "later", what: "C is cut off" }, { when: "term 5", what: "A is elected; C must step down on hearing it" }]} />
+
+## Common misconceptions
+**"More machines, faster writes."** More must answer.
+
+**"Four survive two failures."** Three are needed, so only one may fail.
+
+**"Consensus handles liars."** Raft assumes machines do not act maliciously.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `quorum.py`:
+
+```python
+from itertools import combinations
+
+def majority(n):
+    return n // 2 + 1
+
+for n in [3, 4, 5]:
+    print(n, majority(n), n - majority(n))
+
+groups = list(combinations("ABCDE", 3))
+print(all(set(a) & set(b) for a in groups for b in groups))
+```
+
+2. Run `python quorum.py`. You should see `3 2 1`, `4 3 1`, `5 3 2`, then `True`.
+3. Why does a fourth machine not help?
+4. Change the group size to 2 and explain the new result.
+
+## Going further
+(General background, not from our sources.) The Raft paper, "In Search of an Understandable Consensus Algorithm", is readable. To go further, look up "Raft" and "quorum".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Consensus is about", options: ["Machines agreeing despite failures", "Compressing files", "Styling pages", "Sorting"], answer: 0, why: "One agreed value." },
+  { q: "Of 5 machines, how many may fail?", options: ["2", "3", "0", "4"], answer: 0, why: "3 form a majority." },
+  { q: "Why a majority?", options: ["Any two majorities overlap", "It is random", "It is faster", "It uses less disk"], answer: 0, why: "No conflicting decisions." },
+  { q: "In Raft, writes are handled by", options: ["The leader", "Any follower", "The client", "The oldest disk"], answer: 0, why: "It replicates the log." },
+  { q: "In a split of 3 and 2", options: ["Both sides decide", "Only the side of 3 can commit", "Neither can", "The side of 2 wins"], answer: 1, why: "Majority rule." },
+  { q: "Random election timeouts", options: ["Encrypt votes", "Add machines", "Remove logs", "Reduce split votes"], answer: 3, why: "One tends to go first." },
+]} />

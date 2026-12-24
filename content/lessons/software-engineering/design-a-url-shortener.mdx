@@ -1,0 +1,106 @@
+## In one minute
+A cloakroom gives you a small ticket for a big coat.
+
+A <em>URL shortener</em> gives a short code for a long web address, and sends visitors on to the original.
+
+<Flow title="Two actions" nodes={[{ label: "long address" }, { label: "short code" }, { label: "redirect back" }]} hot={1} />
+
+## Why you should care
+It is small enough to design fully, and shows the main ideas of larger systems.
+
+## How it works
+(General background, not from our sources.)
+
+**Requirements.**
+
+<Compare left={{ title: "Must", points: ["create a short link", "redirect quickly"] }} right={{ title: "Should", points: ["never lose a link", "count clicks"] }} />
+
+**Estimate.** Say 100 million new links a month, and 100 reads for each write.
+
+<Race title="Requests per second (average)" runners={[{ label: "create", value: 40 }, { label: "redirect", value: 4000 }]} hot={[1]} />
+
+**Short codes use 62 characters:** a to z, A to Z, 0 to 9.
+
+<Table title="How many codes?" columns={["length", "codes"]} rows={[[6, "about 57 billion"], [7, "about 3.5 trillion"]]} hot={[1]} />
+
+**One way to make a code:** take a unique number and write it in base 62.
+
+<Stepper title="Encoding 125" frames={[
+  { say: "125 divided by 62 is 2, remainder 1.", memory: { slots: [{ name: "digits", value: "2, 1" }], hot: [0] } },
+  { say: "Our alphabet starts 0 to 9, so those are '2' and '1'.", memory: { slots: [{ name: "code", value: "21" }], hot: [0] } },
+]} />
+
+<Compare left={{ title: "Counter", points: ["no collisions", "codes are guessable"] }} right={{ title: "Random", points: ["hard to guess", "must check for clashes"] }} />
+
+**Store a simple mapping.**
+
+<Table title="links" columns={["code", "url"]} rows={[["21", "https://example.com/a"], ["22", "https://example.com/b"]]} />
+
+**The redirect path is the hot one.** Cache it.
+
+<Graph title="Following a short link" directed nodes={[{ id: "visitor", x: 50, y: 110 }, { id: "server", x: 190, y: 110 }, { id: "cache", x: 370, y: 45 }, { id: "database", x: 370, y: 180 }]} edges={[{ from: "visitor", to: "server" }, { from: "server", to: "cache" }, { from: "server", to: "database", label: "on a miss" }]} walk={["visitor", "server", "cache"]} />
+
+**Which redirect?**
+
+<Compare left={{ title: "301 permanent", points: ["browsers may remember", "less load, fewer counts"] }} right={{ title: "302 temporary", points: ["usually asks again", "better counting"] }} />
+
+**Count clicks without slowing the visitor.**
+
+<Gantt title="Redirect first, count later (illustration)" rows={[{ label: "redirect", runs: [[0, 1]] }, { label: "record click", runs: [[1, 4]] }]} until={4} waits={false} play />
+
+**Guard against abuse,** such as links to harmful pages.
+
+<Flow title="On create" nodes={[{ label: "rate limit" }, { label: "check the address" }, { label: "save" }]} hot={1} />
+
+## Common misconceptions
+**"Hashing the address guarantees unique short codes."** Shortened hashes can clash.
+
+**"Short codes are private."** Anyone with one can use it.
+
+**"Writes are the hard part."** Reads dominate.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `shorten.py`:
+
+```python
+import string
+
+ALPHABET = string.digits + string.ascii_lowercase + string.ascii_uppercase
+
+def encode(number):
+    code = ""
+    while True:
+        number, remainder = divmod(number, 62)
+        code = ALPHABET[remainder] + code
+        if number == 0:
+            return code
+
+def decode(code):
+    number = 0
+    for char in code:
+        number = number * 62 + ALPHABET.index(char)
+    return number
+
+print(encode(125), decode("21"))
+print(encode(10**9), decode(encode(10**9)))
+print(62 ** 7)
+```
+
+2. Run `python shorten.py`. You should see `21 125`, `15FTGg 1000000000`, then `3521614606208`.
+3. Why can someone guess your next link from a counter?
+4. Add a dictionary that stores and looks up addresses.
+
+## Going further
+(General background, not from our sources.) To go further, look up "base62", "HTTP 301 and 302" and "distributed id generation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The busiest operation is usually", options: ["Redirecting", "Creating", "Deleting", "Renaming"], answer: 0, why: "Many reads per write." },
+  { q: "Base 62 uses", options: ["Digits and upper and lower case letters", "Emoji", "Binary", "Only digits"], answer: 0, why: "10 + 26 + 26." },
+  { q: "A counter gives", options: ["Unique but guessable codes", "No codes", "Random codes", "Clashing codes"], answer: 0, why: "They run in order." },
+  { q: "To count most clicks, prefer", options: ["302", "No redirect", "A file download", "301"], answer: 0, why: "Browsers ask again more." },
+  { q: "Recording a click should", options: ["Block the redirect", "Happen after or aside from the redirect", "Be done by the visitor", "Stop the cache"], answer: 1, why: "Keep it fast." },
+  { q: "A cache helps because", options: ["Links change constantly", "It replaces storage", "It makes codes", "Popular links are read often"], answer: 3, why: "Serve them from memory." },
+]} />

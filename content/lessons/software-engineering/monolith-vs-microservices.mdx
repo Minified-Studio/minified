@@ -1,0 +1,89 @@
+## In one minute
+One big kitchen cooks everything. A food court has a stall for each dish.
+
+A <em>monolith</em> is one program that does all the jobs and is released together. <em>Microservices</em> split them into small programs that talk over a network and are released separately.
+
+<Compare left={{ title: "Monolith", points: ["one program", "parts call each other directly"] }} right={{ title: "Microservices", points: ["many programs", "parts call over the network"] }} />
+
+## Why you should care
+This choice shapes how a team builds, releases and debugs for years.
+
+## How it works
+(General background, not from our sources.)
+
+**A monolith is simple to run.**
+
+<Graph title="One program, one database" directed nodes={[{ id: "users", x: 60, y: 110 }, { id: "app", x: 230, y: 110 }, { id: "database", x: 400, y: 110 }]} edges={[{ from: "users", to: "app" }, { from: "app", to: "database" }]} walk={["users", "app", "database"]} />
+
+**Services each own their data.**
+
+<Graph title="Split by job" directed nodes={[{ id: "gateway", x: 60, y: 110 }, { id: "orders", x: 240, y: 45 }, { id: "payments", x: 240, y: 180 }, { id: "orders db", x: 420, y: 45 }, { id: "pay db", x: 420, y: 180 }]} edges={[{ from: "gateway", to: "orders" }, { from: "gateway", to: "payments" }, { from: "orders", to: "orders db" }, { from: "payments", to: "pay db" }]} walk={["gateway", "orders", "orders db"]} />
+
+**A network call is not a function call.** It is slower and it can fail.
+
+<Race title="Rough cost of one call" runners={[{ label: "function in the same program", value: 0.001 }, { label: "another service nearby", value: 1 }]} unit="ms" />
+
+**Failures can spread along a chain.**
+
+<Stepper title="Payments is down" frames={[
+  { say: "An order needs three services.", flow: { nodes: [{ label: "orders" }, { label: "stock" }, { label: "payments" }], hot: 0 } },
+  { say: "Stock answers.", flow: { nodes: [{ label: "orders" }, { label: "stock" }, { label: "payments" }], hot: 1 } },
+  { say: "Payments does not. The order must cope.", flow: { nodes: [{ label: "orders" }, { label: "stock" }, { label: "payments" }], hot: 2 } },
+]} />
+
+**One change across two databases has no simple transaction.**
+
+<Flow title="Undo by hand" nodes={[{ label: "reserve stock" }, { label: "charge fails" }, { label: "release stock" }]} hot={2} />
+
+A chain of steps with undo steps is called a <em>saga</em>.
+
+**What services buy you.**
+
+<Table title="Trade-offs" columns={["", "monolith", "services"]} rows={[["release", "all at once", "one at a time"], ["scaling", "whole app", "the busy part"], ["debugging", "one log", "many, traced"], ["running it", "simple", "more machinery"]]} />
+
+<Gantt title="Two teams releasing (illustration)" rows={[{ label: "one app: A", runs: [[0, 2]] }, { label: "one app: B", runs: [[2, 4]] }, { label: "services: A", runs: [[0, 2]] }, { label: "services: B", runs: [[0, 2]] }]} until={4} waits={false} play />
+
+**A middle way:** a <em>modular monolith</em>, one program with clear walls inside.
+
+<Layers title="One deployable, separate modules" layers={[{ label: "orders module" }, { label: "payments module" }, { label: "shared runtime" }]} />
+
+**Split later, when there is a reason.**
+
+<Timeline title="A common path" events={[{ when: "start", what: "one tidy monolith" }, { when: "growth", what: "one part needs its own scaling" }, { when: "then", what: "move just that part out" }]} />
+
+## Common misconceptions
+**"Microservices are modern, monoliths are old."** Both are choices.
+
+**"Splitting fixes messy code."** It can spread the mess over a network.
+
+**"Services sharing one database are independent."** They are tied together.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `chain.py`:
+
+```python
+def chain_availability(parts, each=0.999):
+    return round(each ** parts * 100, 2)
+
+for parts in [1, 3, 10]:
+    print(parts, chain_availability(parts))
+```
+
+2. Run `python chain.py`. You should see `1 99.9`, `3 99.7`, then `10 99.0`.
+3. This assumes each request needs every part and failures are independent. Why does that matter?
+4. Name two parts of an app you know that could be separate modules.
+
+## Going further
+(General background, not from our sources.) To go further, look up "modular monolith", "saga pattern" and "bounded context".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A monolith is", options: ["One program released as a unit", "A kind of database", "Many networks", "A test"], answer: 0, why: "Everything together." },
+  { q: "A call between services", options: ["Can be slow or fail", "Needs no network", "Is free", "Cannot fail"], answer: 0, why: "It crosses a network." },
+  { q: "A saga handles", options: ["Multi-step changes with undo steps", "Fonts", "Login screens", "Image sizes"], answer: 0, why: "No single transaction." },
+  { q: "A modular monolith is", options: ["One program with clear internal boundaries", "Many databases", "A broken app", "A cloud product"], answer: 0, why: "A useful middle way." },
+  { q: "Ten required parts at 99.9% give about", options: ["99.9%", "99.0%", "100%", "90%"], answer: 1, why: "Multiply them." },
+  { q: "A sensible start for a small team", options: ["Fifty services", "No code", "Two clouds", "A tidy monolith"], answer: 3, why: "Split when needed." },
+]} />

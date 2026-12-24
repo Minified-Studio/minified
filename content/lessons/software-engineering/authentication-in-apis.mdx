@@ -1,0 +1,103 @@
+## In one minute
+A cloakroom gives you a ticket. You show the ticket, not your life story, and get your coat.
+
+<em>Authentication</em> is proving who you are. <em>Authorisation</em> is deciding what you may do. An API does the first once, hands out a ticket, then checks the ticket on each request.
+
+<Flow title="Sign in once" nodes={[{ label: "send password" }, { label: "server checks" }, { label: "gives a token" }, { label: "token on each request" }]} hot={2} />
+
+## Why you should care
+A mistake here can expose every account.
+
+## How it works
+(General background, not from our sources.)
+
+**Never store passwords as text.** Store a slow, salted <em>hash</em>: a one-way fingerprint. A <em>salt</em> is random data mixed in, so equal passwords look different.
+
+<Stepper title="Checking a password" frames={[
+  { say: "At sign-up, mix in a random salt and hash.", cells: { values: ["password", "salt", "hash"], hot: [2] } },
+  { say: "Store the salt and hash only.", cells: { values: ["salt", "hash"], hot: [0, 1] } },
+  { say: "At sign-in, hash the attempt the same way.", cells: { values: ["attempt", "salt", "hash 2"], hot: [2] } },
+  { say: "Equal hashes mean the password matched.", cells: { values: ["hash", "hash 2"], hot: [0, 1] } },
+]} />
+
+<Table title="Two people, same password (made-up values)" columns={["user", "without salt", "with salt"]} rows={[["Ann", "9f2c...", "41ab..."], ["Ben", "9f2c...", "d07e..."]]} />
+
+Without a salt, cracking one reveals both. Use a password library made for this, such as one using argon2, scrypt or bcrypt. The exercise below uses PBKDF2, which comes with Python.
+
+**A session keeps the record on the server.** The browser holds a random id in a cookie.
+
+<Graph title="Session lookup" directed nodes={[{ id: "browser", x: 70, y: 110 }, { id: "server", x: 240, y: 110 }, { id: "session store", x: 430, y: 110 }]} edges={[{ from: "browser", to: "server" }, { from: "server", to: "session store" }]} walk={["browser", "server", "session store"]} />
+
+**A signed token carries the facts itself.** A common kind is a <em>JWT</em>. The server checks the signature without looking anything up.
+
+<Layers title="A signed token" layers={[{ label: "header", sub: "how it is signed" }, { label: "claims", sub: "user 7, expires 3pm" }, { label: "signature", sub: "detects changes" }]} />
+
+<Stepper title="Someone edits a token" frames={[
+  { say: "The server signs: user 7.", cells: { values: ["user 7", "signature A"] } },
+  { say: "An attacker changes 7 to 1.", cells: { values: ["user 1", "signature A"], hot: [0] } },
+  { say: "The server recomputes the signature. It does not match, so it refuses.", cells: { values: ["expects B", "got A"], hot: [0, 1] } },
+]} />
+
+Signed is not secret. Anyone holding it can read the claims.
+
+<Compare left={{ title: "Session", points: ["easy to cancel", "needs a lookup"] }} right={{ title: "Signed token", points: ["no lookup", "hard to cancel early"] }} />
+
+**API keys identify programs,** not people. Treat them like passwords.
+
+<Table title="Which ticket" columns={["kind", "for"]} rows={[["session cookie", "a person in a browser"], ["access token", "an app acting for a person"], ["API key", "a program or project"]]} />
+
+**Keep tickets safe.** Send them only over HTTPS, give them an end time, and allow them to be withdrawn.
+
+<Race title="How long a stolen token works (example)" runners={[{ label: "never expires", value: 365 }, { label: "one day", value: 1 }]} unit="days" hot={[1]} />
+
+For cookies, <em>HttpOnly</em> stops page scripts reading them and <em>Secure</em> sends them only over HTTPS.
+
+<Flow title="Then authorise" nodes={[{ label: "valid ticket?" }, { label: "is this item yours?" }, { label: "allow" }]} hot={1} />
+
+## Common misconceptions
+**"Encrypted and hashed are the same."** A hash cannot be reversed by design.
+
+**"A JWT hides its contents."** A signed one is readable.
+
+**"Signed in means allowed."** Check each action.
+
+## Try it yourself
+About 25 minutes with Python 3. For learning; use a library in real systems.
+
+1. Save this as `auth.py`:
+
+```python
+import hashlib, hmac, os
+
+def hash_password(password, salt):
+    return hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 600_000)
+
+salt = os.urandom(16)
+stored = hash_password("correct horse", salt)
+
+def check(attempt):
+    return hmac.compare_digest(hash_password(attempt, salt), stored)
+
+print(check("correct horse"), check("wrong"))
+
+key = b"server secret"
+token = hmac.new(key, b"user=7", hashlib.sha256).hexdigest()
+print(token == hmac.new(key, b"user=8", hashlib.sha256).hexdigest())
+```
+
+2. Run `python auth.py`. You should see `True False`, then `False`.
+3. Print `stored.hex()` in two runs. Why does it differ?
+4. The last line shows that changing the user changes the signature. Why does that matter?
+
+## Going further
+(General background, not from our sources.) OWASP publishes cheat sheets on password storage and sessions. To go further, look up "OAuth 2.0" and "JWT".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Authorisation decides", options: ["Who you are", "What you may do", "Your font", "The port"], answer: 1, why: "Authentication is who." },
+  { q: "Passwords should be stored as", options: ["Plain text", "Reversible codes", "Screenshots", "Slow salted hashes"], answer: 3, why: "One-way." },
+  { q: "A salt makes", options: ["Equal passwords hash differently", "Tokens public", "Passwords shorter", "Logins faster"], answer: 0, why: "Random per user." },
+  { q: "A signed JWT's contents are", options: ["Readable by whoever holds it", "Secret", "Deleted", "Encrypted always"], answer: 0, why: "Signing is not hiding." },
+  { q: "An HttpOnly cookie", options: ["Works only on HTTP", "Cannot be read by page scripts", "Never expires", "Is a password"], answer: 1, why: "Limits theft." },
+  { q: "An advantage of server sessions", options: ["No storage", "Readable by all", "No HTTPS needed", "Easy to cancel"], answer: 3, why: "Delete the record." },
+]} />

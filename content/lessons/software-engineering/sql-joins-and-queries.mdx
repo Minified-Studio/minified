@@ -1,0 +1,101 @@
+## In one minute
+A shop keeps a list of customers and a list of orders. To write "Ann bought a lamp" you match the customer number on the order with the customer list.
+
+A <em>join</em> does that matching.
+
+<Table title="Two tables" columns={["users", "orders"]} rows={[["1 Ann", "user 1: lamp"], ["2 Ben", "user 1: rug"], ["3 Cat", "user 2: pan"]]} />
+
+## Why you should care
+Good data is split across tables, so useful questions need joins.
+
+## How it works
+(General background, not from our sources.)
+
+**A foreign key points at another table's key.** Here orders.user_id points at users.id.
+
+<Graph title="Orders point at users" directed nodes={[{ id: "lamp", x: 90, y: 40 }, { id: "rug", x: 90, y: 115 }, { id: "pan", x: 90, y: 190 }, { id: "Ann", x: 370, y: 75 }, { id: "Ben", x: 370, y: 190 }]} edges={[{ from: "lamp", to: "Ann" }, { from: "rug", to: "Ann" }, { from: "pan", to: "Ben" }]} walk={["rug", "Ann"]} />
+
+**An inner join keeps matching pairs.** Cat has no order, so Cat is not in the result.
+
+<Stepper title="Joining users to orders" frames={[
+  { say: "Take Ann. Two orders match.", cells: { values: ["Ann lamp", "Ann rug"], hot: [0, 1] } },
+  { say: "Take Ben. One matches.", cells: { values: ["Ann lamp", "Ann rug", "Ben pan"], hot: [2] } },
+  { say: "Take Cat. No match, so no row.", cells: { values: ["Ann lamp", "Ann rug", "Ben pan"] } },
+]} />
+
+**A left join keeps every row on the left,** filling gaps with NULL.
+
+<Table title="users left join orders" columns={["name", "item"]} rows={[["Ann", "lamp"], ["Ann", "rug"], ["Ben", "pan"], ["Cat", "NULL"]]} hot={[3]} />
+
+<Venn a="users" b="orders" aOnly={["Cat"]} both={["matched"]} bOnly={[]} />
+
+**That finds what is missing:** left join, then keep rows where the right side is NULL.
+
+<Flow title="Who never ordered?" nodes={[{ label: "left join" }, { label: "where order is NULL" }, { label: "Cat" }]} hot={1} />
+
+**Grouping summarises.** GROUP BY makes one row per group, and COUNT or SUM summarise it.
+
+<Stepper title="Orders per person" frames={[
+  { say: "Start from the left join.", cells: { values: ["Ann", "Ann", "Ben", "Cat"] } },
+  { say: "Group by name.", cells: { values: ["Ann x2", "Ben x1", "Cat x1"] } },
+  { say: "Count order ids, so Cat's NULL counts 0.", cells: { values: ["Ann 2", "Ben 1", "Cat 0"], hot: [2] } },
+]} />
+
+**WHERE filters rows, HAVING filters groups.**
+
+<Flow title="Order of work" nodes={[{ label: "from and join" }, { label: "where" }, { label: "group by" }, { label: "having" }, { label: "select, order" }]} hot={2} />
+
+**Forgetting the join condition pairs everything with everything.**
+
+<Race title="Rows from 3 users and 3 orders" runners={[{ label: "correct join", value: 3 }, { label: "no condition", value: 9 }]} unit="rows" hot={[1]} />
+
+<LineChart title="Unconditioned join grows fast" xLabel="rows in each table" yLabel="result rows" series={[{ name: "pairs", points: [[0, 0], [10, 100], [20, 400], [30, 900]] }]} />
+
+## Common misconceptions
+**"A join changes the tables."** It builds a result.
+
+**"COUNT(*) and COUNT(column) are the same."** The second skips NULLs.
+
+**"Join order in the result is fixed."** Use ORDER BY.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `joins.py`:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+create table users (id integer primary key, name text);
+create table orders (id integer primary key,
+                     user_id integer references users(id), item text);
+insert into users values (1, 'Ann'), (2, 'Ben'), (3, 'Cat');
+insert into orders (user_id, item) values (1, 'lamp'), (1, 'rug'), (2, 'pan');
+""")
+
+print(db.execute("""
+select name, count(orders.id), count(*)
+from users left join orders on orders.user_id = users.id
+group by users.id order by name
+""").fetchall())
+print(db.execute("select count(*) from users, orders").fetchone())
+```
+
+2. Run `python joins.py`. You should see `[('Ann', 2, 2), ('Ben', 1, 1), ('Cat', 0, 1)]`, then `(9,)`.
+3. Why do Cat's two counts differ?
+4. Change `left join` to `join`. Who disappears?
+
+## Going further
+(General background, not from our sources.) To go further, look up "outer join", "group by and having" and "window functions".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A foreign key", options: ["Opens the server", "Refers to a row in another table", "Sorts rows", "Is a password"], answer: 1, why: "A link between tables." },
+  { q: "An inner join keeps", options: ["Every left row", "Every right row", "Nothing", "Only matching pairs"], answer: 3, why: "No match, no row." },
+  { q: "To list users with no orders", options: ["Left join and keep NULLs", "Cross join", "Inner join", "Delete orders"], answer: 0, why: "Missing side is NULL." },
+  { q: "HAVING filters", options: ["Groups", "Columns", "Tables", "Servers"], answer: 0, why: "WHERE filters rows." },
+  { q: "3 users and 3 orders with no join condition give", options: ["3 rows", "9 rows", "6 rows", "0 rows"], answer: 1, why: "3 × 3." },
+  { q: "COUNT(orders.id) for a user with none is", options: ["1", "NULL", "An error", "0"], answer: 3, why: "NULLs are not counted." },
+]} />

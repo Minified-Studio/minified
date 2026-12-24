@@ -1,0 +1,95 @@
+## In one minute
+To post a model ship you take it apart, pack it flat and send instructions to rebuild it.
+
+<em>Serialization</em> turns data in your program into text or bytes that can be stored or sent. <em>Deserialization</em> rebuilds it. <em>JSON</em> is a very common text format for this.
+
+<Flow title="There and back" nodes={[{ label: "object in memory" }, { label: "serialize" }, { label: "text" }, { label: "deserialize" }, { label: "new object" }]} hot={2} />
+
+## Why you should care
+Almost every web API and many config files use it.
+
+## How it works
+(General background, not from our sources.)
+
+**JSON has a few kinds of value.**
+
+<Table title="All of them" columns={["kind", "example"]} rows={[["object", "name and value pairs"], ["array", "[1, 2, 3]"], ["string", "\"Ann\""], ["number", "42 or 3.5"], ["true, false", "true"], ["null", "null"]]} />
+
+**It is strict.** Keys need double quotes, no trailing commas, no comments.
+
+<Compare left={{ title: "Not JSON", points: ["single quotes", "a comma before the end"] }} right={{ title: "JSON", points: ["double quotes", "no extra commas"] }} />
+
+<Stepper title="Turning a record into text" frames={[
+  { say: "In memory: a dictionary.", memory: { slots: [{ name: "name", value: "Ann" }, { name: "paid", value: "True" }] } },
+  { say: "Python's True becomes true.", memory: { slots: [{ name: "name", value: "\"Ann\"" }, { name: "paid", value: "true" }], hot: [1] } },
+  { say: "None becomes null.", memory: { slots: [{ name: "note", value: "null" }], hot: [0] } },
+]} />
+
+**Some things do not fit.** JSON has no date type, and no way to say "this is money".
+
+<Table title="Common workarounds" columns={["you have", "send"]} rows={[["a date", "a string such as 2026-12-24"], ["money", "whole pence, or a string"], ["binary file", "base64 text, or send it apart"]]} />
+
+**Big numbers can change.** JavaScript keeps whole numbers exactly only up to about 9 thousand million million.
+
+<Flow title="A large id" nodes={[{ label: "9007199254740993" }, { label: "read as a JavaScript number" }, { label: "9007199254740992" }]} hot={2} />
+
+Send large ids as strings.
+
+**The round trip can change types.** Tuples come back as lists, and number keys come back as strings.
+
+<Graph title="Out and back" directed nodes={[{ id: "key 1", x: 80, y: 60 }, { id: "text", x: 250, y: 60 }, { id: "key '1'", x: 420, y: 60 }]} edges={[{ from: "key 1", to: "text" }, { from: "text", to: "key '1'" }]} walk={["key 1", "text", "key '1'"]} />
+
+**Check what arrives.** Parsing only shows the text is well formed, not that the data is right.
+
+<Layers title="Before trusting input" layers={[{ label: "parse" }, { label: "check fields and types" }, { label: "check ranges and permissions" }]} />
+
+**Do not load untrusted data with formats that can run code,** such as Python's pickle. JSON only holds data.
+
+<Venn a="JSON" b="pickle" aOnly={["safe"]} both={["save"]} bOnly={["runs code"]} />
+
+**Other formats** trade readability for size or features.
+
+<Table title="Alternatives" columns={["format", "note"]} rows={[["YAML", "easy to write, surprising rules"], ["XML", "older, verbose, rich"], ["Protocol Buffers", "binary, needs a schema"]]} />
+
+## Common misconceptions
+**"JSON is JavaScript."** It looks like it, with stricter rules.
+
+**"If it parses, it is valid data."** Check the content.
+
+**"Types survive the trip."** Some change.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `trip.py`:
+
+```python
+import json
+
+data = {1: (2, 3), "paid": True, "note": None}
+text = json.dumps(data)
+print(text)
+print(json.loads(text))
+
+try:
+    json.loads("{'name': 'Ann'}")
+except json.JSONDecodeError:
+    print("single quotes are not JSON")
+```
+
+2. Run `python trip.py`. You should see `{"1": [2, 3], "paid": true, "note": null}`, then `{'1': [2, 3], 'paid': True, 'note': None}`, then `single quotes are not JSON`.
+3. What two types changed on the round trip?
+4. Try to serialize today's date. What happens, and what will you send instead?
+
+## Going further
+(General background, not from our sources.) The JSON format is defined in RFC 8259. To go further, look up "JSON Schema" and "insecure deserialization".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Serialization means", options: ["Sorting data", "Turning data into text or bytes", "Deleting data", "Encrypting data"], answer: 1, why: "So it can travel." },
+  { q: "Which is valid in JSON?", options: ["undefined", "a comment", "single quoted text", "null"], answer: 3, why: "One of its values." },
+  { q: "Very large ids are safest sent as", options: ["Strings", "Comments", "Floats", "Booleans"], answer: 0, why: "No precision lost." },
+  { q: "A dictionary key 1 comes back as", options: ["the string '1'", "1", "True", "null"], answer: 0, why: "Keys are strings." },
+  { q: "Loading untrusted pickle data is", options: ["Recommended", "Dangerous, it can run code", "Impossible", "The same as JSON"], answer: 1, why: "Use data-only formats." },
+  { q: "After parsing you should", options: ["Trust it", "Print it only", "Delete it", "Validate the content"], answer: 3, why: "Well formed is not correct." },
+]} />

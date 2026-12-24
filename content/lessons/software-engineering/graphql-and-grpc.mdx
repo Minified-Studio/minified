@@ -1,0 +1,96 @@
+## In one minute
+At a set-menu café you get the whole plate. At a counter you point at exactly what you want. On a kitchen intercom, staff call out short codes.
+
+REST, <em>GraphQL</em> and <em>gRPC</em> are three ways to ask a service for things, suited to different moments.
+
+<Table title="Three styles" columns={["style", "the idea"]} rows={[["REST", "addresses and verbs"], ["GraphQL", "ask for exactly these fields"], ["gRPC", "call a function on another machine"]]} />
+
+## Why you should care
+You will meet all three, and each makes some jobs easy and others awkward.
+
+## How it works
+(General background, not from our sources.)
+
+**The problem GraphQL targets:** a screen needs a name and three order titles. With fixed replies you may get too much, or need several calls.
+
+<Gantt title="One screen, fixed replies (illustration)" rows={[{ label: "get user", runs: [[0, 1]] }, { label: "get orders", runs: [[1, 2]] }, { label: "get titles", runs: [[2, 3]] }]} until={3} waits={false} play />
+
+**In GraphQL the client writes the shape** it wants, and gets that shape back, usually from a single address.
+
+<Stepper title="Asking for exactly this" frames={[
+  { say: "Ask: the user's name.", cells: { values: ["name"], hot: [0] } },
+  { say: "And the titles of their orders.", cells: { values: ["name", "orders: title"], hot: [1] } },
+  { say: "The reply has only those fields.", cells: { values: ["Ann", "Kettle", "Lamp"], hot: [0, 1, 2] } },
+]} />
+
+A <em>schema</em> lists every type and field, so tools can check queries.
+
+**The cost:** a small query can trigger lots of work on the server, and ordinary web caching is harder.
+
+<Graph title="The N+1 problem" directed nodes={[{ id: "query", x: 60, y: 115 }, { id: "orders", x: 220, y: 115 }, { id: "item 1", x: 410, y: 40 }, { id: "item 2", x: 410, y: 115 }, { id: "item 3", x: 410, y: 190 }]} edges={[{ from: "query", to: "orders" }, { from: "orders", to: "item 1" }, { from: "orders", to: "item 2" }, { from: "orders", to: "item 3" }]} walk={["query", "orders", "item 2"]} />
+
+<Race title="Database calls for 100 orders" runners={[{ label: "one per item", value: 101 }, { label: "batched", value: 2 }]} hot={[1]} />
+
+Collecting the ids and asking once is called <em>batching</em>.
+
+**gRPC feels like calling a function.** You describe the functions in a file, and tools generate the code for both sides.
+
+<Flow title="From one file, both ends" nodes={[{ label: "description file" }, { label: "generate code" }, { label: "client calls it" }, { label: "server runs it" }]} hot={1} />
+
+**It sends compact binary** using a format called Protocol Buffers, and can stream many messages.
+
+<Compare left={{ title: "Text (JSON)", points: ["easy to read", "larger"] }} right={{ title: "Binary (protobuf)", points: ["smaller, faster to parse", "needs the description to read"] }} />
+
+Browsers cannot speak gRPC directly, so it is mostly used between services.
+
+<Layers title="A common arrangement" layers={[{ label: "browser", sub: "REST or GraphQL" }, { label: "front service" }, { label: "internal services", sub: "gRPC" }]} />
+
+**Choosing.**
+
+<Table title="Rough guide" columns={["situation", "often fits"]} rows={[["public API for anyone", "REST"], ["many screens, varied data", "GraphQL"], ["fast calls between services", "gRPC"]]} />
+
+<Venn a="REST" b="GraphQL" aOnly={["cache"]} both={["web"]} bOnly={["shape"]} />
+
+## Common misconceptions
+**"GraphQL is a database."** It is a query language for an API.
+
+**"Newer replaces older."** REST remains a good default.
+
+**"Binary is always better."** Readability matters while debugging.
+
+## Try it yourself
+About 20 minutes with Python 3. Pick fields like a GraphQL server.
+
+1. Save this as `pick.py`:
+
+```python
+orders = [{"title": "Kettle", "price": 20}, {"title": "Lamp", "price": 35}]
+user = {"name": "Ann", "email": "ann@example.com", "orders": orders}
+
+def pick(data, shape):
+    if isinstance(data, list):
+        return [pick(item, shape) for item in data]
+    result = {}
+    for key, sub in shape.items():
+        result[key] = pick(data[key], sub) if sub else data[key]
+    return result
+
+print(pick(user, {"name": None, "orders": {"title": None}}))
+```
+
+2. Run `python pick.py`. You should see `{'name': 'Ann', 'orders': [{'title': 'Kettle'}, {'title': 'Lamp'}]}`.
+3. Ask for `price` too. Ask for a field that does not exist.
+4. Which fields should a user never be able to ask for?
+
+## Going further
+(General background, not from our sources.) To go further, look up "GraphQL schema", "dataloader batching" and "Protocol Buffers".
+
+## Check yourself
+<Quiz questions={[
+  { q: "In GraphQL the client chooses", options: ["The server's language", "Which fields come back", "The database", "The port"], answer: 1, why: "Shape in, shape out." },
+  { q: "The N+1 problem is", options: ["A syntax error", "A network cable", "A version clash", "One query followed by one per item"], answer: 3, why: "Batch instead." },
+  { q: "gRPC is often used", options: ["Between services", "As a database", "In printed manuals", "For styling pages"], answer: 0, why: "Fast and typed." },
+  { q: "Protocol Buffers are", options: ["A compact binary format", "Plain text", "A browser", "A cache"], answer: 0, why: "Small and quick to parse." },
+  { q: "A public API for unknown developers often uses", options: ["A private binary protocol", "REST", "Email", "Only sockets"], answer: 1, why: "Simple and familiar." },
+  { q: "A GraphQL schema", options: ["Stores passwords", "Replaces HTTPS", "Is the CPU", "Lists types and fields"], answer: 3, why: "Queries are checked against it." },
+]} />

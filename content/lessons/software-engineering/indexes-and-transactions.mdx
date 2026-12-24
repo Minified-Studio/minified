@@ -1,0 +1,106 @@
+## In one minute
+To find "quantum" in a textbook you use the index at the back, not every page. To move money between jars, you do not want to stop halfway.
+
+An <em>index</em> helps a database find rows fast. A <em>transaction</em> makes several changes succeed or fail together.
+
+<Compare left={{ title: "Index", points: ["about speed"] }} right={{ title: "Transaction", points: ["about correctness"] }} />
+
+## Why you should care
+These two explain many "why is it slow?" and "where did the money go?" problems.
+
+## How it works
+(General background, not from our sources.)
+
+**Without an index the database reads every row.** This is a <em>scan</em>.
+
+<Stepper title="Finding id 6 by scanning" frames={[
+  { say: "Look at 1.", cells: { values: ["1", "2", "3", "4", "5", "6", "7"], hot: [0] } },
+  { say: "2, 3, 4, 5...", cells: { values: ["1", "2", "3", "4", "5", "6", "7"], hot: [1, 2, 3, 4] } },
+  { say: "Found at the sixth look.", cells: { values: ["1", "2", "3", "4", "5", "6", "7"], hot: [5] } },
+]} />
+
+**An index is kept sorted,** often as a tree, so each step discards a large part.
+
+<Graph title="Finding 6 in a tree" directed nodes={[{ id: "4", x: 230, y: 40 }, { id: "2", x: 130, y: 115 }, { id: "6", x: 330, y: 115 }, { id: "5", x: 280, y: 190 }, { id: "7", x: 380, y: 190 }]} edges={[{ from: "4", to: "2" }, { from: "4", to: "6" }, { from: "6", to: "5" }, { from: "6", to: "7" }]} walk={["4", "6"]} />
+
+<LineChart title="Looks needed (rough)" xLabel="millions of rows" yLabel="looks, millions" series={[{ name: "scan", points: [[1, 1], [2, 2], [5, 5], [10, 10]] }, { name: "index", points: [[1, 0.00002], [10, 0.000024]] }]} />
+
+For a million rows, a balanced tree needs about 20 comparisons.
+
+**Indexes cost something.** They take space, and every write must update them.
+
+<Seesaw title="Trade" left="faster reads" right="slower writes" tilt={0} />
+
+**Column order matters** in an index on two columns. An index on city then name helps find by city, but not by name alone.
+
+<Table title="Index on (city, name)" columns={["query by", "uses it well?"]} rows={[["city", "yes"], ["city and name", "yes"], ["name only", "usually not"]]} />
+
+**A transaction is all or nothing.** End with <em>commit</em> to keep it, or <em>rollback</em> to undo.
+
+<Stepper title="Move 30 from Ann to Ben" frames={[
+  { say: "Begin.", memory: { slots: [{ name: "Ann", value: "100" }, { name: "Ben", value: "50" }] } },
+  { say: "Take 30 from Ann.", memory: { slots: [{ name: "Ann", value: "70" }, { name: "Ben", value: "50" }], hot: [0] } },
+  { say: "The program crashes here: rollback.", memory: { slots: [{ name: "Ann", value: "100" }, { name: "Ben", value: "50" }], hot: [0] } },
+  { say: "Or add to Ben and commit.", memory: { slots: [{ name: "Ann", value: "70" }, { name: "Ben", value: "80" }], hot: [0, 1] } },
+]} />
+
+**ACID names the promises.**
+
+<Table title="ACID" columns={["word", "plainly"]} rows={[["atomic", "all or nothing"], ["consistent", "rules stay true"], ["isolated", "others do not see half-done work"], ["durable", "committed data survives a crash"]]} />
+
+**Two at once can clash.** Isolation levels choose how strictly they are separated.
+
+<Gantt title="Two buyers, one last item" rows={[{ label: "buyer A reads 1", runs: [[0, 1]] }, { label: "buyer B reads 1", runs: [[1, 2]] }, { label: "both write 0", runs: [[2, 4]] }]} until={4} waits={false} play />
+
+<Flow title="One fix" nodes={[{ label: "update stock where stock > 0" }, { label: "one row changed?" }, { label: "sell, or say sold out" }]} hot={1} />
+
+## Common misconceptions
+**"Index everything."** Writes and space suffer.
+
+**"A transaction makes any code safe."** Weak isolation allows some clashes.
+
+**"An index is always used."** The database chooses.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `tx.py`:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("create table money (name text primary key, amount integer)")
+db.execute("insert into money values ('Ann', 100), ('Ben', 50)")
+db.commit()
+
+try:
+    with db:
+        db.execute("update money set amount = amount - 30 where name = 'Ann'")
+        raise RuntimeError("crash")
+except RuntimeError:
+    pass
+print(db.execute("select * from money order by name").fetchall())
+
+plan = "explain query plan select * from money where amount = 50"
+print(db.execute(plan).fetchone()[3])
+db.execute("create index by_amount on money (amount)")
+print(db.execute(plan).fetchone()[3])
+```
+
+2. Run `python tx.py`. You should see `[('Ann', 100), ('Ben', 50)]`, then a line starting `SCAN`, then one starting `SEARCH` that names `by_amount`.
+3. Remove the `raise` line. What are the amounts now?
+4. Why did Ann keep 100 in the first run?
+
+## Going further
+(General background, not from our sources.) To go further, look up "B-tree index", "ACID" and "isolation levels".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An index mainly", options: ["Encrypts rows", "Speeds up finding rows", "Deletes duplicates", "Backs up data"], answer: 1, why: "Sorted lookup." },
+  { q: "A cost of indexes", options: ["Reads fail", "No keys allowed", "Data is lost", "Writes must update them"], answer: 3, why: "And they take space." },
+  { q: "Rollback", options: ["Undoes the transaction's changes", "Sorts rows", "Saves changes", "Creates a table"], answer: 0, why: "All or nothing." },
+  { q: "The D in ACID means", options: ["Committed data survives a crash", "Deleted", "Distributed", "Draft"], answer: 0, why: "Durable." },
+  { q: "An index on (city, name) helps least for", options: ["city", "name alone", "city and name", "a city range"], answer: 1, why: "Order matters." },
+  { q: "Two buyers reading 1 and both writing 0 shows", options: ["A syntax error", "A good index", "A rollback", "A clash from concurrency"], answer: 3, why: "Isolation or a conditional update fixes it." },
+]} />

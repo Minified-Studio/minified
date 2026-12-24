@@ -1,0 +1,95 @@
+## In one minute
+Picture a tidy set of spreadsheets, where each sheet has fixed columns and rows can point at rows in other sheets.
+
+That is a <em>relational database</em>. Data lives in <em>tables</em>. You ask for it with a language called <em>SQL</em>.
+
+<Grid title="A table: users" colHeads={["id", "name", "city"]} rowHeads={["row", "row", "row"]} rows={[[1, "Ann", "Leeds"], [2, "Ben", "York"], [3, "Cat", "Leeds"]]} />
+
+## Why you should care
+Most applications that keep data use one somewhere.
+
+## How it works
+(General background, not from our sources.)
+
+**Rows and columns.** A <em>row</em> is one thing. A <em>column</em> is one fact about each, with a type.
+
+<Table title="The columns of users" columns={["column", "type", "rule"]} rows={[["id", "whole number", "unique"], ["name", "text", "required"], ["city", "text", "may be empty"]]} />
+
+**A primary key names each row.** No two rows share it.
+
+<Compare left={{ title: "By name", points: ["two Anns: which one?"] }} right={{ title: "By key", points: ["id 1 is exactly one row"] }} />
+
+**You say what you want, not how to get it.** The database plans the work.
+
+<Flow title="A query" nodes={[{ label: "your SQL" }, { label: "database plans" }, { label: "reads rows" }, { label: "result table" }]} hot={1} />
+
+<Stepper title="Names of people in Leeds" frames={[
+  { say: "FROM users: start with all rows.", cells: { values: ["Ann Leeds", "Ben York", "Cat Leeds"] } },
+  { say: "WHERE city = 'Leeds': keep matching rows.", cells: { values: ["Ann Leeds", "Cat Leeds"], hot: [0, 1] } },
+  { say: "SELECT name: keep that column.", cells: { values: ["Ann", "Cat"], hot: [0, 1] } },
+  { say: "ORDER BY name: sort the result.", cells: { values: ["Ann", "Cat"] } },
+]} />
+
+**Four basic changes.**
+
+<Table title="CRUD" columns={["action", "SQL"]} rows={[["create", "INSERT"], ["read", "SELECT"], ["update", "UPDATE"], ["delete", "DELETE"]]} />
+
+**Always say which rows.** An UPDATE or DELETE without WHERE touches every row.
+
+<Race title="Rows changed" runners={[{ label: "with WHERE id = 2", value: 1 }, { label: "no WHERE", value: 3 }]} unit="rows" hot={[1]} />
+
+**Rules protect the data.** The database can refuse bad values.
+
+<Layers title="Constraints" layers={[{ label: "NOT NULL", sub: "must be present" }, { label: "UNIQUE", sub: "no repeats" }, { label: "PRIMARY KEY", sub: "names the row" }]} />
+
+**NULL means unknown.** It is not zero and not empty text. Test it with IS NULL.
+
+<Venn a="zero" b="NULL" aOnly={["a number"]} both={[]} bOnly={["unknown"]} />
+
+**Never glue user text into SQL.** Pass it separately as a <em>parameter</em>, or a visitor can rewrite your query. This attack is <em>SQL injection</em>.
+
+<Graph title="Keep code and data apart" directed nodes={[{ id: "query with ?", x: 90, y: 50 }, { id: "user's text", x: 90, y: 180 }, { id: "database", x: 370, y: 115 }]} edges={[{ from: "query with ?", to: "database" }, { from: "user's text", to: "database" }]} walk={["user's text", "database"]} />
+
+## Common misconceptions
+**"SQL is a database."** It is the language.
+
+**"Rows come back in insert order."** Only ORDER BY promises order.
+
+**"NULL equals NULL."** The comparison is unknown.
+
+## Try it yourself
+About 25 minutes with Python 3, which includes SQLite.
+
+1. Save this as `db.py`:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("""create table users
+              (id integer primary key, name text not null, city text)""")
+db.executemany("insert into users (name, city) values (?, ?)",
+               [("Ann", "Leeds"), ("Ben", "York"), ("Cat", "Leeds")])
+
+query = "select name from users where city = ? order by name"
+print(db.execute(query, ("Leeds",)).fetchall())
+print(db.execute(query, ("x' or '1'='1",)).fetchall())
+print(db.execute("update users set city = 'Hull' where id = 2").rowcount)
+```
+
+2. Run `python db.py`. You should see `[('Ann',), ('Cat',)]`, `[]` and `1`.
+3. Why did the second query find nothing instead of everyone?
+4. Insert a user with no name. What does the database say?
+
+## Going further
+(General background, not from our sources.) E. F. Codd proposed the relational model in 1970. To go further, look up "primary key" and "SQL injection".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A table row is", options: ["One fact about all things", "One thing", "A query", "A server"], answer: 1, why: "Columns are the facts." },
+  { q: "A primary key", options: ["Encrypts the table", "Is always a name", "Sorts the screen", "Identifies each row uniquely"], answer: 3, why: "One key, one row." },
+  { q: "DELETE FROM users with no WHERE", options: ["Deletes every row", "Is an error", "Deletes nothing", "Deletes the first"], answer: 0, why: "No filter." },
+  { q: "NULL means", options: ["Unknown or missing", "Zero", "Empty text", "False"], answer: 0, why: "Test with IS NULL." },
+  { q: "To avoid SQL injection", options: ["Join strings carefully", "Use parameters", "Use longer names", "Hide the table"], answer: 1, why: "Data is never treated as code." },
+  { q: "To get rows in a set order use", options: ["Hope", "Insert order", "WHERE", "ORDER BY"], answer: 3, why: "Only that promises it." },
+]} />

@@ -1079,70 +1079,70 @@
               "title": "APIs",
               "summary": "How one program asks another to do something.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "rest-api-design",
               "title": "Designing REST APIs",
               "summary": "Resources, verbs, status codes and versioning.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "graphql-and-grpc",
               "title": "GraphQL and gRPC",
               "summary": "Other ways to build an API and when they fit.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "authentication-in-apis",
               "title": "Authentication in APIs",
               "summary": "Sessions, tokens and keys from the server's side.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "json-and-serialization",
               "title": "JSON and serialization",
               "summary": "Turning data into text that can travel.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "sql-databases",
               "title": "SQL and relational databases",
               "summary": "Tables, queries and joins.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "sql-joins-and-queries",
               "title": "SQL queries and joins",
               "summary": "Asking relational databases useful questions.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "schema-design",
               "title": "Schema design and normalisation",
               "summary": "Shaping tables so data stays consistent.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "orms-and-migrations",
               "title": "ORMs and migrations",
               "summary": "Mapping objects to rows and evolving a schema.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "indexes-and-transactions",
               "title": "Indexes and transactions",
               "summary": "Why some queries are fast, and how data stays correct.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "nosql",

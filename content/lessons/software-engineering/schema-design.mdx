@@ -1,0 +1,104 @@
+## In one minute
+If your friend's new address is written in five notebooks, you will miss one. Keep it in one place and point to it.
+
+A <em>schema</em> is the plan of your tables. <em>Normalisation</em> arranges it so each fact is stored once.
+
+<Compare left={{ title: "Repeated", points: ["every order row holds the address"] }} right={{ title: "Once", points: ["orders point to the customer", "the address lives there"] }} />
+
+## Why you should care
+A poor design lets the data contradict itself, and it is hard to change later.
+
+## How it works
+(General background, not from our sources.)
+
+**Start with the things and their links.** A customer places orders. An order contains products.
+
+<Graph title="Things and links" directed nodes={[{ id: "customer", x: 70, y: 110 }, { id: "order", x: 250, y: 110 }, { id: "product", x: 430, y: 110 }]} edges={[{ from: "order", to: "customer" }, { from: "order", to: "product" }]} walk={["customer", "order", "product"]} />
+
+**Repetition causes trouble.**
+
+<Table title="Everything in one table" columns={["order", "customer", "city", "item"]} rows={[[1, "Ann", "Leeds", "lamp"], [2, "Ann", "Leeds", "rug"], [3, "Ben", "York", "pan"]]} hot={[0, 1]} />
+
+<Stepper title="Ann moves to York" frames={[
+  { say: "Ann's city is written twice.", cells: { values: ["1 Ann Leeds", "2 Ann Leeds"], hot: [0, 1] } },
+  { say: "Only one row gets updated.", cells: { values: ["1 Ann York", "2 Ann Leeds"], hot: [0] } },
+  { say: "Where does Ann live? The data disagrees.", cells: { values: ["York?", "Leeds?"], hot: [0, 1] } },
+]} />
+
+**The fix is to split.** Put customer facts in customers, and let orders hold the customer's id.
+
+<Flow title="Split" nodes={[{ label: "one wide table" }, { label: "customers" }, { label: "orders with customer id" }]} hot={1} />
+
+**Many-to-many needs a table in between.** An order has many products, and a product is in many orders.
+
+<Graph title="The linking table" directed nodes={[{ id: "orders", x: 70, y: 110 }, { id: "order_items", x: 250, y: 110 }, { id: "products", x: 430, y: 110 }]} edges={[{ from: "order_items", to: "orders" }, { from: "order_items", to: "products" }]} walk={["orders", "order_items", "products"]} />
+
+<Table title="order_items" columns={["order", "product", "qty", "price paid"]} rows={[[1, "lamp", 1, 35], [2, "rug", 2, 50]]} />
+
+**History is a different fact.** The price paid then is not the price today, so store it on the order line.
+
+<Compare left={{ title: "Current price", points: ["lives on product", "changes"] }} right={{ title: "Price paid", points: ["lives on order line", "never changes"] }} />
+
+**The first three normal forms,** in brief:
+
+<Table title="Normal forms" columns={["form", "roughly"]} rows={[["1NF", "one value in each cell"], ["2NF", "facts depend on the whole key"], ["3NF", "facts depend on the key, not on each other"]]} />
+
+**Sometimes you repeat on purpose** to make reading faster. This is <em>denormalisation</em>, and you must keep the copies in step.
+
+<Seesaw title="Trade" left="one copy, safe" right="fast reads" tilt={0} />
+
+**Let the database enforce links** with foreign keys and constraints.
+
+<Flow title="Refused" nodes={[{ label: "order for customer 99" }, { label: "foreign key check" }, { label: "rejected" }]} hot={1} />
+
+## Common misconceptions
+**"More tables is worse."** Clear tables prevent contradictions.
+
+**"Normalise as far as possible always."** Third normal form is often enough.
+
+**"The application can keep it consistent."** Constraints help when code has bugs.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `schema.py`:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("pragma foreign_keys = on")
+db.executescript("""
+create table customers (id integer primary key, name text, city text);
+create table orders (id integer primary key,
+    customer_id integer not null references customers(id), item text);
+insert into customers values (1, 'Ann', 'Leeds');
+insert into orders (customer_id, item) values (1, 'lamp'), (1, 'rug');
+update customers set city = 'York' where id = 1;
+""")
+
+print(db.execute("select item, city from orders join customers"
+                 " on customers.id = customer_id order by item").fetchall())
+try:
+    db.execute("insert into orders (customer_id, item)"
+               " values (99, 'pan')")
+except sqlite3.IntegrityError as error:
+    print("refused:", error)
+```
+
+2. Run `python schema.py`. You should see `[('lamp', 'York'), ('rug', 'York')]`, then `refused: FOREIGN KEY constraint failed`.
+3. Delivery address at the time of the order: where should it live?
+4. Design tables for books, authors and loans.
+
+## Going further
+(General background, not from our sources.) To go further, look up "database normalisation" and "entity relationship diagram".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Normalisation aims to", options: ["Make tables big", "Store each fact once", "Remove keys", "Speed the screen"], answer: 1, why: "No contradictions." },
+  { q: "A many-to-many link needs", options: ["A longer cell", "Two databases", "No keys", "A linking table"], answer: 3, why: "One row per pair." },
+  { q: "The price a customer paid belongs", options: ["On the order line", "In a comment", "On the product only", "Nowhere"], answer: 0, why: "History must not change." },
+  { q: "Denormalisation is", options: ["Repeating data on purpose for speed", "Deleting data", "An error always", "Encrypting"], answer: 0, why: "Keep copies in step." },
+  { q: "An order for a missing customer is stopped by", options: ["ORDER BY", "A foreign key", "A comment", "A view"], answer: 1, why: "The link must exist." },
+  { q: "1NF asks for", options: ["One table", "No keys", "Sorted rows", "One value per cell"], answer: 3, why: "No lists in a cell." },
+]} />

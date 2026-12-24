@@ -1,0 +1,95 @@
+## In one minute
+In a restaurant you do not walk into the kitchen. You order from a menu, and a plate comes back.
+
+An <em>API</em>, short for application programming interface, is a menu for programs. It lists what you may ask for, how to ask, and what you get.
+
+<Flow title="Ask and answer" nodes={[{ label: "your program" }, { label: "request" }, { label: "the service" }, { label: "response" }]} hot={1} />
+
+## Why you should care
+Maps, payments, sign-in and weather in an app usually come through someone's API.
+
+## How it works
+(General background, not from our sources.)
+
+**The promise hides the insides.** You rely on what goes in and comes out, so the service can change how it works.
+
+<Layers title="What you see and what you don't" layers={[{ label: "the API", sub: "you see this" }, { label: "code", sub: "may change" }, { label: "database", sub: "may change" }]} />
+
+**A web API uses requests and responses.** A request has a method (the verb), an address, extra notes called <em>headers</em> and sometimes a body.
+
+<Table title="One request" columns={["part", "example"]} rows={[["method", "GET"], ["address", "/weather?city=Leeds"], ["header", "Accept: application/json"], ["body", "(none)"]]} />
+
+The response has a status number, headers and a body.
+
+<Stepper title="Asking for the weather" frames={[
+  { say: "Your program sends the request.", cells: { values: ["GET /weather?city=Leeds"], hot: [0] } },
+  { say: "The service checks and looks up the answer.", cells: { values: ["check", "look up"], hot: [1] } },
+  { say: "It replies with status 200 and the data.", cells: { values: ["200", "temp: 9"], hot: [0, 1] } },
+  { say: "Your program reads the field it needs.", cells: { values: ["9 degrees"], hot: [0] } },
+]} />
+
+**Status numbers say how it went.**
+
+<Table title="The families" columns={["range", "meaning"]} rows={[["200s", "it worked"], ["400s", "your request was wrong"], ["500s", "the service failed"]]} />
+
+**Not only the web.** A library's functions are an API too.
+
+<Venn a="library API" b="web API" aOnly={["call"]} both={["rules"]} bOnly={["network"]} />
+
+**The network can fail.** A web call may be slow, fail or never answer. Set a time limit.
+
+<Graph title="What can happen" directed nodes={[{ id: "call", x: 60, y: 115 }, { id: "answer", x: 340, y: 40 }, { id: "error", x: 340, y: 115 }, { id: "timeout", x: 340, y: 190 }]} edges={[{ from: "call", to: "answer" }, { from: "call", to: "error" }, { from: "call", to: "timeout" }]} walk={["call", "timeout"]} />
+
+**Keys say who is calling.** Many APIs give you a secret key and limit how often you may call.
+
+<Flow title="Keep the key on your server" nodes={[{ label: "browser" }, { label: "your server, holds key" }, { label: "paid API" }]} hot={1} />
+
+**Changing an API can break callers.** Adding a field is usually safe. Removing or renaming one is not.
+
+<Compare left={{ title: "Usually safe", points: ["add a new field", "add a new address"] }} right={{ title: "Breaking", points: ["rename a field", "change its type"] }} />
+
+<Timeline title="A careful removal (example)" events={[{ when: "January", what: "announce the new field" }, { when: "February", what: "send both" }, { when: "June", what: "remove the old one" }]} />
+
+## Common misconceptions
+**"An API is a website."** It is a set of rules for programs.
+
+**"A call always succeeds."** Handle failure.
+
+**"Status 200 means the data is what you hoped."** Check the body.
+
+## Try it yourself
+About 20 minutes with Python 3. A pretend service, no network needed.
+
+1. Save this as `api.py`:
+
+```python
+WEATHER = {"leeds": 9, "cairo": 27}
+
+def handle(method, city):
+    if method != "GET":
+        return 405, {"error": "use GET"}
+    if city not in WEATHER:
+        return 404, {"error": "unknown city"}
+    return 200, {"city": city, "temp": WEATHER[city]}
+
+print(handle("GET", "leeds"))
+print(handle("GET", "paris"))
+print(handle("POST", "leeds"))
+```
+
+2. Run `python api.py`. You should see `(200, {'city': 'leeds', 'temp': 9})`, `(404, {'error': 'unknown city'})` and `(405, {'error': 'use GET'})`.
+3. Add a `units` option. Which change would break old callers?
+4. Read the documentation of a public API and find its time or rate limits.
+
+## Going further
+(General background, not from our sources.) To go further, look up "HTTP methods", "status codes" and "OpenAPI".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An API is", options: ["A type of screen", "Rules for how programs ask each other for things", "A database only", "A cable"], answer: 1, why: "A menu for programs." },
+  { q: "A 404 status means", options: ["Not found", "Server crash", "Too slow", "Success"], answer: 0, why: "A 400s code: the request's target is missing." },
+  { q: "A 500s status usually means", options: ["It worked", "A redirect", "The service failed", "You typed it wrong"], answer: 2, why: "Server side." },
+  { q: "A secret API key should live", options: ["In the URL you share", "In page code", "In a public repo", "On your server"], answer: 3, why: "Keep it private." },
+  { q: "Which change is most likely to break callers?", options: ["Adding a field", "Better docs", "Faster replies", "Renaming a field"], answer: 3, why: "Old code looks for the old name." },
+  { q: "Because networks fail, you should", options: ["Assume success", "Retry for ever at once", "Never call", "Set a time limit and handle errors"], answer: 3, why: "Plan for it." },
+]} />

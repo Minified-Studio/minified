@@ -1,0 +1,101 @@
+## In one minute
+A library has shelves of books. You can look, add, replace or remove one. The same few actions work on every shelf.
+
+<em>REST</em> is a style of web API where you have <em>resources</em>, the things, each with an address, and a few standard verbs that act on them.
+
+<Compare left={{ title: "Verbs in the address", points: ["/getUsers", "/createUser", "/deleteUser"] }} right={{ title: "Resources and methods", points: ["GET /users", "POST /users", "DELETE /users/7"] }} />
+
+## Why you should care
+A predictable API is learnt once and guessed correctly after.
+
+## How it works
+(General background, not from our sources.)
+
+**Name things with nouns.** A collection is plural, and one item adds its id.
+
+<Graph title="Addresses form a tree" directed nodes={[{ id: "/users", x: 70, y: 115 }, { id: "/users/7", x: 230, y: 115 }, { id: "/users/7/orders", x: 420, y: 115 }]} edges={[{ from: "/users", to: "/users/7" }, { from: "/users/7", to: "/users/7/orders" }]} walk={["/users", "/users/7", "/users/7/orders"]} />
+
+**Methods say the action.**
+
+<Table title="The common methods" columns={["method", "does", "safe to repeat?"]} rows={[["GET", "read", "yes"], ["PUT", "replace", "yes"], ["DELETE", "remove", "yes"], ["PATCH", "change part", "not guaranteed"], ["POST", "create", "no"]]} />
+
+"Safe to repeat" means sending it twice leaves the same state. This is called <em>idempotence</em>.
+
+<Stepper title="The network hiccups, you retry" frames={[
+  { say: "PUT name Ann. Sent twice.", memory: { slots: [{ name: "users/7", value: "Ann" }] } },
+  { say: "Still one user, still Ann.", memory: { slots: [{ name: "users/7", value: "Ann" }], hot: [0] } },
+  { say: "POST a new user. Sent twice.", memory: { slots: [{ name: "users/8", value: "Ben" }] } },
+  { say: "Now there may be two Bens.", memory: { slots: [{ name: "users/8", value: "Ben" }, { name: "users/9", value: "Ben" }], hot: [0, 1] } },
+]} />
+
+**Use status codes honestly.**
+
+<Table title="Common replies" columns={["code", "meaning"]} rows={[["200", "ok"], ["201", "created"], ["400", "bad request"], ["401", "not signed in"], ["403", "not allowed"], ["404", "not found"], ["409", "conflict"]]} />
+
+**Return errors a program can use:** a stable code and a readable message.
+
+<Compare left={{ title: "Unhelpful", points: ["200 with 'error' inside"] }} right={{ title: "Helpful", points: ["400", "code: email_taken", "message: ..."] }} />
+
+**Do not return everything.** Send large lists in pages, and allow filtering.
+
+<Stepper title="Pages with a cursor" frames={[
+  { say: "GET /orders?limit=2", cells: { values: ["1", "2", "3", "4", "5"], hot: [0, 1] } },
+  { say: "The reply says: next, after 2.", cells: { values: ["1", "2", "3", "4", "5"], hot: [2, 3] } },
+  { say: "Then after 4.", cells: { values: ["1", "2", "3", "4", "5"], hot: [4] } },
+]} />
+
+A <em>cursor</em>, meaning "after this item", stays correct when items are added. Page numbers can skip or repeat.
+
+**Version before breaking.** When you must change the shape, offer a new version and keep the old for a while.
+
+<Flow title="Two versions" nodes={[{ label: "/v1/users" }, { label: "announce" }, { label: "/v2/users" }, { label: "retire v1 later" }]} hot={2} />
+
+**Check permission on every item,** not only that someone is signed in.
+
+<Flow title="Every request" nodes={[{ label: "who are you?" }, { label: "may you see order 41?" }, { label: "answer" }]} hot={1} />
+
+## Common misconceptions
+**"Anything with JSON over HTTP is REST."** REST asks for more structure.
+
+**"200 for everything is simpler."** Clients cannot tell failure apart.
+
+**"Signed in means allowed."** Check the item too.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `rest.py`:
+
+```python
+users = {}
+
+def put(user_id, name):
+    users[user_id] = name
+
+def post(name):
+    users[len(users) + 1] = name
+
+put(1, "Ann")
+put(1, "Ann")
+print(users)
+post("Ben")
+post("Ben")
+print(users)
+```
+
+2. Run `python rest.py`. You should see `{1: 'Ann'}`, then `{1: 'Ann', 2: 'Ben', 3: 'Ben'}`.
+3. How could the client make `post` safe to retry? Think about sending an id with it.
+4. Design the addresses for books and their reviews.
+
+## Going further
+(General background, not from our sources.) Roy Fielding described REST in 2000. To go further, look up "idempotency key" and "cursor pagination".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A good REST address for one user is", options: ["/getUser7", "/users/7", "/user?do=get", "/7"], answer: 1, why: "A noun and an id." },
+  { q: "Which is not safe to repeat by default?", options: ["GET", "PUT", "DELETE", "POST"], answer: 3, why: "It may create twice." },
+  { q: "403 means", options: ["Not allowed", "Server error", "Created", "Not found"], answer: 0, why: "Signed in or not, you may not." },
+  { q: "A cursor is better than page numbers because", options: ["New items do not shift your place", "It is shorter", "It is secret", "It needs no database"], answer: 0, why: "It means 'after this'." },
+  { q: "A breaking change should", options: ["Be silent", "Come as a new version with notice", "Delete old clients", "Use GET"], answer: 1, why: "Give callers time." },
+  { q: "201 means", options: ["Unauthorised", "Missing", "Conflict", "Created"], answer: 3, why: "Something new exists." },
+]} />

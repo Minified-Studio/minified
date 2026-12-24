@@ -1,0 +1,104 @@
+## In one minute
+A translator lets you speak your own language while the other side hears theirs.
+
+An <em>ORM</em>, object-relational mapper, lets you work with objects while it speaks SQL to the database. A <em>migration</em> is a saved step that changes the database's shape.
+
+<Flow title="The translator" nodes={[{ label: "objects in code" }, { label: "ORM" }, { label: "SQL" }, { label: "tables" }]} hot={1} />
+
+## Why you should care
+Most web frameworks include both, and both can cause surprises.
+
+## How it works
+(General background, not from our sources.)
+
+**A class maps to a table, an object to a row.**
+
+<Table title="The mapping" columns={["in code", "in the database"]} rows={[["class User", "table users"], ["one user object", "one row"], ["user.name", "column name"]]} />
+
+<Stepper title="Saving a change" frames={[
+  { say: "Load user 1.", memory: { slots: [{ name: "user.name", value: "Ann" }] } },
+  { say: "Change the object.", memory: { slots: [{ name: "user.name", value: "Anna" }], hot: [0] } },
+  { say: "Save. The ORM writes an UPDATE for you.", memory: { slots: [{ name: "SQL", value: "update users" }], hot: [0] } },
+]} />
+
+**Convenience hides cost.** Looping over objects and touching a related one can fire a query each time.
+
+<Graph title="One query becomes many" directed nodes={[{ id: "list posts", x: 70, y: 115 }, { id: "author of 1", x: 370, y: 40 }, { id: "author of 2", x: 370, y: 115 }, { id: "author of 3", x: 370, y: 190 }]} edges={[{ from: "list posts", to: "author of 1" }, { from: "list posts", to: "author of 2" }, { from: "list posts", to: "author of 3" }]} walk={["list posts", "author of 2"]} />
+
+<Race title="Queries for 100 posts" runners={[{ label: "load one by one", value: 101 }, { label: "load together", value: 2 }]} hot={[1]} />
+
+Ask the ORM to load related rows up front, and log the SQL so you can see it.
+
+**You can still write SQL** for complex reports.
+
+<Venn a="ORM" b="plain SQL" aOnly={["routine"]} both={["data"]} bOnly={["complex"]} />
+
+**The shape changes over time.** Migrations record each change in order, in version control.
+
+<Timeline title="Migrations" events={[{ when: "001", what: "create users" }, { when: "002", what: "add email" }, { when: "003", what: "create orders" }]} />
+
+The database remembers which have run.
+
+<Stepper title="Bringing a database up to date" frames={[
+  { say: "This database has run 001.", cells: { values: ["001 done", "002", "003"], hot: [0] } },
+  { say: "Run 002.", cells: { values: ["001 done", "002 done", "003"], hot: [1] } },
+  { say: "Run 003. Everyone's database now matches.", cells: { values: ["001 done", "002 done", "003 done"], hot: [2] } },
+]} />
+
+**Changing a live system needs care.** Old and new code may run at once, so add first and remove later.
+
+<Flow title="Renaming a column safely" nodes={[{ label: "add new column" }, { label: "write both, copy old" }, { label: "read new" }, { label: "drop old" }]} hot={1} />
+
+**Back up before destructive steps,** and try the migration on a copy.
+
+<Layers title="Safety" layers={[{ label: "tested on a copy" }, { label: "backup you can restore" }, { label: "a plan to go back" }]} />
+
+## Common misconceptions
+**"With an ORM you need no SQL."** You need it to see problems.
+
+**"Editing an old migration is fine."** Others have already run it. Add a new one.
+
+**"Dropping a column can be undone."** The data is gone without a backup.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `migrate.py`:
+
+```python
+import sqlite3
+
+MIGRATIONS = [
+    "create table users (id integer primary key, name text)",
+    "alter table users add column email text",
+]
+
+def migrate(db):
+    done = db.execute("pragma user_version").fetchone()[0]
+    for number, sql in enumerate(MIGRATIONS[done:], done + 1):
+        db.execute(sql)
+        db.execute(f"pragma user_version = {number}")
+        print("applied", number)
+
+db = sqlite3.connect(":memory:")
+migrate(db)
+migrate(db)
+print([row[1] for row in db.execute("pragma table_info(users)")])
+```
+
+2. Run `python migrate.py`. You should see `applied 1`, `applied 2`, then `['id', 'name', 'email']`.
+3. Why did the second call print nothing?
+4. Add a third migration and run again.
+
+## Going further
+(General background, not from our sources.) To go further, look up "N+1 queries", "eager loading" and "expand and contract migration".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An ORM maps", options: ["Files to folders", "Objects to rows", "Pixels to colours", "Ports to servers"], answer: 1, why: "Object-relational." },
+  { q: "The N+1 problem is", options: ["A missing table", "A bad password", "A slow keyboard", "One query plus one per item"], answer: 3, why: "Load together." },
+  { q: "A migration is", options: ["A recorded change to the schema", "A query result", "Moving office", "A backup"], answer: 0, why: "Applied in order." },
+  { q: "To change an already applied migration", options: ["Write a new one", "Edit it", "Delete the database always", "Rename the file"], answer: 0, why: "Others have run it." },
+  { q: "Renaming a live column safely starts by", options: ["Dropping the old one", "Adding the new one", "Stopping all users for a week", "Editing code only"], answer: 1, why: "Expand, then contract." },
+  { q: "To see what an ORM does", options: ["Guess", "Add more objects", "Turn off the database", "Log the SQL"], answer: 3, why: "Then you can fix it." },
+]} />

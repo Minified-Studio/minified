@@ -2583,28 +2583,28 @@
               "needs": [
                 "networking/tls"
               ],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "randomness-and-keys",
               "title": "Randomness and key management",
               "summary": "Where keys come from and where they go.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "encryption-at-rest-and-in-transit",
               "title": "Encryption at rest and in transit",
               "summary": "Protecting data on disk and on the wire.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "post-quantum-cryptography",
               "title": "Post-quantum cryptography",
               "summary": "Preparing for quantum computers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },
@@ -2617,28 +2617,28 @@
               "title": "The OWASP Top 10",
               "summary": "The most common ways web apps fail.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "sql-injection",
               "title": "SQL injection",
               "summary": "Tricking a database into running an attacker's query.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "xss-and-csrf",
               "title": "XSS and CSRF",
               "summary": "Making a browser act for the attacker.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "ssrf-and-injection-families",
               "title": "SSRF and other injection attacks",
               "summary": "Command, template and server-side request forgery.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "broken-access-control",

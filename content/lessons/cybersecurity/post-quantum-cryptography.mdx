@@ -1,0 +1,87 @@
+## In one minute
+If someone may one day build a master key for today's locks, you start changing the locks before they have it.
+
+<em>Post-quantum cryptography</em> is encryption and signing designed to resist large quantum computers. It runs on ordinary computers.
+
+<Flow title="Why now" nodes={[{ label: "record traffic today" }, { label: "wait for a big quantum computer" }, { label: "decrypt later" }]} hot={0} />
+
+## Why you should care
+Secrets that must last years are already exposed to being recorded.
+
+## How it works
+(General background, not from our sources.)
+
+**Some maths that protects us would fall** to Shor's algorithm on a large enough quantum computer. No such machine is publicly known today.
+
+<Table title="Effect on common tools" columns={["tool", "quantum effect"]} rows={[["RSA", "broken"], ["elliptic curves", "broken"], ["AES-256", "weakened, still strong"], ["SHA-256", "weakened, still usable"]]} hot={[0, 1]} />
+
+**Harvest now, decrypt later.**
+
+<Gantt title="How long must it stay secret? (illustration, years)" rows={[{ label: "secret must last", runs: [[0, 15]] }, { label: "migration", runs: [[0, 6]] }, { label: "machine arrives?", runs: [[10, 11]] }]} until={15} waits={false} play />
+
+**A rule of thumb:** if secrecy time plus migration time exceeds the time until such a machine, you are late.
+
+<Stepper title="Checking one kind of record" frames={[
+  { say: "It must stay secret for 15 years.", memory: { slots: [{ name: "secret", value: "15" }, { name: "move", value: "?" }] } },
+  { say: "Moving systems takes 5.", memory: { slots: [{ name: "secret", value: "15" }, { name: "move", value: "5" }], hot: [1] } },
+  { say: "20 years. If a machine might come sooner, start now.", memory: { slots: [{ name: "secret", value: "15" }, { name: "move", value: "5" }], hot: [0, 1] } },
+]} />
+
+**Standards exist.** NIST published three in August 2024.
+
+<Table title="NIST standards" columns={["standard", "name", "for"]} rows={[["FIPS 203", "ML-KEM", "agreeing keys"], ["FIPS 204", "ML-DSA", "signatures"], ["FIPS 205", "SLH-DSA", "signatures, hash based"]]} />
+
+**Hybrid use combines old and new,** so a flaw in one does not sink you.
+
+<Flow title="Hybrid key agreement" nodes={[{ label: "classic exchange" }, { label: "plus ML-KEM" }, { label: "one shared key from both" }]} hot={2} />
+
+**New keys and signatures are bigger.**
+
+<Race title="Public key size (rounded)" runners={[{ label: "X25519", value: 32 }, { label: "ML-KEM-768", value: 1184 }, { label: "ML-DSA-65", value: 1952 }]} unit="bytes" />
+
+**First, find where you use cryptography.**
+
+<Layers title="An inventory" layers={[{ label: "TLS connections" }, { label: "certificates and signing" }, { label: "stored encrypted data" }, { label: "libraries and devices" }]} />
+
+**Make algorithms swappable,** which is called <em>crypto agility</em>.
+
+<Compare left={{ title: "Hard-coded", points: ["change means rewriting"] }} right={{ title: "Agile", points: ["change a setting and update a library"] }} />
+
+## Common misconceptions
+**"You need a quantum computer to use it."** You do not.
+
+**"Everything is already broken."** It is preparation.
+
+**"All encryption will fail."** Symmetric methods with large keys hold up well.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `deadline.py`:
+
+```python
+def late(secret_years, migrate_years, machine_in_years):
+    return secret_years + migrate_years > machine_in_years
+
+for secret in [1, 10, 25]:
+    print(secret, late(secret, 5, 15))
+
+print(1184 // 32)
+```
+
+2. Run `python deadline.py`. You should see `1 False`, `10 False`, `25 True`, then `37`.
+3. The 15 years is an assumption, not a prediction. Try 8 and see what changes.
+4. List one thing you hold that must stay secret for ten years or more.
+
+## Going further
+(General background, not from our sources.) To go further, read about NIST's post-quantum cryptography project and "crypto agility".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Post-quantum cryptography runs on", options: ["Ordinary computers", "Only quantum computers", "Paper", "Radios only"], answer: 0, why: "Classical methods." },
+  { q: "Which would a large quantum computer break?", options: ["RSA", "A one-time pad", "A lock screen", "AES-256"], answer: 0, why: "Shor's algorithm." },
+  { q: "Harvest now, decrypt later means", options: ["Record encrypted data and break it in future", "Deleting keys", "Farming data", "Faster backups"], answer: 0, why: "Long-lived secrets at risk." },
+  { q: "ML-KEM is for", options: ["Agreeing keys", "Compression", "Routing", "Passwords"], answer: 0, why: "A key encapsulation method." },
+  { q: "Hybrid mode", options: ["Uses neither", "Combines a classic and a new method", "Is weaker by design", "Needs no keys"], answer: 1, why: "Belt and braces." },
+  { q: "A good first step is", options: ["Turning off TLS", "Buying a quantum computer", "Waiting", "An inventory of where you use cryptography"], answer: 3, why: "Know what to change." },
+]} />

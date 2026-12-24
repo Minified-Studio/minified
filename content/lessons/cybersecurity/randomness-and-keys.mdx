@@ -1,0 +1,97 @@
+## In one minute
+A lock is only as good as how hard its key is to guess, and where you keep the spare.
+
+Cryptography needs <em>unpredictable</em> random values, and <em>key management</em> looks after keys from birth to disposal.
+
+<Flow title="A key's life" nodes={[{ label: "create" }, { label: "store" }, { label: "use" }, { label: "rotate" }, { label: "destroy" }]} hot={3} />
+
+## Why you should care
+Strong algorithms fail if the key is guessable or lying around.
+
+## How it works
+(General background, not from our sources.)
+
+**Ordinary random generators are predictable.** Use a cryptographic one.
+
+<Compare left={{ title: "For games and simulations", points: ["repeatable from a seed"] }} right={{ title: "For secrets", points: ["seeded by the operating system", "not predictable"] }} />
+
+**A seeded generator repeats exactly.**
+
+<Stepper title="Same seed, same 'random'" frames={[
+  { say: "Seed 42 gives a sequence.", cells: { values: ["a", "b", "c"] } },
+  { say: "Seed 42 again: the same sequence.", cells: { values: ["a", "b", "c"], hot: [0, 1, 2] } },
+  { say: "Guess the seed and you have every value.", cells: { values: ["a", "b", "c"], hot: [0] } },
+]} />
+
+**Size matters.** Each extra bit doubles the guesses.
+
+<Table title="Key sizes" columns={["bits", "possibilities"]} rows={[["32", "about 4 thousand million"], ["64", "about 1.8 x 10 to the power 19"], ["128", "about 3.4 x 10 to the power 38"]]} hot={[2]} />
+
+**Do not keep keys beside what they protect.**
+
+<Graph title="Separate them" directed nodes={[{ id: "app", x: 60, y: 110 }, { id: "key service", x: 260, y: 45 }, { id: "encrypted data", x: 260, y: 180 }]} edges={[{ from: "app", to: "key service" }, { from: "app", to: "encrypted data" }]} walk={["app", "key service"]} />
+
+**A key that wraps other keys** makes rotation cheap. This is <em>envelope encryption</em>.
+
+<Flow title="Envelope" nodes={[{ label: "data key encrypts data" }, { label: "master key encrypts data key" }, { label: "store both encrypted" }]} hot={1} />
+
+<Table title="Rotating the master key" columns={["must redo", "cost"]} rows={[["re-encrypt the small data keys", "quick"], ["re-encrypt all the data", "not needed"]]} />
+
+**Special hardware can hold keys** so they never leave it.
+
+<Layers title="Protection, weakest first" layers={[{ label: "hardware security module" }, { label: "cloud key service" }, { label: "file with tight permissions" }, { label: "in source code", sub: "never" }]} />
+
+**Rotate on a schedule, and at once after a leak.**
+
+<Gantt title="Old key still reads old data (illustration)" rows={[{ label: "key 1 encrypts", runs: [[0, 4]] }, { label: "key 1 decrypts", runs: [[0, 8]] }, { label: "key 2 encrypts", runs: [[4, 10]] }]} until={10} waits={false} play />
+
+**Give each key one job.**
+
+<Compare left={{ title: "One key for everything", points: ["one leak loses all"] }} right={{ title: "A key per purpose", points: ["limited damage"] }} />
+
+**Lose the key, lose the data,** so plan backups.
+
+<Flow title="Recovery" nodes={[{ label: "backed up safely" }, { label: "access needs two people" }, { label: "test the restore" }]} hot={2} />
+
+## Common misconceptions
+**"The current time is random enough."** It can be guessed.
+
+**"Encrypted data with the key next to it is safe."** It is not.
+
+**"Deleting a file destroys the key."** Copies may remain.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `keys.py`:
+
+```python
+import random
+import secrets
+
+a = random.Random(42)
+b = random.Random(42)
+print(a.random() == b.random())
+
+key = secrets.token_bytes(16)
+print(len(key), key != secrets.token_bytes(16))
+print(2 ** 32)
+print(2 ** 128 // 2 ** 127)
+```
+
+2. Run `python keys.py`. You should see `True`, `16 True`, `4294967296`, then `2`.
+3. The first line shows why `random` is unsuitable for keys.
+4. Search one of your projects for words such as "key" or "secret" in the code.
+
+## Going further
+(General background, not from our sources.) To go further, look up "CSPRNG", "envelope encryption" and NIST SP 800-57.
+
+## Check yourself
+<Quiz questions={[
+  { q: "For secrets use", options: ["A cryptographically secure generator", "A fixed seed", "The date", "A counter"], answer: 0, why: "Unpredictable." },
+  { q: "One more bit of key", options: ["Doubles the possibilities", "Halves them", "Does nothing", "Adds one guess"], answer: 0, why: "Exponential." },
+  { q: "In envelope encryption", options: ["A master key encrypts data keys", "There is one key only", "Data is not encrypted", "Keys are public"], answer: 0, why: "Layered keys." },
+  { q: "A hardware security module", options: ["Keeps keys inside protected hardware", "Speeds screens", "Is a cable", "Prints passwords"], answer: 0, why: "They do not leave." },
+  { q: "After a key leaks you should", options: ["Wait for the schedule", "Rotate it now", "Publish it", "Reuse it"], answer: 1, why: "It is compromised." },
+  { q: "Losing the only key means", options: ["Faster reads", "Automatic reset", "Nothing", "The data may be unrecoverable"], answer: 3, why: "Plan backups." },
+]} />

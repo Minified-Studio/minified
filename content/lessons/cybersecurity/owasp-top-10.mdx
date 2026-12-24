@@ -1,0 +1,91 @@
+## In one minute
+A doctor checks for the common illnesses first.
+
+The <em>OWASP Top 10</em> is a widely used list of the most important kinds of web application security risk. OWASP is an open community.
+
+<Flow title="Using it" nodes={[{ label: "read the list" }, { label: "check your app against each" }, { label: "fix the worst first" }]} hot={1} />
+
+## Why you should care
+It is a common language between developers, testers and auditors.
+
+## How it works
+The category names below follow the 2025 edition published by OWASP. The explanations are general background, not from our sources.
+
+**The top five.**
+
+<Table title="A01 to A05" columns={["id", "category", "plain words"]} rows={[["A01", "Broken Access Control", "doing what you should not"], ["A02", "Security Misconfiguration", "unsafe settings"], ["A03", "Software Supply Chain Failures", "bad parts from others"], ["A04", "Cryptographic Failures", "weak or missing encryption"], ["A05", "Injection", "input run as commands"]]} />
+
+**The other five.**
+
+<Table title="A06 to A10" columns={["id", "category", "plain words"]} rows={[["A06", "Insecure Design", "flawed from the plan"], ["A07", "Authentication Failures", "weak sign-in"], ["A08", "Software or Data Integrity Failures", "trusting what was not verified"], ["A09", "Security Logging and Alerting Failures", "not noticing"], ["A10", "Mishandling of Exceptional Conditions", "bad error handling"]]} />
+
+**Access control leads,** and is often a missing check.
+
+<Graph title="Someone else's record" directed nodes={[{ id: "Ben", x: 60, y: 110 }, { id: "/order/41", x: 250, y: 110 }, { id: "Ann's order", x: 430, y: 110 }]} edges={[{ from: "Ben", to: "/order/41" }, { from: "/order/41", to: "Ann's order" }]} walk={["Ben", "/order/41", "Ann's order"]} />
+
+**One request can touch several categories.**
+
+<Stepper title="An attack on an admin page" frames={[
+  { say: "Default password left in place: misconfiguration.", flow: { nodes: [{ label: "A02" }, { label: "A07" }, { label: "A01" }, { label: "A09" }], hot: 0 } },
+  { say: "Unlimited guesses: authentication failure.", flow: { nodes: [{ label: "A02" }, { label: "A07" }, { label: "A01" }, { label: "A09" }], hot: 1 } },
+  { say: "Any user can open it: access control.", flow: { nodes: [{ label: "A02" }, { label: "A07" }, { label: "A01" }, { label: "A09" }], hot: 2 } },
+  { say: "Nobody is alerted: logging failure.", flow: { nodes: [{ label: "A02" }, { label: "A07" }, { label: "A01" }, { label: "A09" }], hot: 3 } },
+]} />
+
+**Design flaws cannot be fixed by better code alone.**
+
+<Compare left={{ title: "Implementation bug", points: ["the check is written wrongly"] }} right={{ title: "Design flaw", points: ["no check was ever planned"] }} />
+
+**Exceptions should not open doors.**
+
+<Flow title="When a check crashes" nodes={[{ label: "error in permission check" }, { label: "deny" }, { label: "log it" }]} hot={1} />
+
+**Parts you did not write count too.**
+
+<Layers title="Your app" layers={[{ label: "your code" }, { label: "libraries" }, { label: "build tools and pipeline" }]} />
+
+**Where to check each.**
+
+<Table title="Stages" columns={["stage", "catches"]} rows={[["design review", "insecure design"], ["code review and scanning", "injection"], ["configuration checks", "misconfiguration"], ["monitoring", "what got through"]]} />
+
+## Common misconceptions
+**"Passing the Top 10 means secure."** It is a starting point.
+
+**"The numbers never change."** Editions are revised.
+
+**"Only the security team needs it."** Developers prevent most of these.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `classify.py`:
+
+```python
+findings = {
+    "any user can open /admin": "A01",
+    "debug mode left on": "A02",
+    "query built from user text": "A05",
+    "no alert after 500 failed logins": "A09",
+}
+
+order = sorted(findings.items(), key=lambda item: item[1])
+for text, category in order:
+    print(category, text)
+```
+
+2. Run `python classify.py`. You should see the four findings listed in order `A01`, `A02`, `A05`, `A09`.
+3. Which would you fix first in your app, and why might it differ from the list order?
+4. Read one category page on the OWASP site.
+
+## Going further
+Read the official list at [owasp.org/Top10/2025](https://owasp.org/Top10/2025/). (General background, not from our sources.) OWASP also publishes practical cheat sheets.
+
+## Check yourself
+<Quiz questions={[
+  { q: "The OWASP Top 10 is", options: ["A list of major web app risk categories", "A law", "A firewall", "A list of hackers"], answer: 0, why: "Awareness document." },
+  { q: "A01 in the 2025 edition is", options: ["Broken Access Control", "Cryptographic Failures", "Insecure Design", "Injection"], answer: 0, why: "First on the list." },
+  { q: "A missing security step in the plan is", options: ["Insecure design", "A DNS error", "A typo", "A cable fault"], answer: 0, why: "Flawed from the start." },
+  { q: "A library with a flaw falls mainly under", options: ["Software supply chain", "Logging", "Authentication", "Design"], answer: 0, why: "Parts from others." },
+  { q: "If a permission check throws an error", options: ["Allow", "Deny and log", "Ignore", "Restart the browser"], answer: 1, why: "Fail closed." },
+  { q: "Covering the list", options: ["Guarantees safety", "Removes testing", "Is only for auditors", "Is a starting point"], answer: 3, why: "Not complete." },
+]} />

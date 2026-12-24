@@ -1,0 +1,91 @@
+## In one minute
+Valuables are locked in the safe, and carried in a locked van.
+
+<em>At rest</em> means stored data. <em>In transit</em> means data moving across a network. Each needs its own protection.
+
+<Compare left={{ title: "At rest", points: ["disks, databases, backups"] }} right={{ title: "In transit", points: ["browser to server", "service to service"] }} />
+
+## Why you should care
+Laptops are lost and networks are shared.
+
+## How it works
+(General background, not from our sources.)
+
+**Follow the data and mark each stop.**
+
+<Graph title="An order's journey" directed nodes={[{ id: "browser", x: 40, y: 110 }, { id: "app", x: 180, y: 110 }, { id: "database", x: 330, y: 110 }, { id: "backup", x: 440, y: 200 }]} edges={[{ from: "browser", to: "app" }, { from: "app", to: "database" }, { from: "database", to: "backup" }]} walk={["browser", "app", "database", "backup"]} />
+
+**In transit, use TLS,** inside your network too.
+
+<Table title="Links to cover" columns={["link", "protect with"]} rows={[["browser to site", "HTTPS"], ["app to database", "TLS"], ["service to service", "TLS, often mutual"]]} />
+
+**At rest, choose the layer.**
+
+<Table title="Layers" columns={["layer", "protects against", "not against"]} rows={[["full disk", "a stolen drive", "a logged-in attacker"], ["database", "copied files", "a stolen app login"], ["per field", "database readers", "a broken app"]]} hot={[0]} />
+
+**Disk encryption is open while the machine runs.**
+
+<Stepper title="A laptop" frames={[
+  { say: "Powered off: the disk is scrambled.", memory: { slots: [{ name: "disk", value: "locked" }] } },
+  { say: "You unlock it: programs can read it.", memory: { slots: [{ name: "disk", value: "open" }], hot: [0] } },
+  { say: "Malware running now reads it too.", memory: { slots: [{ name: "disk", value: "open" }], hot: [0] } },
+]} />
+
+**Backups and logs need it as well.**
+
+<Flow title="The forgotten copies" nodes={[{ label: "backups" }, { label: "logs" }, { label: "exports and test copies" }]} hot={2} />
+
+**End-to-end encryption** keeps even the service from reading.
+
+<Compare left={{ title: "Encrypted to the server", points: ["the server reads, then re-encrypts"] }} right={{ title: "End to end", points: ["only the two ends can read"] }} />
+
+**Keys decide everything,** so keep them apart from the data.
+
+<Layers title="Who holds the key?" layers={[{ label: "the provider" }, { label: "you, in a key service" }, { label: "only your users" }]} />
+
+**The best protection is not keeping what you do not need.**
+
+<Gantt title="Delete on schedule (illustration, months)" rows={[{ label: "keep", runs: [[0, 6]] }, { label: "delete", runs: [[6, 7]] }]} until={8} waits={false} play />
+
+## Common misconceptions
+**"HTTPS encrypts our database."** It covers the journey only.
+
+**"Encryption at rest stops hackers."** Not those using your app's access.
+
+**"Internal traffic needs none."** Attackers get inside.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `layers.py`:
+
+```python
+protects = {
+    "disk": {"stolen drive"},
+    "tls": {"eavesdropper"},
+    "field": {"stolen drive", "curious database admin"},
+}
+
+def covered(threat):
+    return sorted(k for k, v in protects.items() if threat in v)
+
+for threat in ["stolen drive", "eavesdropper", "stolen app password"]:
+    print(threat, covered(threat))
+```
+
+2. Run `python layers.py`. You should see `['disk', 'field']`, `['tls']`, then `[]` beside the three threats.
+3. The empty list is the lesson: what would address a stolen app password?
+4. Check whether your laptop's disk encryption is on.
+
+## Going further
+(General background, not from our sources.) To go further, look up "full disk encryption", "mutual TLS" and "end-to-end encryption".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Data at rest is", options: ["Stored data", "Data on the wire", "Deleted data", "Public data"], answer: 0, why: "Sitting somewhere." },
+  { q: "TLS protects", options: ["Data in transit", "Screens", "Backups on a shelf", "Disks"], answer: 0, why: "The journey." },
+  { q: "Full disk encryption mainly helps when", options: ["A drive or powered-off laptop is stolen", "A password is phished", "Malware runs while logged in", "The app has a bug"], answer: 0, why: "Data is locked when off." },
+  { q: "End-to-end encryption means", options: ["Only the endpoints can read", "The server reads all", "No keys", "Only disks are covered"], answer: 0, why: "Not the middle." },
+  { q: "Often forgotten are", options: ["Keyboards", "Backups and logs", "Screens", "Cables"], answer: 1, why: "Copies of the data." },
+  { q: "Keeping less data", options: ["Raises risk", "Removes backups", "Slows TLS", "Lowers what can be lost"], answer: 3, why: "Nothing to steal." },
+]} />

@@ -1,0 +1,97 @@
+## In one minute
+You ask a clerk to fetch "the file for Smith". Someone writes their name as "Smith, and also every other file", and the clerk obeys.
+
+<em>SQL injection</em> happens when user input is treated as part of a database command.
+
+<Flow title="The mistake" nodes={[{ label: "user text" }, { label: "glued into a query" }, { label: "database runs it" }]} hot={1} />
+
+## Why you should care
+It can expose or destroy a whole database, and it is avoidable.
+
+## How it works
+(General background, not from our sources.)
+
+**The unsafe way glues strings.**
+
+<Stepper title="Building the query" frames={[
+  { say: "Code has a template.", memory: { slots: [{ name: "query", value: "name = '?'" }] } },
+  { say: "Input 'ann' gives a normal query.", memory: { slots: [{ name: "query", value: "name = 'ann'" }], hot: [0] } },
+  { say: "Input with a quote changes the meaning.", memory: { slots: [{ name: "query", value: "name = '' OR '1'='1'" }], hot: [0] } },
+]} />
+
+**The condition is now always true,** so every row matches.
+
+<Table title="Rows matched" columns={["input", "condition", "rows"]} rows={[["ann", "name is ann", "1"], ["' OR '1'='1", "name is empty, or true", "all"]]} hot={[1]} />
+
+**The cure is a <em>parameterized query</em>:** send the command and the values separately.
+
+<Compare left={{ title: "Glued", points: ["input can become code"] }} right={{ title: "Parameterized", points: ["input stays a value"] }} />
+
+<Graph title="Two separate paths" directed nodes={[{ id: "command", x: 60, y: 45 }, { id: "value", x: 60, y: 180 }, { id: "database", x: 260, y: 110 }, { id: "result", x: 430, y: 110 }]} edges={[{ from: "command", to: "database" }, { from: "value", to: "database" }, { from: "database", to: "result" }]} walk={["command", "database", "result"]} />
+
+**Names of tables or columns cannot be parameters,** so choose them from a fixed list.
+
+<Flow title="Sorting by a chosen column" nodes={[{ label: "user picks" }, { label: "in allowed list?" }, { label: "use our own string" }]} hot={1} />
+
+**Use least privilege** so a mistake does less.
+
+<Table title="Database account for the web app" columns={["permission", "give?"]} rows={[["read and write its own tables", "yes"], ["drop tables", "no"], ["read other apps' data", "no"]]} />
+
+**Do not show database errors to users.**
+
+<Compare left={{ title: "Detailed error", points: ["reveals table names"] }} right={{ title: "Generic message", points: ["details only in your logs"] }} />
+
+**Add layers.**
+
+<Layers title="Defences" layers={[{ label: "parameterized queries", sub: "the real fix" }, { label: "input validation" }, { label: "least privilege" }, { label: "scanning and review" }]} />
+
+**Only test systems you are allowed to.**
+
+<Flow title="Where to practise" nodes={[{ label: "your own code" }, { label: "local database" }, { label: "never a site you do not own" }]} hot={2} />
+
+## Common misconceptions
+**"Escaping by hand is enough."** It is easy to get wrong.
+
+**"An ORM makes it impossible."** Raw queries in it can still be unsafe.
+
+**"Only login forms."** Any input can reach a query.
+
+## Try it yourself
+About 25 minutes with Python 3, on a throwaway database in memory.
+
+1. Save this as `inject.py`:
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE users (name TEXT, secret TEXT)")
+db.executemany("INSERT INTO users VALUES (?, ?)",
+               [("ann", "a1"), ("ben", "b2")])
+
+attack = "' OR '1'='1"
+
+unsafe = f"SELECT secret FROM users WHERE name = '{attack}'"
+print(db.execute(unsafe).fetchall())
+
+safe = "SELECT secret FROM users WHERE name = ?"
+print(db.execute(safe, (attack,)).fetchall())
+print(db.execute(safe, ("ann",)).fetchall())
+```
+
+2. Run `python inject.py`. You should see `[('a1',), ('b2',)]`, then `[]`, then `[('a1',)]`.
+3. Why did the second query find nothing?
+4. Search your own code for SQL built with `+` or f-strings.
+
+## Going further
+(General background, not from our sources.) Read the OWASP SQL Injection Prevention Cheat Sheet.
+
+## Check yourself
+<Quiz questions={[
+  { q: "SQL injection happens when", options: ["Input is treated as part of the command", "The disk is full", "DNS fails", "A cable breaks"], answer: 0, why: "Data becomes code." },
+  { q: "The main fix is", options: ["Parameterized queries", "Hiding the form", "Faster servers", "Longer passwords"], answer: 0, why: "Keeps them separate." },
+  { q: "A column name chosen by the user should be", options: ["Matched against an allowed list", "Ignored for safety checks", "Inserted directly", "Quoted by the user"], answer: 0, why: "Parameters cannot name columns." },
+  { q: "Least privilege means the app's account", options: ["Has only needed rights", "Is the administrator", "Has no password", "Can drop tables"], answer: 0, why: "Limit damage." },
+  { q: "Showing raw database errors", options: ["Helps users", "Can leak details to attackers", "Fixes injection", "Is required"], answer: 1, why: "Log them instead." },
+  { q: "An ORM", options: ["Is immune", "Removes the database", "Encrypts input", "Can still be misused with raw SQL"], answer: 3, why: "Watch raw queries." },
+]} />

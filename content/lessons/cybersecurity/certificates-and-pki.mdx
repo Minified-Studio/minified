@@ -1,0 +1,99 @@
+## In one minute
+You trust a stranger's passport because you trust the government that issued it.
+
+A <em>certificate</em> says "this public key belongs to this name", signed by an authority. <em>PKI</em>, public key infrastructure, is the system of authorities and rules around it.
+
+<Flow title="Borrowed trust" nodes={[{ label: "you trust the authority" }, { label: "it vouches for the site" }, { label: "you trust the site's key" }]} hot={1} />
+
+## Why you should care
+Without it, anyone in the middle could hand you their own key.
+
+## How it works
+(General background, not from our sources.)
+
+**The problem it solves.**
+
+<Graph title="Someone in the middle" directed nodes={[{ id: "you", x: 60, y: 110 }, { id: "attacker", x: 240, y: 110 }, { id: "bank", x: 430, y: 110 }]} edges={[{ from: "you", to: "attacker", label: "ask" }, { from: "attacker", to: "bank", label: "relay" }]} walk={["you", "attacker", "bank", "attacker", "you"]} />
+
+**A certificate holds a few facts.**
+
+<Table title="Inside a certificate" columns={["field", "example"]} rows={[["subject names", "example.com"], ["public key", "the site's"], ["issuer", "who signed it"], ["valid from and to", "dates"], ["signature", "the issuer's"]]} />
+
+**Authorities form a chain** ending at a <em>root</em> your device already trusts.
+
+<Stepper title="Checking a chain" frames={[
+  { say: "The site shows its certificate.", flow: { nodes: [{ label: "site" }, { label: "intermediate" }, { label: "root" }], hot: 0 } },
+  { say: "Its signature checks out against the intermediate.", flow: { nodes: [{ label: "site" }, { label: "intermediate" }, { label: "root" }], hot: 1 } },
+  { say: "The intermediate checks out against a trusted root.", flow: { nodes: [{ label: "site" }, { label: "intermediate" }, { label: "root" }], hot: 2 } },
+]} />
+
+**Getting one means proving control of the name.**
+
+<Flow title="Automated issuing (ACME)" nodes={[{ label: "ask for example.com" }, { label: "place a challenge there" }, { label: "authority checks" }, { label: "certificate issued" }]} hot={1} />
+
+**Keep the private key secret,** because it is the proof of identity.
+
+<Compare left={{ title: "Public", points: ["certificate", "public key"] }} right={{ title: "Secret", points: ["private key"] }} />
+
+**Certificates expire,** so renew automatically.
+
+<Gantt title="Renew before the end (illustration, days)" rows={[{ label: "certificate", runs: [[0, 90]] }, { label: "renew window", runs: [[60, 90]] }]} until={90} waits={false} play />
+
+**They can be revoked** early, though checking is imperfect, which is one reason for short lifetimes.
+
+<Table title="If a key leaks" columns={["step", "why"]} rows={[["revoke", "mark it bad"], ["new key and certificate", "the old key is unsafe"], ["find how it leaked", "stop a repeat"]]} />
+
+**Public logs help spot wrong issuance,** called Certificate Transparency.
+
+<Graph title="Watching the log" directed nodes={[{ id: "authority", x: 60, y: 110 }, { id: "public log", x: 250, y: 110 }, { id: "domain owner", x: 430, y: 110 }]} edges={[{ from: "authority", to: "public log" }, { from: "public log", to: "domain owner" }]} walk={["authority", "public log", "domain owner"]} />
+
+**Private authorities** serve internal systems, trusted only by your own devices.
+
+<Layers title="Where trust is set" layers={[{ label: "operating system or browser root list" }, { label: "company-added roots" }, { label: "per-application choices" }]} />
+
+## Common misconceptions
+**"A certificate proves a business is honest."** It binds a name to a key.
+
+**"Self-signed means weaker encryption."** It lacks a trusted voucher.
+
+**"Clicking past the warning is fine."** The warning is the protection.
+
+## Try it yourself
+About 20 minutes with Python 3. A toy chain, using hashes in place of signatures.
+
+1. Save this as `chain.py`:
+
+```python
+certs = {
+    "example.com": "intermediate",
+    "intermediate": "root",
+    "lookalike.example": "unknown",
+}
+trusted_roots = {"root"}
+
+def chain(name):
+    path = [name]
+    while path[-1] in certs:
+        path.append(certs[path[-1]])
+    return path, path[-1] in trusted_roots
+
+print(chain("example.com"))
+print(chain("lookalike.example"))
+```
+
+2. Run `python chain.py`. You should see `(['example.com', 'intermediate', 'root'], True)`, then `(['lookalike.example', 'unknown'], False)`.
+3. What would it mean if an attacker added a root to your device?
+4. In your browser, open a site's certificate and follow its chain.
+
+## Going further
+(General background, not from our sources.) To go further, look up "X.509", "ACME protocol" and "Certificate Transparency".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A certificate binds", options: ["A name to a public key", "A password to a user", "A file to a disk", "A port to a program"], answer: 0, why: "Signed statement." },
+  { q: "A chain ends at", options: ["A trusted root", "The DNS server", "A cookie", "The browser cache"], answer: 0, why: "Already on your device." },
+  { q: "The private key should be", options: ["Kept secret by the site", "Sent to visitors", "Published", "In the certificate"], answer: 0, why: "It proves identity." },
+  { q: "ACME checks that you", options: ["Control the domain", "Are rich", "Have a logo", "Own a router"], answer: 0, why: "A challenge." },
+  { q: "Certificate Transparency", options: ["Hides certificates", "Publishes them so misuse can be spotted", "Replaces TLS", "Stores private keys"], answer: 1, why: "Public logs." },
+  { q: "A certificate warning means", options: ["All is well", "The internet is slow", "Clear your mail", "Stop and check"], answer: 3, why: "Identity not verified." },
+]} />

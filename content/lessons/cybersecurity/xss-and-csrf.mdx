@@ -1,0 +1,94 @@
+## In one minute
+One trick slips instructions into a page you trust. The other gets your browser to post a letter you never wrote.
+
+<em>XSS</em>, cross-site scripting, runs an attacker's script inside a site. <em>CSRF</em>, cross-site request forgery, makes your browser send a request you did not mean.
+
+<Compare left={{ title: "XSS", points: ["attacker's code runs in the site"] }} right={{ title: "CSRF", points: ["another site uses your signed-in browser"] }} />
+
+## Why you should care
+Both act with the victim's access.
+
+## How it works
+(General background, not from our sources.)
+
+**XSS: text is treated as HTML.**
+
+<Stepper title="A comment box" frames={[
+  { say: "Someone posts a comment containing a script tag.", flow: { nodes: [{ label: "post" }, { label: "stored" }, { label: "page shows it" }, { label: "script runs" }], hot: 0 } },
+  { say: "The site stores it.", flow: { nodes: [{ label: "post" }, { label: "stored" }, { label: "page shows it" }, { label: "script runs" }], hot: 1 } },
+  { say: "Another visitor loads the page.", flow: { nodes: [{ label: "post" }, { label: "stored" }, { label: "page shows it" }, { label: "script runs" }], hot: 2 } },
+  { say: "Their browser runs it as the site.", flow: { nodes: [{ label: "post" }, { label: "stored" }, { label: "page shows it" }, { label: "script runs" }], hot: 3 } },
+]} />
+
+**Three kinds.**
+
+<Table title="Where the script comes from" columns={["kind", "path"]} rows={[["stored", "saved on the server, shown to others"], ["reflected", "bounced back from a link"], ["DOM based", "page script writes input into the page"]]} />
+
+**The fix is to encode output** for where it goes.
+
+<Table title="Encoding for HTML text" columns={["character", "becomes"]} rows={[["<", "&lt;"], [">", "&gt;"], ["&", "&amp;"]]} />
+
+<Compare left={{ title: "Unsafe", points: ["innerHTML = userText"] }} right={{ title: "Safe", points: ["textContent = userText", "or an escaping template"] }} />
+
+**Add a second net:** a Content Security Policy limits which scripts may run.
+
+<Layers title="Against XSS" layers={[{ label: "output encoding" }, { label: "sanitize any allowed HTML" }, { label: "Content Security Policy" }, { label: "HttpOnly cookies" }]} />
+
+**CSRF: cookies are sent automatically.**
+
+<Graph title="A forged request" directed nodes={[{ id: "evil page", x: 60, y: 110 }, { id: "your browser", x: 240, y: 110 }, { id: "your bank", x: 430, y: 110 }]} edges={[{ from: "evil page", to: "your browser", label: "submit" }, { from: "your browser", to: "your bank", label: "cookie" }]} walk={["evil page", "your browser", "your bank"]} />
+
+**Defend with a token the other site cannot read.**
+
+<Flow title="CSRF token" nodes={[{ label: "server puts token in form" }, { label: "form sends it back" }, { label: "missing or wrong: refuse" }]} hot={2} />
+
+<Table title="More CSRF defences" columns={["defence", "effect"]} rows={[["SameSite cookies", "not sent on most cross-site requests"], ["check Origin", "reject strangers"], ["no changes on GET", "links cannot act"]]} />
+
+**XSS can defeat CSRF defences,** because script inside the site can read the token.
+
+<Flow title="Order of work" nodes={[{ label: "fix XSS" }, { label: "then CSRF defences hold" }]} hot={0} />
+
+## Common misconceptions
+**"Filtering the word script is enough."** There are many ways to run code.
+
+**"HttpOnly stops XSS."** It limits one effect.
+
+**"POST prevents CSRF."** Forms can post across sites.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `escape.py`:
+
+```python
+import html
+import hmac
+import secrets
+
+comment = "<script>alert(1)</script>"
+print(html.escape(comment))
+
+token = secrets.token_hex(16)
+
+def accept(sent):
+    return hmac.compare_digest(sent, token)
+
+print(accept(token), accept("guess"))
+```
+
+2. Run `python escape.py`. You should see `&lt;script&gt;alert(1)&lt;/script&gt;`, then `True False`.
+3. Why can the evil page not learn the token?
+4. In your own app, find where user text is put into HTML.
+
+## Going further
+(General background, not from our sources.) Read the OWASP XSS Prevention and CSRF Prevention cheat sheets.
+
+## Check yourself
+<Quiz questions={[
+  { q: "XSS means", options: ["An attacker's script runs in a site", "A stolen disk", "A DNS attack", "A weak cable"], answer: 0, why: "Injected script." },
+  { q: "The main defence against XSS is", options: ["Encoding output for its context", "More cookies", "Turning off HTTPS", "Longer URLs"], answer: 0, why: "Text stays text." },
+  { q: "CSRF relies on", options: ["Cookies being sent automatically", "Open ports", "Weak passwords", "Database errors"], answer: 0, why: "Your session is used." },
+  { q: "A CSRF token works because", options: ["Another site cannot read it", "It is very short", "It is public", "It is in the URL bar"], answer: 0, why: "Same-origin policy." },
+  { q: "To show user text safely in the DOM use", options: ["innerHTML", "textContent", "eval", "document.write"], answer: 1, why: "No HTML parsing." },
+  { q: "If a site has XSS, CSRF tokens", options: ["Become stronger", "Are not used", "Encrypt it", "Can be read by the injected script"], answer: 3, why: "It runs as the site." },
+]} />

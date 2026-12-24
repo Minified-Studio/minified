@@ -1,0 +1,92 @@
+## In one minute
+You ask an assistant to fetch a document. Someone slips in an address that only the assistant can reach.
+
+<em>SSRF</em>, server-side request forgery, makes your server request something an attacker chose. It belongs with a family of flaws where input steers a powerful tool.
+
+<Flow title="The family" nodes={[{ label: "input" }, { label: "an interpreter or fetcher" }, { label: "does more than intended" }]} hot={1} />
+
+## Why you should care
+Your server can often reach things the public cannot.
+
+## How it works
+(General background, not from our sources.)
+
+**SSRF: the server is the messenger.**
+
+<Graph title="A link preview feature" directed nodes={[{ id: "attacker", x: 50, y: 110 }, { id: "your server", x: 230, y: 110 }, { id: "public page", x: 420, y: 45 }, { id: "internal admin", x: 420, y: 180 }]} edges={[{ from: "attacker", to: "your server" }, { from: "your server", to: "public page" }, { from: "your server", to: "internal admin" }]} walk={["attacker", "your server", "internal admin"]} />
+
+**Cloud servers have a metadata address** that can hold credentials.
+
+<Table title="Addresses to refuse" columns={["address", "why"]} rows={[["127.0.0.1", "the server itself"], ["10.x and 192.168.x", "private network"], ["169.254.169.254", "cloud metadata"]]} hot={[2]} />
+
+**Check the resolved address, not only the text.**
+
+<Stepper title="Fetching safely" frames={[
+  { say: "Allow only http and https.", flow: { nodes: [{ label: "scheme" }, { label: "resolve" }, { label: "check IP" }, { label: "no redirects" }], hot: 0 } },
+  { say: "Look up the name.", flow: { nodes: [{ label: "scheme" }, { label: "resolve" }, { label: "check IP" }, { label: "no redirects" }], hot: 1 } },
+  { say: "Refuse private and local addresses, and connect to the checked one.", flow: { nodes: [{ label: "scheme" }, { label: "resolve" }, { label: "check IP" }, { label: "no redirects" }], hot: 2 } },
+  { say: "Recheck or refuse redirects.", flow: { nodes: [{ label: "scheme" }, { label: "resolve" }, { label: "check IP" }, { label: "no redirects" }], hot: 3 } },
+]} />
+
+**Best of all, allow a list of destinations,** and block the rest at the network.
+
+<Compare left={{ title: "Block list", points: ["easy to miss a form"] }} right={{ title: "Allow list", points: ["only known destinations"] }} />
+
+**Command injection:** input reaches a shell.
+
+<Compare left={{ title: "Unsafe", points: ["one string given to a shell"] }} right={{ title: "Safe", points: ["a list of arguments, no shell"] }} />
+
+**Template injection and path traversal** are cousins.
+
+<Table title="Relatives" columns={["flaw", "input reaches"]} rows={[["command injection", "a shell"], ["template injection", "a template engine"], ["path traversal", "the file system"]]} />
+
+<Flow title="Path traversal" nodes={[{ label: "name: ../../secret" }, { label: "joined to folder" }, { label: "escapes the folder" }]} hot={2} />
+
+**The shared cure:** keep data separate from commands.
+
+<Layers title="In order of strength" layers={[{ label: "do not interpret input at all" }, { label: "use an API that keeps it as data" }, { label: "allow only expected values" }, { label: "limit what the process can do" }]} />
+
+## Common misconceptions
+**"Checking the text for 'localhost' is enough."** Many addresses mean the same.
+
+**"Internal services need no authentication."** SSRF reaches them.
+
+**"Escaping once covers all."** Each interpreter differs.
+
+## Try it yourself
+About 20 minutes with Python 3. No network requests are made.
+
+1. Save this as `guard.py`:
+
+```python
+import ipaddress
+from pathlib import Path
+
+def public(address):
+    return ipaddress.ip_address(address).is_global
+
+for a in ["8.8.8.8", "127.0.0.1", "10.0.0.5", "169.254.169.254"]:
+    print(a, public(a))
+
+base = Path("/srv/files").resolve()
+for name in ["report.txt", "../../etc/passwd"]:
+    target = (base / name).resolve()
+    print(name, base in target.parents)
+```
+
+2. Run `python guard.py`. You should see `True` for `8.8.8.8`, `False` for the other three, then `report.txt True` and `../../etc/passwd False`.
+3. Why check after resolving the path?
+4. In your own app, find any place that fetches a user-supplied URL.
+
+## Going further
+(General background, not from our sources.) Read the OWASP SSRF Prevention and OS Command Injection Defense cheat sheets.
+
+## Check yourself
+<Quiz questions={[
+  { q: "SSRF makes", options: ["Your server send requests an attacker chose", "A browser forget", "A disk fill", "DNS stop"], answer: 0, why: "Server as messenger." },
+  { q: "169.254.169.254 is commonly", options: ["A cloud metadata service", "A printer", "The router", "A public DNS server"], answer: 0, why: "Can hold credentials." },
+  { q: "The strongest destination control is", options: ["An allow list", "Hiding the field", "A block list of words", "A longer URL"], answer: 0, why: "Only known places." },
+  { q: "To run a program safely with user data", options: ["Pass a list of arguments without a shell", "Build a shell string", "Use eval", "Trust the input"], answer: 0, why: "No parsing as commands." },
+  { q: "Path traversal uses", options: ["Cookies", "Sequences like ../", "Ports", "Certificates"], answer: 1, why: "Escaping a folder." },
+  { q: "Redirects in a fetcher", options: ["Are always safe", "Cannot happen", "Fix SSRF", "Need checking again"], answer: 3, why: "They can point inward." },
+]} />

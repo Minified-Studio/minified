@@ -1,0 +1,96 @@
+## In one minute
+A page of HTML is a printed poster. Add JavaScript and it becomes a touch screen that answers back.
+
+<em>JavaScript</em> is the programming language built into web browsers. It also runs on servers and elsewhere.
+
+<Flow title="What it adds" nodes={[{ label: "you click" }, { label: "JavaScript runs" }, { label: "page changes" }]} hot={1} />
+
+## Why you should care
+Almost anything interactive on the web uses it.
+
+## How it works
+(General background, not from our sources.)
+
+**Variables hold values.** Use `const` when the name will not be reassigned, and `let` when it will.
+
+<Stepper title="Running three lines" frames={[
+  { say: "const price = 5", memory: { slots: [{ name: "price", value: "5" }] } },
+  { say: "let count = 3", memory: { slots: [{ name: "price", value: "5" }, { name: "count", value: "3" }], hot: [1] } },
+  { say: "count = count + 1", memory: { slots: [{ name: "price", value: "5" }, { name: "count", value: "4" }], hot: [1] } },
+]} />
+
+**A const object can still change inside.** `const` fixes which object the name points to.
+
+<Compare left={{ title: "Allowed", points: ["list.push(1)"] }} right={{ title: "Error", points: ["list = []"] }} />
+
+**The basic types.**
+
+<Table title="Some values" columns={["type", "example"]} rows={[["number", "42 or 3.5"], ["string", "'hello'"], ["boolean", "true"], ["array", "[1, 2, 3]"], ["object", "name and value pairs"], ["undefined, null", "no value"]]} />
+
+**Compare with three equals signs.** Two equals signs convert types first, with odd results.
+
+<Grid title="Surprises" colHeads={["==", "==="]} rowHeads={["5 and '5'", "0 and ''"]} rows={[["true", "false"], ["true", "false"]]} hot={[[0, 0], [1, 0]]} />
+
+**Functions package steps,** and can be passed around like values.
+
+<Graph title="Passing a function" directed nodes={[{ id: "[1, 2, 3]", x: 70, y: 60 }, { id: "double", x: 70, y: 180 }, { id: "map", x: 250, y: 120 }, { id: "[2, 4, 6]", x: 420, y: 120 }]} edges={[{ from: "[1, 2, 3]", to: "map" }, { from: "double", to: "map" }, { from: "map", to: "[2, 4, 6]" }]} walk={["[1, 2, 3]", "map", "[2, 4, 6]"]} />
+
+**Slow things do not block.** A network request starts, and the code carries on. The result arrives later.
+
+<Gantt title="Waiting without freezing (illustration)" rows={[{ label: "request", runs: [[0, 4]] }, { label: "other code", runs: [[0, 1], [1, 2]] }, { label: "use result", runs: [[4, 5]] }]} until={5} waits={false} play />
+
+A <em>promise</em> stands for a result that is not here yet. `await` pauses one function until it is.
+
+<Stepper title="The order things print" frames={[
+  { say: "Print start.", cells: { values: ["start"], hot: [0] } },
+  { say: "Set a timer for 0 ms. It waits its turn.", cells: { values: ["start"] } },
+  { say: "Print end.", cells: { values: ["start", "end"], hot: [1] } },
+  { say: "Only now does the timer's code run.", cells: { values: ["start", "end", "timer"], hot: [2] } },
+]} />
+
+<Flow title="The event loop" nodes={[{ label: "run current code" }, { label: "finished?" }, { label: "take next waiting task" }]} hot={2} />
+
+**Types can be checked** by adding <em>TypeScript</em>, which compiles to JavaScript.
+
+<Layers title="A common setup" layers={[{ label: "TypeScript", sub: "you write" }, { label: "JavaScript", sub: "what runs" }, { label: "browser or server" }]} />
+
+## Common misconceptions
+**"JavaScript is Java."** They are different languages.
+
+**"const makes a value unchangeable."** Only the binding.
+
+**"A 0 ms timer runs at once."** It waits for the current code.
+
+## Try it yourself
+About 20 minutes with Node.js, or paste into a browser console.
+
+1. Save this as `basics.js`:
+
+```js
+const list = [1, 2, 3];
+list.push(4);
+console.log(list.map((n) => n * 2).join(","));
+console.log(5 == "5", 5 === "5");
+
+console.log("start");
+setTimeout(() => console.log("timer"), 0);
+Promise.resolve().then(() => console.log("promise"));
+console.log("end");
+```
+
+2. Run `node basics.js`. You should see `2,4,6,8`, `true false`, `start`, `end`, `promise`, then `timer`.
+3. Why does `promise` come before `timer`?
+4. Add `list = []` and read the error.
+
+## Going further
+(General background, not from our sources.) To go further, look up "event loop", "promises and async/await" and "TypeScript".
+
+## Check yourself
+<Quiz questions={[
+  { q: "const means", options: ["The value is frozen", "The name cannot be reassigned", "It is global", "It is a number"], answer: 1, why: "Objects can still change." },
+  { q: "5 === '5' is", options: ["true", "an error", "5", "false"], answer: 3, why: "Different types." },
+  { q: "A promise represents", options: ["A result that comes later", "A comment", "A legal contract", "A loop"], answer: 0, why: "Pending, then settled." },
+  { q: "A timer with 0 ms runs", options: ["After the current code finishes", "Before all other code", "Never", "During the current line"], answer: 0, why: "The event loop." },
+  { q: "TypeScript", options: ["Replaces browsers", "Adds type checking and compiles to JavaScript", "Is a database", "Styles pages"], answer: 1, why: "Checks before running." },
+  { q: "map returns", options: ["Nothing", "The first item", "A string always", "A new array"], answer: 3, why: "One result per item." },
+]} />

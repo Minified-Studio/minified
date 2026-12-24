@@ -1,0 +1,98 @@
+## In one minute
+A ramp helps a wheelchair user, and also the parent with a pram and the person with a suitcase.
+
+<em>Accessibility</em> means people can use your product whatever their sight, hearing, movement or thinking, and whatever device they use.
+
+<Table title="People and needs" columns={["situation", "needs"]} rows={[["cannot see the screen", "a screen reader"], ["cannot use a mouse", "keyboard or switch"], ["low vision", "zoom and contrast"], ["cannot hear", "captions"]]} />
+
+## Why you should care
+It is the difference between usable and not for many people, and in many places the law expects it.
+
+## How it works
+(General background, not from our sources.)
+
+**Use real HTML elements.** A button brings keyboard support and a name for free.
+
+<Compare left={{ title: "A clickable div", points: ["not reachable by Tab", "announced as nothing"] }} right={{ title: "A button", points: ["Tab reaches it", "Enter and Space press it", "announced as a button"] }} />
+
+**Everything works from the keyboard.**
+
+<Stepper title="Pressing Tab through a form" frames={[
+  { say: "Focus on the name box.", cells: { values: ["name", "email", "send"], hot: [0] } },
+  { say: "Tab: the email box.", cells: { values: ["name", "email", "send"], hot: [1] } },
+  { say: "Tab: the Send button. Enter presses it.", cells: { values: ["name", "email", "send"], hot: [2] } },
+]} />
+
+Never hide the focus outline without giving a clear replacement.
+
+**Images need text** that says what they are for.
+
+<Table title="Choosing alt text" columns={["image", "alt"]} rows={[["a chart", "Sales rose 20% in May"], ["a search icon button", "Search"], ["pure decoration", "empty"]]} />
+
+**Label every form field.** A placeholder vanishes when you type.
+
+<Flow title="A linked label" nodes={[{ label: "label: Email" }, { label: "linked to the box" }, { label: "read aloud together" }]} hot={1} />
+
+**Headings give a map.** Screen reader users often jump between them.
+
+<Graph title="A sensible outline" directed nodes={[{ id: "h1 Shop", x: 90, y: 110 }, { id: "h2 Offers", x: 330, y: 50 }, { id: "h2 Help", x: 330, y: 180 }]} edges={[{ from: "h1 Shop", to: "h2 Offers" }, { from: "h1 Shop", to: "h2 Help" }]} walk={["h1 Shop", "h2 Offers", "h2 Help"]} />
+
+**Contrast.** Text must stand out from its background. A common guideline, WCAG, asks for a ratio of at least 4.5 to 1 for ordinary text.
+
+<Race title="Contrast ratio with white" runners={[{ label: "light grey #aaaaaa", value: 2.3 }, { label: "mid grey #767676", value: 4.5 }, { label: "black", value: 21 }]} hot={[1]} />
+
+**Do not rely on colour alone.**
+
+<Compare left={{ title: "Colour only", points: ["red border means wrong"] }} right={{ title: "Colour and words", points: ["red border", "'Enter an email address'"] }} />
+
+**Respect motion settings,** and offer captions for video.
+
+<Venn a="helps some" b="helps all" aOnly={["reader"]} both={["captions"]} bOnly={["contrast"]} />
+
+**Test by using it.**
+
+<Layers title="Checks" layers={[{ label: "ask people who use assistive tools", sub: "best" }, { label: "try a screen reader" }, { label: "keyboard only" }, { label: "automated checker", sub: "finds only some" }]} />
+
+## Common misconceptions
+**"It is for very few people."** Many have some need, at some time.
+
+**"A checker score means accessible."** Tools catch only part.
+
+**"Add ARIA everywhere."** Wrong ARIA is worse than none.
+
+## Try it yourself
+About 20 minutes with Python 3 and your keyboard.
+
+1. Save this as `contrast.py`:
+
+```python
+def luminance(hex_colour):
+    parts = [int(hex_colour[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    r, g, b = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+               for c in parts]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+def ratio(a, b):
+    high, low = sorted([luminance(a), luminance(b)], reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+for colour in ["aaaaaa", "767676", "000000"]:
+    print(colour, round(ratio(colour, "ffffff"), 2))
+```
+
+2. Run `python contrast.py`. You should see `aaaaaa 2.32`, `767676 4.54` and `000000 21.0`.
+3. Which of the three passes 4.5 to 1?
+4. Use a site with the keyboard only. Where do you get stuck?
+
+## Going further
+(General background, not from our sources.) The W3C publishes WCAG, the Web Content Accessibility Guidelines. To go further, look up "semantic HTML", "alt text" and "focus management".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A real button, unlike a clickable div,", options: ["Looks bigger", "Works with a keyboard and screen reader", "Loads faster", "Needs ARIA"], answer: 1, why: "Built in." },
+  { q: "Alt text should say", options: ["The file name", "Nothing ever", "The camera", "What the image is for"], answer: 3, why: "Its purpose." },
+  { q: "The common contrast target for ordinary text", options: ["4.5 to 1", "100 to 1", "2 to 1", "1 to 1"], answer: 0, why: "WCAG AA." },
+  { q: "An error shown only in red", options: ["Is missed by some people", "Is ideal", "Is faster", "Needs no label"], answer: 0, why: "Add words." },
+  { q: "Automated checkers", options: ["Find every problem", "Find only some problems", "Fix the site", "Are useless"], answer: 1, why: "Also test by hand." },
+  { q: "A placeholder as the only label", options: ["Is best", "Is read twice", "Adds contrast", "Disappears when typing"], answer: 3, why: "Use a real label." },
+]} />

@@ -1,0 +1,97 @@
+## In one minute
+With a thermostat you set the temperature you want. You do not switch the heater on and off yourself.
+
+A <em>frontend framework</em> works like that. You describe what the screen should look like for the current data, and it updates the page. React, Vue, Svelte and Angular are well-known examples.
+
+<Flow title="Data drives the screen" nodes={[{ label: "data changes" }, { label: "framework works out the difference" }, { label: "page updates" }]} hot={1} />
+
+## Why you should care
+Updating a busy page by hand is where many bugs come from.
+
+## How it works
+(General background, not from our sources.)
+
+**By hand, you must remember every place to change.**
+
+<Compare left={{ title: "By hand", points: ["update the list", "update the count", "update the empty message"] }} right={{ title: "Declared", points: ["change the data", "everything follows"] }} />
+
+**A component is a reusable piece of screen,** with its own markup and behaviour.
+
+<Graph title="A page as components" directed nodes={[{ id: "App", x: 230, y: 30 }, { id: "Header", x: 90, y: 115 }, { id: "TodoList", x: 340, y: 115 }, { id: "TodoItem", x: 340, y: 195 }]} edges={[{ from: "App", to: "Header" }, { from: "App", to: "TodoList" }, { from: "TodoList", to: "TodoItem" }]} walk={["App", "TodoList", "TodoItem"]} />
+
+**Data flows down** as inputs, often called <em>props</em>. **Events flow up** when the child tells the parent something happened.
+
+<Stepper title="Ticking a to-do" frames={[
+  { say: "The list passes an item down.", flow: { nodes: [{ label: "TodoList" }, { label: "TodoItem" }], hot: 0 } },
+  { say: "You tick it. The item reports up.", flow: { nodes: [{ label: "TodoList" }, { label: "TodoItem" }], hot: 1 } },
+  { say: "The list updates its data.", flow: { nodes: [{ label: "TodoList" }, { label: "TodoItem" }], hot: 0 } },
+  { say: "The item redraws with the new value.", flow: { nodes: [{ label: "TodoList" }, { label: "TodoItem" }], hot: 1 } },
+]} />
+
+**State is data that changes over time.** Changing it causes a redraw.
+
+<Stepper title="A counter" frames={[
+  { say: "count is 0. The screen shows 0.", memory: { slots: [{ name: "count", value: "0" }] } },
+  { say: "Click: set count to 1.", memory: { slots: [{ name: "count", value: "1" }], hot: [0] } },
+  { say: "The component runs again and shows 1.", memory: { slots: [{ name: "screen", value: "1" }], hot: [0] } },
+]} />
+
+**Only the differences reach the page.** Some frameworks compare a lightweight copy, others work out updates when the code is built.
+
+<Race title="DOM nodes touched when 1 of 100 rows changes" runners={[{ label: "rebuild the list", value: 100 }, { label: "update the difference", value: 1 }]} hot={[1]} />
+
+**Keys tell items apart** in a list.
+
+<Compare left={{ title: "Key by position", points: ["insert at top", "rows keep the wrong tick"] }} right={{ title: "Key by id", points: ["tick follows its item"] }} />
+
+<Table title="Insert 'Tea' at the top, ticks keyed by position" columns={["row", "text", "tick"]} rows={[[1, "Tea", "yes (was Milk's)"], [2, "Milk", "no"]]} hot={[0]} />
+
+**You pay for it:** code to download, a build step and ideas to learn.
+
+<Venn a="plain HTML" b="framework" aOnly={["light"]} both={["web"]} bOnly={["state"]} />
+
+<Layers title="How much do you need?" layers={[{ label: "full framework", sub: "rich app" }, { label: "a little script", sub: "some interaction" }, { label: "plain HTML", sub: "mostly reading" }]} />
+
+## Common misconceptions
+**"A framework makes pages fast."** It can add weight.
+
+**"You can skip the DOM."** It helps when things go wrong.
+
+**"Any unique-looking key will do."** It must stay with the same item.
+
+## Try it yourself
+About 20 minutes with Node.js. A tiny "declare the screen" loop.
+
+1. Save this as `render.js`:
+
+```js
+let state = { todos: ["Milk"] };
+
+const view = (s) => `${s.todos.length} to do: ${s.todos.join(", ")}`;
+
+function setState(next) {
+  state = next;
+  console.log(view(state));
+}
+
+setState(state);
+setState({ todos: [...state.todos, "Eggs"] });
+setState({ todos: state.todos.filter((t) => t !== "Milk") });
+```
+
+2. Run `node render.js`. You should see `1 to do: Milk`, `2 to do: Milk, Eggs` and `1 to do: Eggs`.
+3. Where did you update the count? Nowhere: why?
+4. Add a `done` flag to each item.
+
+## Going further
+(General background, not from our sources.) To go further, look up "declarative UI", "virtual DOM" and "list keys".
+
+## Check yourself
+<Quiz questions={[
+  { q: "In a declarative UI you", options: ["Change each element by hand", "Describe the screen for the data", "Avoid data", "Write only CSS"], answer: 1, why: "The framework updates." },
+  { q: "A component is", options: ["A cable", "A database row", "A server", "A reusable piece of interface"], answer: 3, why: "Markup and behaviour." },
+  { q: "State is", options: ["Data that can change and redraws the screen", "A colour", "The country", "A fixed file"], answer: 0, why: "Change it to update." },
+  { q: "Props usually flow", options: ["From parent to child", "Up", "Sideways", "Randomly"], answer: 0, why: "Down the tree." },
+  { q: "List keys should be", options: ["The position", "Stable ids for each item", "Random on each draw", "The same for all"], answer: 1, why: "So identity follows the item." },
+  { q: "A mostly-reading page may need", options: ["Three frameworks", "A database server only", "No HTML", "Little or no framework"], answer: 3, why: "Keep it light." },
+]} />

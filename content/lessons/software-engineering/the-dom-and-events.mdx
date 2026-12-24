@@ -1,0 +1,105 @@
+## In one minute
+A stage manager does not repaint the script. They move the props on stage.
+
+The browser turns your HTML into a live tree of objects called the <em>DOM</em>, short for Document Object Model. JavaScript changes that tree, and the screen follows. An <em>event</em> is something that happens, such as a click.
+
+<Flow title="From file to screen" nodes={[{ label: "HTML text" }, { label: "DOM tree" }, { label: "screen" }]} hot={1} />
+
+## Why you should care
+Every framework does this underneath.
+
+## How it works
+(General background, not from our sources.)
+
+**The DOM is a tree.** Each element is a node.
+
+<Graph title="A list on the page" directed nodes={[{ id: "body", x: 230, y: 30 }, { id: "ul", x: 230, y: 110 }, { id: "li: Milk", x: 120, y: 195 }, { id: "li: Eggs", x: 340, y: 195 }]} edges={[{ from: "body", to: "ul" }, { from: "ul", to: "li: Milk" }, { from: "ul", to: "li: Eggs" }]} walk={["body", "ul", "li: Eggs"]} />
+
+**Find, then change.**
+
+<Table title="Common moves" columns={["you want", "code"]} rows={[["find one", "document.querySelector('#list')"], ["change text", "el.textContent = 'Hi'"], ["add a class", "el.classList.add('done')"], ["create", "document.createElement('li')"]]} />
+
+<Stepper title="Adding an item" frames={[
+  { say: "The list has one item.", cells: { values: ["Milk"] } },
+  { say: "Create a li. It is not on the page yet.", cells: { values: ["Milk"] } },
+  { say: "Set its text to Eggs, then append it.", cells: { values: ["Milk", "Eggs"], hot: [1] } },
+]} />
+
+**Listen for events.** You give the element a function to call.
+
+<Graph title="A click" directed nodes={[{ id: "user clicks", x: 70, y: 115 }, { id: "button", x: 230, y: 115 }, { id: "your function", x: 420, y: 115 }]} edges={[{ from: "user clicks", to: "button" }, { from: "button", to: "your function" }]} walk={["user clicks", "button", "your function"]} />
+
+**Events bubble** up from the target through its parents.
+
+<Stepper title="Clicking an item in a list" frames={[
+  { say: "The li receives the click.", flow: { nodes: [{ label: "li" }, { label: "ul" }, { label: "body" }], hot: 0 } },
+  { say: "Then the ul hears it.", flow: { nodes: [{ label: "li" }, { label: "ul" }, { label: "body" }], hot: 1 } },
+  { say: "Then the body.", flow: { nodes: [{ label: "li" }, { label: "ul" }, { label: "body" }], hot: 2 } },
+]} />
+
+**So one listener on the parent can serve every child,** including ones added later. This is <em>event delegation</em>.
+
+<Race title="Listeners needed for 500 items" runners={[{ label: "one each", value: 500 }, { label: "delegation", value: 1 }]} hot={[1]} />
+
+**Some events have a default action,** such as a form reloading the page. `preventDefault` stops it.
+
+<Compare left={{ title: "Without", points: ["form submits", "page reloads"] }} right={{ title: "With preventDefault", points: ["your code handles it", "page stays"] }} />
+
+**Never put user text in as HTML.** `textContent` shows it as text. `innerHTML` can run injected code, an attack called <em>cross-site scripting</em>.
+
+<Venn a="textContent" b="innerHTML" aOnly={["safe"]} both={["writes"]} bOnly={["parses"]} />
+
+<Flow title="Untrusted input" nodes={[{ label: "user types markup" }, { label: "textContent" }, { label: "shown as plain text" }]} hot={1} />
+
+**Changing the DOM costs work,** because the browser may recalculate the layout. Batch changes.
+
+<Layers title="After a change" layers={[{ label: "paint" }, { label: "layout" }, { label: "style" }, { label: "your change" }]} />
+
+## Common misconceptions
+**"The DOM is the HTML file."** It is the live tree built from it.
+
+**"Each item needs its own listener."** Delegate.
+
+**"innerHTML is just a shortcut."** With user input it is a risk.
+
+## Try it yourself
+About 20 minutes with a browser.
+
+1. Save this as `list.html` and open it:
+
+```html
+<!doctype html>
+<meta charset="utf-8">
+<ul id="list"><li>Milk</li></ul>
+<button id="add">Add eggs</button>
+<p id="log"></p>
+<script>
+  const list = document.querySelector("#list");
+  document.querySelector("#add").addEventListener("click", () => {
+    const item = document.createElement("li");
+    item.textContent = "Eggs";
+    list.append(item);
+  });
+  list.addEventListener("click", (event) => {
+    const log = document.querySelector("#log");
+    log.textContent = "clicked " + event.target.textContent;
+  });
+</script>
+```
+
+2. Press the button, then click "Eggs". You should see `clicked Eggs`.
+3. The listener is on the list. Why does it work for an item added later?
+4. Add a text box and add whatever is typed, using `textContent`.
+
+## Going further
+(General background, not from our sources.) To go further, look up "DOM manipulation", "event delegation" and "cross-site scripting".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The DOM is", options: ["A file format on disk", "A live tree of the page", "A server", "A style"], answer: 1, why: "Scripts change it." },
+  { q: "An event listener is", options: ["A speaker", "A CSS rule", "A database", "A function run when something happens"], answer: 3, why: "You register it." },
+  { q: "Events bubble", options: ["Up to parents", "Nowhere", "Down to children", "Sideways"], answer: 0, why: "Target first." },
+  { q: "Event delegation uses", options: ["One listener on a parent", "One listener per item", "No listeners", "A timer"], answer: 0, why: "Covers new children too." },
+  { q: "To show user text safely use", options: ["innerHTML", "textContent", "eval", "a style tag"], answer: 1, why: "Not parsed as HTML." },
+  { q: "preventDefault", options: ["Deletes the element", "Stops all scripts", "Reloads", "Stops the browser's usual action"], answer: 3, why: "Such as form reload." },
+]} />

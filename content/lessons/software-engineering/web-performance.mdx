@@ -1,0 +1,94 @@
+## In one minute
+A shop with a slow door loses customers before they see the shelves.
+
+<em>Web performance</em> is how quickly a page appears, responds and stays still while you use it.
+
+<Flow title="What slows a page" nodes={[{ label: "distance" }, { label: "bytes to download" }, { label: "work in the browser" }]} hot={1} />
+
+## Why you should care
+Slow pages are abandoned, especially on phones and weak connections.
+
+## How it works
+(General background, not from our sources.)
+
+**Measure three things.** Google calls these the <em>Core Web Vitals</em>.
+
+<Table title="Targets at the time of writing" columns={["name", "asks", "good"]} rows={[["LCP", "when does the main content show?", "2.5 s or less"], ["INP", "how fast does it respond?", "200 ms or less"], ["CLS", "how much does it jump?", "0.1 or less"]]} />
+
+**Images are often the heaviest part.** Size them for the screen and use a modern format.
+
+<Race title="One photo (invented sizes)" runners={[{ label: "camera original", value: 4000 }, { label: "resized", value: 400 }, { label: "resized, modern format", value: 180 }]} unit="KB" hot={[2]} />
+
+<LineChart title="Download time at 1 MB per second" xLabel="page MB" yLabel="seconds" series={[{ name: "time", points: [[0, 0], [1, 1], [3, 3], [5, 5]] }]} />
+
+**Send less JavaScript.** It must be downloaded, read and run.
+
+<Stepper title="Splitting the code" frames={[
+  { say: "One big bundle for every page.", cells: { values: ["home + shop + admin"], hot: [0] } },
+  { say: "Split it by page.", cells: { values: ["home", "shop", "admin"] } },
+  { say: "Visiting home loads only home.", cells: { values: ["home", "shop", "admin"], hot: [0] } },
+]} />
+
+**Some files block drawing.** Styles and plain scripts in the head make the browser wait.
+
+<Gantt title="Blocking and deferred script (illustration)" rows={[{ label: "blocking", runs: [[0, 2], [2, 3]] }, { label: "deferred", runs: [[0, 1], [1, 3]] }]} until={3} waits={false} play />
+
+Add `defer` so a script runs after the page is read.
+
+**Reuse with caching.** A file whose name changes when its content changes can be kept a long time.
+
+<Graph title="Second visit" directed nodes={[{ id: "browser", x: 70, y: 110 }, { id: "cache", x: 250, y: 50 }, { id: "server", x: 420, y: 150 }]} edges={[{ from: "browser", to: "cache" }, { from: "browser", to: "server" }]} walk={["browser", "cache"]} />
+
+**Serve from nearby** with a content delivery network.
+
+<Race title="One round trip (rough)" runners={[{ label: "nearby", value: 20 }, { label: "across the world", value: 250 }]} unit="ms" />
+
+**Stop things jumping.** Give images and adverts their space before they arrive.
+
+<Compare left={{ title: "No size given", points: ["text is pushed down when the image lands"] }} right={{ title: "Width and height set", points: ["space is kept"] }} />
+
+**Measure, change one thing, measure again.**
+
+<Flow title="The loop" nodes={[{ label: "measure" }, { label: "find the biggest cost" }, { label: "fix it" }, { label: "measure again" }]} hot={1} />
+
+Test on a slower device than yours.
+
+## Common misconceptions
+**"It is fast on my laptop."** Users may have less.
+
+**"Minifying is enough."** Images and scripts often matter more.
+
+**"A score of 100 is the goal."** Real users' experience is.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `weight.py`:
+
+```python
+page = {"html": 30, "css": 60, "js": 900, "images": 2400}
+
+def seconds(sizes, kb_per_second=1000):
+    return sum(sizes.values()) / kb_per_second
+
+print(sum(page.values()), seconds(page))
+better = {**page, "images": 400, "js": 300}
+print(sum(better.values()), seconds(better))
+```
+
+2. Run `python weight.py`. You should see `3390 3.39`, then `790 0.79`.
+3. Which single change saved most?
+4. Open your browser's network panel on a site and find its three largest files.
+
+## Going further
+(General background, not from our sources.) Targets can change, so check web.dev. To go further, look up "Core Web Vitals", "code splitting" and "lazy loading".
+
+## Check yourself
+<Quiz questions={[
+  { q: "LCP measures", options: ["Server cost", "When the main content appears", "Number of links", "Disk size"], answer: 1, why: "Largest Contentful Paint." },
+  { q: "Layout shift is reduced by", options: ["Adding more adverts", "Removing HTML", "Bigger fonts", "Reserving space for images"], answer: 3, why: "Nothing jumps." },
+  { q: "Often the heaviest part of a page", options: ["Images", "The icon name", "The title", "Comments"], answer: 0, why: "Resize and compress." },
+  { q: "The defer attribute", options: ["Runs the script after the page is read", "Deletes a script", "Blocks drawing longer", "Caches images"], answer: 0, why: "No blocking." },
+  { q: "Code splitting", options: ["Breaks the site", "Loads only what a page needs", "Doubles the code", "Removes CSS"], answer: 1, why: "Smaller first load." },
+  { q: "Before optimising you should", options: ["Guess", "Rewrite", "Add libraries", "Measure"], answer: 3, why: "Find the real cost." },
+]} />

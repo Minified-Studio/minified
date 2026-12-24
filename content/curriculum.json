@@ -1225,56 +1225,56 @@
               "title": "HTML and CSS basics",
               "summary": "Structure and style.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "javascript-basics",
               "title": "JavaScript basics",
               "summary": "The language of the browser.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "the-dom-and-events",
               "title": "The DOM and events",
               "summary": "How pages respond to users.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "frontend-frameworks",
               "title": "Frontend frameworks",
               "summary": "Components and state, as React and its peers do it.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "rendering-ssr-vs-csr",
               "title": "Rendering: server, client and static",
               "summary": "Where HTML gets built and why it matters.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "web-performance",
               "title": "Web performance",
               "summary": "Loading fast: assets, caching and Core Web Vitals.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "accessibility",
               "title": "Accessibility",
               "summary": "Building for everyone, including screen readers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "state-management",
               "title": "State management",
               "summary": "Keeping the UI and data in agreement.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

@@ -1,0 +1,101 @@
+## In one minute
+If the price on the shelf and the price at the till differ, someone is annoyed. There should be one price.
+
+<em>State</em> is the data that can change while an app runs. <em>State management</em> is deciding where it lives and how it changes, so the screen stays in agreement.
+
+<Flow title="One direction" nodes={[{ label: "state" }, { label: "screen" }, { label: "user action" }, { label: "new state" }]} hot={0} />
+
+## Why you should care
+"The badge says 3 but the list shows 2" is a state bug.
+
+## How it works
+(General background, not from our sources.)
+
+**Keep one source of truth.** Work out the rest from it.
+
+<Compare left={{ title: "Stored twice", points: ["items", "count (must be updated too)"] }} right={{ title: "Derived", points: ["items", "count = length of items"] }} />
+
+<Stepper title="The copy goes wrong" frames={[
+  { say: "items has 2, count says 2.", memory: { slots: [{ name: "items", value: "2 things" }, { name: "count", value: "2" }] } },
+  { say: "Code removes an item and forgets the count.", memory: { slots: [{ name: "items", value: "1 thing" }, { name: "count", value: "2" }], hot: [1] } },
+]} />
+
+**Put state where it is needed.** Keep it local, and move it up only when two parts must share it.
+
+<Graph title="Shared state moves up" directed nodes={[{ id: "Page: cart", x: 230, y: 40 }, { id: "Header badge", x: 100, y: 180 }, { id: "Cart list", x: 370, y: 180 }]} edges={[{ from: "Page: cart", to: "Header badge" }, { from: "Page: cart", to: "Cart list" }]} walk={["Page: cart", "Header badge"]} />
+
+**Passing it through many layers gets tiring.** A shared store or context lets distant parts read it.
+
+<Compare left={{ title: "Passed down", points: ["every level forwards it"] }} right={{ title: "Shared store", points: ["parts read what they need"] }} />
+
+**Change it in one place.** Some tools describe each change as an <em>action</em>, handled by a function called a <em>reducer</em>.
+
+<Stepper title="Actions and a reducer" frames={[
+  { say: "State: empty cart.", cells: { values: ["[]"] } },
+  { say: "Action: add lamp.", cells: { values: ["lamp"], hot: [0] } },
+  { say: "Action: add rug.", cells: { values: ["lamp", "rug"], hot: [1] } },
+  { say: "Action: remove lamp. Each step is traceable.", cells: { values: ["rug"], hot: [0] } },
+]} />
+
+<Flow title="A reducer" nodes={[{ label: "old state + action" }, { label: "reducer" }, { label: "new state" }]} hot={1} />
+
+**Server data is different.** You hold a copy that can go stale, and need loading and error states.
+
+<Table title="A fetched list" columns={["state", "show"]} rows={[["loading", "a spinner"], ["error", "message and retry"], ["empty", "'nothing yet'"], ["ready", "the list"]]} />
+
+<Gantt title="Show it before the server confirms (optimistic)" rows={[{ label: "screen shows like", runs: [[0, 4]] }, { label: "server saving", runs: [[0, 3]] }]} until={4} waits={false} play />
+
+If the save fails, put the old value back and say so.
+
+**Some state belongs in the address,** so it can be shared and bookmarked.
+
+<Layers title="Where might it live?" layers={[{ label: "server", sub: "shared and lasting" }, { label: "address bar", sub: "filters, page" }, { label: "shared store", sub: "across the app" }, { label: "component", sub: "one widget" }]} />
+
+## Common misconceptions
+**"Put everything in a global store."** Most state can stay local.
+
+**"A copy is harmless."** It can drift.
+
+**"The browser's copy is the truth."** The server's usually is.
+
+## Try it yourself
+About 20 minutes with Node.js.
+
+1. Save this as `cart.js`:
+
+```js
+function reducer(items, action) {
+  if (action.type === "add") return [...items, action.item];
+  if (action.type === "remove") return items.filter((i) => i !== action.item);
+  return items;
+}
+
+const actions = [
+  { type: "add", item: "lamp" },
+  { type: "add", item: "rug" },
+  { type: "remove", item: "lamp" },
+];
+
+let state = [];
+for (const action of actions) {
+  state = reducer(state, action);
+  console.log(state.length, state.join(","));
+}
+```
+
+2. Run `node cart.js`. You should see `1 lamp`, `2 lamp,rug`, then `1 rug`.
+3. Why is the count never wrong?
+4. Add a `clear` action.
+
+## Going further
+(General background, not from our sources.) To go further, look up "single source of truth", "reducer" and "optimistic updates".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A single source of truth means", options: ["One programmer", "Each fact is held in one place", "No state", "One component"], answer: 1, why: "No disagreement." },
+  { q: "A value you can compute from state should usually be", options: ["Stored twice", "Put in a cookie", "Hard-coded", "Derived, not stored"], answer: 3, why: "It cannot drift." },
+  { q: "Two sibling parts need the same data, so", options: ["Move it up to a shared parent or store", "Delete one", "Copy it", "Use two servers"], answer: 0, why: "One copy." },
+  { q: "A reducer takes", options: ["The old state and an action", "A file name", "A screen size", "A password"], answer: 0, why: "And returns new state." },
+  { q: "Fetched data needs handling for", options: ["Only success", "Loading and error", "Nothing", "Fonts"], answer: 1, why: "Requests can fail." },
+  { q: "Search filters you want to share belong", options: ["In a local variable only", "In a comment", "In the icon", "In the address bar"], answer: 3, why: "Links carry them." },
+]} />

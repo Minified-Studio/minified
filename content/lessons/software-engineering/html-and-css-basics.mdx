@@ -1,0 +1,103 @@
+## In one minute
+A house has a frame of walls and rooms, and then paint and furniture.
+
+A web page is the same. <em>HTML</em> is the structure: headings, paragraphs, links. <em>CSS</em> is the style: colour, size and layout.
+
+<Compare left={{ title: "HTML", points: ["what things are", "a heading, a list, a button"] }} right={{ title: "CSS", points: ["how they look", "blue, large, side by side"] }} />
+
+## Why you should care
+Every web page you see is built on these two.
+
+## How it works
+(General background, not from our sources.)
+
+**HTML is made of elements.** Most have an opening tag, content and a closing tag. Extra details are <em>attributes</em>.
+
+<Table title="One link, taken apart" columns={["part", "text"]} rows={[["opening tag", "<a"], ["attribute", "href='/help'"], ["content", "Get help"], ["closing tag", "</a>"]]} />
+
+**Elements nest into a tree.**
+
+<Graph title="A small page" directed nodes={[{ id: "html", x: 230, y: 30 }, { id: "head", x: 120, y: 110 }, { id: "body", x: 340, y: 110 }, { id: "h1", x: 280, y: 195 }, { id: "p", x: 410, y: 195 }]} edges={[{ from: "html", to: "head" }, { from: "html", to: "body" }, { from: "body", to: "h1" }, { from: "body", to: "p" }]} walk={["html", "body", "h1"]} />
+
+**Pick the element for its meaning,** not its look. Screen readers and search engines rely on it.
+
+<Compare left={{ title: "Looks right only", points: ["a styled div as a button"] }} right={{ title: "Means it", points: ["button", "works with a keyboard"] }} />
+
+**A CSS rule selects, then styles.**
+
+<Flow title="h1 { color: navy }" nodes={[{ label: "h1", sub: "selector: which" }, { label: "color", sub: "property: what" }, { label: "navy", sub: "value: how" }]} hot={0} />
+
+**When rules disagree,** the more specific one wins. Among equals, the later wins.
+
+<Stepper title="What colour is this paragraph?" frames={[
+  { say: "A rule for all p says grey.", memory: { slots: [{ name: "colour", value: "grey" }] } },
+  { say: "A rule for class note says blue. A class beats an element.", memory: { slots: [{ name: "colour", value: "blue" }], hot: [0] } },
+  { say: "A rule for one id says red. An id beats a class.", memory: { slots: [{ name: "colour", value: "red" }], hot: [0] } },
+]} />
+
+**Every element is a box:** content, padding, border and margin.
+
+<Layers title="The box model, outside in" layers={[{ label: "margin", sub: "space outside" }, { label: "border" }, { label: "padding", sub: "space inside" }, { label: "content" }]} />
+
+<Race title="Width of a 200px box, 20px padding, 2px border" runners={[{ label: "content-box", value: 244 }, { label: "border-box", value: 200 }]} unit="px" />
+
+**Layout tools.** <em>Flexbox</em> lines things up in one direction. <em>Grid</em> places them in rows and columns.
+
+<Grid title="A grid of three columns" colHeads={["col 1", "col 2", "col 3"]} rowHeads={["row 1", "row 2"]} rows={[["A", "B", "C"], ["D", "E", "F"]]} />
+
+**Adapt to the screen** with media queries and flexible widths.
+
+<Stepper title="Narrowing the window" frames={[
+  { say: "Wide: three cards side by side.", cells: { values: ["card", "card", "card"] } },
+  { say: "Medium: two, then one below.", cells: { values: ["card", "card"], hot: [0, 1] } },
+  { say: "Phone: one per row.", cells: { values: ["card"], hot: [0] } },
+]} />
+
+## Common misconceptions
+**"HTML is a programming language."** It describes structure.
+
+**"Use whichever tag looks right."** Choose by meaning.
+
+**"!important fixes CSS."** It makes later changes harder.
+
+## Try it yourself
+About 25 minutes with a browser and a text editor.
+
+1. Save this as `page.html` and open it in your browser:
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>My page</title>
+  <style>
+    p { color: grey; }
+    .note { color: blue; }
+    #box { width: 200px; padding: 20px; border: 2px solid; }
+  </style>
+</head>
+<body>
+  <h1>Hello</h1>
+  <p class="note">A blue note.</p>
+  <p id="box">A box.</p>
+</body>
+</html>
+```
+
+2. You should see a large "Hello", a blue line, and grey text in a bordered box.
+3. Open the developer tools, pick the box and read its width: 244 pixels.
+4. Add `box-sizing: border-box;` to `#box`. The width becomes 200 pixels.
+
+## Going further
+(General background, not from our sources.) The MDN Web Docs are a good free reference. To go further, look up "semantic HTML", "CSS specificity" and "flexbox".
+
+## Check yourself
+<Quiz questions={[
+  { q: "HTML mainly describes", options: ["Colours", "Structure and meaning", "Server rules", "Databases"], answer: 1, why: "CSS does style." },
+  { q: "A class selector compared with an element selector is", options: ["Less specific", "Equal", "Ignored", "More specific"], answer: 3, why: "It wins." },
+  { q: "Padding is", options: ["Space between content and border", "The page title", "Space outside the border", "The text colour"], answer: 0, why: "Inside the box." },
+  { q: "For a clickable action use", options: ["A button", "A div", "A span", "A heading"], answer: 0, why: "Keyboard and screen readers work." },
+  { q: "A 200px content box with 20px padding and 2px border is wide", options: ["200px", "244px", "222px", "240px"], answer: 1, why: "200 + 40 + 4." },
+  { q: "Grid is best for", options: ["Sending email", "Storing data", "Naming files", "Rows and columns together"], answer: 3, why: "Two dimensions." },
+]} />

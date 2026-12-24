@@ -1,0 +1,92 @@
+## In one minute
+A hospital has surgeons, nurses and people who keep the building safe. Security has many kinds of job too.
+
+A security career can mean defending, testing, building or advising.
+
+<Table title="Four broad paths" columns={["path", "you"]} rows={[["defend", "watch and respond"], ["test", "find flaws with permission"], ["build", "make systems secure"], ["govern", "manage risk and rules"]]} />
+
+## Why you should care
+Knowing the options helps you choose what to practise.
+
+## How it works
+(General background, not from our sources.)
+
+**Roles differ in daily work.**
+
+<Table title="Some roles" columns={["role", "typical day"]} rows={[["security analyst", "triage alerts"], ["incident responder", "investigate events"], ["penetration tester", "test and report"], ["security engineer", "build safeguards"], ["GRC specialist", "policies and audits"]]} />
+
+**Many people arrive from other IT jobs.**
+
+<Graph title="Common routes in" directed nodes={[{ id: "help desk", x: 70, y: 40 }, { id: "developer", x: 70, y: 110 }, { id: "sysadmin", x: 70, y: 180 }, { id: "security role", x: 340, y: 110 }]} edges={[{ from: "help desk", to: "security role" }, { from: "developer", to: "security role" }, { from: "sysadmin", to: "security role" }]} walk={["developer", "security role"]} />
+
+**Build the foundations first.**
+
+<Layers title="Bottom up" layers={[{ label: "a specialism" }, { label: "security basics" }, { label: "networks, Linux, scripting" }]} />
+
+**Certifications can help you get noticed.**
+
+<Table title="Examples" columns={["certificate", "often associated with"]} rows={[["CompTIA Security+", "entry level breadth"], ["OSCP", "hands-on testing"], ["CISSP", "experienced, management"], ["vendor cloud certificates", "cloud roles"]]} />
+
+Check job adverts where you live: demand for each varies. Some need years of experience.
+
+**Show your work.**
+
+<Flow title="A portfolio" nodes={[{ label: "lab notes" }, { label: "CTF write-ups" }, { label: "small tools" }, { label: "responsible reports" }]} hot={1} />
+
+**A plan beats collecting courses.**
+
+<Stepper title="Six months, one example" frames={[
+  { say: "Months 1 and 2: networks and Linux.", cells: { values: ["basics", "security", "practise", "apply"], hot: [0] } },
+  { say: "Months 3 and 4: security fundamentals.", cells: { values: ["basics", "security", "practise", "apply"], hot: [1] } },
+  { say: "Month 5: labs and write-ups.", cells: { values: ["basics", "security", "practise", "apply"], hot: [2] } },
+  { say: "Month 6: apply and talk to people.", cells: { values: ["basics", "security", "practise", "apply"], hot: [3] } },
+]} />
+
+**Writing and explaining matter.**
+
+<Compare left={{ title: "Only technical", points: ["'CVE, CVSS 9.8'"] }} right={{ title: "Useful", points: ["'anyone online can read our customer list; fix takes a day'"] }} />
+
+**Protect yourself from burnout.**
+
+<Gantt title="On-call rotation (illustration, weeks)" rows={[{ label: "on call", runs: [[0, 1], [4, 5]] }, { label: "off call", runs: [[1, 4], [5, 8]] }]} until={8} waits={false} play />
+
+**Keep your record clean.** Unauthorised testing can end a career early.
+
+<Flow title="Always" nodes={[{ label: "permission" }, { label: "scope" }, { label: "honest reporting" }]} hot={0} />
+
+## Common misconceptions
+**"You need to be a genius hacker."** Curiosity and care go far.
+
+**"A certificate guarantees a job."** It does not.
+
+**"It is all hacking."** Much is monitoring, fixing and explaining.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `skills.py`:
+
+```python
+wanted = {"linux", "networking", "python", "logging", "cloud"}
+have = {"python", "networking"}
+
+print(sorted(wanted - have))
+print(round(100 * len(wanted & have) / len(wanted)))
+```
+
+2. Run `python skills.py`. You should see `['cloud', 'linux', 'logging']`, then `40`.
+3. Replace the sets with words from a real job advert and your own skills.
+4. Pick one gap and one lesson in this course to close it.
+
+## Going further
+(General background, not from our sources.) Look up the NICE Workforce Framework for Cybersecurity and your national cyber agency's career pages.
+
+## Check yourself
+<Quiz questions={[
+  { q: "A penetration tester", options: ["Finds flaws with permission", "Writes payroll", "Only answers phones", "Breaks in without asking"], answer: 0, why: "Authorised testing." },
+  { q: "A good foundation is", options: ["Networks, Linux and scripting", "Memorising CVEs", "Expensive hardware", "Only certificates"], answer: 0, why: "Everything builds on these." },
+  { q: "A certification", options: ["Can help but guarantees nothing", "Is required by law everywhere", "Guarantees a job", "Replaces experience"], answer: 0, why: "One signal." },
+  { q: "A portfolio might include", options: ["Lab write-ups", "Stolen data", "Others' passwords", "Unapproved scans"], answer: 0, why: "Legal evidence of skill." },
+  { q: "GRC work concerns", options: ["Game design", "Governance, risk and compliance", "Cable pulling", "Video editing"], answer: 1, why: "Rules and risk." },
+  { q: "A key non-technical skill is", options: ["Typing fastest", "Keeping secrets from your team", "Avoiding reports", "Explaining clearly"], answer: 3, why: "Decisions need understanding." },
+]} />

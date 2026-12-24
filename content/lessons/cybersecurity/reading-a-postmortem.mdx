@@ -1,0 +1,92 @@
+## In one minute
+Pilots study other crews' accidents so as not to repeat them.
+
+A <em>postmortem</em> is a written account of an incident: what happened, why, and what changes.
+
+<Flow title="Read for four things" nodes={[{ label: "timeline" }, { label: "causes" }, { label: "what helped" }, { label: "actions" }]} hot={1} />
+
+## Why you should care
+Other people's mistakes are cheap lessons.
+
+## How it works
+(General background, not from our sources. The incident below is invented for practice.)
+
+**The invented incident.** A company's storage bucket was public for three weeks.
+
+<Timeline events={[{ when: "Day 1", what: "bucket made public to share a file" }, { when: "Day 9", what: "backups start landing in it" }, { when: "Day 22", what: "a stranger emails to report it" }, { when: "Day 22", what: "access closed within an hour" }]} />
+
+**Check the timeline for gaps.**
+
+<Gantt title="Exposure and noticing (days)" rows={[{ label: "public", runs: [[1, 22]] }, { label: "sensitive data", runs: [[9, 22]] }]} until={23} waits={false} play />
+
+Why did nobody notice for three weeks?
+
+**Ask "why" repeatedly.**
+
+<Stepper title="Five whys" frames={[
+  { say: "Why was data exposed? The bucket was public.", flow: { nodes: [{ label: "public" }, { label: "by hand" }, { label: "no guard" }, { label: "no alert" }], hot: 0 } },
+  { say: "Why? Someone changed it by hand.", flow: { nodes: [{ label: "public" }, { label: "by hand" }, { label: "no guard" }, { label: "no alert" }], hot: 1 } },
+  { say: "Why was that possible? No rule blocked it.", flow: { nodes: [{ label: "public" }, { label: "by hand" }, { label: "no guard" }, { label: "no alert" }], hot: 2 } },
+  { say: "Why unnoticed? Nothing checked.", flow: { nodes: [{ label: "public" }, { label: "by hand" }, { label: "no guard" }, { label: "no alert" }], hot: 3 } },
+]} />
+
+**Look for several causes,** not one.
+
+<Graph title="Contributing factors" directed nodes={[{ id: "manual change", x: 70, y: 40 }, { id: "no block rule", x: 70, y: 110 }, { id: "no alert", x: 70, y: 180 }, { id: "incident", x: 340, y: 110 }]} edges={[{ from: "manual change", to: "incident" }, { from: "no block rule", to: "incident" }, { from: "no alert", to: "incident" }]} walk={["no block rule", "incident"]} />
+
+**Blameless does not mean without responsibility.**
+
+<Compare left={{ title: "'Sam was careless'", points: ["fix: scold Sam"] }} right={{ title: "'One click could expose data'", points: ["fix: block public access"] }} />
+
+**Judge the actions.**
+
+<Table title="Strong and weak actions" columns={["action", "strength"]} rows={[["block public buckets by default", "strong"], ["alert on any public setting", "good"], ["remind staff to be careful", "weak"]]} hot={[0]} />
+
+**Ask what you do not know.**
+
+<Flow title="Open questions" nodes={[{ label: "was the data copied?" }, { label: "are there access logs?" }, { label: "how would we know?" }]} hot={1} />
+
+**Apply it to yourself.**
+
+<Layers title="Turn reading into action" layers={[{ label: "could this happen here?" }, { label: "what would we see?" }, { label: "one change this week" }]} />
+
+## Common misconceptions
+**"There is one root cause."** Usually several things line up.
+
+**"Good reports name the culprit."** They explain the system.
+
+**"Writing actions is finishing them."** Track them.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `actions.py`:
+
+```python
+actions = [
+    ("block public buckets", "ann", False),
+    ("alert on public setting", None, False),
+    ("remind staff", "ben", True),
+]
+
+for name, owner, done in actions:
+    if not done:
+        print(name, "- no owner" if owner is None else "- " + owner)
+```
+
+2. Run `python actions.py`. You should see `block public buckets - ann`, then `alert on public setting - no owner`.
+3. Which unfinished action is at risk of never happening?
+4. Read one public postmortem from a company you use and list its actions.
+
+## Going further
+(General background, not from our sources.) Look up "blameless postmortem" and Google's Site Reliability Engineering book.
+
+## Check yourself
+<Quiz questions={[
+  { q: "A postmortem aims to", options: ["Learn and prevent repeats", "Punish one person", "Hide events", "Advertise"], answer: 0, why: "Improvement." },
+  { q: "Asking why repeatedly helps to", options: ["Reach deeper causes", "Shorten the report", "Skip actions", "Assign blame"], answer: 0, why: "Beyond the first answer." },
+  { q: "The strongest fix is usually", options: ["A change that makes the mistake hard or impossible", "A new slogan", "A reminder email", "Hoping"], answer: 0, why: "Change the system." },
+  { q: "An action without an owner", options: ["Is likely to be forgotten", "Is finished", "Is stronger", "Needs no date"], answer: 0, why: "Someone must hold it." },
+  { q: "A long gap before detection suggests", options: ["Great monitoring", "Missing alerts", "Fast response", "Nothing"], answer: 1, why: "Nobody was told." },
+  { q: "Blameless means", options: ["Nobody is responsible for anything", "No report", "No actions", "Focus on system causes"], answer: 3, why: "So people speak up." },
+]} />

@@ -1,0 +1,94 @@
+## In one minute
+A shop with no receipts and no camera cannot say what happened.
+
+<em>Logging</em> records events. <em>Detection</em> notices the ones that matter.
+
+<Flow title="From event to action" nodes={[{ label: "event" }, { label: "log" }, { label: "rule" }, { label: "alert" }, { label: "person" }]} hot={3} />
+
+## Why you should care
+You cannot respond to what you never see.
+
+## How it works
+(General background, not from our sources.)
+
+**Log the events that answer who, what, when and from where.**
+
+<Table title="Worth logging" columns={["event", "why"]} rows={[["sign-ins, good and bad", "account attacks"], ["permission changes", "escalation"], ["data exports", "theft"], ["errors on security checks", "probing or bugs"]]} />
+
+**Never log secrets.**
+
+<Compare left={{ title: "Bad", points: ["token=abc123..."] }} right={{ title: "Good", points: ["user 42 token used, id 9f"] }} />
+
+**Use a structured format** so machines can search.
+
+<Table title="One record" columns={["field", "value"]} rows={[["time", "2026-03-01T09:02:11Z"], ["user", "ann"], ["action", "login"], ["result", "fail"], ["ip", "203.0.113.9"]]} />
+
+**Send logs somewhere safe,** where an intruder cannot quietly edit them.
+
+<Graph title="Central collection" directed nodes={[{ id: "web", x: 60, y: 40 }, { id: "app", x: 60, y: 110 }, { id: "database", x: 60, y: 180 }, { id: "log store", x: 280, y: 110 }, { id: "alerts", x: 440, y: 110 }]} edges={[{ from: "web", to: "log store" }, { from: "app", to: "log store" }, { from: "database", to: "log store" }, { from: "log store", to: "alerts" }]} walk={["app", "log store", "alerts"]} />
+
+**A rule turns many events into one alert.**
+
+<Stepper title="Five failures in a minute" frames={[
+  { say: "One failed login.", cells: { values: ["x", "-", "-", "-", "-"], hot: [0] } },
+  { say: "Three.", cells: { values: ["x", "x", "x", "-", "-"], hot: [2] } },
+  { say: "Five within a minute: alert.", cells: { values: ["x", "x", "x", "x", "x"], hot: [4] } },
+]} />
+
+**Balance noise and misses.**
+
+<Grid title="Threshold choice" colHeads={["too low", "too high"]} rowHeads={["result"]} rows={[["many false alarms", "real attacks missed"]]} />
+
+**Keep clocks in step,** or timelines mislead.
+
+<Gantt title="Two clocks, 4 minutes apart (illustration)" rows={[{ label: "true order", runs: [[0, 1], [2, 3]] }, { label: "as logged", runs: [[4, 5], [2, 3]] }]} until={6} waits={false} play />
+
+**Decide how long to keep them.**
+
+<Layers title="Retention" layers={[{ label: "recent: fast search" }, { label: "older: cheaper storage" }, { label: "beyond need: delete" }]} />
+
+**Test your alerts.**
+
+<Flow title="Drill" nodes={[{ label: "make a safe test event" }, { label: "did the alert fire?" }, { label: "did someone act?" }]} hot={2} />
+
+## Common misconceptions
+**"More logs means more safety."** Unread logs help little.
+
+**"Logs are only for developers."** Investigators depend on them.
+
+**"An alert means someone saw it."** Check that they did.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `detect.py`:
+
+```python
+fails = [0, 10, 20, 30, 40, 200]
+
+def alert(times, limit=5, window=60):
+    for i in range(len(times) - limit + 1):
+        if times[i + limit - 1] - times[i] <= window:
+            return times[i + limit - 1]
+    return None
+
+print(alert(fails))
+print(alert([0, 100, 200, 300, 400]))
+```
+
+2. Run `python detect.py`. You should see `40`, then `None`.
+3. The second list is a slow attacker. How might you catch it?
+4. Look at your email account's recent sign-in activity.
+
+## Going further
+(General background, not from our sources.) Read the OWASP Logging Cheat Sheet and look up "SIEM".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A log should not include", options: ["Passwords or tokens", "Time", "User id", "Action"], answer: 0, why: "They leak." },
+  { q: "Central log storage helps because", options: ["An intruder on one machine cannot easily erase them", "It deletes noise", "It is free", "It is prettier"], answer: 0, why: "Integrity." },
+  { q: "Too low a threshold gives", options: ["Many false alarms", "Faster servers", "Missed attacks", "No logs"], answer: 0, why: "Noise." },
+  { q: "Clock synchronisation matters for", options: ["Ordering events across machines", "Colours", "Disk size", "Passwords"], answer: 0, why: "Timelines." },
+  { q: "A slow attacker may", options: ["Trigger every rule", "Slip under a short time window", "Be impossible", "Use no network"], answer: 1, why: "Add longer windows." },
+  { q: "Alerts should be", options: ["Ignored", "Secret from the team", "Sent nowhere", "Tested and owned by someone"], answer: 3, why: "Someone must act." },
+]} />

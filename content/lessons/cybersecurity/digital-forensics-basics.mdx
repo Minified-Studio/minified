@@ -1,0 +1,92 @@
+## In one minute
+A detective photographs the room before touching anything, and writes down who handled each item.
+
+<em>Digital forensics</em> is preserving and examining electronic evidence so that the findings can be trusted.
+
+<Flow title="Order of work" nodes={[{ label: "preserve" }, { label: "copy" }, { label: "verify" }, { label: "analyse" }, { label: "report" }]} hot={2} />
+
+## Why you should care
+Careless handling can destroy the answer, or make it unusable.
+
+## How it works
+(General background, not from our sources.)
+
+**Some evidence disappears first.**
+
+<Table title="Most fragile first" columns={["source", "lasts"]} rows={[["memory (RAM)", "until power off"], ["network connections", "seconds to minutes"], ["disk", "until overwritten"], ["backups and archives", "longer"]]} hot={[0]} />
+
+**Work on a copy, not the original.**
+
+<Graph title="Image, then analyse the copy" directed nodes={[{ id: "original", x: 60, y: 110 }, { id: "image copy", x: 250, y: 110 }, { id: "analysis", x: 430, y: 110 }]} edges={[{ from: "original", to: "image copy" }, { from: "image copy", to: "analysis" }]} walk={["original", "image copy", "analysis"]} />
+
+A <em>write blocker</em> stops the original being changed while copying.
+
+**Hashes prove the copy matches.**
+
+<Stepper title="Checking a copy" frames={[
+  { say: "Hash the original.", memory: { slots: [{ name: "original", value: "a1f3" }, { name: "copy", value: "-" }], hot: [0] } },
+  { say: "Make the copy and hash it.", memory: { slots: [{ name: "original", value: "a1f3" }, { name: "copy", value: "a1f3" }], hot: [1] } },
+  { say: "Same: the copy is faithful.", memory: { slots: [{ name: "original", value: "a1f3" }, { name: "copy", value: "a1f3" }], hot: [0, 1] } },
+  { say: "Later: hash again to show it was not altered.", memory: { slots: [{ name: "original", value: "a1f3" }, { name: "copy", value: "a1f3" }], hot: [1] } },
+]} />
+
+**Record a chain of custody.**
+
+<Table title="Custody log" columns={["time", "who", "action"]} rows={[["10:00", "Ann", "collected laptop"], ["10:30", "Ann", "handed to Ben"], ["11:00", "Ben", "imaged disk"]]} />
+
+**Deleted is often not gone,** until the space is reused. Some storage, such as SSDs, may erase it soon.
+
+<Cells title="Blocks after deleting a file" values={["file", "free (old data)", "file"]} hot={[1]} />
+
+**Build a timeline from many sources.**
+
+<Timeline events={[{ when: "09:00", what: "login from new address" }, { when: "09:04", what: "file archive created" }, { when: "09:07", what: "large upload" }]} />
+
+**Watch the clock settings.**
+
+<Compare left={{ title: "Local times mixed", points: ["order can look wrong"] }} right={{ title: "All converted to UTC", points: ["events line up"] }} />
+
+**Know your limits and the law.**
+
+<Layers title="Before you look" layers={[{ label: "authority to examine" }, { label: "privacy of people involved" }, { label: "call a specialist for legal cases" }]} />
+
+## Common misconceptions
+**"Looking around the live machine is harmless."** It changes things.
+
+**"Deleted means unrecoverable."** Not always, and not never.
+
+**"A hash shows the contents are true."** Only that they have not changed.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `custody.py`:
+
+```python
+import hashlib
+
+original = b"evidence bytes"
+copy = bytes(original)
+tampered = original + b"!"
+
+h = hashlib.sha256(original).hexdigest()
+print(hashlib.sha256(copy).hexdigest() == h)
+print(hashlib.sha256(tampered).hexdigest() == h)
+```
+
+2. Run `python custody.py`. You should see `True`, then `False`.
+3. When would you record the first hash?
+4. Make a file, note its hash, change one character and hash again.
+
+## Going further
+(General background, not from our sources.) Look up "disk imaging", "chain of custody" and NIST SP 800-86.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Analysis should be done on", options: ["A verified copy", "The only original", "A printout", "A screenshot only"], answer: 0, why: "Keep the original intact." },
+  { q: "Which disappears first?", options: ["Memory contents", "Printed logs", "Disk files", "Backup tapes"], answer: 0, why: "Lost at power off." },
+  { q: "A hash of an image shows", options: ["Whether it has changed", "The password", "Who made it", "That the content is true"], answer: 0, why: "Integrity." },
+  { q: "Chain of custody records", options: ["Who held the evidence and when", "Disk speed", "Network cables", "User passwords"], answer: 0, why: "Accountability." },
+  { q: "A deleted file", options: ["Is always gone at once", "May remain until overwritten or erased", "Is encrypted automatically", "Moves to DNS"], answer: 1, why: "Space is reused later." },
+  { q: "Times from different systems are best", options: ["Left mixed", "Ignored", "Guessed", "Converted to one standard"], answer: 3, why: "Such as UTC." },
+]} />

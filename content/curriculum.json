@@ -2835,42 +2835,42 @@
               "title": "Incident response",
               "summary": "Contain, investigate, recover.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "logging-and-detection",
               "title": "Logging and detection",
               "summary": "Seeing an attack while it is happening.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "reading-a-postmortem",
               "title": "Reading a postmortem",
               "summary": "Learning from other people's incidents.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "digital-forensics-basics",
               "title": "Digital forensics basics",
               "summary": "Preserving and reading evidence.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "threat-intelligence",
               "title": "Threat intelligence",
               "summary": "Using what is known about attackers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "security-careers",
               "title": "Security careers and certifications",
               "summary": "Paths into the field.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         }

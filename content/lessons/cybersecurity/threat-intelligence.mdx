@@ -1,0 +1,86 @@
+## In one minute
+A shopkeeper hears that thieves are using a certain trick on the high street, and watches for it.
+
+<em>Threat intelligence</em> is information about attackers that helps you decide what to do.
+
+<Flow title="From facts to decisions" nodes={[{ label: "raw data" }, { label: "analysis" }, { label: "decision" }]} hot={2} />
+
+## Why you should care
+You cannot defend against everything equally. It helps you choose.
+
+## How it works
+(General background, not from our sources.)
+
+**Different levels serve different people.**
+
+<Table title="Levels" columns={["level", "for", "example"]} rows={[["strategic", "leaders", "which threats to our sector are growing"], ["operational", "defenders planning", "a current campaign"], ["tactical", "detection teams", "methods used"], ["technical", "tools", "bad addresses and file hashes"]]} />
+
+**Indicators of compromise** are traces such as addresses, domains or hashes.
+
+<Stepper title="Using an indicator" frames={[
+  { say: "A feed reports a bad domain.", flow: { nodes: [{ label: "receive" }, { label: "search logs" }, { label: "confirm" }, { label: "act" }], hot: 0 } },
+  { say: "Search your DNS logs for it.", flow: { nodes: [{ label: "receive" }, { label: "search logs" }, { label: "confirm" }, { label: "act" }], hot: 1 } },
+  { say: "Check it is real for you, not a false match.", flow: { nodes: [{ label: "receive" }, { label: "search logs" }, { label: "confirm" }, { label: "act" }], hot: 2 } },
+  { say: "Block it and investigate the machine.", flow: { nodes: [{ label: "receive" }, { label: "search logs" }, { label: "confirm" }, { label: "act" }], hot: 3 } },
+]} />
+
+**Indicators go stale;** methods last longer.
+
+<Gantt title="How long each stays useful (illustration)" rows={[{ label: "file hash", runs: [[0, 1]] }, { label: "address", runs: [[0, 2]] }, { label: "technique", runs: [[0, 9]] }]} until={9} waits={false} play />
+
+**MITRE ATT&CK catalogues techniques,** giving a shared vocabulary.
+
+<Graph title="A chain of tactics" directed nodes={[{ id: "initial access", x: 70, y: 110 }, { id: "execution", x: 210, y: 45 }, { id: "credential access", x: 300, y: 180 }, { id: "exfiltration", x: 430, y: 110 }]} edges={[{ from: "initial access", to: "execution" }, { from: "execution", to: "credential access" }, { from: "credential access", to: "exfiltration" }]} walk={["initial access", "execution", "credential access", "exfiltration"]} />
+
+**Map your coverage** to see gaps.
+
+<Grid title="Do we detect it?" colHeads={["prevent", "detect"]} rowHeads={["phishing", "credential theft", "exfiltration"]} rows={[["yes", "yes"], ["partly", "no"], ["no", "no"]]} />
+
+**Judge the source.**
+
+<Table title="Questions" columns={["ask"]} rows={[["how recent?"], ["how reliable is the source?"], ["does it apply to us?"], ["what would we do about it?"]]} />
+
+**Share responsibly,** often with others in your sector.
+
+<Flow title="Sharing" nodes={[{ label: "remove private data" }, { label: "mark who may see it" }, { label: "share" }]} hot={1} />
+
+<Compare left={{ title: "Noise", points: ["a list of a million addresses nobody checks"] }} right={{ title: "Intelligence", points: ["this group targets our software; patch and watch this"] }} />
+
+## Common misconceptions
+**"More feeds is better."** Unused data is noise.
+
+**"Blocking known addresses is enough."** Attackers change them.
+
+**"Attribution matters most."** Usually what to do matters more.
+
+## Try it yourself
+About 20 minutes with Python 3, with invented data.
+
+1. Save this as `match.py`:
+
+```python
+bad_domains = {"evil.example", "bad.example"}
+dns_log = [("pc1", "news.example"), ("pc2", "evil.example"),
+           ("pc3", "docs.example")]
+
+hits = [(host, name) for host, name in dns_log if name in bad_domains]
+print(hits)
+print(len(hits), "of", len(dns_log))
+```
+
+2. Run `python match.py`. You should see `[('pc2', 'evil.example')]`, then `1 of 3`.
+3. What would you do about `pc2`?
+4. Browse one technique on the MITRE ATT&CK site and note how to detect it.
+
+## Going further
+(General background, not from our sources.) Look up "MITRE ATT&CK", "indicators of compromise" and "Traffic Light Protocol".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Threat intelligence is", options: ["Information that helps you decide on defences", "A virus", "A firewall model", "A password list"], answer: 0, why: "Actionable." },
+  { q: "A bad file hash is", options: ["A technical indicator", "A policy", "A role", "A strategy"], answer: 0, why: "A specific trace." },
+  { q: "Which tends to stay useful longest?", options: ["Knowledge of techniques", "A temporary domain", "One IP address", "One file hash"], answer: 0, why: "Harder to change." },
+  { q: "MITRE ATT&CK catalogues", options: ["Adversary tactics and techniques", "Cable types", "Disk brands", "Passwords"], answer: 0, why: "A common language." },
+  { q: "Before acting on a match", options: ["Delete the logs", "Confirm it is real and relevant", "Ignore it", "Post it publicly"], answer: 1, why: "Avoid false alarms." },
+  { q: "When sharing, first", options: ["Add customer names", "Publish passwords", "Skip markings", "Remove private data"], answer: 3, why: "Protect people." },
+]} />

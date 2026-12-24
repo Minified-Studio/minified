@@ -1,0 +1,88 @@
+## In one minute
+A kitchen fire drill: everyone knows who turns off the gas, who calls, and where to meet.
+
+<em>Incident response</em> is how you handle a security event: notice it, limit it, remove it and recover.
+
+<Flow title="The cycle" nodes={[{ label: "prepare" }, { label: "detect" }, { label: "contain" }, { label: "eradicate" }, { label: "recover" }, { label: "learn" }]} hot={2} />
+
+## Why you should care
+In a crisis, people without a plan improvise badly.
+
+## How it works
+(General background, not from our sources.)
+
+**Prepare before you need it.**
+
+<Table title="Have ready" columns={["item", "why"]} rows={[["who decides", "no argument at 3 am"], ["contact list, offline", "systems may be down"], ["logs and backups", "evidence and recovery"], ["written playbooks", "steps under stress"]]} />
+
+**A walk through one incident.**
+
+<Stepper title="A stolen API key" frames={[
+  { say: "Detect: unusual calls from a new place.", flow: { nodes: [{ label: "detect" }, { label: "contain" }, { label: "eradicate" }, { label: "recover" }], hot: 0 } },
+  { say: "Contain: revoke the key.", flow: { nodes: [{ label: "detect" }, { label: "contain" }, { label: "eradicate" }, { label: "recover" }], hot: 1 } },
+  { say: "Eradicate: remove how it leaked.", flow: { nodes: [{ label: "detect" }, { label: "contain" }, { label: "eradicate" }, { label: "recover" }], hot: 2 } },
+  { say: "Recover: new key, check data, watch closely.", flow: { nodes: [{ label: "detect" }, { label: "contain" }, { label: "eradicate" }, { label: "recover" }], hot: 3 } },
+]} />
+
+**Contain without destroying evidence.**
+
+<Compare left={{ title: "Wipe at once", points: ["clues are gone"] }} right={{ title: "Isolate first", points: ["stops harm, keeps clues"] }} />
+
+**Give clear roles.**
+
+<Table title="Roles" columns={["role", "does"]} rows={[["lead", "decides and coordinates"], ["investigators", "find out what happened"], ["communicator", "tells people"], ["scribe", "records the timeline"]]} />
+
+**Write a timeline as you go.**
+
+<Timeline events={[{ when: "09:02", what: "alert fires" }, { when: "09:15", what: "key revoked" }, { when: "10:30", what: "leak source found" }, { when: "14:00", what: "service confirmed normal" }]} />
+
+**Communicate honestly,** and meet legal deadlines. Under the EU's GDPR, some personal data breaches must be reported to the regulator within 72 hours.
+
+<Flow title="Who to tell" nodes={[{ label: "internal leads" }, { label: "legal and privacy" }, { label: "regulators and users if required" }]} hot={1} />
+
+**Recover carefully,** from known good copies.
+
+<Gantt title="Watch after recovery (illustration, days)" rows={[{ label: "restore", runs: [[0, 1]] }, { label: "extra monitoring", runs: [[1, 14]] }]} until={14} waits={false} play />
+
+**Learn without blame.**
+
+<Layers title="After action" layers={[{ label: "what happened" }, { label: "what helped and hindered" }, { label: "actions with owners and dates" }]} />
+
+## Common misconceptions
+**"We will work it out when it happens."** Stress makes that hard.
+
+**"Turning it off solves it."** You may lose evidence and leave the cause.
+
+**"Keep quiet until certain."** Deadlines may apply early.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `timeline.py`:
+
+```python
+from datetime import datetime
+
+events = {"alert": "09:02", "contained": "09:15", "recovered": "14:00"}
+t = {k: datetime.strptime(v, "%H:%M") for k, v in events.items()}
+
+print((t["contained"] - t["alert"]).seconds // 60)
+print((t["recovered"] - t["alert"]).seconds // 60)
+```
+
+2. Run `python timeline.py`. You should see `13`, then `298`.
+3. Which of these would you try to shorten first?
+4. Write a five-line playbook for "my laptop was stolen".
+
+## Going further
+(General background, not from our sources.) Read NIST SP 800-61 on incident response.
+
+## Check yourself
+<Quiz questions={[
+  { q: "The first need in an incident plan is", options: ["Knowing who decides", "A new logo", "A faster laptop", "A public post"], answer: 0, why: "Clear authority." },
+  { q: "Containment means", options: ["Limiting further harm", "Writing the report", "Buying software", "Deleting everything"], answer: 0, why: "Stop the spread." },
+  { q: "Wiping a machine immediately may", options: ["Destroy evidence", "Fix the cause", "Help the investigation", "Speed Wi-Fi"], answer: 0, why: "Capture first." },
+  { q: "Under GDPR, certain breaches must be reported to the regulator within", options: ["72 hours", "1 year", "30 days", "1 hour"], answer: 0, why: "After becoming aware." },
+  { q: "A blameless review focuses on", options: ["Who to punish", "What in the system allowed it", "Nothing", "Marketing"], answer: 1, why: "Learning." },
+  { q: "Restore from", options: ["The infected disk", "Random files", "Chat logs", "Known good copies"], answer: 3, why: "Avoid reinfection." },
+]} />

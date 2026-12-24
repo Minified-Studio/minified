@@ -1,0 +1,91 @@
+## In one minute
+A careful cook washes hands every time, not only when a guest looks ill.
+
+<em>Secure coding</em> is a set of habits that prevent flaws as you write.
+
+<Flow title="Around every input" nodes={[{ label: "validate" }, { label: "use safely" }, { label: "encode output" }, { label: "handle errors" }]} hot={0} />
+
+## Why you should care
+Most flaws are ordinary mistakes, and habits catch them cheaply.
+
+## How it works
+(General background, not from our sources.)
+
+**Validate input against what you expect.**
+
+<Compare left={{ title: "Block known bad", points: ["always misses something"] }} right={{ title: "Allow known good", points: ["digits only, 1 to 100"] }} />
+
+<Stepper title="Checking an age field" frames={[
+  { say: "Is it a number?", cells: { values: ["'7a'", "-3", "500", "30"], hot: [0] } },
+  { say: "Is it positive?", cells: { values: ["'7a'", "-3", "500", "30"], hot: [1] } },
+  { say: "Is it sensible?", cells: { values: ["'7a'", "-3", "500", "30"], hot: [2] } },
+  { say: "Accept.", cells: { values: ["'7a'", "-3", "500", "30"], hot: [3] } },
+]} />
+
+**Keep data apart from commands.**
+
+<Table title="Safe interface by destination" columns={["destination", "use"]} rows={[["database", "parameters"], ["shell", "argument list"], ["HTML", "escaping templates"]]} />
+
+**Fail closed, and say little to users.**
+
+<Flow title="On error" nodes={[{ label: "refuse" }, { label: "log details" }, { label: "show a plain message" }]} hot={0} />
+
+**Do not log secrets.**
+
+<Compare left={{ title: "Bad log", points: ["password=hunter2"] }} right={{ title: "Good log", points: ["sign-in failed for user 42"] }} />
+
+**Use maintained libraries for the hard parts.**
+
+<Layers title="Do not write your own" layers={[{ label: "cryptography" }, { label: "password hashing" }, { label: "session handling" }]} />
+
+**Set safe defaults,** so forgetting does no harm.
+
+<Table title="Defaults" columns={["setting", "safe default"]} rows={[["new page", "requires sign-in"], ["debug mode", "off"], ["cookie", "Secure and HttpOnly"]]} />
+
+**Review and automate.**
+
+<Graph title="A safer pipeline" directed nodes={[{ id: "write", x: 40, y: 110 }, { id: "tests", x: 160, y: 110 }, { id: "scan", x: 280, y: 110 }, { id: "review", x: 400, y: 110 }]} edges={[{ from: "write", to: "tests" }, { from: "tests", to: "scan" }, { from: "scan", to: "review" }]} walk={["write", "tests", "scan", "review"]} />
+
+**Keep dependencies current.**
+
+<Gantt title="Patch sooner (illustration, days)" rows={[{ label: "flaw public", runs: [[0, 1]] }, { label: "exposed", runs: [[0, 7]] }, { label: "patched", runs: [[7, 8]] }]} until={10} waits={false} play />
+
+## Common misconceptions
+**"Front-end validation is enough."** Check on the server.
+
+**"A scanner will catch it all."** It finds some kinds.
+
+**"We will secure it later."** Later is costlier.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `validate.py`:
+
+```python
+def parse_age(text):
+    if not text.isdigit():
+        return None
+    age = int(text)
+    return age if 0 < age <= 120 else None
+
+for text in ["30", "7a", "-3", "500", ""]:
+    print(repr(text), parse_age(text))
+```
+
+2. Run `python validate.py`. You should see `30` beside `'30'` and `None` beside the other four.
+3. Why does `"-3"` fail at the first test?
+4. Pick one input in your code and write down exactly what it may be.
+
+## Going further
+(General background, not from our sources.) Read the OWASP Secure Coding Practices checklist and Cheat Sheet Series.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Prefer validation that", options: ["Allows what is expected", "Blocks a few bad words", "Trusts the browser", "Is skipped for staff"], answer: 0, why: "Allow list." },
+  { q: "Logs should not contain", options: ["Passwords and tokens", "User ids", "Event names", "Timestamps"], answer: 0, why: "Logs spread." },
+  { q: "When a security check errors", options: ["Refuse", "Hide the log", "Continue", "Retry for ever"], answer: 0, why: "Fail closed." },
+  { q: "For cryptography", options: ["Use a maintained library", "Write your own", "Use base64", "Skip it"], answer: 0, why: "Subtle to get right." },
+  { q: "Server-side validation is needed because", options: ["Browsers are slow", "Clients can bypass the page", "HTML is old", "CSS breaks"], answer: 1, why: "Requests can be crafted." },
+  { q: "A safe default for a new page is", options: ["Public", "Debug on", "Admin for all", "Requires sign-in"], answer: 3, why: "Forgetting stays safe." },
+]} />

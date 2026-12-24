@@ -1,0 +1,94 @@
+## In one minute
+A bakery can be careful and still sell bad bread if the flour arrives spoiled.
+
+A <em>supply chain attack</em> goes through something you depend on: a library, a build tool, an update.
+
+<Flow title="The route" nodes={[{ label: "attacker tampers upstream" }, { label: "you install it" }, { label: "it runs as yours" }]} hot={1} />
+
+## Why you should care
+Most projects run far more code written by others than by their authors.
+
+## How it works
+(General background, not from our sources.)
+
+**Dependencies have dependencies.**
+
+<Graph title="You asked for one" directed nodes={[{ id: "your app", x: 50, y: 110 }, { id: "library A", x: 200, y: 110 }, { id: "B", x: 340, y: 45 }, { id: "C", x: 340, y: 180 }, { id: "D (bad)", x: 450, y: 110 }]} edges={[{ from: "your app", to: "library A" }, { from: "library A", to: "B" }, { from: "library A", to: "C" }, { from: "C", to: "D (bad)" }]} walk={["your app", "library A", "C", "D (bad)"]} />
+
+**Common routes.**
+
+<Table title="Ways in" columns={["route", "example"]} rows={[["typosquatting", "a name one letter off"], ["account takeover", "a maintainer's login is stolen"], ["malicious update", "a good package turns bad"], ["build system", "code injected while building"]]} />
+
+**Lock exact versions,** and check their hashes.
+
+<Stepper title="Installing with a lockfile" frames={[
+  { say: "The lockfile records version and hash.", memory: { slots: [{ name: "expected", value: "a1f3" }, { name: "got", value: "?" }] } },
+  { say: "Download and hash it.", memory: { slots: [{ name: "expected", value: "a1f3" }, { name: "got", value: "a1f3" }], hot: [1] } },
+  { say: "A changed file would not match: stop.", memory: { slots: [{ name: "expected", value: "a1f3" }, { name: "got", value: "9e22" }], hot: [1] } },
+]} />
+
+**A hash only proves it is the same file,** not that it was safe.
+
+<Compare left={{ title: "Hash check catches", points: ["a swapped file"] }} right={{ title: "Does not catch", points: ["bad code that was there when you locked"] }} />
+
+**Do not take every update the instant it appears.**
+
+<Gantt title="A short wait (illustration, days)" rows={[{ label: "release", runs: [[0, 1]] }, { label: "others notice problems", runs: [[1, 5]] }, { label: "you adopt", runs: [[7, 8]] }]} until={9} waits={false} play />
+
+Urgent security fixes are the exception.
+
+**Protect your own publishing and build.**
+
+<Layers title="Your side of the chain" layers={[{ label: "MFA on accounts" }, { label: "least privilege for build tokens" }, { label: "review changes to the pipeline" }]} />
+
+**Keep a list of what you ship,** an <em>SBOM</em>.
+
+<Table title="When a flaw is announced" columns={["question", "SBOM answers"]} rows={[["do we use it?", "yes or no"], ["which version?", "exactly"]]} />
+
+**Fewer dependencies, fewer doors.**
+
+<Flow title="Before adding one" nodes={[{ label: "need it?" }, { label: "maintained?" }, { label: "right name?" }]} hot={2} />
+
+## Common misconceptions
+**"Popular means safe."** Popular packages are valuable targets.
+
+**"Open source is reviewed, so fine."** Review is not guaranteed.
+
+**"Only the direct list matters."** Indirect ones run too.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `verify.py`:
+
+```python
+import difflib
+import hashlib
+
+original = b"def add(a, b): return a + b"
+locked = hashlib.sha256(original).hexdigest()
+
+downloaded = original + b"  # extra"
+print(hashlib.sha256(original).hexdigest() == locked)
+print(hashlib.sha256(downloaded).hexdigest() == locked)
+
+known = ["requests", "numpy", "flask"]
+print(difflib.get_close_matches("requets", known, n=1))
+```
+
+2. Run `python verify.py`. You should see `True`, `False`, then `['requests']`.
+3. The last line imitates a typo check. Why is it not proof of attack?
+4. Count the packages in one project's lockfile.
+
+## Going further
+(General background, not from our sources.) Look up "SBOM", "SLSA framework" and "dependency pinning".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A supply chain attack targets", options: ["Something you depend on", "Only your front door", "Your monitor", "Your DNS cache only"], answer: 0, why: "Upstream." },
+  { q: "Typosquatting uses", options: ["A look-alike package name", "Longer passwords", "A broken disk", "Old cables"], answer: 0, why: "Mistyped installs." },
+  { q: "A lockfile with hashes detects", options: ["A file that differs from the one recorded", "Weak passwords", "All bad code", "Slow builds"], answer: 0, why: "Integrity only." },
+  { q: "An SBOM is", options: ["A list of what your software contains", "A firewall", "A password list", "A test"], answer: 0, why: "Inventory." },
+  { q: "Transitive dependencies", options: ["Never run", "Run with your app too", "Are only docs", "Are safe by rule"], answer: 1, why: "Pulled in indirectly." },
+  { q: "Build tokens should", options: ["Be admin", "Be public", "Never expire", "Have only needed rights"], answer: 3, why: "Limit damage." },
+]} />

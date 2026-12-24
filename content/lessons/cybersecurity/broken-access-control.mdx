@@ -1,0 +1,94 @@
+## In one minute
+A hotel gives you a key to room 12. If it also opens room 13, the lock is broken, not your key.
+
+<em>Broken access control</em> means users can do or see things they should not.
+
+<Flow title="The missing check" nodes={[{ label: "signed in" }, { label: "allowed this item?" }, { label: "nobody asked" }]} hot={2} />
+
+## Why you should care
+OWASP ranks it first, and it is often easy to exploit.
+
+## How it works
+(General background, not from our sources.)
+
+**Changing an id is the classic case,** sometimes called IDOR.
+
+<Stepper title="Reading another invoice" frames={[
+  { say: "Ben opens his invoice, number 8.", cells: { values: ["7: Ann", "8: Ben", "9: Cat"], hot: [1] } },
+  { say: "He edits the address to 7.", cells: { values: ["7: Ann", "8: Ben", "9: Cat"], hot: [0] } },
+  { say: "No owner check: Ann's invoice appears.", cells: { values: ["7: Ann", "8: Ben", "9: Cat"], hot: [0] } },
+]} />
+
+**Actions matter as well as pages.**
+
+<Table title="Two directions" columns={["kind", "example"]} rows={[["horizontal", "another user's data"], ["vertical", "an admin function as a normal user"]]} />
+
+**Hidden is not protected.**
+
+<Graph title="Calling the API directly" directed nodes={[{ id: "user", x: 60, y: 110 }, { id: "menu (no admin)", x: 250, y: 45 }, { id: "/admin/delete", x: 260, y: 180 }, { id: "data", x: 440, y: 180 }]} edges={[{ from: "user", to: "menu (no admin)" }, { from: "user", to: "/admin/delete" }, { from: "/admin/delete", to: "data" }]} walk={["user", "/admin/delete", "data"]} />
+
+**Do not trust values the client sends about itself.**
+
+<Compare left={{ title: "Unsafe", points: ["role=admin in the form"] }} right={{ title: "Safe", points: ["role looked up on the server"] }} />
+
+**Build the check into the query,** so only the caller's rows can come back.
+
+<Flow title="Scoped query" nodes={[{ label: "where id = 7" }, { label: "and owner = current user" }, { label: "no row: not found" }]} hot={1} />
+
+**Deny by default, in one place.**
+
+<Layers title="Every request" layers={[{ label: "who is this?" }, { label: "may they do this to this item?" }, { label: "only then act" }]} />
+
+**Watch the less obvious routes.**
+
+<Table title="Easy to forget" columns={["route"]} rows={[["exports and downloads"], ["background job triggers"], ["old API versions"], ["file storage links"]]} />
+
+**Test it with two accounts.**
+
+<Grid title="Access test" colHeads={["own", "other's"]} rowHeads={["read", "edit", "delete"]} rows={[["200", "404"], ["200", "404"], ["200", "404"]]} />
+
+**Log refusals,** since many in a row suggest probing.
+
+<Gantt title="Probing (illustration)" rows={[{ label: "refusals", runs: [[2, 3], [3, 4], [4, 5], [5, 6]] }, { label: "alert", runs: [[6, 7]] }]} until={8} waits={false} play />
+
+## Common misconceptions
+**"Random ids fix it."** They only make guessing harder.
+
+**"The front end already checks."** It can be skipped.
+
+**"Login is enough."** It says who, not what.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `access.py`:
+
+```python
+invoices = {7: "ann", 8: "ben"}
+
+def unsafe(user, number):
+    return 200 if number in invoices else 404
+
+def safe(user, number):
+    return 200 if invoices.get(number) == user else 404
+
+for f in [unsafe, safe]:
+    print([f("ben", n) for n in [7, 8, 9]])
+```
+
+2. Run `python access.py`. You should see `[200, 200, 404]`, then `[404, 200, 404]`.
+3. Why return 404 rather than 403 for someone else's invoice?
+4. In an app you build, try each action with a second test account.
+
+## Going further
+(General background, not from our sources.) Read the OWASP Authorization Cheat Sheet and look up "IDOR".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Broken access control means", options: ["Users can reach what they should not", "The network is down", "Passwords are long", "Logs are full"], answer: 0, why: "Permission failure." },
+  { q: "IDOR is", options: ["Changing a reference to reach another object", "A DNS record", "A firewall", "A cipher"], answer: 0, why: "No ownership check." },
+  { q: "A role sent in a form field should", options: ["Be ignored in favour of server data", "Set the permissions", "Be trusted", "Be encrypted only"], answer: 0, why: "The client can change it." },
+  { q: "The best default is", options: ["Deny unless granted", "Allow", "Allow admins only by URL secrecy", "No checks for APIs"], answer: 0, why: "Fail safe." },
+  { q: "A good test uses", options: ["One account", "Two accounts trying each other's items", "No account", "A faster laptop"], answer: 1, why: "Reveals missing checks." },
+  { q: "Hiding an admin button", options: ["Is complete protection", "Encrypts it", "Removes the URL", "Does not secure the function"], answer: 3, why: "Requests can be made directly." },
+]} />

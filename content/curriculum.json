@@ -2645,42 +2645,42 @@
               "title": "Broken access control",
               "summary": "The top web flaw in practice.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "secure-coding-practices",
               "title": "Secure coding practices",
               "summary": "Validating input and handling errors safely.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "api-security",
               "title": "API security",
               "summary": "Authentication, limits and abuse.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "code-scanning-and-sast",
               "title": "Code scanning and SAST/DAST",
               "summary": "Finding flaws with tools.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "secrets-management",
               "title": "Secrets management",
               "summary": "Keeping keys and passwords out of code.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "supply-chain-attacks",
               "title": "Supply chain attacks",
               "summary": "Attacking the software you depend on.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "prompt-injection",
@@ -2689,7 +2689,7 @@
               "needs": [
                 "ai-ml/tool-calling"
               ],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },
@@ -2702,7 +2702,7 @@
               "title": "Malware and ransomware",
               "summary": "What they do and how they spread.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "vulnerabilities-and-cves",

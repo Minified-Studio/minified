@@ -1,0 +1,101 @@
+## In one minute
+A shop counter serves anyone who walks up, so the clerk checks who is asking, what they may have, and how much.
+
+An <em>API</em> is a counter for programs. <em>API security</em> protects it.
+
+<Flow title="Three questions per call" nodes={[{ label: "who?" }, { label: "may they?" }, { label: "how often?" }]} hot={1} />
+
+## Why you should care
+An API is often the most direct route to your data.
+
+## How it works
+(General background, not from our sources.)
+
+**Authenticate every call.**
+
+<Table title="Ways to identify" columns={["method", "for"]} rows={[["API key", "identifying a program"], ["OAuth token", "acting for a user"], ["mutual TLS", "service to service"]]} />
+
+**Authorize each object.** Changing an id must not work.
+
+<Graph title="Object check" directed nodes={[{ id: "caller", x: 60, y: 110 }, { id: "check owner", x: 250, y: 110 }, { id: "record", x: 430, y: 45 }, { id: "refuse", x: 430, y: 180 }]} edges={[{ from: "caller", to: "check owner" }, { from: "check owner", to: "record" }, { from: "check owner", to: "refuse" }]} walk={["caller", "check owner", "record"]} />
+
+**Return only what is needed.**
+
+<Compare left={{ title: "Whole row", points: ["name, email, password hash"] }} right={{ title: "Chosen fields", points: ["name"] }} />
+
+**Accept only expected fields,** or a user may set things they should not.
+
+<Flow title="Mass assignment" nodes={[{ label: "send name and isAdmin" }, { label: "copy all fields" }, { label: "now an admin" }]} hot={1} />
+
+**Limit the rate.** A token bucket allows bursts, then slows.
+
+<Stepper title="Bucket of 3 tokens" frames={[
+  { say: "Three tokens ready.", cells: { values: ["o", "o", "o"] } },
+  { say: "Three quick calls use them.", cells: { values: ["-", "-", "-"], hot: [0, 1, 2] } },
+  { say: "The next is refused with 429.", cells: { values: ["-", "-", "-"] } },
+  { say: "A token refills. One more allowed.", cells: { values: ["o", "-", "-"], hot: [0] } },
+]} />
+
+**Cap sizes too,** so one call cannot ask for everything.
+
+<Table title="Limits" columns={["limit", "example"]} rows={[["page size", "100"], ["body size", "1 MB"], ["time", "10 s"]]} />
+
+**Know what you expose.** Old versions linger.
+
+<Gantt title="Retiring a version (illustration)" rows={[{ label: "v1", runs: [[0, 6]] }, { label: "v2", runs: [[3, 10]] }]} until={10} waits={false} play />
+
+**Watch and log.**
+
+<Layers title="Defences" layers={[{ label: "TLS" }, { label: "authentication and authorization" }, { label: "validation and limits" }, { label: "logging and alerts" }]} />
+
+**Keep keys out of front-end code.**
+
+<Compare left={{ title: "Key in the web page", points: ["anyone can copy it"] }} right={{ title: "Key on your server", points: ["users call you, you call the service"] }} />
+
+## Common misconceptions
+**"Nobody knows the endpoint."** Traffic can be observed.
+
+**"An API key proves the user."** It identifies a program.
+
+**"Rate limits stop all abuse."** They slow it.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `bucket.py`:
+
+```python
+def limiter(capacity, per_second):
+    state = {"tokens": capacity, "last": 0}
+
+    def allow(now):
+        gained = (now - state["last"]) * per_second
+        state["tokens"] = min(capacity, state["tokens"] + gained)
+        state["last"] = now
+        if state["tokens"] >= 1:
+            state["tokens"] -= 1
+            return True
+        return False
+
+    return allow
+
+allow = limiter(3, 1)
+print([allow(t) for t in [0, 0, 0, 0, 1, 1]])
+```
+
+2. Run `python bucket.py`. You should see `[True, True, True, False, True, False]`.
+3. Change the refill to 2 a second and predict the result first.
+4. Check an API you use for its documented limits.
+
+## Going further
+(General background, not from our sources.) Read the OWASP API Security Top 10.
+
+## Check yourself
+<Quiz questions={[
+  { q: "An API key mainly identifies", options: ["The calling program", "A person's face", "A disk", "A colour"], answer: 0, why: "Not strong user proof." },
+  { q: "Returning whole database rows risks", options: ["Leaking private fields", "Fewer bytes", "Better caching", "Faster calls"], answer: 0, why: "Send only what is needed." },
+  { q: "A token bucket", options: ["Allows bursts but limits the rate", "Names servers", "Stores passwords", "Encrypts bodies"], answer: 0, why: "Tokens refill." },
+  { q: "The status for too many requests is", options: ["429", "200", "301", "404"], answer: 0, why: "Slow down." },
+  { q: "Mass assignment happens when", options: ["Tasks are given out", "All sent fields are copied into records", "Pages are large", "Keys rotate"], answer: 1, why: "Unexpected fields." },
+  { q: "A secret key should live", options: ["In browser code", "In a public repo", "In the URL", "On your server"], answer: 3, why: "Clients can read the rest." },
+]} />

@@ -1,0 +1,94 @@
+## In one minute
+A spell checker reads your text. A test reader actually tries to follow your instructions.
+
+<em>SAST</em>, static testing, reads the code without running it. <em>DAST</em>, dynamic testing, attacks the running app from outside.
+
+<Compare left={{ title: "SAST", points: ["reads source", "early"] }} right={{ title: "DAST", points: ["probes a running app", "later"] }} />
+
+## Why you should care
+Machines catch repetitive mistakes on every change.
+
+## How it works
+(General background, not from our sources.)
+
+**Static analysis follows data** from a source to a risky place.
+
+<Graph title="Tainted data" directed nodes={[{ id: "request", x: 60, y: 110 }, { id: "name", x: 200, y: 110 }, { id: "query text", x: 340, y: 110 }, { id: "database", x: 450, y: 200 }]} edges={[{ from: "request", to: "name" }, { from: "name", to: "query text" }, { from: "query text", to: "database" }]} walk={["request", "name", "query text", "database"]} />
+
+**Dynamic testing sends odd inputs** and watches the answers.
+
+<Stepper title="Probing a search box" frames={[
+  { say: "Send a quote character.", flow: { nodes: [{ label: "send" }, { label: "watch" }, { label: "flag" }], hot: 0 } },
+  { say: "The reply is a database error.", flow: { nodes: [{ label: "send" }, { label: "watch" }, { label: "flag" }], hot: 1 } },
+  { say: "Report a likely injection.", flow: { nodes: [{ label: "send" }, { label: "watch" }, { label: "flag" }], hot: 2 } },
+]} />
+
+**Other scanners have other targets.**
+
+<Table title="Kinds" columns={["kind", "looks for"]} rows={[["SCA", "known flaws in dependencies"], ["secret scanning", "keys in code"], ["container scanning", "old packages in images"]]} />
+
+**They give false alarms and miss things.**
+
+<Grid title="Four outcomes" colHeads={["flaw", "no flaw"]} rowHeads={["reported", "silent"]} rows={[["true positive", "false alarm"], ["missed", "correctly quiet"]]} />
+
+**Tune them,** or people stop reading.
+
+<Race title="Findings to triage (illustration)" runners={[{ label: "untuned", value: 400 }, { label: "tuned", value: 30 }]} />
+
+**Put them in the pipeline.**
+
+<Gantt title="Where each runs (illustration)" rows={[{ label: "SAST, secrets", runs: [[0, 2]] }, { label: "SCA", runs: [[1, 3]] }, { label: "DAST on staging", runs: [[4, 7]] }]} until={8} waits={false} play />
+
+**Block on the serious, track the rest.**
+
+<Flow title="A policy" nodes={[{ label: "new critical: block" }, { label: "other: ticket" }, { label: "review regularly" }]} hot={0} />
+
+**Scan only what you may.** DAST sends attack-like traffic.
+
+<Layers title="Scanners do not replace" layers={[{ label: "design review" }, { label: "human code review" }, { label: "access control testing" }]} />
+
+## Common misconceptions
+**"A clean scan means secure."** Many logic flaws are invisible to it.
+
+**"Run DAST on production freely."** It can damage data.
+
+**"Every finding is real."** Triage them.
+
+## Try it yourself
+About 20 minutes with Python 3. A tiny scanner.
+
+1. Save this as `scan.py`:
+
+```python
+import ast
+
+code = """
+result = eval(user_text)
+password = "hunter2"
+total = sum(values)
+"""
+
+for node in ast.walk(ast.parse(code)):
+    if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "eval":
+        print("line", node.lineno, "eval used")
+    if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
+        if node.targets[0].id == "password":
+            print("line", node.lineno, "hard-coded password")
+```
+
+2. Run `python scan.py`. You should see `line 3 hard-coded password`, then `line 2 eval used`: the tree is not walked in line order.
+3. Rename `password` to `pw`. What does that show about simple rules?
+4. Turn on secret or dependency scanning on a repository you own.
+
+## Going further
+(General background, not from our sources.) Look up "SAST vs DAST", "software composition analysis" and your platform's code scanning.
+
+## Check yourself
+<Quiz questions={[
+  { q: "SAST examines", options: ["Code without running it", "A running site only", "Network cables", "Users"], answer: 0, why: "Static." },
+  { q: "DAST needs", options: ["A running application", "No target", "A new language", "Only source"], answer: 0, why: "It probes from outside." },
+  { q: "A false positive is", options: ["A report that is not a real flaw", "A fixed bug", "A missed flaw", "A correct silence"], answer: 0, why: "Noise." },
+  { q: "SCA looks at", options: ["Third-party dependencies", "Screen layout", "Latency", "Passwords of users"], answer: 0, why: "Known flaws." },
+  { q: "A clean scan", options: ["Proves security", "Does not rule out flaws", "Removes review", "Is illegal"], answer: 1, why: "Tools are limited." },
+  { q: "DAST should be aimed at", options: ["Any site", "A competitor", "Public services", "Systems you are authorised to test"], answer: 3, why: "Permission." },
+]} />

@@ -1290,84 +1290,84 @@
               "title": "Docker and containers",
               "summary": "Packaging an app with everything it needs.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "infrastructure-as-code",
               "title": "Infrastructure as code",
               "summary": "Describing servers in files.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "ci-cd",
               "title": "CI/CD",
               "summary": "Testing and releasing automatically.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "deployment-strategies",
               "title": "Deployment strategies",
               "summary": "Blue-green, canary and rollbacks.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "feature-flags",
               "title": "Feature flags",
               "summary": "Shipping code without releasing features.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "environments-and-config",
               "title": "Environments and configuration",
               "summary": "Dev, staging, production and secrets in config.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "cloud-basics",
               "title": "Cloud basics",
               "summary": "Renting servers, storage and services by the hour.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "kubernetes",
               "title": "Kubernetes",
               "summary": "Running many containers across many machines.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "observability",
               "title": "Logs, metrics and traces",
               "summary": "Seeing what a running system is doing.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "monitoring-and-alerting",
               "title": "Monitoring and alerting",
               "summary": "Knowing something broke before users tell you.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "sre-and-slos",
               "title": "SRE, SLOs and error budgets",
               "summary": "Reliability as a number.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "on-call-and-postmortems",
               "title": "On-call and blameless postmortems",
               "summary": "Responding and learning.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -1380,42 +1380,42 @@
               "title": "Monoliths and microservices",
               "summary": "One big program or many small ones.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "scalability",
               "title": "Scalability",
               "summary": "What changes when ten users become ten million.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "sharding-and-replication",
               "title": "Sharding and replication",
               "summary": "Splitting and copying data across machines.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "message-brokers",
               "title": "Message brokers and event streams",
               "summary": "Kafka-style systems and when to use them.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "distributed-consensus",
               "title": "Distributed consensus",
               "summary": "How machines agree: Raft and Paxos in outline.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "designing-for-failure",
               "title": "Designing for failure",
               "summary": "Redundancy, graceful degradation and chaos testing.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "consistency-and-cap",
@@ -1424,49 +1424,49 @@
               "needs": [
                 "networking/how-the-internet-works"
               ],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "system-design",
               "title": "How to approach a system design problem",
               "summary": "A repeatable way to design something big on a whiteboard.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "design-a-url-shortener",
               "title": "Case study: URL shortener",
               "summary": "A small system design, end to end.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "design-a-chat-system",
               "title": "Case study: chat system",
               "summary": "Real-time messaging at scale.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "design-a-news-feed",
               "title": "Case study: news feed",
               "summary": "Fan-out and ranking.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "design-patterns",
               "title": "Design patterns and clean code",
               "summary": "Reusable shapes for organizing code.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "webassembly",
               "title": "WebAssembly",
               "summary": "Running fast, portable code in the browser and beyond.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -1479,35 +1479,35 @@
               "title": "Reading unfamiliar code",
               "summary": "Finding your way in a large codebase.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "software-licenses",
               "title": "Software licenses",
               "summary": "What you may and may not do with code.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "ethics-and-privacy",
               "title": "Ethics and privacy in software",
               "summary": "Responsibilities that come with the code.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "building-a-portfolio",
               "title": "Building a portfolio",
               "summary": "Projects that show what you can do.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "job-search-and-resume",
               "title": "Job search and resume",
               "summary": "Presenting yourself as an engineer.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         }
@@ -1535,70 +1535,70 @@
               "title": "A short history of the internet",
               "summary": "From ARPANET to today.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "isps-and-peering",
               "title": "ISPs, peering and the backbone",
               "summary": "Who carries your traffic.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "latency-and-bandwidth",
               "title": "Latency, bandwidth and throughput",
               "summary": "What 'fast' means for a network.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "ip-addresses",
               "title": "IP addresses",
               "summary": "How every device on a network gets found.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "ipv6",
               "title": "IPv6",
               "summary": "Why we needed more addresses and how they work.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "mac-addresses-and-arp",
               "title": "MAC addresses and ARP",
               "summary": "How local delivery finds a device.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "packets-and-routing",
               "title": "Packets and routing",
               "summary": "Why data is cut into pieces and how it finds its way.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "bgp-and-internet-routing",
               "title": "BGP and internet routing",
               "summary": "How networks tell each other where things are.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "tcp-ip-vs-osi",
               "title": "TCP/IP versus OSI",
               "summary": "The two layering models and how they map.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "network-models",
               "title": "The OSI and TCP/IP models",
               "summary": "A layered way to think about networks.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -1611,49 +1611,49 @@
               "title": "TCP",
               "summary": "Making an unreliable network behave reliably.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "congestion-control",
               "title": "Congestion control",
               "summary": "How TCP avoids drowning the network.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "flow-control-and-windows",
               "title": "Flow control and windows",
               "summary": "Not sending faster than the receiver can read.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "udp",
               "title": "UDP",
               "summary": "Fast and careless, and why that is sometimes right.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "ports-and-sockets",
               "title": "Ports and sockets",
               "summary": "How one machine tells programs apart.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "socket-programming",
               "title": "Socket programming",
               "summary": "Writing a client and server from scratch.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "quic",
               "title": "QUIC",
               "summary": "Reliable transport over UDP.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -1666,112 +1666,112 @@
               "title": "DNS",
               "summary": "Turning a name into an address.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "dns-records-and-caching",
               "title": "DNS records and caching",
               "summary": "A, CNAME, MX, TTL and what they mean.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "http",
               "title": "HTTP",
               "summary": "The language browsers and servers speak.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "http-methods-and-status-codes",
               "title": "HTTP methods and status codes",
               "summary": "The vocabulary of the web.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "http-caching",
               "title": "HTTP caching",
               "summary": "Cache-Control, ETags and conditional requests.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "cors",
               "title": "CORS",
               "summary": "Why browsers block cross-origin requests and how to allow them.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "tls",
               "title": "TLS and HTTPS",
               "summary": "How a connection becomes private and trusted.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "cookies-and-sessions",
               "title": "Cookies and sessions",
               "summary": "How a website remembers you.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "http2-and-http3",
               "title": "HTTP/2, HTTP/3 and QUIC",
               "summary": "Why the web protocol keeps changing.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "websockets",
               "title": "WebSockets",
               "summary": "Two-way, live connections.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "server-sent-events-and-polling",
               "title": "Server-sent events and polling",
               "summary": "Other ways to push data to a browser.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "webrtc",
               "title": "WebRTC",
               "summary": "Peer-to-peer audio, video and data.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "cdn",
               "title": "CDNs",
               "summary": "Serving content from somewhere near you.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "load-balancers",
               "title": "Load balancers and reverse proxies",
               "summary": "Spreading traffic across many servers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "reverse-proxies",
               "title": "Reverse proxies and gateways",
               "summary": "What sits in front of your servers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "email-protocols",
               "title": "Email: SMTP, IMAP and friends",
               "summary": "How a message travels between servers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -1784,56 +1784,56 @@
               "title": "Ethernet and Wi-Fi",
               "summary": "How devices join a local network.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "dhcp-and-nat",
               "title": "DHCP and NAT",
               "summary": "How devices get addresses and share one public one.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "subnetting",
               "title": "Subnets",
               "summary": "Dividing a network into smaller ones.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "routers-and-switches",
               "title": "Routers and switches",
               "summary": "What each device does.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "vlans",
               "title": "VLANs",
               "summary": "Splitting one physical network into several.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "home-network-setup",
               "title": "Setting up a home network",
               "summary": "Router, Wi-Fi and common problems.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "firewalls",
               "title": "Firewalls",
               "summary": "Deciding which traffic gets through.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "vpn",
               "title": "VPNs",
               "summary": "A private tunnel across a public network.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -1846,21 +1846,21 @@
               "title": "Wi-Fi standards and security",
               "summary": "WPA, channels and range.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "bluetooth-and-iot-networking",
               "title": "Bluetooth and IoT networking",
               "summary": "Small devices, small protocols.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "cellular-networks",
               "title": "Cellular networks: 4G and 5G",
               "summary": "How phones connect.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -1873,35 +1873,35 @@
               "title": "ping, traceroute and curl",
               "summary": "The three commands that answer most questions.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "packet-capture",
               "title": "Packet capture with Wireshark",
               "summary": "Reading real traffic.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "traceroute-and-mtr",
               "title": "Ping, traceroute and mtr",
               "summary": "Finding where a path breaks.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "network-performance-testing",
               "title": "Network performance testing",
               "summary": "Measuring throughput and loss.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "network-automation",
               "title": "Network automation",
               "summary": "Managing devices with code.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         }
@@ -2457,42 +2457,42 @@
               "title": "Threat modeling",
               "summary": "Asking who would attack, how, and what they would get.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "attack-surface",
               "title": "Attack surface and least privilege",
               "summary": "Fewer doors, and fewer keys.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "security-mindset",
               "title": "The security mindset",
               "summary": "Thinking like an attacker, acting like a defender.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "risk-and-compliance",
               "title": "Risk, compliance and frameworks",
               "summary": "NIST, ISO 27001 and what auditors look for.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "linux-for-security",
               "title": "Linux for security work",
               "summary": "The command-line skills security work assumes.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "security-ethics-and-law",
               "title": "Ethics and the law",
               "summary": "Authorisation, disclosure and staying legal.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -2505,56 +2505,56 @@
               "title": "Passwords and hashing",
               "summary": "How passwords should be stored, and how they get cracked.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "mfa",
               "title": "Multi-factor authentication",
               "summary": "Why a second proof matters.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "authorization-models",
               "title": "Authorization models",
               "summary": "RBAC, ABAC and least privilege.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "single-sign-on-and-saml",
               "title": "SSO, SAML and OpenID Connect",
               "summary": "One login for many apps.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "password-managers-and-passkeys",
               "title": "Password managers and passkeys",
               "summary": "Better than passwords.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "oauth",
               "title": "OAuth and single sign-on",
               "summary": "Logging in with another service, safely.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "jwt",
               "title": "JSON Web Tokens",
               "summary": "A signed note that says who you are.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "phishing",
               "title": "Phishing and social engineering",
               "summary": "Attacks on people, not machines.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -2567,14 +2567,14 @@
               "title": "Symmetric and asymmetric encryption",
               "summary": "One shared key, or a public and private pair.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "hashing-and-signatures",
               "title": "Hashing and digital signatures",
               "summary": "Proving data was not changed, and who sent it.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "certificates-and-pki",
@@ -2583,28 +2583,28 @@
               "needs": [
                 "networking/tls"
               ],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "randomness-and-keys",
               "title": "Randomness and key management",
               "summary": "Where keys come from and where they go.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "encryption-at-rest-and-in-transit",
               "title": "Encryption at rest and in transit",
               "summary": "Protecting data on disk and on the wire.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "post-quantum-cryptography",
               "title": "Post-quantum cryptography",
               "summary": "Preparing for quantum computers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -2617,70 +2617,70 @@
               "title": "The OWASP Top 10",
               "summary": "The most common ways web apps fail.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "sql-injection",
               "title": "SQL injection",
               "summary": "Tricking a database into running an attacker's query.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "xss-and-csrf",
               "title": "XSS and CSRF",
               "summary": "Making a browser act for the attacker.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "ssrf-and-injection-families",
               "title": "SSRF and other injection attacks",
               "summary": "Command, template and server-side request forgery.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "broken-access-control",
               "title": "Broken access control",
               "summary": "The top web flaw in practice.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "secure-coding-practices",
               "title": "Secure coding practices",
               "summary": "Validating input and handling errors safely.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "api-security",
               "title": "API security",
               "summary": "Authentication, limits and abuse.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "code-scanning-and-sast",
               "title": "Code scanning and SAST/DAST",
               "summary": "Finding flaws with tools.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "secrets-management",
               "title": "Secrets management",
               "summary": "Keeping keys and passwords out of code.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "supply-chain-attacks",
               "title": "Supply chain attacks",
               "summary": "Attacking the software you depend on.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "prompt-injection",
@@ -2689,7 +2689,7 @@
               "needs": [
                 "ai-ml/tool-calling"
               ],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -2702,21 +2702,21 @@
               "title": "Malware and ransomware",
               "summary": "What they do and how they spread.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "vulnerabilities-and-cves",
               "title": "Vulnerabilities, CVEs and zero-days",
               "summary": "How flaws are found, named and patched.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "privilege-escalation",
               "title": "Privilege escalation and lateral movement",
               "summary": "What an attacker does after getting in.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "network-security",
@@ -2725,56 +2725,56 @@
               "needs": [
                 "networking/firewalls"
               ],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "social-engineering",
               "title": "Social engineering",
               "summary": "Attacking people, not systems.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "denial-of-service",
               "title": "Denial of service",
               "summary": "Overwhelming a service and defending.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "web-application-pentesting",
               "title": "Web application pentesting",
               "summary": "A legal, structured way to test apps.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "cloud-security",
               "title": "Cloud security",
               "summary": "Shared responsibility, IAM and misconfiguration.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "container-and-kubernetes-security",
               "title": "Container and Kubernetes security",
               "summary": "Locking down workloads.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "endpoint-security-and-edr",
               "title": "Endpoint security and EDR",
               "summary": "Protecting laptops and servers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "zero-trust",
               "title": "Zero trust",
               "summary": "Never trust, always verify.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -2787,42 +2787,42 @@
               "title": "CTFs and practice labs",
               "summary": "Safe places to practise.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "reconnaissance-and-osint",
               "title": "Reconnaissance and OSINT",
               "summary": "Learning about a target from public sources.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "reverse-engineering-basics",
               "title": "Reverse engineering basics",
               "summary": "Reading compiled programs.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "memory-corruption-basics",
               "title": "Memory corruption basics",
               "summary": "Buffer overflows and why mitigations exist.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "security-tools-nmap-wireshark",
               "title": "Security tools: Nmap and Wireshark",
               "summary": "Scanning and inspecting networks.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "bug-bounties",
               "title": "Bug bounties and disclosure",
               "summary": "Finding and reporting flaws responsibly.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -2835,42 +2835,42 @@
               "title": "Incident response",
               "summary": "Contain, investigate, recover.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "logging-and-detection",
               "title": "Logging and detection",
               "summary": "Seeing an attack while it is happening.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "reading-a-postmortem",
               "title": "Reading a postmortem",
               "summary": "Learning from other people's incidents.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "digital-forensics-basics",
               "title": "Digital forensics basics",
               "summary": "Preserving and reading evidence.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "threat-intelligence",
               "title": "Threat intelligence",
               "summary": "Using what is known about attackers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "security-careers",
               "title": "Security careers and certifications",
               "summary": "Paths into the field.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         }

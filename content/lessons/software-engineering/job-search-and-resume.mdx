@@ -1,0 +1,91 @@
+## In one minute
+A shop window shows the best few things, not the whole stockroom.
+
+A <em>resume</em>, or CV, is a short page that shows why you fit a particular job. A <em>job search</em> is the process around it.
+
+<Flow title="The path" nodes={[{ label: "find roles" }, { label: "apply" }, { label: "interview" }, { label: "offer" }]} hot={1} />
+
+## Why you should care
+Good skills can be missed if they are hard to see.
+
+## How it works
+(General background, not from our sources. Customs differ by country and company.)
+
+**Tailor it to the role.**
+
+<Compare left={{ title: "Same for all", points: ["long list of every tool"] }} right={{ title: "Tailored", points: ["what this job asks for, first"] }} />
+
+**Say what you did and what changed.**
+
+<Table title="Stronger lines (invented)" columns={["weak", "stronger"]} rows={[["worked on website", "cut page load from 4 s to 1.5 s"], ["did testing", "added tests that caught 3 release bugs"]]} />
+
+Use only numbers you can explain.
+
+**Keep it easy to scan.**
+
+<Layers title="One or two pages" layers={[{ label: "name and contact" }, { label: "recent experience or projects" }, { label: "skills you can discuss" }, { label: "education" }]} />
+
+**Use more than one route.**
+
+<Graph title="Ways in" directed nodes={[{ id: "you", x: 60, y: 110 }, { id: "job sites", x: 250, y: 40 }, { id: "people", x: 250, y: 110 }, { id: "projects", x: 250, y: 180 }, { id: "interview", x: 430, y: 110 }]} edges={[{ from: "you", to: "job sites" }, { from: "you", to: "people" }, { from: "you", to: "projects" }, { from: "job sites", to: "interview" }, { from: "people", to: "interview" }, { from: "projects", to: "interview" }]} walk={["you", "people", "interview"]} />
+
+**Track your applications.**
+
+<Table title="A simple tracker" columns={["company", "stage", "next step"]} rows={[["A", "applied", "follow up Friday"], ["B", "interview", "prepare stories"]]} />
+
+**Practise thinking aloud.**
+
+<Stepper title="A coding question" frames={[
+  { say: "Repeat the problem and ask about edge cases.", flow: { nodes: [{ label: "understand" }, { label: "example" }, { label: "plan" }, { label: "code and test" }], hot: 0 } },
+  { say: "Work a small example by hand.", flow: { nodes: [{ label: "understand" }, { label: "example" }, { label: "plan" }, { label: "code and test" }], hot: 1 } },
+  { say: "Say your plan before typing.", flow: { nodes: [{ label: "understand" }, { label: "example" }, { label: "plan" }, { label: "code and test" }], hot: 2 } },
+  { say: "Write it, then test it.", flow: { nodes: [{ label: "understand" }, { label: "example" }, { label: "plan" }, { label: "code and test" }], hot: 3 } },
+]} />
+
+**Prepare a few true stories:** the situation, what you did, what happened.
+
+<Flow title="A story" nodes={[{ label: "situation" }, { label: "your action" }, { label: "result" }]} hot={1} />
+
+**Interview them too,** and watch for scams.
+
+<Compare left={{ title: "Good to ask", points: ["how is code reviewed?", "what does the first month look like?"] }} right={{ title: "Warning signs", points: ["pay to apply", "asks for bank details early"] }} />
+
+<Gantt title="Rejections and waiting overlap (illustration)" rows={[{ label: "apply to A", runs: [[0, 4]] }, { label: "apply to B", runs: [[1, 6]] }, { label: "apply to C", runs: [[2, 8]] }]} until={8} waits={false} play />
+
+## Common misconceptions
+**"A rejection means I am not good enough."** Many reasons are outside you.
+
+**"List every technology."** You may be asked about any of them.
+
+**"Apply only if you meet every line."** Lists are often wishes.
+
+## Try it yourself
+About 25 minutes with Python 3 and a real job advert.
+
+1. Save this as `match.py`:
+
+```python
+advert = "Python developer. Testing and SQL required. Docker a plus."
+resume = "Built Python tools with tests and a SQLite database."
+
+skills = ["python", "testing", "sql", "docker"]
+for skill in skills:
+    print(skill, skill in advert.lower(), skill in resume.lower())
+```
+
+2. Run `python match.py`. You should see `python True True`, `testing True False`, `sql True True`, `docker True False`.
+3. The resume says "tests", not "testing", and "sql" matched inside "SQLite". What does this tell you about simple matching?
+4. Rewrite three lines of your resume as action and result.
+
+## Going further
+(General background, not from our sources.) To go further, look up "STAR interview method", "informational interview" and "job offer negotiation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A good resume is", options: ["Tailored to the role", "As long as possible", "Identical for all jobs", "Only a list of tools"], answer: 0, why: "Show the fit." },
+  { q: "A stronger line states", options: ["What you did and what changed", "Your shoe size", "Every meeting", "Feelings"], answer: 0, why: "Evidence." },
+  { q: "In a coding interview, first", options: ["Make sure you understand the problem", "Guess", "Type at once", "Stay silent"], answer: 0, why: "Ask questions." },
+  { q: "A request to pay to apply is", options: ["A warning sign", "Normal", "A good sign", "Required by law"], answer: 0, why: "Likely a scam." },
+  { q: "Numbers on a resume should be", options: ["Made bigger", "True and explainable", "Random", "Hidden"], answer: 1, why: "You may be asked." },
+  { q: "Meeting few listed requirements", options: ["Is a crime", "Guarantees rejection", "Means lie", "Need not always stop you applying"], answer: 3, why: "Judge the core ones." },
+]} />

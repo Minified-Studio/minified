@@ -1479,35 +1479,35 @@
               "title": "Reading unfamiliar code",
               "summary": "Finding your way in a large codebase.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "software-licenses",
               "title": "Software licenses",
               "summary": "What you may and may not do with code.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "ethics-and-privacy",
               "title": "Ethics and privacy in software",
               "summary": "Responsibilities that come with the code.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "building-a-portfolio",
               "title": "Building a portfolio",
               "summary": "Projects that show what you can do.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "job-search-and-resume",
               "title": "Job search and resume",
               "summary": "Presenting yourself as an engineer.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         }

@@ -1,0 +1,87 @@
+## In one minute
+Borrowing a friend's recipe is fine once you know their rules: credit them, or share your version too.
+
+A <em>licence</em> is the permission that says what you may do with someone's code. Without one, copyright normally means you may not copy or reuse it freely, even if you can read it.
+
+<Compare left={{ title: "Public, no licence", points: ["visible", "not yours to reuse by default"] }} right={{ title: "Open source licence", points: ["permission granted", "with conditions"] }} />
+
+## Why you should care
+Using code under the wrong terms can force you to rewrite it, or lead to legal trouble. This lesson is a map, not legal advice.
+
+## How it works
+(General background, not from our sources.)
+
+**Two broad families.**
+
+<Compare left={{ title: "Permissive", points: ["MIT, BSD, Apache 2.0", "keep the notices"] }} right={{ title: "Copyleft", points: ["GPL, AGPL", "shared versions stay under it"] }} />
+
+**The common ones.**
+
+<Table title="In outline" columns={["licence", "main points"]} rows={[["MIT", "short; keep copyright and licence text"], ["Apache 2.0", "like MIT, plus a patent grant; note changes"], ["GPL", "if you distribute, offer source under GPL"], ["AGPL", "also applies to users over a network"]]} />
+
+<Layers title="Most conditions at the top" layers={[{ label: "AGPL" }, { label: "GPL" }, { label: "Apache 2.0" }, { label: "MIT" }]} />
+
+**Copyleft is triggered by sharing,** and AGPL also by offering it as a service.
+
+<Stepper title="You change a GPL program" frames={[
+  { say: "You use it only inside your team.", flow: { nodes: [{ label: "private use" }, { label: "you hand out copies" }], hot: 0 } },
+  { say: "You give copies to customers: offer them the source.", flow: { nodes: [{ label: "private use" }, { label: "you hand out copies" }], hot: 1 } },
+]} />
+
+**Your dependencies count too.**
+
+<Graph title="A licence can arrive indirectly" directed nodes={[{ id: "your app", x: 70, y: 110 }, { id: "library A", x: 240, y: 110 }, { id: "library B", x: 410, y: 110 }]} edges={[{ from: "your app", to: "library A", label: "MIT" }, { from: "library A", to: "library B", label: "GPL" }]} walk={["your app", "library A", "library B"]} />
+
+**Compatibility has a direction.** MIT code can go into a GPL project. GPL code cannot simply be relicensed as MIT.
+
+<Flow title="One way" nodes={[{ label: "MIT code" }, { label: "into a GPL project" }, { label: "combined work under GPL" }]} hot={2} />
+
+**Choose one for your project.**
+
+<Table title="If you want" columns={["goal", "consider"]} rows={[["widest reuse", "MIT"], ["patent protection", "Apache 2.0"], ["changes stay open", "GPL"], ["also for web services", "AGPL"]]} />
+
+**Keep a list of what you use.**
+
+<Timeline title="A routine" events={[{ when: "adding", what: "read the licence" }, { when: "building", what: "scan all dependencies" }, { when: "shipping", what: "include the notices" }]} />
+
+**Code from answers, websites or AI tools** has terms or risks too. Check before pasting large pieces.
+
+## Common misconceptions
+**"On GitHub means free to use."** Look for a licence.
+
+**"Open source means no conditions."** Most licences have some.
+
+**"GPL forbids selling."** It allows charging; the freedoms go with the copy.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `audit.py`:
+
+```python
+deps = {"web-kit": "MIT", "charts": "Apache-2.0", "pdf": "GPL-3.0", "misc": None}
+allowed = {"MIT", "BSD-3-Clause", "Apache-2.0"}
+
+for name, licence in deps.items():
+    if licence is None:
+        print(name, "no licence: ask the author")
+    elif licence not in allowed:
+        print(name, licence, "needs review")
+```
+
+2. Run `python audit.py`. You should see `pdf GPL-3.0 needs review`, then `misc no licence: ask the author`.
+3. "Needs review" does not mean forbidden. What would you check?
+4. Find the licence of one library you use.
+
+## Going further
+(General background, not from our sources.) [choosealicense.com](https://choosealicense.com/licenses/) compares licences in plain language, and the GNU project keeps a [list with compatibility notes](https://www.gnu.org/licenses/license-list.html). For a real product, ask a lawyer.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Public code with no licence is", options: ["Not free to reuse by default", "Always free", "MIT", "Invalid code"], answer: 0, why: "Copyright applies." },
+  { q: "MIT mainly asks you to", options: ["Keep the copyright and licence text", "Pay a fee", "Use Linux", "Publish your app"], answer: 0, why: "Permissive." },
+  { q: "Apache 2.0 adds notably", options: ["A patent grant", "A time limit", "A ban on sales", "Copyleft"], answer: 0, why: "Plus notice rules." },
+  { q: "AGPL reaches further than GPL by covering", options: ["Use as a network service", "Fonts", "Hardware", "Private notes"], answer: 0, why: "Users over a network." },
+  { q: "A dependency's dependency", options: ["Never matters", "Can bring its own obligations", "Is always MIT", "Is not used"], answer: 1, why: "Scan the whole tree." },
+  { q: "Selling GPL software is", options: ["Forbidden", "Only for charities", "Automatic MIT", "Allowed, with its freedoms attached"], answer: 3, why: "Price is not restricted." },
+]} />

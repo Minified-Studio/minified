@@ -1,0 +1,94 @@
+## In one minute
+In a new city you do not walk every street. You find the station, then the route you need.
+
+<em>Reading code</em> is working out what a program does from its files. The trick is to read with a question, not from top to bottom.
+
+<Flow title="Read with a purpose" nodes={[{ label: "a question" }, { label: "find the entry" }, { label: "follow the path" }, { label: "answer" }]} hot={0} />
+
+## Why you should care
+Most programming work starts in code somebody else wrote.
+
+## How it works
+(General background, not from our sources.)
+
+**Start with the map.** Read the README and look at the folder names.
+
+<Table title="A small web app" columns={["folder", "likely holds"]} rows={[["routes", "what happens for each address"], ["models", "the data"], ["tests", "examples of use"]]} />
+
+**Run it first.** Seeing what it does gives you words to search for.
+
+<Flow title="From screen to code" nodes={[{ label: "button says Checkout" }, { label: "search that text" }, { label: "land in the code" }]} hot={1} />
+
+**Follow one request through.**
+
+<Graph title="Placing an order" directed nodes={[{ id: "route", x: 50, y: 110 }, { id: "place", x: 180, y: 110 }, { id: "total", x: 330, y: 45 }, { id: "save", x: 330, y: 180 }, { id: "db", x: 440, y: 180 }]} edges={[{ from: "route", to: "place" }, { from: "place", to: "total" }, { from: "place", to: "save" }, { from: "save", to: "db" }]} walk={["route", "place", "save", "db"]} />
+
+**Watch values change.** Trace with a real input.
+
+<Stepper title="total([5, 3], rate 2)" frames={[
+  { say: "Start: sum is 0.", memory: { slots: [{ name: "sum", value: "0" }] } },
+  { say: "Add 5.", memory: { slots: [{ name: "sum", value: "5" }], hot: [0] } },
+  { say: "Add 3.", memory: { slots: [{ name: "sum", value: "8" }], hot: [0] } },
+  { say: "Multiply by the rate.", memory: { slots: [{ name: "result", value: "16" }], hot: [0] } },
+]} />
+
+**Tests are examples that run.**
+
+<Compare left={{ title: "A comment says", points: ["may be out of date"] }} right={{ title: "A passing test shows", points: ["what happens for that input"] }} />
+
+**History explains why.**
+
+<Timeline title="git log on one odd line" events={[{ when: "2023", what: "line added" }, { when: "2024", what: "special case added for refunds" }, { when: "today", what: "now you know why it is there" }]} />
+
+**Skip what you do not need.** Trust a function's name until you have reason not to.
+
+<Layers title="Depth of reading" layers={[{ label: "names and folders", sub: "first" }, { label: "the functions on your path" }, { label: "every line", sub: "only where it matters" }]} />
+
+**Write notes and check them.** Guess, then add a log line or a test to confirm.
+
+<Flow title="Test your guess" nodes={[{ label: "guess" }, { label: "predict output" }, { label: "run" }, { label: "correct the guess" }]} hot={2} />
+
+<Gantt title="One hour in a new codebase (suggestion)" rows={[{ label: "map", runs: [[0, 10]] }, { label: "run it", runs: [[10, 20]] }, { label: "trace one path", runs: [[20, 50]] }, { label: "notes", runs: [[50, 60]] }]} until={60} waits={false} play />
+
+## Common misconceptions
+**"Good programmers understand it all at once."** They narrow the question.
+
+**"Read every file in order."** Follow the path that answers your question.
+
+**"Comments are the truth."** The code is what runs.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `mystery.py`. Predict the output before running it.
+
+```python
+def f(items, limit=10):
+    seen, out = set(), []
+    for x in items:
+        if x in seen or x > limit:
+            continue
+        seen.add(x)
+        out.append(x)
+    return out
+
+print(f([3, 12, 3, 7, 7, 10]))
+print(f([3, 12, 3], limit=20))
+```
+
+2. Run `python mystery.py`. You should see `[3, 7, 10]`, then `[3, 12]`.
+3. Give `f` and `x` better names.
+4. In a project you use, follow one button from screen to code.
+
+## Going further
+(General background, not from our sources.) To go further, look up "code reading techniques", "git blame" and "using a debugger".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Read new code by", options: ["Starting with a question", "Memorising every line", "Deleting files", "Reading alphabetically"], answer: 0, why: "It narrows the search." },
+  { q: "Text seen on screen is useful to", options: ["Search for in the code", "Translate", "Delete", "Ignore"], answer: 0, why: "A quick way in." },
+  { q: "A passing test shows", options: ["What happens for its inputs", "Nothing", "All behaviour", "The author's mood"], answer: 0, why: "An example that runs." },
+  { q: "Version history can tell you", options: ["Why a line was added", "Your salary", "The future", "Screen size"], answer: 0, why: "Read the commit message." },
+  { q: "To check a guess about code", options: ["Assume it", "Run an experiment", "Vote on it", "Rename the folder"], answer: 1, why: "Evidence." },
+  { q: "f([3, 12, 3, 7, 7, 10]) removes", options: ["Only repeats", "All threes", "Nothing", "Repeats and values over 10"], answer: 3, why: "Both rules apply." },
+]} />

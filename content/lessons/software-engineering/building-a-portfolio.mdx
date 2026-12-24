@@ -1,0 +1,91 @@
+## In one minute
+A baker does not describe bread. They let you taste it.
+
+A <em>portfolio</em> is a small set of work that shows what you can do.
+
+<Flow title="What a visitor does" nodes={[{ label: "open" }, { label: "understand" }, { label: "try" }]} hot={1} />
+
+## Why you should care
+It gives an employer or client evidence, not just claims.
+
+## How it works
+(General background, not from our sources.)
+
+**A few finished things beat many half ones.**
+
+<Compare left={{ title: "Twenty starts", points: ["no README", "do not run"] }} right={{ title: "Three finished", points: ["live or easy to run", "explained"] }} />
+
+**Solve a real, small problem.**
+
+<Table title="From common to yours" columns={["instead of", "try"]} rows={[["another to-do tutorial", "a rota for your club"], ["a copied clone", "a tool you use weekly"]]} />
+
+**Grow it in steps,** always working.
+
+<Stepper title="A club rota app" frames={[
+  { say: "Version 1: show the rota.", cells: { values: ["show"], hot: [0] } },
+  { say: "Version 2: swap a shift.", cells: { values: ["show", "swap"], hot: [1] } },
+  { say: "Version 3: email a reminder.", cells: { values: ["show", "swap", "remind"], hot: [2] } },
+]} />
+
+**The README is the front door.**
+
+<Layers title="Order that works" layers={[{ label: "what it does, one line" }, { label: "picture or live link" }, { label: "how to run it" }, { label: "choices and what you learned" }]} />
+
+**Make trying it easy.**
+
+<Race title="Steps before a visitor sees it work (example)" runners={[{ label: "clone, configure, debug", value: 9 }, { label: "one live link", value: 1 }]} hot={[1]} />
+
+**Show how you decide.**
+
+<Compare left={{ title: "Weak", points: ["used a database"] }} right={{ title: "Strong", points: ["used SQLite: one user, no server to run"] }} />
+
+**Tidy history and tests** show working habits.
+
+<Timeline title="Readable commits" events={[{ when: "1", what: "Add rota page" }, { when: "2", what: "Allow shift swaps" }, { when: "3", what: "Fix swap on the last day" }]} />
+
+**Protect secrets and people.**
+
+<Table title="Before making it public" columns={["check", "why"]} rows={[["no keys in history", "they get found"], ["no real personal data", "use made-up data"], ["a licence", "others know the terms"], ["you may share it", "work code usually belongs to the employer"]]} hot={[3]} />
+
+<Graph title="Get feedback" directed nodes={[{ id: "build", x: 60, y: 110 }, { id: "show", x: 180, y: 110 }, { id: "notes", x: 300, y: 110 }, { id: "improve", x: 430, y: 110 }]} edges={[{ from: "build", to: "show" }, { from: "show", to: "notes" }, { from: "notes", to: "improve" }]} walk={["build", "show", "notes", "improve"]} />
+
+## Common misconceptions
+**"I need something huge."** Small and finished is convincing.
+
+**"Code speaks for itself."** Explain it.
+
+**"A portfolio is required everywhere."** It helps, but is not the only evidence.
+
+## Try it yourself
+About 25 minutes with Python 3 and one of your projects.
+
+1. Save this as `readme_check.py`:
+
+```python
+readme = """# Club rota
+See who is on duty this week.
+## Run it
+python app.py
+"""
+
+wanted = ["## Run it", "## What I learned"]
+print([section for section in wanted if section not in readme])
+print(len(readme.splitlines()))
+```
+
+2. Run `python readme_check.py`. You should see `['## What I learned']`, then `4`.
+3. Change it to read your own `README.md`.
+4. Ask a friend to run your project using only the README. Note where they stop.
+
+## Going further
+(General background, not from our sources.) To go further, look up "how to write a README" and "deploy a static site".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A strong portfolio has", options: ["A few finished, explained projects", "Fifty empty repos", "Only screenshots of tutorials", "Private code only"], answer: 0, why: "Quality and clarity." },
+  { q: "The README should first say", options: ["What the project does", "Your whole life", "Nothing", "The licence history"], answer: 0, why: "Help the visitor." },
+  { q: "Explaining a choice shows", options: ["Your judgement", "Nothing", "Length", "Indecision"], answer: 0, why: "Reasons matter." },
+  { q: "Code written for your employer", options: ["Usually needs permission to share", "Is always yours to post", "Is public domain", "Is MIT"], answer: 0, why: "Check ownership." },
+  { q: "Sample data should be", options: ["Real customer records", "Made up", "Your passwords", "Copied from work"], answer: 1, why: "Protect people." },
+  { q: "To test your instructions", options: ["Read them once", "Delete them", "Assume they work", "Have someone else follow them"], answer: 3, why: "Fresh eyes find gaps." },
+]} />

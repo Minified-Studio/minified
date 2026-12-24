@@ -1,0 +1,94 @@
+## In one minute
+A locksmith could open any door on the street. The job is trusted because they do not.
+
+<em>Ethics</em> is asking whether something should be built, not only whether it can. <em>Privacy</em> is people's control over information about themselves.
+
+<Flow title="Before you build" nodes={[{ label: "can we?" }, { label: "should we?" }, { label: "who could be harmed?" }]} hot={1} />
+
+## Why you should care
+Your code can affect people who never agreed to be affected.
+
+## How it works
+(General background, not from our sources. This is not legal advice.)
+
+**Collect only what you need.**
+
+<Compare left={{ title: "Asking for everything", points: ["birthday, address, contacts", "more to leak"] }} right={{ title: "For a newsletter", points: ["an email address"] }} />
+
+**Say why, and keep to it.**
+
+<Flow title="Purpose" nodes={[{ label: "collect for delivery" }, { label: "use for delivery" }, { label: "ask before other uses" }]} hot={2} />
+
+**Do not keep it for ever.**
+
+<Timeline title="A retention rule (example)" events={[{ when: "day 0", what: "account closed" }, { when: "day 30", what: "personal data deleted" }, { when: "later", what: "backups expire too" }]} />
+
+**Removing names is not enough.** Other details can point to one person.
+
+<Stepper title="Finding someone in 'anonymous' data (invented)" frames={[
+  { say: "Four records, no names.", cells: { values: ["34, N1", "34, N2", "51, N1", "34, N1"] } },
+  { say: "You know a friend is 51.", cells: { values: ["34, N1", "34, N2", "51, N1", "34, N1"], hot: [2] } },
+  { say: "Only one record fits. Everything in it is now theirs.", cells: { values: ["51, N1"], hot: [0] } },
+]} />
+
+**Privacy laws exist.** The EU's GDPR is a well-known one.
+
+<Table title="GDPR, in outline" columns={["topic", "idea"]} rows={[["access", "people can ask what you hold"], ["erasure", "they can ask for deletion, with limits"], ["breach", "tell the authority within 72 hours if there is risk"], ["fines", "up to 20 million euros or 4% of turnover"]]} />
+
+The fine limit is whichever of the two is higher.
+
+**Avoid tricks.** <em>Dark patterns</em> push people into choices they did not mean.
+
+<Compare left={{ title: "Trick", points: ["huge Accept", "tiny grey Decline"] }} right={{ title: "Fair", points: ["two equal buttons"] }} />
+
+**Check who is treated worse.**
+
+<Race title="Wrong rejections per 100 people (invented)" runners={[{ label: "group A", value: 2 }, { label: "group B", value: 11 }]} hot={[1]} />
+
+**Raise concerns early,** in writing, with a better option.
+
+<Graph title="Speaking up" directed nodes={[{ id: "notice", x: 50, y: 110 }, { id: "team", x: 170, y: 110 }, { id: "manager", x: 300, y: 110 }, { id: "beyond", x: 430, y: 110 }]} edges={[{ from: "notice", to: "team" }, { from: "team", to: "manager" }, { from: "manager", to: "beyond" }]} walk={["notice", "team", "manager"]} />
+
+<Layers title="Protect what you keep" layers={[{ label: "limit who can see it" }, { label: "encrypt" }, { label: "collect less", sub: "the strongest" }]} />
+
+## Common misconceptions
+**"I only write the code."** You can still say what you see.
+
+**"Legal means right."** Law is a floor.
+
+**"We removed names, so it is anonymous."** Check what else identifies people.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `unique.py`:
+
+```python
+from collections import Counter
+
+rows = [(34, "N1"), (34, "N2"), (51, "N1"), (34, "N1")]
+
+def singled_out(records):
+    counts = Counter(records)
+    return [r for r in records if counts[r] == 1]
+
+print(singled_out(rows))
+print(singled_out([(age // 10 * 10,) for age, _ in rows]))
+```
+
+2. Run `python unique.py`. You should see `[(34, 'N2'), (51, 'N1')]`, then `[(50,)]`.
+3. Coarser data helped, but someone is still alone. What else could you do?
+4. List the personal data one app asks you for. Which does it need?
+
+## Going further
+(General background, not from our sources.) The European Commission explains [GDPR enforcement](https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/enforcement-and-sanctions_en). Also look up "data minimisation", "k-anonymity" and the ACM Code of Ethics. Laws differ by place and change, so check the current rules.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Data minimisation means", options: ["Collecting only what is needed", "Small fonts", "Compressing logs", "Deleting code"], answer: 0, why: "Less to lose." },
+  { q: "Data with names removed", options: ["May still identify people", "Cannot be read", "Has no rows", "Is always anonymous"], answer: 0, why: "Combinations identify." },
+  { q: "Under GDPR, a risky breach is reported to the authority within", options: ["72 hours", "No set time", "A year", "A month"], answer: 0, why: "Article 33." },
+  { q: "A dark pattern", options: ["Steers people into unintended choices", "Is night mode", "Is a colour scheme", "Is a test"], answer: 0, why: "A design trick." },
+  { q: "If a system treats one group worse", options: ["Hide it", "Measure, investigate and fix it", "Ignore it", "Delete the measure"], answer: 1, why: "Check outcomes." },
+  { q: "Legal and ethical are", options: ["Identical", "Opposites", "Unrelated to code", "Not always the same"], answer: 3, why: "Law is a minimum." },
+]} />

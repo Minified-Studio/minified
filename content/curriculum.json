@@ -15,91 +15,91 @@
               "title": "How a computer runs your code",
               "summary": "CPU, memory and storage, and what happens between pressing run and seeing a result.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "binary-and-data",
               "title": "Binary and data representation",
               "summary": "How numbers, text and images become bits.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "boolean-logic-and-gates",
               "title": "Boolean logic and logic gates",
               "summary": "AND, OR, NOT and how gates turn them into hardware.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "building-an-adder",
               "title": "From gates to an adder",
               "summary": "How a few gates add two numbers, the first step toward a CPU.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "cpu-and-instruction-cycle",
               "title": "The CPU and the instruction cycle",
               "summary": "Fetch, decode, execute, and the registers in between.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "assembly-basics",
               "title": "Assembly language basics",
               "summary": "Reading the human-friendly form of machine code.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "programming-basics",
               "title": "Variables, types and control flow",
               "summary": "The building blocks every language shares.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "functions-and-the-stack",
               "title": "Functions and the call stack",
               "summary": "How a program remembers where it was.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "compilers-and-interpreters",
               "title": "Compilers and interpreters",
               "summary": "How source code turns into something a machine can run.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "strings-and-text",
               "title": "Strings and text",
               "summary": "Characters, encodings and why string handling bites.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "input-output-and-files",
               "title": "Input, output and files",
               "summary": "How programs read and write the outside world.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "errors-and-exceptions",
               "title": "Errors and exceptions",
               "summary": "Failing safely: return codes, exceptions, and clean-up.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "pointers-and-references",
               "title": "Pointers and references",
               "summary": "Names for memory locations, and what can go wrong.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -112,49 +112,49 @@
               "title": "Logic and proofs",
               "summary": "Statements, implication and how to convince yourself something is true.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "sets-and-functions",
               "title": "Sets, relations and functions",
               "summary": "The vocabulary behind data structures and databases.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "modular-arithmetic",
               "title": "Modular arithmetic",
               "summary": "Clock maths, used by hashing, cryptography and cycles.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "combinatorics-and-counting",
               "title": "Counting and combinatorics",
               "summary": "Permutations, combinations and why some problems explode.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "probability-basics",
               "title": "Probability basics",
               "summary": "Chance, expectation and how randomness shows up in code.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "induction-and-recurrences",
               "title": "Induction and recurrences",
               "summary": "Proving loops and recursion correct, and solving their costs.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "graph-theory-basics",
               "title": "Graph theory basics",
               "summary": "Nodes, edges, paths and the language of graphs.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -167,42 +167,42 @@
               "title": "Big O notation",
               "summary": "Describing how an algorithm slows down as its input grows.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "best-worst-average-case",
               "title": "Best, worst and average case",
               "summary": "Why the same algorithm can have several honest answers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "amortized-analysis",
               "title": "Amortized analysis",
               "summary": "Why a dynamic array append is cheap on average.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "recurrence-relations",
               "title": "Recurrences and the master theorem",
               "summary": "Costing recursive algorithms.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "time-space-tradeoffs",
               "title": "Time and space trade-offs",
               "summary": "Spending memory to save time, and the other way round.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "profiling-and-benchmarking",
               "title": "Profiling and benchmarking",
               "summary": "Measuring real programs instead of guessing.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -215,161 +215,161 @@
               "title": "Arrays and dynamic arrays",
               "summary": "The simplest structure, and why it is usually the right one.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "two-dimensional-arrays",
               "title": "Two-dimensional arrays and matrices",
               "summary": "Grids, row-major order and common traps.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "strings-as-arrays",
               "title": "Strings as arrays",
               "summary": "Treating text as data: scanning, comparing, building.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "linked-lists",
               "title": "Linked lists",
               "summary": "Data stitched together by pointers, and when that helps.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "stacks-and-queues",
               "title": "Stacks and queues",
               "summary": "Last in first out, first in first out.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "deques-and-circular-buffers",
               "title": "Deques and circular buffers",
               "summary": "Queues you can use from both ends, and fixed-size rings.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "monotonic-stack",
               "title": "Monotonic stacks",
               "summary": "A stack trick behind many next-greater-element problems.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "hash-tables",
               "title": "Hash tables",
               "summary": "Near-instant lookup by key, and what happens on a collision.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "hash-functions-and-collisions",
               "title": "Hash functions and collisions",
               "summary": "What makes a hash good and what happens when two keys clash.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "sets-and-maps",
               "title": "Sets and maps in practice",
               "summary": "Choosing between set, dict and counter for everyday problems.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "trees",
               "title": "Trees and binary trees",
               "summary": "Hierarchies, and how to walk them.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "binary-search-trees",
               "title": "Binary search trees",
               "summary": "Keeping data ordered so search stays fast.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "tree-traversals",
               "title": "Tree traversals",
               "summary": "In-order, pre-order, post-order and level-order.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "balanced-trees",
               "title": "Balanced trees (AVL, red-black)",
               "summary": "Keeping a tree short so lookups stay fast.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "b-trees",
               "title": "B-trees",
               "summary": "The tree databases and file systems use.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "heaps",
               "title": "Heaps and priority queues",
               "summary": "Always having the biggest (or smallest) item at hand.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "priority-queues",
               "title": "Priority queues",
               "summary": "Always getting the most important item next.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "graphs",
               "title": "Graphs",
               "summary": "Things and the connections between them.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "tries",
               "title": "Tries",
               "summary": "Trees for words, prefixes and autocomplete.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "union-find",
               "title": "Union-find (disjoint sets)",
               "summary": "Tracking which items are connected.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "segment-and-fenwick-trees",
               "title": "Segment and Fenwick trees",
               "summary": "Fast range queries with updates.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "skip-lists-and-bloom-filters",
               "title": "Skip lists and Bloom filters",
               "summary": "Probabilistic structures and what they trade away.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "lru-cache-design",
               "title": "Designing an LRU cache",
               "summary": "Combining a hash table and a linked list.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -382,154 +382,154 @@
               "title": "Searching and binary search",
               "summary": "Finding things fast in sorted data.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "binary-search-variants",
               "title": "Binary search and its variants",
               "summary": "Boundaries, rotated arrays and searching on answers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "two-pointers",
               "title": "Two pointers",
               "summary": "Scanning from both ends or at two speeds.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "sliding-window",
               "title": "Sliding window",
               "summary": "Moving a window over data instead of recomputing.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "prefix-sums",
               "title": "Prefix sums",
               "summary": "Answering range questions in constant time.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "recursion",
               "title": "Recursion",
               "summary": "Solving a problem by solving a smaller copy of it.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "sorting",
               "title": "Sorting",
               "summary": "Merge sort, quicksort and why sorting is everywhere.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "divide-and-conquer",
               "title": "Divide and conquer",
               "summary": "Splitting a problem, solving the pieces, combining.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "merge-sort-and-quicksort",
               "title": "Merge sort and quicksort",
               "summary": "The two sorts you are expected to explain.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "intervals",
               "title": "Intervals and scheduling",
               "summary": "Merging, overlapping and sweeping ranges.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "graph-traversal",
               "title": "Graph traversal: BFS and DFS",
               "summary": "Two ways to explore everything reachable.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "topological-sort",
               "title": "Topological sort",
               "summary": "Ordering tasks that depend on each other.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "cycle-detection",
               "title": "Cycle detection",
               "summary": "Spotting loops in graphs and linked lists.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "shortest-paths",
               "title": "Shortest paths",
               "summary": "Dijkstra and the idea behind route finding.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "minimum-spanning-trees",
               "title": "Minimum spanning trees",
               "summary": "Connecting everything as cheaply as possible.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "greedy-and-backtracking",
               "title": "Greedy algorithms and backtracking",
               "summary": "Making the best local choice, or trying and undoing.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "dynamic-programming",
               "title": "Dynamic programming",
               "summary": "Remembering sub-answers instead of recomputing them.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "dp-patterns",
               "title": "Dynamic programming patterns",
               "summary": "Knapsack, subsequences, grids and how to spot them.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "string-algorithms",
               "title": "String matching algorithms",
               "summary": "Naive search, KMP and Rabin-Karp.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "number-algorithms",
               "title": "Number algorithms",
               "summary": "GCD, primes and the sieve.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "randomized-algorithms",
               "title": "Randomized algorithms",
               "summary": "Using chance to be simple or fast.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "bit-manipulation",
               "title": "Bit manipulation",
               "summary": "Working directly on the bits of a number.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -542,154 +542,154 @@
               "title": "The memory hierarchy and CPU caches",
               "summary": "Registers, cache, RAM, disk, and why locality matters.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "operating-systems-basics",
               "title": "What an operating system does",
               "summary": "Kernel, user space and the services programs rely on.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "boot-process",
               "title": "Booting: from power button to login",
               "summary": "Firmware, the bootloader, and how the kernel takes over.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "kernel-and-user-mode",
               "title": "Kernel mode, user mode and protection",
               "summary": "Why programs cannot touch the hardware directly, and what the kernel guards.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "system-calls",
               "title": "System calls",
               "summary": "How a program asks the kernel for something.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "processes-and-threads",
               "title": "Processes and threads",
               "summary": "How one machine does many things at once.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "scheduling",
               "title": "CPU scheduling",
               "summary": "How the OS decides what runs next.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "inter-process-communication",
               "title": "Talking between processes",
               "summary": "Pipes, signals, shared memory and sockets.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "concurrency",
               "title": "Concurrency and race conditions",
               "summary": "What goes wrong when two things touch the same data.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "synchronization-and-deadlocks",
               "title": "Locks, races and deadlocks",
               "summary": "Sharing data safely between threads.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "memory-management",
               "title": "Memory: stack, heap and virtual memory",
               "summary": "Where your data lives while the program runs.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "memory-allocation",
               "title": "Allocators and fragmentation",
               "summary": "How malloc hands out memory, and why free space gets chopped up.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "virtual-memory",
               "title": "Virtual memory",
               "summary": "Giving every process its own private address space.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "paging-and-tlb",
               "title": "Paging, page tables and the TLB",
               "summary": "How a virtual address becomes a physical one, and what a page fault is.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "garbage-collection",
               "title": "Garbage collection and memory safety",
               "summary": "Who frees memory, and what happens when nobody does.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "file-systems",
               "title": "File systems",
               "summary": "How a disk becomes folders and files.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "file-system-internals",
               "title": "Inodes, directories and journaling",
               "summary": "How a file system lays files out on disk and survives a crash.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "io-and-interrupts",
               "title": "I/O and interrupts",
               "summary": "How devices get the CPU's attention.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "device-drivers",
               "title": "Device drivers",
               "summary": "The kernel code that speaks each device's language.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "users-and-permissions",
               "title": "Users, permissions and access control",
               "summary": "Who may do what, and how the OS enforces it.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "virtualization-basics",
               "title": "Virtual machines and containers",
               "summary": "Isolating programs, from hypervisors to containers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "containers-and-namespaces",
               "title": "Containers, namespaces and cgroups",
               "summary": "How one kernel fakes many separate machines.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -704,7 +704,7 @@
               "needs": [
                 "cs-core/finite-automata-and-regex"
               ],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "parsing-and-syntax-trees",
@@ -713,63 +713,63 @@
               "needs": [
                 "cs-core/grammars-and-parsing"
               ],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "semantic-analysis",
               "title": "Names, scopes and types",
               "summary": "Symbol tables and type checking: the meaning pass.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "intermediate-representations",
               "title": "Intermediate representations",
               "summary": "Three-address code, control-flow graphs and SSA.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "compiler-optimization",
               "title": "How compilers optimize",
               "summary": "Constant folding, dead code, inlining and loop tricks.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "code-generation",
               "title": "Code generation and registers",
               "summary": "Choosing instructions and fitting values into a few registers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "linking-and-loading",
               "title": "Linking and loading",
               "summary": "Object files, symbols, static and dynamic libraries, and the loader.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "bytecode-and-virtual-machines",
               "title": "Bytecode and virtual machines",
               "summary": "Stack machines, the JVM and the Python interpreter loop.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "jit-compilation",
               "title": "Just-in-time compilation",
               "summary": "Compiling hot code while the program runs.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "build-a-tiny-compiler",
               "title": "Project: build a tiny compiler",
               "summary": "Compile arithmetic to a stack machine, from lexer to output.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -782,35 +782,35 @@
               "title": "Finite automata and regular expressions",
               "summary": "Pattern matching as a machine.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "grammars-and-parsing",
               "title": "Grammars and parsing",
               "summary": "How languages and compilers read structure.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "turing-machines",
               "title": "Turing machines",
               "summary": "The simplest model of a computer.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "halting-problem",
               "title": "Computability and the halting problem",
               "summary": "Problems no program can solve.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "p-vs-np",
               "title": "P, NP and NP-completeness",
               "summary": "Why some problems seem to be fundamentally hard.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -823,49 +823,49 @@
               "title": "How to approach a coding problem",
               "summary": "Clarify, example, brute force, improve, test.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "coding-patterns-map",
               "title": "A map of coding patterns",
               "summary": "Recognising which technique a problem is asking for.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "testing-your-solution",
               "title": "Testing your solution",
               "summary": "Edge cases, dry runs and finding your own bugs.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "communicating",
               "title": "Thinking out loud",
               "summary": "Showing your reasoning is half of the interview.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "behavioral-interviews",
               "title": "Behavioral interviews",
               "summary": "Telling clear stories about your work.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "system-design-interview",
               "title": "The system design interview",
               "summary": "A repeatable way to approach open-ended design.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "mock-interviews-and-feedback",
               "title": "Mock interviews and feedback",
               "summary": "Practice that actually improves you.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         }
@@ -886,77 +886,77 @@
               "title": "The command line",
               "summary": "Doing things with text instead of clicks.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "shell-scripting",
               "title": "Shell scripting",
               "summary": "Automating small jobs with scripts.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "editors-and-ides",
               "title": "Editors and IDEs",
               "summary": "Working fast in your tools.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "git",
               "title": "Git",
               "summary": "Saving history, working in branches and undoing mistakes.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "branching-strategies",
               "title": "Branching strategies",
               "summary": "Trunk-based, feature branches and release flows.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "pull-requests",
               "title": "Branches, pull requests and code review",
               "summary": "How teams change the same code safely.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "debugging",
               "title": "Debugging",
               "summary": "Finding out why it does not do what you meant.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "testing",
               "title": "Testing",
               "summary": "Unit, integration and why tests exist at all.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "unit-vs-integration-tests",
               "title": "Unit, integration and end-to-end tests",
               "summary": "What each layer is for.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "test-driven-development",
               "title": "Test-driven development",
               "summary": "Writing the test first and why some teams swear by it.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "mocking-and-test-doubles",
               "title": "Mocks, stubs and fakes",
               "summary": "Isolating code under test.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -969,56 +969,56 @@
               "title": "Choosing a language",
               "summary": "Picking a tool for the job instead of a favourite.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "clean-code-and-naming",
               "title": "Clean code and naming",
               "summary": "Making code read like a plan.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "refactoring",
               "title": "Refactoring",
               "summary": "Improving structure without changing behaviour.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "code-review",
               "title": "Code review",
               "summary": "Giving and getting reviews that help.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "object-oriented-design",
               "title": "Object-oriented design",
               "summary": "Classes, interfaces and composition.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "functional-programming-basics",
               "title": "Functional programming basics",
               "summary": "Pure functions, immutability and their payoffs.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "solid-and-coupling",
               "title": "SOLID, coupling and cohesion",
               "summary": "Principles for keeping modules independent.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "dependency-management",
               "title": "Dependency management",
               "summary": "Packages, versions and lockfiles.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -1031,42 +1031,42 @@
               "title": "Agile, Scrum and Kanban",
               "summary": "Common ways teams plan and ship.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "estimation-and-planning",
               "title": "Estimation and planning",
               "summary": "Saying how long something takes, honestly.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "technical-debt",
               "title": "Technical debt",
               "summary": "When shortcuts are fine and when they cost you.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "documentation",
               "title": "Documentation that gets read",
               "summary": "READMEs, ADRs and comments.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "working-with-legacy-code",
               "title": "Working with legacy code",
               "summary": "Changing code you did not write.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "open-source-contribution",
               "title": "Contributing to open source",
               "summary": "Finding a project and sending your first patch.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -1079,140 +1079,140 @@
               "title": "APIs",
               "summary": "How one program asks another to do something.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "rest-api-design",
               "title": "Designing REST APIs",
               "summary": "Resources, verbs, status codes and versioning.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "graphql-and-grpc",
               "title": "GraphQL and gRPC",
               "summary": "Other ways to build an API and when they fit.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "authentication-in-apis",
               "title": "Authentication in APIs",
               "summary": "Sessions, tokens and keys from the server's side.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "json-and-serialization",
               "title": "JSON and serialization",
               "summary": "Turning data into text that can travel.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "sql-databases",
               "title": "SQL and relational databases",
               "summary": "Tables, queries and joins.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "sql-joins-and-queries",
               "title": "SQL queries and joins",
               "summary": "Asking relational databases useful questions.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "schema-design",
               "title": "Schema design and normalisation",
               "summary": "Shaping tables so data stays consistent.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "orms-and-migrations",
               "title": "ORMs and migrations",
               "summary": "Mapping objects to rows and evolving a schema.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "indexes-and-transactions",
               "title": "Indexes and transactions",
               "summary": "Why some queries are fast, and how data stays correct.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "nosql",
               "title": "NoSQL and when to use it",
               "summary": "Documents, key-value stores and the trade-offs.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "choosing-a-database",
               "title": "Choosing a database",
               "summary": "Relational, document, key-value, graph or search.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "caching",
               "title": "Caching",
               "summary": "Keeping answers close so you do not recompute them.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "queues-and-async",
               "title": "Queues and async work",
               "summary": "Doing slow things later, without making the user wait.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "idempotence",
               "title": "Idempotence and retries",
               "summary": "Making it safe to try the same thing twice.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "rate-limiting",
               "title": "Rate limiting",
               "summary": "Protecting a service from too many requests.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "error-handling-and-retries",
               "title": "Error handling and retries",
               "summary": "Timeouts, backoff and circuit breakers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "background-jobs",
               "title": "Background jobs and schedulers",
               "summary": "Work that does not belong in a request.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "file-uploads-and-storage",
               "title": "File uploads and object storage",
               "summary": "Storing and serving large files.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "search-and-full-text",
               "title": "Search and full-text indexing",
               "summary": "How search boxes work.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -1225,56 +1225,56 @@
               "title": "HTML and CSS basics",
               "summary": "Structure and style.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "javascript-basics",
               "title": "JavaScript basics",
               "summary": "The language of the browser.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "the-dom-and-events",
               "title": "The DOM and events",
               "summary": "How pages respond to users.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "frontend-frameworks",
               "title": "Frontend frameworks",
               "summary": "Components and state, as React and its peers do it.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "rendering-ssr-vs-csr",
               "title": "Rendering: server, client and static",
               "summary": "Where HTML gets built and why it matters.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "web-performance",
               "title": "Web performance",
               "summary": "Loading fast: assets, caching and Core Web Vitals.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "accessibility",
               "title": "Accessibility",
               "summary": "Building for everyone, including screen readers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "state-management",
               "title": "State management",
               "summary": "Keeping the UI and data in agreement.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -1525,7 +1525,7 @@
               "title": "How the internet works",
               "summary": "Devices, networks and the path a request takes.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "history-of-the-internet",
@@ -1919,28 +1919,28 @@
               "title": "Linear algebra for ML",
               "summary": "Vectors, matrices and what multiplication means.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "calculus-for-ml",
               "title": "Calculus for ML",
               "summary": "Derivatives and gradients.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "probability-and-statistics-for-ml",
               "title": "Probability and statistics for ML",
               "summary": "Distributions, variance and Bayes.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "numpy-and-pandas",
               "title": "NumPy and pandas",
               "summary": "Working with arrays and tables in Python.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -1953,112 +1953,112 @@
               "title": "What machine learning is",
               "summary": "Programs that learn rules from examples.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "data-and-features",
               "title": "Data, features and labels",
               "summary": "What a model actually looks at.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "data-cleaning",
               "title": "Data cleaning",
               "summary": "Missing values, outliers and leakage.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "train-test-split-and-validation",
               "title": "Train, validation and test sets",
               "summary": "Measuring honestly.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "supervised-and-unsupervised",
               "title": "Supervised and unsupervised learning",
               "summary": "Learning with answers, and without them.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "logistic-regression",
               "title": "Logistic regression",
               "summary": "Classifying with a simple model.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "decision-trees-and-forests",
               "title": "Decision trees and random forests",
               "summary": "Rules learned from data.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "clustering",
               "title": "Clustering",
               "summary": "Finding groups without labels.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "dimensionality-reduction",
               "title": "Dimensionality reduction and PCA",
               "summary": "Fewer features, most of the information.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "training-and-inference",
               "title": "Training and inference",
               "summary": "Learning once, answering many times.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "overfitting",
               "title": "Overfitting and evaluation",
               "summary": "How to tell learning from memorizing.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "evaluation-metrics",
               "title": "Evaluation metrics",
               "summary": "Accuracy, precision, recall and AUC.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "regularization",
               "title": "Regularization",
               "summary": "Keeping models from memorising.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "bias-and-fairness",
               "title": "Bias and fairness",
               "summary": "When models are unfair and how to notice.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "linear-regression",
               "title": "Linear regression",
               "summary": "The simplest model, and the template for the rest.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "gradient-descent",
               "title": "Gradient descent",
               "summary": "How a model improves itself, one step at a time.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -2071,70 +2071,70 @@
               "title": "Neural networks",
               "summary": "Neurons, layers and weights.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "backpropagation",
               "title": "Backpropagation",
               "summary": "How the error flows back to fix the weights.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "activation-functions-and-layers",
               "title": "Activations and layers",
               "summary": "The pieces of a network.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "optimizers-and-learning-rates",
               "title": "Optimizers and learning rates",
               "summary": "SGD, Adam and tuning.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "training-tricks",
               "title": "Training tricks",
               "summary": "Batching, normalisation and dropout.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "cnn-and-vision",
               "title": "Convolutional networks and vision",
               "summary": "How models learn to see.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "sequence-models",
               "title": "Sequence models",
               "summary": "Handling text and time, before transformers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "autoencoders-and-gans",
               "title": "Autoencoders and GANs",
               "summary": "Generating by learning to compress or compete.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "pytorch-basics",
               "title": "PyTorch basics",
               "summary": "Building and training a small network.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "gpus",
               "title": "GPUs and why AI needs them",
               "summary": "Why graphics hardware trains models.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -2147,70 +2147,70 @@
               "title": "Tokenization",
               "summary": "Cutting text into pieces a model can use.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "embeddings",
               "title": "Embeddings",
               "summary": "Turning meaning into numbers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "attention",
               "title": "Attention",
               "summary": "How a model decides what to look at.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "transformers",
               "title": "Transformers",
               "summary": "The architecture behind modern language models.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "pretraining-and-scaling",
               "title": "Pretraining and scaling",
               "summary": "Where a language model's knowledge comes from.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "sampling-temperature",
               "title": "Sampling and temperature",
               "summary": "Why the same prompt can give different answers.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "hallucination",
               "title": "Hallucination",
               "summary": "Why models state false things confidently.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "context-windows",
               "title": "Context windows",
               "summary": "What a model can see at once.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "alignment-and-rlhf",
               "title": "Alignment and RLHF",
               "summary": "Shaping model behaviour with feedback.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "llm-safety-and-jailbreaks",
               "title": "LLM safety and jailbreaks",
               "summary": "Where guardrails fail.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -2223,98 +2223,98 @@
               "title": "Prompting",
               "summary": "Getting reliable behavior from instructions and examples.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "rag",
               "title": "Retrieval-augmented generation (RAG)",
               "summary": "Giving a model your own documents to answer from.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "vector-databases",
               "title": "Vector databases",
               "summary": "Searching by meaning instead of keywords.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "fine-tuning",
               "title": "Fine-tuning",
               "summary": "Adjusting a model for your task.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "quantization",
               "title": "Quantization",
               "summary": "Shrinking a model so it fits on smaller hardware.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "kv-cache",
               "title": "The KV cache",
               "summary": "Why generation gets faster by remembering.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "distillation",
               "title": "Distillation",
               "summary": "Teaching a small model from a big one.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "tool-calling",
               "title": "Tool calling",
               "summary": "Letting a model use software.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "ai-agents",
               "title": "AI agents",
               "summary": "Models that plan, act and check their own work.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "llm-evaluation",
               "title": "Evaluating language models",
               "summary": "Measuring a model beyond \"it seems fine\".",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "structured-outputs",
               "title": "Structured outputs",
               "summary": "Getting reliable JSON from a model.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "memory-and-context-engineering",
               "title": "Memory and context engineering",
               "summary": "Deciding what the model sees.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "model-apis-and-costs",
               "title": "Model APIs, latency and cost",
               "summary": "Choosing and budgeting.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "mlops-and-deployment",
               "title": "MLOps and deployment",
               "summary": "Getting models into production and keeping them healthy.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -2327,42 +2327,42 @@
               "title": "Recommender systems",
               "summary": "Predicting what you will like.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "nlp-classics",
               "title": "Classic NLP",
               "summary": "Bag of words, TF-IDF and named entities.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "computer-vision-tasks",
               "title": "Computer vision tasks",
               "summary": "Detection, segmentation and OCR.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "speech-and-audio",
               "title": "Speech and audio models",
               "summary": "Recognising and generating speech.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "time-series-forecasting",
               "title": "Time series forecasting",
               "summary": "Predicting what happens next.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "multimodal-models",
               "title": "Multimodal models",
               "summary": "Text, images and audio together.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         },
@@ -2375,56 +2375,56 @@
               "title": "Mixture of experts",
               "summary": "Using only part of a model for each request.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "speculative-decoding",
               "title": "Speculative decoding",
               "summary": "Guessing ahead to generate faster.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "reinforcement-learning",
               "title": "Reinforcement learning",
               "summary": "Learning from reward instead of examples.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "diffusion-models",
               "title": "Diffusion models",
               "summary": "How image and video generators work.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "local-models",
               "title": "Running models locally",
               "summary": "What it takes to run a model on your own machine.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "ai-ethics-and-regulation",
               "title": "AI ethics and regulation",
               "summary": "Risks, rules and responsibility.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "interpretability",
               "title": "Interpretability",
               "summary": "Looking inside models to explain them.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "ai-for-your-career",
               "title": "AI in your career",
               "summary": "Using AI tools well as an engineer.",
               "needs": [],
-              "status": "drafting"
+              "status": "published"
             }
           ]
         }
@@ -2447,7 +2447,7 @@
               "needs": [
                 "networking/how-the-internet-works"
               ],
-              "status": "drafting"
+              "status": "published"
             },
             {
               "slug": "threat-modeling",

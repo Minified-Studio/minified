@@ -7,7 +7,9 @@ import { topicRef } from "@/lib/curriculum";
 import { getKeyword, isVisible, keywordHref, keywords, type Keyword } from "@/lib/keywords";
 
 export function generateStaticParams() {
-  return keywords.filter(isVisible).map(({ slug }) => ({ term: slug }));
+  const visible = keywords.filter(isVisible).map(({ slug }) => ({ term: slug }));
+  // Cache Components needs at least one param. With no published keyword, this one renders "not found".
+  return visible.length > 0 ? visible : [{ term: "__none__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/learn/glossary/[term]">): Promise<Metadata> {

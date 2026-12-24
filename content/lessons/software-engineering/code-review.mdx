@@ -1,0 +1,91 @@
+## In one minute
+Before a letter goes out, a friend reads it. They spot the missing word you have read past ten times.
+
+<em>Code review</em> is another person reading your change before it joins the shared code.
+
+<Flow title="A review" nodes={[{ label: "you write" }, { label: "you open a request" }, { label: "someone reads" }, { label: "you adjust" }, { label: "merge" }]} hot={2} />
+
+## Why you should care
+It catches problems early, and it spreads knowledge so more than one person understands each part.
+
+## How it works
+(General background, not from our sources.)
+
+**Make it small.** A reviewer can follow 50 lines closely. At 2,000 lines, attention runs out and they skim.
+
+<LineChart title="Care per line as a change grows (shape only)" xLabel="lines changed" yLabel="care" series={[{ name: "attention", points: [[50, 9], [200, 8], [500, 5], [1000, 3], [2000, 1]] }]} />
+
+**Explain the change.** Say what it does, why, and how you tested it.
+
+<Table title="A helpful description" columns={["part", "example"]} rows={[["what", "block double payments"], ["why", "users were charged twice"], ["how tested", "new test clicks twice"], ["look at", "the retry logic"]]} />
+
+**Read your own change first.** You will find leftovers, and save your reviewer's time.
+
+<Stepper title="Before you ask" frames={[
+  { say: "Run the tests.", cells: { values: ["tests"], hot: [0] } },
+  { say: "Read the diff yourself.", cells: { values: ["tests", "read"], hot: [1] } },
+  { say: "Remove debug prints.", cells: { values: ["tests", "read", "clean"], hot: [2] } },
+  { say: "Now request review.", cells: { values: ["tests", "read", "clean", "ask"], hot: [3] } },
+]} />
+
+**What to look for, in order.** Start with what hurts most.
+
+<Layers title="Reviewer's priorities" layers={[{ label: "style", sub: "let tools do it" }, { label: "readability" }, { label: "tests" }, { label: "correct and safe", sub: "most important" }]} />
+
+**Comment on the code, not the person.** Ask questions, and say how much it matters.
+
+<Compare left={{ title: "Harsh", points: ["'You broke this.'"] }} right={{ title: "Helpful", points: ["'What happens if the list is empty?'", "'nit: could be shorter'"] }} />
+
+A <em>nit</em> is a tiny point the author may ignore.
+
+<Table title="Say how strong it is" columns={["label", "meaning"]} rows={[["must fix", "blocks the merge"], ["suggestion", "worth considering"], ["nit", "optional"], ["praise", "keep doing this"]]} />
+
+**Receiving comments.** Assume good intent. Reply to each: change it, or say why not.
+
+<Graph title="The loop" directed nodes={[{ id: "comment", x: 90, y: 60 }, { id: "reply", x: 370, y: 60 }, { id: "update", x: 230, y: 190 }]} edges={[{ from: "comment", to: "reply" }, { from: "reply", to: "update" }, { from: "update", to: "comment" }]} walk={["comment", "reply", "update", "comment"]} />
+
+**Do not let it wait.** Waiting work goes stale and clashes with other changes.
+
+<Gantt title="Same work, two response times (illustration)" rows={[{ label: "quick review", runs: [[0, 3], [3, 4]] }, { label: "slow review", runs: [[0, 3], [8, 9]] }]} until={9} waits={false} play />
+
+**Let machines do the dull checks.** Tests and formatting can run before a person looks.
+
+<Flow title="Robots first" nodes={[{ label: "format" }, { label: "tests" }, { label: "scan" }, { label: "human" }]} hot={3} />
+
+## Common misconceptions
+**"Review is for catching bad programmers."** Everyone's code is reviewed.
+
+**"Approval means no bugs."** It lowers the risk.
+
+**"Bigger requests save time."** They slow review.
+
+## Try it yourself
+About 20 minutes with Python 3. Review this yourself.
+
+1. Save this as `review.py`:
+
+```python
+def add_item(item, basket=[]):
+    basket.append(item)
+    return basket
+
+print(add_item("apple"))
+print(add_item("pear"))
+```
+
+2. Run `python review.py`. You should see `['apple']`, then `['apple', 'pear']`.
+3. Write the review comment you would leave. Explain why the pear's basket holds an apple.
+4. Fix it with `basket=None`, creating a new list inside the function.
+
+## Going further
+(General background, not from our sources.) To go further, look up "code review best practices" and "conventional comments".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Smaller changes are reviewed", options: ["Less carefully", "More carefully", "Never", "Only by robots"], answer: 1, why: "Attention lasts." },
+  { q: "A good description says", options: ["Only 'fix'", "Your mood", "Nothing", "What, why and how it was tested"], answer: 3, why: "Gives context." },
+  { q: "The top priority for a reviewer", options: ["Correctness and safety", "Line order", "Spacing", "Emoji"], answer: 0, why: "That is what hurts." },
+  { q: "A 'nit' is", options: ["A small optional point", "A blocker", "A test failure", "A security hole"], answer: 0, why: "Take it or leave it." },
+  { q: "A kinder comment", options: ["'This is wrong, obviously.'", "'What happens with an empty list?'", "'Rewrite it all.'", "'No.'"], answer: 1, why: "About the code, as a question." },
+  { q: "The bug in add_item is that", options: ["Lists cannot append", "print is wrong", "apple is reserved", "The default list is shared between calls"], answer: 3, why: "Defaults are created once." },
+]} />

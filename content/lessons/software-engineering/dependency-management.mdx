@@ -1,0 +1,96 @@
+## In one minute
+A recipe says "flour". A careful one says which flour and how much, so the cake comes out the same each time.
+
+A <em>dependency</em> is code written by others that your program uses. <em>Dependency management</em> is saying which ones, which versions, and keeping them healthy.
+
+<Flow title="From list to working project" nodes={[{ label: "your list" }, { label: "package manager" }, { label: "registry" }, { label: "installed packages" }]} hot={1} />
+
+A <em>package manager</em> is the tool that fetches them. A <em>registry</em> is the online shelf it fetches from.
+
+## Why you should care
+Most of a modern program may be other people's code. It can break your build or carry a security hole.
+
+## How it works
+(General background, not from our sources.)
+
+**Your dependencies have dependencies.** These indirect ones are called <em>transitive</em>.
+
+<Graph title="You asked for one, got four" directed nodes={[{ id: "your app", x: 60, y: 110 }, { id: "web", x: 190, y: 110 }, { id: "parser", x: 320, y: 50 }, { id: "logger", x: 320, y: 180 }, { id: "text utils", x: 450, y: 50 }]} edges={[{ from: "your app", to: "web" }, { from: "web", to: "parser" }, { from: "web", to: "logger" }, { from: "parser", to: "text utils" }]} walk={["your app", "web", "parser", "text utils"]} />
+
+**Version numbers carry meaning** under <em>semantic versioning</em>: major.minor.patch.
+
+<Table title="Upgrading from 2.4.1" columns={["to", "expect"]} rows={[["2.4.2", "a fix"], ["2.5.0", "new features, nothing should break"], ["3.0.0", "may break your code"]]} />
+
+It is a promise by the author, not a guarantee. Test after upgrading.
+
+<Stepper title="What a range allows: at least 2.4.1, below 3.0.0" frames={[
+  { say: "2.4.0 is too old.", cells: { values: ["2.4.0", "2.4.1", "2.9.0", "3.0.0"], hot: [0] } },
+  { say: "2.4.1 and 2.9.0 are allowed.", cells: { values: ["2.4.0", "2.4.1", "2.9.0", "3.0.0"], hot: [1, 2] } },
+  { say: "3.0.0 is shut out.", cells: { values: ["2.4.0", "2.4.1", "2.9.0", "3.0.0"], hot: [3] } },
+]} />
+
+**A lockfile records the exact versions** you got, including transitive ones.
+
+<Compare left={{ title: "List of wishes", points: ["web: at least 2.4.1"] }} right={{ title: "Lockfile", points: ["web 2.9.0", "parser 1.3.2", "logger 0.8.0"] }} />
+
+Commit the lockfile for applications, so every machine installs the same thing.
+
+<Flow title="Same everywhere" nodes={[{ label: "lockfile" }, { label: "your laptop" }, { label: "teammate" }, { label: "server" }]} />
+
+**Isolate each project,** so two projects can use different versions.
+
+<Layers title="Separate shelves" layers={[{ label: "project A", sub: "web 2.9" }, { label: "project B", sub: "web 1.4" }, { label: "the computer" }]} />
+
+**Conflicts happen** when two packages need versions that cannot both be had.
+
+<Venn a="A accepts" b="B accepts" aOnly={["2.x"]} both={[]} bOnly={["3.x"]} />
+
+**Each dependency is a risk you take on.** Before adding one, ask whether it is maintained, popular enough to be watched, and needed.
+
+<Table title="Before you add" columns={["question", "warning sign"]} rows={[["maintained?", "no updates for years"], ["right name?", "a lookalike spelling"], ["licence?", "none, or one you cannot use"], ["needed?", "a few lines would do"]]} />
+
+**Keep up.** Small, frequent upgrades are easier than one giant leap. Scanners can flag known holes.
+
+<Race title="Versions behind at upgrade time (illustration)" runners={[{ label: "monthly", value: 1 }, { label: "every two years", value: 24 }]} unit="behind" hot={[1]} />
+
+## Common misconceptions
+**"A patch update cannot break anything."** It usually does not. Test.
+
+**"Installed once means fixed."** Without a lockfile, versions can differ next time.
+
+**"A popular package is safe."** Popular ones can have holes too.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `versions.py`:
+
+```python
+def parse(text):
+    return tuple(int(part) for part in text.split("."))
+
+def allowed(version):
+    return parse("2.4.1") <= parse(version) < parse("3.0.0")
+
+for v in ["2.4.0", "2.4.1", "2.10.0", "3.0.0"]:
+    print(v, allowed(v))
+
+print("2.10.0" > "2.9.0", parse("2.10.0") > parse("2.9.0"))
+```
+
+2. Run `python versions.py`. You should see `False`, `True`, `True`, `False` beside the four versions, then `False True`.
+3. Why is comparing versions as text wrong?
+4. In a project you have, find the list file and the lockfile.
+
+## Going further
+(General background, not from our sources.) To go further, look up "semantic versioning", "lockfile" and "software supply chain security".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A transitive dependency is", options: ["One you wrote", "A dependency of your dependency", "A test", "A version number"], answer: 1, why: "Indirect." },
+  { q: "In 2.4.1, the major number is", options: ["4", "1", "241", "2"], answer: 3, why: "major.minor.patch." },
+  { q: "A lockfile records", options: ["The exact installed versions", "Screen settings", "Passwords", "Comments"], answer: 0, why: "Repeatable installs." },
+  { q: "A jump from 2.x to 3.0.0 signals", options: ["Possible breaking changes", "Only typo fixes", "No change", "Faster CPU"], answer: 0, why: "Read the notes." },
+  { q: "As text, '2.10.0' compared with '2.9.0' seems", options: ["Larger", "Smaller, which is wrong", "Equal", "An error"], answer: 1, why: "'1' sorts before '9'." },
+  { q: "Before adding a package, check", options: ["Only its icon", "Nothing", "The time of day", "That it is maintained and genuine"], answer: 3, why: "You take on its risk." },
+]} />

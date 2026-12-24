@@ -969,56 +969,56 @@
               "title": "Choosing a language",
               "summary": "Picking a tool for the job instead of a favourite.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "clean-code-and-naming",
               "title": "Clean code and naming",
               "summary": "Making code read like a plan.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "refactoring",
               "title": "Refactoring",
               "summary": "Improving structure without changing behaviour.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "code-review",
               "title": "Code review",
               "summary": "Giving and getting reviews that help.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "object-oriented-design",
               "title": "Object-oriented design",
               "summary": "Classes, interfaces and composition.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "functional-programming-basics",
               "title": "Functional programming basics",
               "summary": "Pure functions, immutability and their payoffs.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "solid-and-coupling",
               "title": "SOLID, coupling and cohesion",
               "summary": "Principles for keeping modules independent.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "dependency-management",
               "title": "Dependency management",
               "summary": "Packages, versions and lockfiles.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

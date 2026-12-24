@@ -1,0 +1,92 @@
+## In one minute
+You would not move house on a bicycle, or buy a lorry to fetch bread. You pick the vehicle for the trip.
+
+A <em>programming language</em> is a tool too. <em>Choosing</em> one means matching it to the job, the people and the place the program will run.
+
+<Flow title="Three questions first" nodes={[{ label: "what is the job?" }, { label: "where will it run?" }, { label: "who will look after it?" }]} hot={0} />
+
+## Why you should care
+Changing language later means rewriting. A few minutes of thought now can save months.
+
+## How it works
+(General background, not from our sources.)
+
+**Where the code runs can decide for you.** A web page's own code runs in the browser, which speaks JavaScript. Some platforms have a favoured language.
+
+<Table title="Common starting points" columns={["job", "often used"]} rows={[["web page", "JavaScript, TypeScript"], ["data and AI", "Python"], ["iPhone app", "Swift"], ["Android app", "Kotlin"], ["operating systems", "C, C++, Rust"], ["network services", "Go, Java, C#, and others"]]} />
+
+**The ecosystem often matters more than the language.** An <em>ecosystem</em> is the libraries, tools and help around it. A ready-made, well-kept library saves you writing and fixing that part.
+
+<Stepper title="Reading a PDF in your program" frames={[
+  { say: "Without a library you write the whole reader.", cells: { values: ["your reader", "your app"], hot: [0] } },
+  { say: "With a mature library you call it.", cells: { values: ["library", "your app"], hot: [1] } },
+  { say: "Someone else also fixes its bugs. You must keep it updated.", cells: { values: ["library", "your app"], hot: [0] } },
+]} />
+
+**Typing changes when mistakes show up.** A <em>statically typed</em> language checks kinds of value before the program runs. A <em>dynamically typed</em> one checks while it runs.
+
+<Gantt title="When a type mistake is found (illustration)" rows={[{ label: "static", runs: [[0, 1]] }, { label: "dynamic", runs: [[3, 4]] }]} until={4} waits={false} play />
+
+<Compare left={{ title: "Static", points: ["Catches many mistakes early", "More to write and declare"] }} right={{ title: "Dynamic", points: ["Quick to try ideas", "Needs good tests"] }} />
+
+**Speed is rarely the first worry.** Many programs spend their time waiting for a network or a database, where a faster language barely helps.
+
+<Race title="Where one web request spends time (invented)" runners={[{ label: "waiting for database", value: 180 }, { label: "network", value: 40 }, { label: "your code", value: 5 }]} unit="ms" hot={[2]} />
+
+Making your code twice as fast here saves 2.5 ms out of 225.
+
+<LineChart title="Total time as your code gets faster" xLabel="speed-up of your code" yLabel="ms" series={[{ name: "total", points: [[1, 225], [2, 223], [5, 221], [10, 221]] }]} />
+
+**Your team counts.** A language your colleagues know means faster reviews and someone to ask at 3 a.m.
+
+<Venn a="good for the job" b="team knows it" aOnly={["learn"]} both={["pick"]} bOnly={["strain"]} />
+
+**Score it, then decide.** Write down what matters and how much.
+
+<Grid title="Scores out of 5 (invented)" colHeads={["libs", "team", "speed"]} rowHeads={["Python", "Go"]} rows={[[5, 4, 2], [3, 2, 4]]} hot={[[0, 0], [0, 1]]} />
+
+<Flow title="Then check it" nodes={[{ label: "shortlist two" }, { label: "build the risky part" }, { label: "decide and record why" }]} hot={1} />
+
+**You can mix.** Many systems use more than one language, at the price of more tools to maintain.
+
+<Layers title="One product, several languages" layers={[{ label: "browser", sub: "TypeScript" }, { label: "service", sub: "Go or Python" }, { label: "database queries", sub: "SQL" }]} />
+
+## Common misconceptions
+**"There is one best language."** It depends on the job.
+
+**"The fastest language makes the fastest product."** Often the time is spent elsewhere.
+
+**"I must learn them all."** Learn one well. The next is easier.
+
+## Try it yourself
+About 20 minutes with Python 3. A small weighted score.
+
+1. Save this as `choose.py`:
+
+```python
+weights = {"libraries": 3, "team": 3, "speed": 1}
+scores = {
+    "Python": {"libraries": 5, "team": 4, "speed": 2},
+    "Go": {"libraries": 3, "team": 2, "speed": 4},
+}
+
+for language, s in scores.items():
+    print(language, sum(weights[k] * s[k] for k in weights))
+```
+
+2. Run `python choose.py`. You should see `Python 29`, then `Go 19`.
+3. Raise the weight of speed to 6. Who wins now, and by how much?
+4. Score two languages for a project of your own. Which number did you feel least sure of?
+
+## Going further
+(General background, not from our sources.) To go further, look up "static vs dynamic typing" and "architecture decision record".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The best first question is", options: ["What is most popular?", "What is the job and where will it run?", "Which has the nicest logo?", "Which is newest?"], answer: 1, why: "Match the tool to the job." },
+  { q: "An ecosystem is", options: ["The computer's fan", "A type of bug", "The keyboard", "The libraries, tools and help around a language"], answer: 3, why: "It saves you work." },
+  { q: "A statically typed language checks types", options: ["Before the program runs", "After users complain", "Never", "Only on Fridays"], answer: 0, why: "Many mistakes show early." },
+  { q: "If a request mostly waits on a database, a faster language", options: ["Helps only a little", "Halves the time", "Removes the database", "Is illegal"], answer: 0, why: "Your code is a small part." },
+  { q: "Team knowledge matters because", options: ["Reviews and fixes go faster", "It changes the CPU", "It removes tests", "It is free memory"], answer: 0, why: "Someone can help." },
+  { q: "A way to reduce risk before committing is", options: ["Build the hardest part as a small trial", "Rewrite twice", "Skip it", "Flip a coin"], answer: 0, why: "Find problems early." },
+]} />

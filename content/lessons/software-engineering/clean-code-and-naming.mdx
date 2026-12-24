@@ -1,0 +1,98 @@
+## In one minute
+A jar labelled "sugar" saves you tasting the contents. A jar labelled "x" does not.
+
+<em>Clean code</em> is code another person can read and change without guessing. Most of it starts with good names.
+
+<Compare left={{ title: "Guessing", points: ["d = 86400"] }} right={{ title: "Reading", points: ["seconds_per_day = 86400"] }} />
+
+## Why you should care
+Code is read many more times than it is written, often by you, months later.
+
+## How it works
+(General background, not from our sources.)
+
+**Name the meaning, not the type or the shape.** A good name answers "what is this for?".
+
+<Table title="Better names" columns={["unclear", "clearer"]} rows={[["data", "unpaid_invoices"], ["flag", "is_expired"], ["list2", "active_users"], ["calc()", "total_with_tax()"]]} />
+
+**Small habits help.** Booleans read like questions. Functions read like actions. Include units.
+
+<Cells values={["is_open", "send_email", "timeout_ms"]} caption="a question, an action, a unit" />
+
+**One function, one job.** If you need "and" to describe it, split it.
+
+<Stepper title="Splitting a long function" frames={[
+  { say: "One function does everything.", cells: { values: ["process_order"], hot: [0] } },
+  { say: "Checking moves out.", cells: { values: ["validate", "process_order"], hot: [0] } },
+  { say: "So does the sum.", cells: { values: ["validate", "total", "process_order"], hot: [1] } },
+  { say: "What is left reads like a list of steps.", cells: { values: ["validate", "total", "charge", "send_receipt"], hot: [0, 1, 2, 3] } },
+]} />
+
+<Flow title="The result reads like a plan" nodes={[{ label: "validate(order)" }, { label: "total(order)" }, { label: "charge(order)" }, { label: "send_receipt(order)" }]} />
+
+**Replace mystery numbers with names.** A bare 0.2 makes the reader ask why.
+
+<Compare left={{ title: "Mystery", points: ["price * 1.2"] }} right={{ title: "Named", points: ["price * (1 + VAT_RATE)"] }} />
+
+**Flatten nesting with early exits.** Deal with the odd cases first, then write the normal path without indentation.
+
+<Compare left={{ title: "Nested", points: ["if user:", "... if active:", "...... if paid:", "......... ship"] }} right={{ title: "Early exits", points: ["if not user: return", "if not active: return", "if not paid: return", "ship"] }} />
+
+<Race title="Deepest indentation in the example" runners={[{ label: "nested", value: 3 }, { label: "early exits", value: 1 }]} unit="levels" hot={[1]} />
+
+**Comments say why.** The code already says what. A comment is for the reason you cannot see.
+
+<Table title="Which comment helps?" columns={["comment", "verdict"]} rows={[["add one to count", "repeats the code"], ["the supplier counts from 1", "explains why"]]} hot={[1]} />
+
+**Be consistent.** Follow the style the project already uses, and let a <em>formatter</em>, a tool that lays code out, settle spacing.
+
+<Graph title="Leave it a little better" directed nodes={[{ id: "read", x: 90, y: 60 }, { id: "rename", x: 370, y: 60 }, { id: "test", x: 370, y: 190 }, { id: "commit", x: 90, y: 190 }]} edges={[{ from: "read", to: "rename" }, { from: "rename", to: "test" }, { from: "test", to: "commit" }, { from: "commit", to: "read" }]} walk={["read", "rename", "test", "commit", "read"]} />
+
+**Do not over-do it.** Ten tiny functions that you must jump between can be harder than one short, clear one.
+
+<Seesaw title="A balance" left="one big blob" right="many tiny bits" tilt={0} />
+
+## Common misconceptions
+**"Short names are faster."** You pay when you read them.
+
+**"More comments mean better code."** Stale comments mislead.
+
+**"Clean means clever."** Clear beats clever.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `clean.py`:
+
+```python
+def f(a, b):
+    r = 0
+    for x in a:
+        if x > b:
+            r += x
+    return r
+
+def total_above(prices, minimum):
+    return sum(price for price in prices if price > minimum)
+
+prices = [5, 20, 8, 50]
+print(f(prices, 10))
+print(total_above(prices, 10))
+```
+
+2. Run `python clean.py`. Both lines print `70`.
+3. Delete `f`. What did you have to read to know what it did?
+4. Take a function of your own and rename three things in it.
+
+## Going further
+(General background, not from our sources.) To go further, look up "guard clauses", "magic numbers" and your language's style guide.
+
+## Check yourself
+<Quiz questions={[
+  { q: "A good name tells you", options: ["How long it is", "What it is for", "Who typed it", "Its memory address"], answer: 1, why: "Meaning first." },
+  { q: "A boolean is well named as", options: ["data2", "thing", "x", "is_expired"], answer: 3, why: "It reads as a question." },
+  { q: "A comment should mostly explain", options: ["Why", "The file size", "What each line does", "The keyboard used"], answer: 0, why: "The code shows what." },
+  { q: "Early exits mainly reduce", options: ["Nesting", "File names", "Test count", "Memory"], answer: 0, why: "Flatter code." },
+  { q: "A sign a function does too much", options: ["It has a name", "You need 'and' to describe it", "It returns a value", "It is tested"], answer: 1, why: "Split it." },
+  { q: "0.2 written bare in a sum is", options: ["Always fine", "A syntax error", "A comment", "A magic number worth naming"], answer: 3, why: "Say what it means." },
+]} />

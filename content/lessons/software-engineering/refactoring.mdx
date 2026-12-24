@@ -1,0 +1,97 @@
+## In one minute
+Tidying a kitchen does not change the recipes. It only makes the next meal easier to cook.
+
+<em>Refactoring</em> is changing how code is built without changing what it does.
+
+<Compare left={{ title: "Stays the same", points: ["inputs and outputs", "what users see"] }} right={{ title: "Changes", points: ["names", "shape", "duplication"] }} />
+
+## Why you should care
+Code that is hard to change gets slower and riskier to work on each month.
+
+## How it works
+(General background, not from our sources.)
+
+**Tests come first.** Without them you cannot know the behaviour stayed the same.
+
+<Graph title="The safe loop" directed nodes={[{ id: "tests pass", x: 110, y: 60 }, { id: "small change", x: 370, y: 60 }, { id: "run tests", x: 370, y: 190 }, { id: "commit", x: 110, y: 190 }]} edges={[{ from: "tests pass", to: "small change" }, { from: "small change", to: "run tests" }, { from: "run tests", to: "commit" }, { from: "commit", to: "tests pass" }]} walk={["tests pass", "small change", "run tests", "commit", "tests pass"]} />
+
+**Take small steps.** If a test breaks after a tiny change, you know exactly where. After a huge change, you have to hunt.
+
+<Race title="Lines to search when a test breaks (illustration)" runners={[{ label: "after a small step", value: 10 }, { label: "after a big rewrite", value: 800 }]} unit="lines" hot={[1]} />
+
+**Look for smells.** A <em>code smell</em> is a sign that something may be wrong, not proof.
+
+<Table title="Common smells" columns={["smell", "usual move"]} rows={[["same code twice", "extract a function"], ["very long function", "split by job"], ["unclear name", "rename"], ["long list of arguments", "group them into one object"], ["many if branches on type", "give each type its own behaviour"]]} />
+
+**Extract a function: a worked example.** Two places work out a total with tax. Move it to one place.
+
+<Stepper title="Removing a copy" frames={[
+  { say: "Two copies of the same sum.", cells: { values: ["cart: p * 1.2", "invoice: p * 1.2"], hot: [0, 1] } },
+  { say: "Write one function.", cells: { values: ["with_tax", "cart: p * 1.2", "invoice: p * 1.2"], hot: [0] } },
+  { say: "Call it from the first, run tests.", cells: { values: ["with_tax", "cart: with_tax(p)", "invoice: p * 1.2"], hot: [1] } },
+  { say: "Then from the second, run tests.", cells: { values: ["with_tax", "cart: with_tax(p)", "invoice: with_tax(p)"], hot: [2] } },
+]} />
+
+Now a new tax rate is changed once, not found twice.
+
+<Flow title="Effect of the change" nodes={[{ label: "new rate" }, { label: "edit with_tax" }, { label: "cart and invoice both right" }]} hot={1} />
+
+**Keep refactoring apart from new features.** Mixed together, a reviewer cannot tell which change broke something.
+
+<Compare left={{ title: "Commit 1", points: ["refactor only", "tests unchanged and passing"] }} right={{ title: "Commit 2", points: ["new behaviour", "new tests"] }} />
+
+**When is it worth it?** Tidy the part you are about to change. Leave stable code nobody touches.
+
+<Venn a="messy" b="changed often" aOnly={["wait"]} both={["now"]} bOnly={["fine"]} />
+
+**Use your tools.** Many editors can rename and extract safely, updating every use.
+
+<Layers title="Safety nets" layers={[{ label: "version control", sub: "undo" }, { label: "tests", sub: "detect" }, { label: "editor refactoring", sub: "fewer typos" }]} />
+
+**A big rewrite is a different thing.** It takes long, and the old code holds fixes you may not know about. Replacing a piece at a time is usually safer.
+
+<Timeline title="Replace in pieces (example)" events={[{ when: "week 1", what: "new code handles exports" }, { when: "week 3", what: "then reports" }, { when: "week 6", what: "delete the old part" }]} />
+
+## Common misconceptions
+**"Refactoring adds features."** By definition it does not.
+
+**"It needs a special project."** Small tidy-ups can be daily work.
+
+**"No tests? Just be careful."** Write a few first.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `refactor.py`:
+
+```python
+def with_tax(price):
+    return round(price * 1.2, 2)
+
+def cart_total(prices):
+    return with_tax(sum(prices))
+
+def invoice_line(price):
+    return f"Total: {with_tax(price)}"
+
+assert cart_total([10, 5]) == 18.0
+assert invoice_line(10) == "Total: 12.0"
+print("all tests pass")
+```
+
+2. Run `python refactor.py`. You should see `all tests pass`.
+3. Change `1.2` to `1.25` and run again. Which test fails first, and is that a bug or a changed rule?
+4. Rename `with_tax` to `add_vat`. Did the tests stay green?
+
+## Going further
+(General background, not from our sources.) Martin Fowler wrote a well-known book on this. To go further, look up "code smells" and "extract method".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Refactoring changes", options: ["What the program does", "The structure, not the behaviour", "Only comments", "The hardware"], answer: 1, why: "Same results." },
+  { q: "Before refactoring you want", options: ["A new laptop", "No version control", "A rewrite plan", "Tests that pass"], answer: 3, why: "To detect changes." },
+  { q: "Small steps help because", options: ["A failure is easy to locate", "They skip tests", "They are slower", "They use less disk"], answer: 0, why: "Little changed." },
+  { q: "A code smell is", options: ["A hint that something may be wrong", "A compiler error", "A virus", "A broken test"], answer: 0, why: "Judge it." },
+  { q: "Mixing a refactor with a new feature", options: ["Is always best", "Makes review and debugging harder", "Speeds tests", "Is required"], answer: 1, why: "Keep them apart." },
+  { q: "Stable messy code nobody touches", options: ["Must be rewritten now", "Should be deleted", "Breaks by itself", "Can often be left alone"], answer: 3, why: "Spend effort where you work." },
+]} />

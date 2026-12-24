@@ -1,0 +1,107 @@
+## In one minute
+A vending machine keeps its coins and stock inside. You press buttons. You do not reach in.
+
+<em>Object-oriented design</em> builds programs from <em>objects</em>: bundles of data together with the actions that work on it.
+
+<Layers title="One object" layers={[{ label: "buttons", sub: "methods you may call" }, { label: "insides", sub: "data it looks after" }]} />
+
+## Why you should care
+Many large codebases are organised this way. It lets you change one part without breaking the rest.
+
+## How it works
+(General background, not from our sources.)
+
+**A class is the plan, an object is one thing built from it.** One plan, many objects, each with its own data.
+
+<Stepper title="Two accounts from one class" frames={[
+  { say: "The class Account is only a plan.", memory: { slots: [{ name: "class Account", value: "plan" }] } },
+  { say: "Make Ann's account.", memory: { slots: [{ name: "ann", value: "balance 0" }], hot: [0] } },
+  { say: "Make Ben's account.", memory: { slots: [{ name: "ann", value: "balance 0" }, { name: "ben", value: "balance 0" }], hot: [1] } },
+  { say: "Ann pays in 50. Ben's is untouched.", memory: { slots: [{ name: "ann", value: "balance 50" }, { name: "ben", value: "balance 0" }], hot: [0] } },
+]} />
+
+**Encapsulation** keeps data behind methods, so the rules are enforced in one place.
+
+<Compare left={{ title: "Open data", points: ["account.balance = -999", "anyone can break it"] }} right={{ title: "Behind a method", points: ["account.withdraw(999)", "refused if too much"] }} />
+
+<Flow title="Every change passes a check" nodes={[{ label: "withdraw(30)" }, { label: "enough money?" }, { label: "subtract" }]} hot={1} />
+
+**An interface is a promise** about what you can call. Code that relies only on the promise works with anything that keeps it.
+
+<Graph title="Checkout only needs pay()" directed nodes={[{ id: "checkout", x: 70, y: 110 }, { id: "pay()", x: 240, y: 110 }, { id: "card", x: 430, y: 50 }, { id: "voucher", x: 430, y: 180 }]} edges={[{ from: "checkout", to: "pay()" }, { from: "pay()", to: "card" }, { from: "pay()", to: "voucher" }]} walk={["checkout", "pay()", "voucher"]} />
+
+That is <em>polymorphism</em>: the same call, different behaviour.
+
+<Table title="Same call, different result" columns={["object", "pay(20) does"]} rows={[["card", "charges the bank"], ["voucher", "reduces the voucher"]]} />
+
+**Inheritance** lets a class reuse another. It suits true "is a kind of" cases, and ties the two tightly together.
+
+<Graph title="A small family" directed nodes={[{ id: "Animal", x: 230, y: 50 }, { id: "Dog", x: 110, y: 180 }, { id: "Fish", x: 350, y: 180 }]} edges={[{ from: "Dog", to: "Animal" }, { from: "Fish", to: "Animal" }]} walk={["Dog", "Animal"]} />
+
+**Composition** builds an object out of other objects. A car <em>has an</em> engine.
+
+<Compare left={{ title: "Inheritance", points: ["'is a'", "change in parent reaches all children"] }} right={{ title: "Composition", points: ["'has a'", "parts can be swapped"] }} />
+
+<Stepper title="Swapping a part" frames={[
+  { say: "A car has a petrol engine.", cells: { values: ["car", "petrol"], hot: [1] } },
+  { say: "Give it an electric one. The car code is unchanged.", cells: { values: ["car", "electric"], hot: [1] } },
+]} />
+
+A common guideline is to prefer composition.
+
+**Not everything needs a class.** A plain function is fine for a plain job.
+
+<Venn a="function" b="object" aOnly={["sum"]} both={["work"]} bOnly={["state"]} />
+
+## Common misconceptions
+**"More classes means better design."** It can mean more to follow.
+
+**"Inheritance is for reusing any code."** Use it for a true kind-of link.
+
+**"Objects must mirror real things."** They should serve the program.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `account.py`:
+
+```python
+class Account:
+    def __init__(self):
+        self._balance = 0
+
+    def pay_in(self, amount):
+        self._balance += amount
+
+    def withdraw(self, amount):
+        if amount > self._balance:
+            return False
+        self._balance -= amount
+        return True
+
+    @property
+    def balance(self):
+        return self._balance
+
+ann, ben = Account(), Account()
+ann.pay_in(50)
+print(ann.withdraw(80), ann.withdraw(30))
+print(ann.balance, ben.balance)
+```
+
+2. Run `python account.py`. You should see `False True`, then `20 0`.
+3. Try `ann.balance = 1000`. What happens?
+4. What stops someone writing `ann._balance = 1000`? What does the underscore mean?
+
+## Going further
+(General background, not from our sources.) To go further, look up "encapsulation", "polymorphism" and "composition over inheritance".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An object is", options: ["Only data", "Data with the actions on it", "A file", "A loop"], answer: 1, why: "A bundle." },
+  { q: "A class is", options: ["One particular object", "A test", "A server", "A plan for making objects"], answer: 3, why: "Many objects from one plan." },
+  { q: "Encapsulation helps by", options: ["Enforcing rules in one place", "Removing methods", "Using more memory", "Hiding bugs"], answer: 0, why: "Changes go through methods." },
+  { q: "Polymorphism means", options: ["The same call can behave differently", "Many files", "Many loops", "One class only"], answer: 0, why: "Card or voucher." },
+  { q: "'A car has an engine' is", options: ["Inheritance", "Composition", "Recursion", "A comment"], answer: 1, why: "Built from parts." },
+  { q: "In Python, a leading underscore means", options: ["It is encrypted", "It is deleted", "It is faster", "Please treat this as internal"], answer: 3, why: "A convention, not a lock." },
+]} />

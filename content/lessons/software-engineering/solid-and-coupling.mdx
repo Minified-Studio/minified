@@ -1,0 +1,100 @@
+## In one minute
+If changing a light bulb meant rewiring the house, something is joined too tightly.
+
+<em>Coupling</em> is how much one part depends on the insides of another. <em>Cohesion</em> is how much the things inside one part belong together. You want low coupling and high cohesion.
+
+<Compare left={{ title: "Hard to change", points: ["high coupling", "low cohesion"] }} right={{ title: "Easier", points: ["low coupling", "high cohesion"] }} />
+
+## Why you should care
+It decides whether a small request is a small job.
+
+## How it works
+(General background, not from our sources.)
+
+**Coupling spreads change.** When many parts reach into one, a change there ripples out.
+
+<Graph title="A change ripples" directed nodes={[{ id: "orders", x: 230, y: 40 }, { id: "report", x: 80, y: 180 }, { id: "email", x: 230, y: 180 }, { id: "screen", x: 390, y: 180 }]} edges={[{ from: "orders", to: "report" }, { from: "orders", to: "email" }, { from: "orders", to: "screen" }]} walk={["orders", "report"]} />
+
+**Cohesion keeps related things together.** A part with one clear topic has one reason to change.
+
+<Compare left={{ title: "Utils (low)", points: ["send_email", "parse_date", "add_tax"] }} right={{ title: "Invoice (high)", points: ["add_line", "add_tax", "total"] }} />
+
+**SOLID is five guidelines** for classes and modules.
+
+<Table title="SOLID in plain words" columns={["letter", "idea"]} rows={[["S", "one reason to change"], ["O", "add behaviour without editing old code"], ["L", "a subtype works where its parent did"], ["I", "small interfaces, not giant ones"], ["D", "depend on a promise, not a detail"]]} />
+
+**One reason to change.** A report that also sends email changes for two different people's requests.
+
+<Flow title="Split by reason" nodes={[{ label: "build report" }, { label: "format it" }, { label: "send it" }]} />
+
+**Add, do not edit.** A new payment type should be a new piece, not another branch in an old one.
+
+<Stepper title="Adding a voucher" frames={[
+  { say: "Checkout knows only pay().", cells: { values: ["checkout", "card"] } },
+  { say: "Write a voucher with pay().", cells: { values: ["checkout", "card", "voucher"], hot: [2] } },
+  { say: "Checkout did not change.", cells: { values: ["checkout", "card", "voucher"], hot: [0] } },
+]} />
+
+**A subtype must keep the promise.** If code expects any bird to fly, a penguin subclass breaks it.
+
+<Venn a="promised" b="delivered" aOnly={["broken"]} both={["safe"]} bOnly={["extra"]} />
+
+**Small interfaces** mean no part must provide what it cannot do.
+
+<Compare left={{ title: "One big", points: ["print, scan, fax", "a printer must fake fax"] }} right={{ title: "Small ones", points: ["Printer", "Scanner"] }} />
+
+**Depend on a promise.** Hand the detail in from outside. This is <em>dependency injection</em>.
+
+<Graph title="Who depends on whom" directed nodes={[{ id: "signup", x: 70, y: 110 }, { id: "send()", x: 240, y: 110 }, { id: "real email", x: 430, y: 50 }, { id: "test fake", x: 430, y: 180 }]} edges={[{ from: "signup", to: "send()" }, { from: "real email", to: "send()" }, { from: "test fake", to: "send()" }]} walk={["signup", "send()"]} />
+
+<Stepper title="Testing without sending mail" frames={[
+  { say: "In production, pass the real sender.", cells: { values: ["signup", "real"], hot: [1] } },
+  { say: "In tests, pass a fake that records.", cells: { values: ["signup", "fake"], hot: [1] } },
+]} />
+
+**Guidelines, not laws.** Adding layers for changes that never come makes code harder to follow.
+
+<Seesaw title="Balance" left="tangled" right="over-layered" tilt={0} />
+
+## Common misconceptions
+**"No coupling is the goal."** Parts must connect. Keep connections narrow.
+
+**"Apply all five everywhere."** Apply them where change is likely.
+
+**"More files means less coupling."** Not by itself.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `inject.py`:
+
+```python
+def sign_up(name, send):
+    send(f"Welcome, {name}")
+    return "done"
+
+def real_send(text):
+    print("sending:", text)
+
+sent = []
+print(sign_up("Ann", real_send))
+print(sign_up("Ben", sent.append))
+print(sent)
+```
+
+2. Run `python inject.py`. You should see `sending: Welcome, Ann`, `done`, `done` and `['Welcome, Ben']`.
+3. Why can the test check `sent` without any email server?
+4. Write a sender that always fails. What should `sign_up` do?
+
+## Going further
+(General background, not from our sources.) Robert C. Martin popularised SOLID. To go further, look up "dependency injection" and "Liskov substitution principle".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Coupling is", options: ["How long a file is", "How much parts depend on each other", "A test type", "A language"], answer: 1, why: "Less is easier to change." },
+  { q: "High cohesion means", options: ["Contents are random", "No functions", "Many languages", "Contents belong together"], answer: 3, why: "One topic." },
+  { q: "The S in SOLID suggests", options: ["One reason to change", "Static typing", "Short names", "Speed first"], answer: 0, why: "Single responsibility." },
+  { q: "Dependency injection means", options: ["Passing the needed part in from outside", "Adding viruses", "Installing packages", "Copying code"], answer: 0, why: "Easy to swap." },
+  { q: "A subclass that breaks its parent's promise", options: ["Is always fine", "Can break code that trusted the parent", "Runs faster", "Removes coupling"], answer: 1, why: "Liskov substitution." },
+  { q: "Over-applying these ideas can", options: ["Remove all bugs", "Delete tests", "Double speed", "Make code harder to follow"], answer: 3, why: "Layers have a cost." },
+]} />

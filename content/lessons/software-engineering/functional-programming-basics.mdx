@@ -1,0 +1,98 @@
+## In one minute
+A good juicer takes oranges and gives juice. Same oranges, same juice, and your kitchen is left as it was.
+
+<em>Functional programming</em> builds programs from functions like that.
+
+<Flow title="In, out, nothing else" nodes={[{ label: "5 and 3" }, { label: "add" }, { label: "8" }]} hot={1} />
+
+## Why you should care
+Such code is easier to test and reason about, and many everyday languages support the style.
+
+## How it works
+(General background, not from our sources.)
+
+**A pure function** always gives the same answer for the same inputs, and changes nothing outside itself.
+
+<Compare left={{ title: "Pure", points: ["add(a, b) returns a + b"] }} right={{ title: "Not pure", points: ["reads the clock", "writes a file", "changes a global"] }} />
+
+**A side effect** is any change or contact with the outside. Programs need them, so keep them at the edges.
+
+<Layers title="Pure core, effects outside" layers={[{ label: "read input", sub: "effect" }, { label: "calculate", sub: "pure" }, { label: "save result", sub: "effect" }]} />
+
+**Immutability** means you do not change a value. You make a new one.
+
+<Stepper title="Adding to a list without changing it" frames={[
+  { say: "old holds 1 and 2.", memory: { slots: [{ name: "old", value: "[1, 2]" }] } },
+  { say: "Make new from old plus 3.", memory: { slots: [{ name: "old", value: "[1, 2]" }, { name: "new", value: "[1, 2, 3]" }], hot: [1] } },
+  { say: "Anyone holding old sees no surprise.", memory: { slots: [{ name: "old", value: "[1, 2]" }, { name: "new", value: "[1, 2, 3]" }], hot: [0] } },
+]} />
+
+**Functions are values.** You can pass one to another. A function that takes a function is a <em>higher-order function</em>.
+
+<Graph title="map is handed a function" directed nodes={[{ id: "double", x: 80, y: 50 }, { id: "[1, 2, 3]", x: 80, y: 180 }, { id: "map", x: 250, y: 115 }, { id: "[2, 4, 6]", x: 420, y: 115 }]} edges={[{ from: "double", to: "map" }, { from: "[1, 2, 3]", to: "map" }, { from: "map", to: "[2, 4, 6]" }]} walk={["[1, 2, 3]", "map", "[2, 4, 6]"]} />
+
+**Three workhorses.** <em>map</em> changes each item. <em>filter</em> keeps some. <em>reduce</em> combines them into one.
+
+<Table title="On the list 1 2 3 4" columns={["step", "result"]} rows={[["map: double", "2 4 6 8"], ["filter: keep over 4", "6 8"], ["reduce: add", "14"]]} />
+
+<Stepper title="reduce, one item at a time" frames={[
+  { say: "Start at 0.", cells: { values: ["total 0", "6", "8"] } },
+  { say: "Add 6.", cells: { values: ["total 6", "8"], hot: [0] } },
+  { say: "Add 8.", cells: { values: ["total 14"], hot: [0] } },
+]} />
+
+**Pipelines** chain small steps so the code reads in order.
+
+<Flow title="A pipeline" nodes={[{ label: "orders" }, { label: "keep paid" }, { label: "take amounts" }, { label: "sum" }]} hot={2} />
+
+**Why testing gets easy:** there is nothing to set up. Give inputs, check the output.
+
+<Race title="Setup lines for one test (illustration)" runners={[{ label: "pure function", value: 1 }, { label: "needs database and clock", value: 30 }]} unit="lines" hot={[0]} />
+
+**The cost:** copying can use more memory, and very dense chains can be hard to read.
+
+<Seesaw title="Use judgement" left="clear loop" right="clever chain" tilt={0} />
+
+<Venn a="loop" b="map and filter" aOnly={["early exit"]} both={["lists"]} bOnly={["short"]} />
+
+## Common misconceptions
+**"You need a special language."** You can use the ideas in many.
+
+**"No side effects at all."** A useful program has some.
+
+**"Functional code is always slower."** It depends. Measure.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `functional.py`:
+
+```python
+from functools import reduce
+
+numbers = [1, 2, 3, 4]
+doubled = list(map(lambda n: n * 2, numbers))
+big = list(filter(lambda n: n > 4, doubled))
+total = reduce(lambda so_far, n: so_far + n, big, 0)
+
+print(doubled)
+print(big, total)
+print(numbers)
+```
+
+2. Run `python functional.py`. You should see `[2, 4, 6, 8]`, `[6, 8] 14` and `[1, 2, 3, 4]`.
+3. Rewrite `doubled` and `big` as list comprehensions. Which reads better to you?
+4. Write an impure version that appends to `numbers`. What does the last line print?
+
+## Going further
+(General background, not from our sources.) To go further, look up "pure functions", "immutability" and "higher-order functions".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A pure function", options: ["Writes files", "Gives the same output for the same input and changes nothing else", "Reads the clock", "Uses a global"], answer: 1, why: "No surprises." },
+  { q: "Immutability means", options: ["Never printing", "No functions", "Fast CPUs", "Making new values, not changing old"], answer: 3, why: "Old holders are safe." },
+  { q: "map", options: ["Changes each item", "Sorts files", "Keeps some items", "Deletes a list"], answer: 0, why: "One out per one in." },
+  { q: "reduce", options: ["Combines items into one value", "Makes the list longer", "Reverses names", "Removes functions"], answer: 0, why: "Such as a sum." },
+  { q: "Where do side effects belong?", options: ["Everywhere", "At the edges of the program", "Nowhere at all", "In comments"], answer: 1, why: "Keep the core pure." },
+  { q: "filter over 4 on 2 4 6 8 keeps", options: ["4, 6 and 8", "2 and 4", "All", "6 and 8"], answer: 3, why: "4 is not over 4." },
+]} />

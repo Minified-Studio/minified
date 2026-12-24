@@ -15,7 +15,10 @@
               "title": "How a computer runs your code",
               "summary": "CPU, memory and storage, and what happens between pressing run and seeing a result.",
               "needs": [],
-              "status": "published"
+              "status": "published",
+              "video": {
+                "youtubeId": "pnd-29MuRx0"
+              }
             },
             {
               "slug": "binary-and-data",

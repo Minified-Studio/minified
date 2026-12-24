@@ -1,0 +1,86 @@
+## In one minute
+A sealed envelope keeps the letter private. A checked ID card shows who you handed it to.
+
+<em>TLS</em>, Transport Layer Security, gives a connection privacy, protection against tampering, and a check of the server's identity. <em>HTTPS</em> is HTTP over TLS.
+
+<Table title="Three promises" columns={["promise", "means"]} rows={[["confidentiality", "others cannot read it"], ["integrity", "changes are detected"], ["authentication", "you reach the name you asked for"]]} />
+
+## Why you should care
+Passwords and cards cross networks you do not control.
+
+## How it works
+(General background, not from our sources. TLS 1.3, in outline.)
+
+**Two kinds of key.** A <em>key pair</em> has a public half to share and a private half to keep. A <em>shared key</em> is the same on both sides.
+
+<Compare left={{ title: "Key pair", points: ["proves identity", "slower"] }} right={{ title: "Shared key", points: ["encrypts the data", "fast"] }} />
+
+**The handshake agrees a shared key without sending it.**
+
+<Stepper title="TLS 1.3 handshake" frames={[
+  { say: "Client: hello, with its half of a key exchange.", flow: { nodes: [{ label: "client hello" }, { label: "server hello + proof" }, { label: "check" }, { label: "data" }], hot: 0 } },
+  { say: "Server: its half, its certificate and a signature.", flow: { nodes: [{ label: "client hello" }, { label: "server hello + proof" }, { label: "check" }, { label: "data" }], hot: 1 } },
+  { say: "Client checks the certificate and signature.", flow: { nodes: [{ label: "client hello" }, { label: "server hello + proof" }, { label: "check" }, { label: "data" }], hot: 2 } },
+  { say: "Both now hold the same keys. Data flows.", flow: { nodes: [{ label: "client hello" }, { label: "server hello + proof" }, { label: "check" }, { label: "data" }], hot: 3 } },
+]} />
+
+**Agreeing in public sounds impossible.** A toy version uses small numbers.
+
+<Table title="Toy exchange, modulus 23, base 5" columns={["", "secret", "sends"]} rows={[["Ann", "6", "8"], ["Ben", "15", "19"]]} caption="Both compute the shared value 2. Real numbers are far larger." />
+
+**A certificate ties a name to a public key,** and is signed by an authority your device trusts.
+
+<Graph title="The chain of trust" directed nodes={[{ id: "root CA", x: 60, y: 110 }, { id: "intermediate", x: 240, y: 110 }, { id: "example.com", x: 430, y: 110 }]} edges={[{ from: "root CA", to: "intermediate", label: "signs" }, { from: "intermediate", to: "example.com", label: "signs" }]} walk={["root CA", "intermediate", "example.com"]} />
+
+**The browser checks several things.**
+
+<Table title="Before trusting" columns={["check", "fails when"]} rows={[["name matches", "wrong site"], ["dates valid", "expired"], ["chain to a trusted root", "unknown signer"]]} />
+
+**It costs one round trip** on a new connection.
+
+<Gantt title="Before the first request (round trips)" rows={[{ label: "TCP", runs: [[0, 1]] }, { label: "TLS 1.3", runs: [[1, 2]] }]} until={2} waits={false} play />
+
+**What stays visible.**
+
+<Compare left={{ title: "Hidden", points: ["path, headers, body"] }} right={{ title: "Often visible", points: ["IP addresses", "server name", "sizes and timing"] }} />
+
+<Layers title="Where it sits" layers={[{ label: "HTTP" }, { label: "TLS" }, { label: "TCP" }, { label: "IP" }]} />
+
+## Common misconceptions
+**"The padlock means the site is honest."** It means the connection is protected to that name.
+
+**"SSL and TLS are different things you choose between."** SSL is the old, unsafe forerunner.
+
+**"Turning off certificate checks is fine."** Then anyone can pose as the server.
+
+## Try it yourself
+About 20 minutes with Python 3. The toy exchange, not real security.
+
+1. Save this as `exchange.py`:
+
+```python
+modulus, base = 23, 5
+ann_secret, ben_secret = 6, 15
+
+ann_sends = pow(base, ann_secret, modulus)
+ben_sends = pow(base, ben_secret, modulus)
+print(ann_sends, ben_sends)
+print(pow(ben_sends, ann_secret, modulus), pow(ann_sends, ben_secret, modulus))
+```
+
+2. Run `python exchange.py`. You should see `8 19`, then `2 2`.
+3. A watcher sees 23, 5, 8 and 19. With numbers this small, find a secret by trying.
+4. Click the padlock in your browser and view a certificate's name and dates.
+
+## Going further
+(General background, not from our sources.) To go further, look up "TLS 1.3", "certificate authority" and "Diffie-Hellman key exchange".
+
+## Check yourself
+<Quiz questions={[
+  { q: "TLS provides", options: ["Privacy, integrity and server identity", "Faster disks", "Names to addresses", "Routing"], answer: 0, why: "Three promises." },
+  { q: "A certificate links", options: ["A name to a public key", "A port to a cable", "A user to a password", "A file to a folder"], answer: 0, why: "Signed by an authority." },
+  { q: "Bulk data is encrypted with", options: ["Shared keys", "The DNS record", "The private key alone", "No key"], answer: 0, why: "Fast." },
+  { q: "An expired certificate", options: ["Should be rejected or warned about", "Is fine", "Speeds up", "Changes the address"], answer: 0, why: "Validity dates." },
+  { q: "HTTPS usually hides", options: ["The server's IP address", "The page path and contents", "That you connected at all", "Packet sizes"], answer: 1, why: "They are inside the tunnel." },
+  { q: "A padlock shows", options: ["The owner is honest", "No bugs exist", "No tracking", "The connection to that name is protected"], answer: 3, why: "Not a character reference." },
+]} />

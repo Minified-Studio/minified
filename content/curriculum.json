@@ -1666,42 +1666,42 @@
               "title": "DNS",
               "summary": "Turning a name into an address.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "dns-records-and-caching",
               "title": "DNS records and caching",
               "summary": "A, CNAME, MX, TTL and what they mean.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "http",
               "title": "HTTP",
               "summary": "The language browsers and servers speak.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "http-methods-and-status-codes",
               "title": "HTTP methods and status codes",
               "summary": "The vocabulary of the web.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "http-caching",
               "title": "HTTP caching",
               "summary": "Cache-Control, ETags and conditional requests.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "cors",
               "title": "CORS",
               "summary": "Why browsers block cross-origin requests and how to allow them.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "tls",
@@ -1715,7 +1715,7 @@
               "title": "Cookies and sessions",
               "summary": "How a website remembers you.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "http2-and-http3",

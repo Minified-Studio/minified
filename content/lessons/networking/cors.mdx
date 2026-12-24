@@ -1,0 +1,91 @@
+## In one minute
+A receptionist will not hand your file to a stranger just because they walked in from your building's lobby.
+
+Browsers stop a page from reading another site's responses unless that site agrees. <em>CORS</em>, Cross-Origin Resource Sharing, is how the site agrees.
+
+<Flow title="Who must agree" nodes={[{ label: "page on a.com" }, { label: "browser checks" }, { label: "api.b.com allows it?" }]} hot={2} />
+
+## Why you should care
+"Blocked by CORS policy" is one of the most common front-end errors.
+
+## How it works
+(General background, not from our sources.)
+
+**An <em>origin</em> is scheme, host and port.**
+
+<Table title="Same origin as https://a.com?" columns={["address", "same?"]} rows={[["https://a.com/page", "yes"], ["http://a.com", "no, scheme"], ["https://api.a.com", "no, host"], ["https://a.com:8443", "no, port"]]} />
+
+**Without the rule, any page could read your signed-in data.**
+
+<Graph title="The danger it prevents" directed nodes={[{ id: "bad page", x: 60, y: 110 }, { id: "your browser", x: 240, y: 110 }, { id: "your bank", x: 430, y: 110 }]} edges={[{ from: "bad page", to: "your browser", label: "read it" }, { from: "your browser", to: "your bank", label: "cookie" }]} walk={["bad page", "your browser", "your bank"]} />
+
+**The server says yes with a header.**
+
+<Stepper title="A simple request" frames={[
+  { say: "The page asks, and the browser adds its Origin.", flow: { nodes: [{ label: "Origin sent" }, { label: "reply header" }, { label: "page reads" }], hot: 0 } },
+  { say: "The server replies Access-Control-Allow-Origin.", flow: { nodes: [{ label: "Origin sent" }, { label: "reply header" }, { label: "page reads" }], hot: 1 } },
+  { say: "It matches, so the page may read the reply.", flow: { nodes: [{ label: "Origin sent" }, { label: "reply header" }, { label: "page reads" }], hot: 2 } },
+]} />
+
+**Some requests are checked first** with a <em>preflight</em>, an `OPTIONS` request.
+
+<Gantt title="A JSON PUT (illustration)" rows={[{ label: "preflight", runs: [[0, 2]] }, { label: "real request", runs: [[2, 4]] }]} until={4} waits={false} play />
+
+<Table title="What triggers it (examples)" columns={["request", "preflight?"]} rows={[["plain GET", "no"], ["PUT or DELETE", "yes"], ["JSON content type", "yes"], ["Authorization header", "yes"]]} />
+
+**Cookies need extra permission,** and then `*` is not allowed.
+
+<Compare left={{ title: "Public data", points: ["Allow-Origin: *", "no credentials"] }} right={{ title: "Signed-in data", points: ["name the exact origin", "Allow-Credentials: true"] }} />
+
+**It protects browser users, not your server.** Other programs can still call it.
+
+<Flow title="Outside the browser" nodes={[{ label: "curl or a script" }, { label: "no CORS check" }, { label: "your server must still authenticate" }]} hot={2} />
+
+**Fix it on the server,** by allowing the origins you trust.
+
+<Layers title="Where to look" layers={[{ label: "browser console", sub: "says which header is missing" }, { label: "network tab", sub: "find the OPTIONS request" }, { label: "server settings", sub: "where to fix it" }]} />
+
+## Common misconceptions
+**"CORS secures my API."** Authentication does.
+
+**"Fix it in the browser code."** The server must send the headers.
+
+**"Just echo any origin."** With credentials that opens the door.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `cors.py`:
+
+```python
+from urllib.parse import urlsplit
+
+def origin(url):
+    u = urlsplit(url)
+    port = u.port or {"http": 80, "https": 443}[u.scheme]
+    return u.scheme, u.hostname, port
+
+base = "https://a.com"
+for url in ["https://a.com:443/x", "http://a.com", "https://api.a.com"]:
+    print(url, origin(url) == origin(base))
+
+allowed = {"https://a.com"}
+print("https://evil.example" in allowed)
+```
+
+2. Run `python cors.py`. You should see `True`, `False`, `False` beside the addresses, then `False`.
+3. Why is port 443 the same origin as no port?
+4. Open your browser's console on any site and note what origin you are on.
+
+## Going further
+(General background, not from our sources.) MDN explains CORS well. To go further, look up "same-origin policy" and "preflight request".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An origin is", options: ["Scheme, host and port", "The path", "The user's city", "The first page"], answer: 0, why: "All three." },
+  { q: "CORS is enforced by", options: ["The browser", "DNS", "The database", "The router"], answer: 0, why: "It blocks reading." },
+  { q: "A preflight is", options: ["An OPTIONS request asking permission", "A login", "A DNS query", "A cable test"], answer: 0, why: "Before the real one." },
+  { q: "With cookies, Allow-Origin must be", options: ["A specific origin", "*", "Empty", "Any number"], answer: 0, why: "No wildcard." },
+  { q: "A script outside a browser", options: ["Is stopped by CORS", "Is not bound by CORS", "Cannot use HTTP", "Needs a preflight"], answer: 1, why: "So authenticate." },
+  { q: "http://a.com and https://a.com are", options: ["The same", "Both invalid", "Same port", "Different origins"], answer: 3, why: "Scheme differs." },
+]} />

@@ -1,0 +1,96 @@
+## In one minute
+A cloakroom gives you a ticket. Show it, and they know which coat is yours.
+
+A <em>cookie</em> is a small piece of data a server asks the browser to keep and send back. A <em>session</em> is what the server remembers about one visitor.
+
+<Flow title="The ticket" nodes={[{ label: "server sets a cookie" }, { label: "browser keeps it" }, { label: "sends it with each request" }]} hot={2} />
+
+## Why you should care
+It is how you stay signed in, and a common target for attackers.
+
+## How it works
+(General background, not from our sources.)
+
+**HTTP forgets, so the cookie reminds.**
+
+<Stepper title="Signing in" frames={[
+  { say: "You send your password once.", memory: { slots: [{ name: "browser", value: "-" }, { name: "server", value: "-" }] } },
+  { say: "The server makes a session and sends its id.", memory: { slots: [{ name: "browser", value: "id=7f3a" }, { name: "server", value: "7f3a: Ann" }], hot: [0, 1] } },
+  { say: "Next request carries the id. The server looks it up.", memory: { slots: [{ name: "browser", value: "id=7f3a" }, { name: "server", value: "7f3a: Ann" }], hot: [1] } },
+  { say: "Sign out: the server deletes the session.", memory: { slots: [{ name: "browser", value: "id=7f3a" }, { name: "server", value: "-" }], hot: [1] } },
+]} />
+
+**Two places to keep the facts.**
+
+<Compare left={{ title: "Server session", points: ["cookie holds a random id", "easy to revoke"] }} right={{ title: "Signed token", points: ["cookie holds the facts", "harder to revoke early"] }} />
+
+**The id must be hard to guess.**
+
+<Table title="Guessing an id" columns={["id", "possibilities"]} rows={[["4 digits", "10,000"], ["32 random bytes", "about 10 to the power 77"]]} hot={[1]} />
+
+**Flags limit who can use a cookie.**
+
+<Table title="Set-Cookie flags" columns={["flag", "effect"]} rows={[["Secure", "sent only over HTTPS"], ["HttpOnly", "page scripts cannot read it"], ["SameSite", "limits cross-site sending"], ["Max-Age", "when it expires"]]} />
+
+**Cross-site request forgery (CSRF):** another site makes your browser send a request, cookie included.
+
+<Graph title="The trick" directed nodes={[{ id: "evil page", x: 60, y: 110 }, { id: "your browser", x: 240, y: 110 }, { id: "your bank", x: 430, y: 110 }]} edges={[{ from: "evil page", to: "your browser", label: "submit" }, { from: "your browser", to: "your bank", label: "cookie" }]} walk={["evil page", "your browser", "your bank"]} />
+
+<Layers title="Defences" layers={[{ label: "SameSite cookies" }, { label: "a secret token in each form" }, { label: "check the Origin header" }]} />
+
+**Sessions should end.**
+
+<Gantt title="An idle timeout (illustration)" rows={[{ label: "active", runs: [[0, 4]] }, { label: "idle", runs: [[4, 8]] }, { label: "signed out", runs: [[8, 10]] }]} until={10} waits={false} play />
+
+**Cookies are also used to track across sites,** which browsers increasingly limit.
+
+<Flow title="Third party" nodes={[{ label: "you visit a page" }, { label: "it loads another site's content" }, { label: "that site may set a cookie" }]} hot={2} />
+
+## Common misconceptions
+**"Cookies are programs."** They are data.
+
+**"HttpOnly stops all attacks."** It stops scripts reading it, not requests being sent.
+
+**"Signed means secret."** A signed token can usually be read.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `sessions.py`:
+
+```python
+import secrets
+
+sessions = {}
+
+def sign_in(user):
+    token = secrets.token_urlsafe(32)
+    sessions[token] = user
+    return token
+
+def who(token):
+    return sessions.get(token, "anonymous")
+
+t = sign_in("ann")
+print(len(t), who(t))
+print(who("guess"))
+del sessions[t]
+print(who(t))
+```
+
+2. Run `python sessions.py`. You should see `43 ann`, `anonymous`, `anonymous`.
+3. Why use `secrets` rather than a counter?
+4. In your browser's storage tab, find a cookie with `HttpOnly` set.
+
+## Going further
+(General background, not from our sources.) To go further, look up "HTTP cookies", "session management" and "CSRF".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A cookie is", options: ["Data the browser stores and sends back", "A program", "A server", "A cable"], answer: 0, why: "Small text." },
+  { q: "HttpOnly means", options: ["Page scripts cannot read it", "It never expires", "Only for images", "No HTTPS"], answer: 0, why: "Limits theft by script." },
+  { q: "Secure means the cookie is", options: ["Sent only over HTTPS", "Unreadable to the user", "Signed by you", "Encrypted on disk always"], answer: 0, why: "Not on plain HTTP." },
+  { q: "CSRF abuses", options: ["Cookies being sent automatically", "Slow disks", "DNS caching", "Short passwords only"], answer: 0, why: "A forged request." },
+  { q: "A session id should be", options: ["Sequential", "Long and random", "The user's name", "The date"], answer: 1, why: "Hard to guess." },
+  { q: "Revoking a server session", options: ["Needs a new cable", "Is impossible", "Changes DNS", "Deletes it on the server"], answer: 3, why: "The id stops working." },
+]} />

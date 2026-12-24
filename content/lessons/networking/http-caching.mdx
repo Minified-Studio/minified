@@ -1,0 +1,97 @@
+## In one minute
+You do not buy the same newspaper twice. First you check if there is a new edition.
+
+<em>HTTP caching</em> lets browsers and servers in between reuse a response instead of fetching it again. Headers say for how long and by whom.
+
+<Flow title="Three outcomes" nodes={[{ label: "still fresh: use it" }, { label: "stale: ask if changed" }, { label: "changed: download" }]} hot={1} />
+
+## Why you should care
+Good caching makes sites fast and cheap. Bad caching shows old or private data.
+
+## How it works
+(General background, not from our sources.)
+
+**The server gives instructions** in `Cache-Control`.
+
+<Table title="Common directives" columns={["directive", "means"]} rows={[["max-age=3600", "fresh for an hour"], ["no-cache", "may store, must check before use"], ["no-store", "do not keep it"], ["private", "only the user's browser"], ["public", "shared caches may keep it"]]} hot={[1, 2]} />
+
+**While fresh, nothing is sent at all.**
+
+<Gantt title="max-age=10" rows={[{ label: "fresh", runs: [[0, 10]] }, { label: "stale", runs: [[10, 15]] }]} until={15} waits={false} play />
+
+**After that, ask cheaply.** An <em>ETag</em> is a label for one version.
+
+<Stepper title="A conditional request" frames={[
+  { say: "First visit: 200, the file, ETag v1.", memory: { slots: [{ name: "stored", value: "v1" }] } },
+  { say: "Later: If-None-Match: v1.", memory: { slots: [{ name: "stored", value: "v1" }, { name: "asking", value: "still v1?" }], hot: [1] } },
+  { say: "Unchanged: 304, no body. Use the copy.", memory: { slots: [{ name: "stored", value: "v1" }, { name: "reply", value: "304" }], hot: [1] } },
+  { say: "If changed: 200 with the new file.", memory: { slots: [{ name: "stored", value: "v2" }, { name: "reply", value: "200" }], hot: [0] } },
+]} />
+
+<Race title="Bytes for a 200 KB file that has not changed (rough)" runners={[{ label: "download again", value: 200000 }, { label: "304 reply", value: 300 }]} unit="B" hot={[1]} />
+
+**Shared caches sit in between.**
+
+<Graph title="Who may hold a copy" directed nodes={[{ id: "browser", x: 60, y: 110 }, { id: "CDN", x: 250, y: 110 }, { id: "server", x: 430, y: 110 }]} edges={[{ from: "browser", to: "CDN" }, { from: "CDN", to: "server" }]} walk={["browser", "CDN", "server"]} />
+
+**Change the name when the content changes.**
+
+<Compare left={{ title: "app.js", points: ["short lifetime", "must keep checking"] }} right={{ title: "app.3f9a.js", points: ["cache for a year", "a new version has a new name"] }} />
+
+**Personal responses need care.**
+
+<Flow title="An account page" nodes={[{ label: "personal data" }, { label: "private or no-store" }, { label: "not shared" }]} hot={1} />
+
+**`Vary` says which request headers change the answer.**
+
+<Table title="Vary: Accept-Language" columns={["request", "cached copy"]} rows={[["en", "English"], ["fr", "French"]]} />
+
+<Layers title="Typical choices" layers={[{ label: "hashed files", sub: "long max-age" }, { label: "HTML pages", sub: "check each time" }, { label: "account data", sub: "no-store" }]} />
+
+## Common misconceptions
+**"no-cache means never store."** That is `no-store`.
+
+**"I can clear users' caches."** You cannot reach their copies.
+
+**"ETags avoid the round trip."** They avoid the download, not the question.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `etag.py`:
+
+```python
+import hashlib
+
+def etag(content):
+    return hashlib.sha256(content).hexdigest()[:8]
+
+def serve(content, if_none_match=None):
+    tag = etag(content)
+    if if_none_match == tag:
+        return 304, 0, tag
+    return 200, len(content), tag
+
+page = b"<h1>Books</h1>"
+status, size, tag = serve(page)
+print(status, size)
+print(serve(page, tag)[:2])
+print(serve(page + b"<p>new</p>", tag)[:2])
+```
+
+2. Run `python etag.py`. You should see `200 14`, `(304, 0)`, then `(200, 24)`.
+3. Why is the tag made from the content?
+4. In your browser's network tools, reload a page and find a 304 or a cached file.
+
+## Going further
+(General background, not from our sources.) To go further, look up "Cache-Control", "ETag" and "cache busting".
+
+## Check yourself
+<Quiz questions={[
+  { q: "max-age=60 means", options: ["Fresh for 60 seconds", "60 bytes", "60 users", "Delete in 60 days"], answer: 0, why: "No need to ask." },
+  { q: "no-store means", options: ["Do not keep a copy", "Check each time but store", "Share widely", "Cache for ever"], answer: 0, why: "For sensitive data." },
+  { q: "A 304 reply", options: ["Says your copy is still good", "Deletes the cache", "Sends the whole file", "Is an error"], answer: 0, why: "No body." },
+  { q: "To cache a file for a year safely", options: ["Change its name when content changes", "Keep its name for ever", "Use no headers", "Make it private only"], answer: 0, why: "Old copies stay unused." },
+  { q: "private means", options: ["Encrypted", "Only the user's browser may cache it", "Secret server", "No browser may"], answer: 1, why: "Not shared caches." },
+  { q: "An ETag identifies", options: ["A user", "A port", "A country", "A version of the content"], answer: 3, why: "Compare versions." },
+]} />

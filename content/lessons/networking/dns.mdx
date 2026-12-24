@@ -1,0 +1,98 @@
+## In one minute
+You remember a friend's name, and your phone finds the number.
+
+<em>DNS</em>, the Domain Name System, turns names such as `www.example.com` into IP addresses.
+
+<Flow title="The job" nodes={[{ label: "a name" }, { label: "DNS" }, { label: "an address" }]} hot={1} />
+
+## Why you should care
+If DNS fails, sites seem down even when their servers are fine.
+
+## How it works
+(General background, not from our sources.)
+
+**Names form a tree,** read from right to left.
+
+<Graph title="www.example.com" directed nodes={[{ id: "root", x: 220, y: 30 }, { id: "com", x: 120, y: 110 }, { id: "org", x: 330, y: 110 }, { id: "example", x: 120, y: 195 }, { id: "www", x: 330, y: 195 }]} edges={[{ from: "root", to: "com" }, { from: "root", to: "org" }, { from: "com", to: "example" }, { from: "example", to: "www" }]} walk={["root", "com", "example", "www"]} />
+
+**Several kinds of server share the work.**
+
+<Table title="Who does what" columns={["server", "job"]} rows={[["recursive resolver", "does the legwork for you"], ["root", "points to the .com servers"], ["top-level (.com)", "points to the domain's servers"], ["authoritative", "holds the real answer"]]} />
+
+**A lookup from nothing.**
+
+<Stepper title="Resolving www.example.com" frames={[
+  { say: "Your device asks the resolver.", flow: { nodes: [{ label: "resolver" }, { label: "root" }, { label: ".com" }, { label: "example.com" }], hot: 0 } },
+  { say: "The resolver asks a root server: try .com.", flow: { nodes: [{ label: "resolver" }, { label: "root" }, { label: ".com" }, { label: "example.com" }], hot: 1 } },
+  { say: "The .com server: ask example.com's servers.", flow: { nodes: [{ label: "resolver" }, { label: "root" }, { label: ".com" }, { label: "example.com" }], hot: 2 } },
+  { say: "They give the address, and the resolver passes it back.", flow: { nodes: [{ label: "resolver" }, { label: "root" }, { label: ".com" }, { label: "example.com" }], hot: 3 } },
+]} />
+
+**Answers are cached,** so most lookups are short.
+
+<Gantt title="First lookup and the next (illustration)" rows={[{ label: "nothing cached", runs: [[0, 2], [2, 4], [4, 6]] }, { label: "cached", runs: [[0, 1]] }]} until={6} waits={false} play />
+
+<Layers title="Places that may cache it" layers={[{ label: "browser" }, { label: "operating system" }, { label: "resolver" }]} />
+
+**It usually travels over UDP,** and TCP for large answers.
+
+<Flow title="One question" nodes={[{ label: "query over UDP" }, { label: "too big?" }, { label: "retry over TCP" }]} hot={1} />
+
+**Plain DNS can be watched.** <em>DNS over HTTPS</em> and <em>DNS over TLS</em> encrypt the trip to the resolver.
+
+<Compare left={{ title: "Plain", points: ["others on the path can read the name"] }} right={{ title: "Encrypted", points: ["hidden on the path", "the resolver still sees it"] }} />
+
+**When it breaks, check the pieces.**
+
+<Table title="A quick test" columns={["result", "suggests"]} rows={[["address works, name fails", "a DNS problem"], ["both fail", "a network problem"]]} hot={[0]} />
+
+## Common misconceptions
+**"DNS is one big database in one place."** It is spread across many servers.
+
+**"Every visit asks the root."** Caches mostly avoid that.
+
+**"A new record shows everywhere at once."** Old copies last until they expire.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `resolve.py`:
+
+```python
+zones = {
+    "root": {"com": "com-server"},
+    "com-server": {"example.com": "example-server"},
+    "example-server": {"www.example.com": "192.0.2.10"},
+}
+cache = {}
+
+def resolve(name):
+    if name in cache:
+        return cache[name], 0
+    tld = name.split(".")[-1]
+    domain = ".".join(name.split(".")[-2:])
+    server = zones["root"][tld]
+    server = zones[server][domain]
+    cache[name] = zones[server][name]
+    return cache[name], 3
+
+print(resolve("www.example.com"))
+print(resolve("www.example.com"))
+```
+
+2. Run `python resolve.py`. You should see `('192.0.2.10', 3)`, then `('192.0.2.10', 0)`.
+3. What would make the cached answer wrong?
+4. In a terminal, run `nslookup example.com`. Your answer depends on your resolver.
+
+## Going further
+(General background, not from our sources.) To go further, look up "recursive resolver", "root name server" and "DNS over HTTPS".
+
+## Check yourself
+<Quiz questions={[
+  { q: "DNS mainly", options: ["Turns names into addresses", "Encrypts pages", "Assigns ports", "Splits packets"], answer: 0, why: "A directory." },
+  { q: "The server holding a domain's real records is", options: ["Authoritative", "The browser", "The switch", "The router"], answer: 0, why: "The source." },
+  { q: "Caching in DNS", options: ["Saves repeated lookups", "Encrypts", "Deletes records", "Slows lookups"], answer: 0, why: "Until it expires." },
+  { q: "Names are read in the tree", options: ["Right to left", "Left to right", "At random", "By length"], answer: 0, why: "Root first." },
+  { q: "If an address works but the name does not", options: ["The disk is full", "Suspect DNS", "The screen is off", "TCP is banned"], answer: 1, why: "Resolution failed." },
+  { q: "DNS over HTTPS hides the question from", options: ["The resolver itself", "Everyone always", "Nobody", "Others on the path to the resolver"], answer: 3, why: "The resolver still reads it." },
+]} />

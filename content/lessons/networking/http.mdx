@@ -1,0 +1,108 @@
+## In one minute
+At a counter you ask for something, and you get it or a reason why not.
+
+<em>HTTP</em>, the Hypertext Transfer Protocol, is how browsers and servers talk. A client sends a <em>request</em> and the server sends a <em>response</em>.
+
+<Flow title="One exchange" nodes={[{ label: "request" }, { label: "server works" }, { label: "response" }]} hot={1} />
+
+## Why you should care
+Every web page and most APIs use it.
+
+## How it works
+(General background, not from our sources.)
+
+**A URL says where.**
+
+<Table title="https://example.com:443/books?sort=new" columns={["part", "value"]} rows={[["scheme", "https"], ["host", "example.com"], ["port", "443"], ["path", "/books"], ["query", "sort=new"]]} />
+
+**A request has a method, a path, headers and maybe a body.**
+
+<Layers title="A request" layers={[{ label: "GET /books HTTP/1.1", sub: "request line" }, { label: "Host: example.com", sub: "headers" }, { label: "(blank line)" }, { label: "body", sub: "often empty for GET" }]} />
+
+**A response has a status, headers and a body.**
+
+<Layers title="A response" layers={[{ label: "HTTP/1.1 200 OK", sub: "status line" }, { label: "Content-Type: text/html", sub: "headers" }, { label: "(blank line)" }, { label: "<h1>Books</h1>", sub: "body" }]} />
+
+**A page is many requests.**
+
+<Stepper title="Loading a page" frames={[
+  { say: "Fetch the HTML.", cells: { values: ["html"], hot: [0] } },
+  { say: "It names a stylesheet and a script.", cells: { values: ["html", "css", "js"], hot: [1, 2] } },
+  { say: "Then images.", cells: { values: ["html", "css", "js", "img"], hot: [3] } },
+]} />
+
+**HTTP is stateless:** each request stands alone.
+
+<Compare left={{ title: "Request 1", points: ["sign in"] }} right={{ title: "Request 2", points: ["must say who you are again", "often with a cookie"] }} />
+
+**Connections are reused,** to avoid setting up again.
+
+<Gantt title="Three requests (illustration)" rows={[{ label: "new each time", runs: [[0, 2], [2, 3], [3, 5], [5, 6], [6, 8], [8, 9]] }, { label: "reuse one", runs: [[0, 2], [2, 3], [3, 4], [4, 5]] }]} until={9} waits={false} play />
+
+**Headers carry the extra information.**
+
+<Table title="Common headers" columns={["header", "says"]} rows={[["Host", "which site"], ["Content-Type", "what the body is"], ["Authorization", "who is asking"], ["Cache-Control", "may it be kept"]]} />
+
+**The newer versions change the wire, not the meaning.**
+
+<Graph title="Same meaning, different carriage" directed nodes={[{ id: "methods", x: 60, y: 110 }, { id: "HTTP/1.1", x: 300, y: 40 }, { id: "HTTP/2", x: 300, y: 110 }, { id: "HTTP/3", x: 300, y: 180 }]} edges={[{ from: "methods", to: "HTTP/1.1" }, { from: "methods", to: "HTTP/2" }, { from: "methods", to: "HTTP/3" }]} walk={["methods", "HTTP/2"]} />
+
+**HTTPS is HTTP inside an encrypted connection.**
+
+<Flow title="Wrapped" nodes={[{ label: "HTTP" }, { label: "TLS" }, { label: "TCP or QUIC" }]} hot={1} />
+
+## Common misconceptions
+**"HTTP and HTML are the same."** One moves things, one describes pages.
+
+**"The server remembers you by itself."** You send something each time.
+
+**"GET cannot be seen."** Without HTTPS it can.
+
+## Try it yourself
+About 25 minutes with Python 3. A real server and client on your machine.
+
+1. Save this as `tiny_http.py`:
+
+```python
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.request import urlopen
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = f"you asked for {self.path}".encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+server = HTTPServer(("127.0.0.1", 0), Handler)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+url = f"http://127.0.0.1:{server.server_port}/books?sort=new"
+
+with urlopen(url, timeout=5) as response:
+    print(response.status, response.headers["Content-Type"])
+    print(response.read().decode())
+server.shutdown()
+```
+
+2. Run `python tiny_http.py`. You should see `200 text/plain`, then `you asked for /books?sort=new`.
+3. Add a 404 for unknown paths.
+4. Run `curl -v https://example.com` and find the request and response headers.
+
+## Going further
+(General background, not from our sources.) MDN has a good HTTP overview. To go further, look up "HTTP messages" and "persistent connections".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An HTTP exchange is", options: ["A request then a response", "A broadcast", "A file copy only", "A DNS record"], answer: 0, why: "Client asks." },
+  { q: "Stateless means", options: ["Each request stands on its own", "No headers", "No pages", "No servers"], answer: 0, why: "Carry what is needed." },
+  { q: "Content-Type says", options: ["What kind of data the body is", "The cable", "The port", "The user's age"], answer: 0, why: "How to read it." },
+  { q: "In a URL, /books is the", options: ["Path", "Scheme", "Host", "Port"], answer: 0, why: "Which resource." },
+  { q: "HTTPS adds", options: ["A new alphabet", "Encryption with TLS", "More images", "A database"], answer: 1, why: "Privacy and identity." },
+  { q: "Reusing a connection", options: ["Encrypts twice", "Removes headers", "Stops caching", "Avoids repeated setup"], answer: 3, why: "Faster." },
+]} />

@@ -1,0 +1,95 @@
+## In one minute
+A contact card holds several things: a phone number, an email and sometimes "now at this other name".
+
+A domain holds <em>records</em>, each of a type. Each record has a <em>TTL</em>, time to live: how long others may keep a copy.
+
+<Flow title="Reading a record" nodes={[{ label: "name" }, { label: "type" }, { label: "value" }, { label: "TTL" }]} hot={3} />
+
+## Why you should care
+Moving a website or email is mostly editing these.
+
+## How it works
+(General background, not from our sources.)
+
+**The common types.**
+
+<Table title="A small zone" columns={["type", "holds", "example"]} rows={[["A", "IPv4 address", "192.0.2.10"], ["AAAA", "IPv6 address", "2001:db8::10"], ["CNAME", "another name", "shop.example.net"], ["MX", "mail server", "10 mail.example.com"], ["TXT", "text", "verification, mail rules"], ["NS", "name servers", "ns1.example.net"]]} />
+
+**CNAME is an alias,** so the lookup continues.
+
+<Graph title="Following an alias" directed nodes={[{ id: "www", x: 60, y: 110 }, { id: "shop host", x: 240, y: 110 }, { id: "192.0.2.10", x: 430, y: 110 }]} edges={[{ from: "www", to: "shop host", label: "CNAME" }, { from: "shop host", to: "192.0.2.10", label: "A" }]} walk={["www", "shop host", "192.0.2.10"]} />
+
+A CNAME cannot sit beside other records, so it cannot be used on the bare domain.
+
+**MX numbers are priorities.** Lower is tried first.
+
+<Stepper title="Delivering mail" frames={[
+  { say: "Try priority 10.", cells: { values: ["10: main", "20: backup"], hot: [0] } },
+  { say: "It does not answer: try 20.", cells: { values: ["10: main", "20: backup"], hot: [1] } },
+]} />
+
+**TTL controls how stale a copy may be.**
+
+<Timeline title="Changing an address with TTL 3600" events={[{ when: "12:00", what: "a resolver caches the old value" }, { when: "12:10", what: "you change the record" }, { when: "13:00", what: "that copy expires; the new one is fetched" }]} />
+
+<Race title="Longest wait for old copies to expire" runners={[{ label: "TTL 300", value: 5 }, { label: "TTL 3600", value: 60 }, { label: "TTL 86400", value: 1440 }]} unit="min" />
+
+**Lower the TTL before a move.**
+
+<Flow title="A planned move" nodes={[{ label: "lower TTL" }, { label: "wait out the old TTL" }, { label: "change the record" }, { label: "raise it again" }]} hot={1} />
+
+**Trade speed of change against load.**
+
+<Compare left={{ title: "Short TTL", points: ["changes spread soon", "more queries"] }} right={{ title: "Long TTL", points: ["fewer queries", "slow to change"] }} />
+
+**"Does not exist" answers are cached too.**
+
+<Gantt title="Creating a name after someone asked (illustration)" rows={[{ label: "cached 'no'", runs: [[0, 5]] }, { label: "record exists", runs: [[2, 8]] }, { label: "visible to them", runs: [[5, 8]] }]} until={8} waits={false} play />
+
+**Records can also steer traffic,** giving different answers by place or in turn.
+
+<Layers title="What a domain owner sets" layers={[{ label: "registrar", sub: "who owns the name, which name servers" }, { label: "zone", sub: "the records" }]} />
+
+## Common misconceptions
+**"DNS changes take 48 hours."** It depends on TTLs and settings.
+
+**"A CNAME redirects the browser."** It only changes the lookup.
+
+**"MX points to an address."** It points to a name.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `zone.py`:
+
+```python
+records = {
+    ("www.example.com", "CNAME"): "shop.example.net",
+    ("shop.example.net", "A"): "192.0.2.10",
+}
+
+def address(name, hops=0):
+    if (name, "A") in records:
+        return records[(name, "A")], hops
+    return address(records[(name, "CNAME")], hops + 1)
+
+print(address("www.example.com"))
+print(min([(20, "backup"), (10, "main")])[1])
+```
+
+2. Run `python zone.py`. You should see `('192.0.2.10', 1)`, then `main`.
+3. What happens if two CNAMEs point at each other?
+4. Run `nslookup -type=mx` on a domain you know.
+
+## Going further
+(General background, not from our sources.) To go further, look up "DNS record types", "negative caching" and "SPF record".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An A record holds", options: ["An IPv4 address", "A mail priority", "A password", "A port"], answer: 0, why: "Name to IPv4." },
+  { q: "A CNAME is", options: ["An alias to another name", "A mail box", "A certificate", "An address"], answer: 0, why: "Lookup continues." },
+  { q: "For MX records, mail tries first", options: ["The lowest number", "The longest name", "The highest number", "A random one"], answer: 0, why: "Lower preferred." },
+  { q: "TTL sets", options: ["How long a copy may be kept", "Page size", "The speed of light", "Who owns the name"], answer: 0, why: "Then ask again." },
+  { q: "Before moving a server, you might", options: ["Raise the TTL", "Lower the TTL in advance", "Delete DNS", "Change ports only"], answer: 1, why: "Old copies expire sooner." },
+  { q: "AAAA holds", options: ["Four A records", "A mail rule", "A name server", "An IPv6 address"], answer: 3, why: "128-bit address." },
+]} />

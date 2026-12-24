@@ -1,0 +1,98 @@
+## In one minute
+You ask a librarian to fetch, add, replace or remove, and you get a short answer: done, not found, not allowed.
+
+A <em>method</em> is the verb of an HTTP request. A <em>status code</em> is the number in the reply that says how it went.
+
+<Flow title="Verb and verdict" nodes={[{ label: "DELETE /books/7" }, { label: "server" }, { label: "204 No Content" }]} hot={2} />
+
+## Why you should care
+Using them correctly lets caches, tools and other developers understand your API.
+
+## How it works
+(General background, not from our sources.)
+
+**The main methods.**
+
+<Table title="On /books" columns={["method", "means"]} rows={[["GET", "read"], ["POST", "create or submit"], ["PUT", "replace at this address"], ["PATCH", "change part"], ["DELETE", "remove"]]} />
+
+**Safe methods only read.** <em>Idempotent</em> ones have the same effect if repeated.
+
+<Grid title="Which repeat safely?" colHeads={["safe", "idem."]} rowHeads={["GET", "PUT", "DELETE", "POST"]} rows={[["yes", "yes"], ["no", "yes"], ["no", "yes"], ["no", "no"]]} />
+
+<Stepper title="A retry after a lost reply" frames={[
+  { say: "PUT title X. Stored.", cells: { values: ["X"] } },
+  { say: "PUT title X again: still one X.", cells: { values: ["X"], hot: [0] } },
+  { say: "POST an order: one order.", cells: { values: ["order 1"] } },
+  { say: "POST it again: two orders.", cells: { values: ["order 1", "order 2"], hot: [1] } },
+]} />
+
+**Codes come in five families.**
+
+<Layers title="By first digit" layers={[{ label: "5xx", sub: "the server failed" }, { label: "4xx", sub: "the request was wrong" }, { label: "3xx", sub: "look elsewhere or use your copy" }, { label: "2xx", sub: "success" }, { label: "1xx", sub: "information" }]} />
+
+**The ones you will meet.**
+
+<Table title="Common codes" columns={["code", "means"]} rows={[[200, "OK"], [201, "created"], [204, "done, no body"], [301, "moved for good"], [304, "not changed"], [400, "bad request"]]} />
+
+<Table title="And these" columns={["code", "means"]} rows={[[401, "not signed in"], [403, "signed in or not, you may not"], [404, "not found"], [429, "too many requests"], [500, "server error"], [503, "unavailable for now"]]} />
+
+**401 or 403?**
+
+<Flow title="Deciding" nodes={[{ label: "do I know you?" }, { label: "no: 401" }, { label: "yes, but forbidden: 403" }]} hot={0} />
+
+**Codes guide what a client does next.**
+
+<Compare left={{ title: "Worth retrying", points: ["429 after waiting", "503"] }} right={{ title: "Fix first", points: ["400", "404"] }} />
+
+<Gantt title="Retry with growing waits (illustration)" rows={[{ label: "try", runs: [[0, 1], [2, 3], [5, 6], [10, 11]] }]} until={11} waits={false} play />
+
+<Graph title="A redirect" directed nodes={[{ id: "browser", x: 60, y: 110 }, { id: "/old", x: 240, y: 45 }, { id: "/new", x: 240, y: 180 }, { id: "page", x: 430, y: 180 }]} edges={[{ from: "browser", to: "/old" }, { from: "browser", to: "/new" }, { from: "/new", to: "page" }]} walk={["browser", "/old", "browser", "/new", "page"]} />
+
+## Common misconceptions
+**"Always return 200 and put errors in the body."** Tools then miss failures.
+
+**"GET may change data."** It should not; crawlers follow links.
+
+**"401 means forbidden."** It means not authenticated.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `methods.py`:
+
+```python
+books, orders = {}, []
+
+def put(key, value):
+    books[key] = value
+
+def post(item):
+    orders.append(item)
+
+for _ in range(2):
+    put(7, "Dune")
+    post("Dune")
+
+print(len(books), len(orders))
+
+from http import HTTPStatus
+for code in [200, 201, 404, 429]:
+    print(code, HTTPStatus(code).phrase)
+```
+
+2. Run `python methods.py`. You should see `1 2`, then `200 OK`, `201 Created`, `404 Not Found`, `429 Too Many Requests`.
+3. Which method needs protection against retries?
+4. Choose codes for: a missing book, a bad date, and a full server.
+
+## Going further
+(General background, not from our sources.) To go further, look up "idempotent methods", "HTTP status codes" and "idempotency key".
+
+## Check yourself
+<Quiz questions={[
+  { q: "GET should", options: ["Only read", "Delete", "Create orders", "Change passwords"], answer: 0, why: "It is safe." },
+  { q: "Which is not necessarily idempotent?", options: ["POST", "DELETE", "GET", "PUT"], answer: 0, why: "It can create again." },
+  { q: "4xx means", options: ["The request has a problem", "Redirect", "Success", "Server crash"], answer: 0, why: "Client side." },
+  { q: "You are not signed in:", options: ["401", "200", "204", "500"], answer: 0, why: "Authenticate." },
+  { q: "429 means", options: ["Not found", "Too many requests", "Created", "Moved"], answer: 1, why: "Slow down." },
+  { q: "201 means", options: ["Deleted", "Forbidden", "Timeout", "Created"], answer: 3, why: "A new resource." },
+]} />

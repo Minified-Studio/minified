@@ -1,0 +1,101 @@
+## In one minute
+A club door lets people in at a steady pace, so the room does not crush.
+
+<em>Rate limiting</em> caps how often someone may call a service in a given time.
+
+<Flow title="At the door" nodes={[{ label: "request" }, { label: "within limit?" }, { label: "serve, or refuse with 429" }]} hot={1} />
+
+## Why you should care
+One runaway script or attacker can use up everything and slow everyone else.
+
+## How it works
+(General background, not from our sources.)
+
+**Decide who and how much:** per user, per key or per address.
+
+<Table title="Example limits (invented)" columns={["action", "limit"]} rows={[["log in", "5 a minute"], ["search", "30 a minute"], ["read a page", "300 a minute"]]} />
+
+**A fixed window counts per block of time.** It is simple, with a weak edge.
+
+<Gantt title="Limit 5 a minute: a burst across the edge" rows={[{ label: "5 calls", runs: [[0.8, 1]] }, { label: "5 more", runs: [[1, 1.2]] }]} until={2} waits={false} play />
+
+Ten calls in a fraction of a minute, and both windows allow it.
+
+**A token bucket** holds tokens that refill steadily. Each request spends one.
+
+<Stepper title="Bucket of 3, one token added a second" frames={[
+  { say: "Full: 3 tokens.", cells: { values: ["o", "o", "o"] } },
+  { say: "Three quick requests spend them.", cells: { values: ["-", "-", "-"], hot: [0, 1, 2] } },
+  { say: "A fourth is refused.", cells: { values: ["-", "-", "-"] } },
+  { say: "Two seconds later, two tokens are back.", cells: { values: ["o", "o", "-"], hot: [0, 1] } },
+]} />
+
+It allows a short burst and holds the average.
+
+<LineChart title="Tokens in the bucket" xLabel="seconds" yLabel="tokens" series={[{ name: "tokens", points: [[0, 3], [1, 0], [2, 1], [3, 2], [4, 3]] }]} />
+
+**Tell the caller.** Return status 429, and say when to try again.
+
+<Compare left={{ title: "Unhelpful", points: ["connection dropped"] }} right={{ title: "Helpful", points: ["429 Too Many Requests", "Retry-After: 2"] }} />
+
+**Good clients back off** instead of hammering.
+
+<Timeline title="Backing off" events={[{ when: "0 s", what: "429" }, { when: "2 s", what: "retry, 429" }, { when: "6 s", what: "retry, ok" }]} />
+
+**Several servers must share the count,** usually in one fast store.
+
+<Graph title="One counter for all" directed nodes={[{ id: "server A", x: 90, y: 50 }, { id: "server B", x: 90, y: 180 }, { id: "shared counter", x: 360, y: 115 }]} edges={[{ from: "server A", to: "shared counter" }, { from: "server B", to: "shared counter" }]} walk={["server B", "shared counter"]} />
+
+<Race title="Calls allowed with a limit of 100 and 4 servers" runners={[{ label: "counted separately", value: 400 }, { label: "counted together", value: 100 }]} hot={[0]} />
+
+**Choose who is punished carefully.** Many people can share one network address.
+
+<Venn a="one address" b="one person" aOnly={["office"]} both={["home"]} bOnly={["mobile"]} />
+
+## Common misconceptions
+**"Rate limits stop all attacks."** A huge flood needs other defences too.
+
+**"Only public APIs need them."** Internal bugs can loop.
+
+**"Refused means broken."** It is the limit working.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `bucket.py`:
+
+```python
+class Bucket:
+    def __init__(self, size, per_second):
+        self.size, self.rate = size, per_second
+        self.tokens, self.last = size, 0
+
+    def allow(self, now):
+        refill = (now - self.last) * self.rate
+        self.tokens = min(self.size, self.tokens + refill)
+        self.last = now
+        if self.tokens >= 1:
+            self.tokens -= 1
+            return True
+        return False
+
+b = Bucket(3, 1)
+print([b.allow(t) for t in (0, 0, 0, 0, 2, 2, 2)])
+```
+
+2. Run `python bucket.py`. You should see `[True, True, True, False, True, True, False]`.
+3. Change the rate to 2. Which results change?
+4. Return how many seconds to wait when refusing.
+
+## Going further
+(General background, not from our sources.) To go further, look up "token bucket", "sliding window" and "HTTP 429".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Rate limiting", options: ["Speeds the CPU", "Caps how often calls are allowed", "Encrypts data", "Stores files"], answer: 1, why: "Protects the service." },
+  { q: "The usual status for too many requests is", options: ["200", "404", "201", "429"], answer: 3, why: "Too Many Requests." },
+  { q: "A token bucket allows", options: ["A short burst within an average", "One call ever", "No bursts", "Unlimited calls"], answer: 0, why: "Saved tokens." },
+  { q: "A weakness of fixed windows", options: ["A burst across the boundary", "They need no memory", "They never refuse", "They are encrypted"], answer: 0, why: "Twice the limit briefly." },
+  { q: "With several servers the count should be", options: ["Kept separately", "Shared", "Ignored", "In the browser"], answer: 1, why: "Otherwise limits multiply." },
+  { q: "A polite client that gets 429", options: ["Retries at once for ever", "Changes its name", "Deletes data", "Waits before retrying"], answer: 3, why: "Back off." },
+]} />

@@ -1,0 +1,99 @@
+## In one minute
+A library does not glue books into its catalogue. The books go on shelves and the catalogue records where.
+
+Large files usually go in <em>object storage</em>, a service for keeping files by name. Your database keeps the details.
+
+<Compare left={{ title: "Database row", points: ["owner, size, type", "the file's key"] }} right={{ title: "Object storage", points: ["the file itself"] }} />
+
+## Why you should care
+Uploads are a common way to break, or attack, a service.
+
+## How it works
+(General background, not from our sources.)
+
+**Keeping files on the app server causes trouble** once there is more than one.
+
+<Graph title="The file is on the wrong server" directed nodes={[{ id: "upload", x: 60, y: 60 }, { id: "server A", x: 290, y: 60 }, { id: "download", x: 60, y: 180 }, { id: "server B", x: 290, y: 180 }]} edges={[{ from: "upload", to: "server A" }, { from: "download", to: "server B" }]} walk={["download", "server B"]} />
+
+**Object storage is a flat map from key to file.** Folder-like names are just part of the key.
+
+<Table title="Keys" columns={["key", "object"]} rows={[["users/7/a91f.jpg", "a photo"], ["reports/2026-12.pdf", "a report"]]} />
+
+**Let the browser upload directly** using a short-lived signed address, so big files skip your server.
+
+<Stepper title="A direct upload" frames={[
+  { say: "Browser asks your server to upload.", flow: { nodes: [{ label: "browser" }, { label: "your server" }, { label: "storage" }], hot: 1 } },
+  { say: "Server checks the user and returns a signed address.", flow: { nodes: [{ label: "browser" }, { label: "your server" }, { label: "storage" }], hot: 1 } },
+  { say: "Browser sends the file straight to storage.", flow: { nodes: [{ label: "browser" }, { label: "your server" }, { label: "storage" }], hot: 2 } },
+  { say: "Server records it and checks what arrived.", flow: { nodes: [{ label: "browser" }, { label: "your server" }, { label: "storage" }], hot: 1 } },
+]} />
+
+**Big files go in parts,** so a dropped connection resends only one.
+
+<Cells values={["part 1", "part 2", "part 3", "part 4"]} hot={[2]} caption="Only the failed part is sent again" />
+
+<Race title="Resent after a failure in a 1,000 MB upload" runners={[{ label: "one piece", value: 1000 }, { label: "parts of 10 MB", value: 10 }]} unit="MB" hot={[1]} />
+
+**Do not trust the upload.** The name and type come from the sender.
+
+<Table title="Checks" columns={["check", "why"]} rows={[["size limit", "stops filling the disk"], ["real content type", "extensions lie"], ["your own file name", "stops path tricks"], ["virus scan", "protects downloaders"]]} />
+
+<Flow title="Quarantine first" nodes={[{ label: "upload" }, { label: "quarantine" }, { label: "scan and check" }, { label: "publish" }]} hot={2} />
+
+**Keep files private by default.** Give out short-lived links when allowed.
+
+<Compare left={{ title: "Public bucket", points: ["anyone with the address"] }} right={{ title: "Private", points: ["server checks, then signs a link"] }} />
+
+**Serve popular files from a content delivery network,** close to users.
+
+<Gantt title="Download time (illustration)" rows={[{ label: "far server", runs: [[0, 8]] }, { label: "nearby copy", runs: [[0, 2]] }]} until={8} waits={false} play />
+
+**Clean up.** Unfinished and deleted files cost money until removed.
+
+<Layers title="Lifecycle" layers={[{ label: "delete abandoned uploads" }, { label: "move old files to cheaper storage" }, { label: "delete when the owner asks" }]} />
+
+## Common misconceptions
+**"The file extension tells the type."** Anyone can rename a file.
+
+**"A long secret URL is private."** Links get shared.
+
+**"Deleting the row deletes the file."** Delete both.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `upload.py`:
+
+```python
+import uuid
+
+MAX_BYTES = 5_000_000
+
+def accept(filename, data):
+    if len(data) > MAX_BYTES:
+        return "too big"
+    if not data.startswith(b"\x89PNG"):
+        return "not a PNG"
+    return f"saved as {uuid.uuid4().hex[:8]}.png"
+
+print(accept("cat.png", b"\x89PNG....")[:8])
+print(accept("../../etc/passwd", b"hello"))
+print(accept("big.png", b"\x89PNG" + b"0" * MAX_BYTES))
+```
+
+2. Run `python upload.py`. You should see `saved as`, `not a PNG` and `too big`.
+3. Why does the code never use `filename` to build the path?
+4. Add a check for JPEG files, which start with the bytes `ff d8 ff`.
+
+## Going further
+(General background, not from our sources.) OWASP publishes a file upload cheat sheet. To go further, look up "presigned URL" and "multipart upload".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Large files usually belong in", options: ["A database cell", "Object storage", "A cookie", "The source code"], answer: 1, why: "The database keeps details." },
+  { q: "A signed upload address lets", options: ["Anyone delete all", "Skip all checks", "Files be public", "The browser send straight to storage"], answer: 3, why: "Short-lived permission." },
+  { q: "A file's extension", options: ["Can be faked", "Sets its size", "Proves its type", "Encrypts it"], answer: 0, why: "Check the content." },
+  { q: "Using your own file names helps prevent", options: ["Path tricks", "Slow disks", "Spelling errors", "Large files"], answer: 0, why: "Do not trust the given name." },
+  { q: "Uploading in parts means", options: ["No checks", "Only failed parts are resent", "Files are smaller", "No storage"], answer: 1, why: "Resumable." },
+  { q: "Files should by default be", options: ["Public", "Deleted", "Emailed", "Private"], answer: 3, why: "Grant access deliberately." },
+]} />

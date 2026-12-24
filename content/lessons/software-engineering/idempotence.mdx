@@ -1,0 +1,99 @@
+## In one minute
+Pressing the lift button five times still calls one lift.
+
+An action is <em>idempotent</em> if doing it again has the same effect as doing it once.
+
+<Compare left={{ title: "Idempotent", points: ["set the light to on"] }} right={{ title: "Not idempotent", points: ["flip the light switch"] }} />
+
+## Why you should care
+Networks fail and clients retry. Without this, one click can charge a card twice.
+
+## How it works
+(General background, not from our sources.)
+
+**You cannot tell what happened when no reply comes.**
+
+<Graph title="Three silent outcomes" directed nodes={[{ id: "no reply", x: 80, y: 115 }, { id: "request lost", x: 360, y: 40 }, { id: "work failed", x: 360, y: 115 }, { id: "reply lost", x: 360, y: 190 }]} edges={[{ from: "no reply", to: "request lost" }, { from: "no reply", to: "work failed" }, { from: "no reply", to: "reply lost" }]} walk={["no reply", "reply lost"]} />
+
+In the last case the work was done.
+
+<Stepper title="Paying, without protection" frames={[
+  { say: "Client sends: charge 20.", memory: { slots: [{ name: "charged", value: "0" }] } },
+  { say: "Server charges. The reply is lost.", memory: { slots: [{ name: "charged", value: "20" }], hot: [0] } },
+  { say: "Client retries. Server charges again.", memory: { slots: [{ name: "charged", value: "40" }], hot: [0] } },
+]} />
+
+**Send a unique key with the request.** The server remembers the keys it has handled.
+
+<Stepper title="With an idempotency key" frames={[
+  { say: "Send charge 20 with key abc.", memory: { slots: [{ name: "charged", value: "20" }, { name: "keys", value: "abc" }], hot: [1] } },
+  { say: "The reply is lost. Retry with the same key.", memory: { slots: [{ name: "charged", value: "20" }, { name: "keys", value: "abc" }] } },
+  { say: "Server finds abc and returns the first result.", memory: { slots: [{ name: "charged", value: "20" }, { name: "keys", value: "abc" }], hot: [0] } },
+]} />
+
+<Race title="Money taken after two attempts" runners={[{ label: "no key", value: 40 }, { label: "with key", value: 20 }]} hot={[1]} />
+
+**The check and the save must be one step,** or two copies can both pass the check. A unique column in the database does this.
+
+<Gantt title="Two copies arriving together" rows={[{ label: "copy 1 checks", runs: [[0, 1]] }, { label: "copy 2 checks", runs: [[0.5, 1.5]] }, { label: "both charge", runs: [[2, 3]] }]} until={3} waits={false} play />
+
+<Flow title="Safer" nodes={[{ label: "insert key (unique)" }, { label: "refused? return old result" }, { label: "else do the work" }]} hot={0} />
+
+**One key per intention.** Retries reuse it. A new purchase gets a new one.
+
+<Table title="Which key?" columns={["situation", "key"]} rows={[["retry after timeout", "same"], ["customer buys again", "new"]]} />
+
+**Prefer naturally safe actions** where you can.
+
+<Compare left={{ title: "Repeatable", points: ["set status to shipped"] }} right={{ title: "Not repeatable", points: ["add 1 to the count"] }} />
+
+**Reads should never change anything.**
+
+<Venn a="retry" b="safe action" aOnly={["risky"]} both={["fine"]} bOnly={[]} />
+
+## Common misconceptions
+**"Retries are rare."** At scale they happen constantly.
+
+**"Disabling the button is enough."** Networks and queues repeat too.
+
+**"A new key per retry."** Then nothing is detected.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `pay.py`:
+
+```python
+total = 0
+seen = {}
+
+def charge(amount, key):
+    global total
+    if key in seen:
+        return seen[key]
+    total += amount
+    seen[key] = f"receipt {len(seen) + 1}"
+    return seen[key]
+
+print(charge(20, "abc"))
+print(charge(20, "abc"))
+print(charge(20, "xyz"))
+print(total)
+```
+
+2. Run `python pay.py`. You should see `receipt 1`, `receipt 1`, `receipt 2`, then `40`.
+3. What should happen if key `abc` arrives with a different amount?
+4. Why would this dictionary fail with two servers?
+
+## Going further
+(General background, not from our sources.) To go further, look up "idempotency key" and "exactly-once delivery".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Idempotent means", options: ["Fast", "Repeating has the same effect as once", "Encrypted", "Never fails"], answer: 1, why: "Same end state." },
+  { q: "Which is idempotent?", options: ["Add 1", "Append a line", "Flip a switch", "Set status to paid"], answer: 3, why: "Setting it again changes nothing." },
+  { q: "After a timeout you know", options: ["Neither for sure", "Nothing was sent", "It failed", "It worked"], answer: 0, why: "The reply may be lost." },
+  { q: "A retry should carry", options: ["The same key", "A new key", "No key", "A random amount"], answer: 0, why: "So it is recognised." },
+  { q: "The key check and save should be", options: ["Done much later", "One atomic step", "In the browser", "Skipped"], answer: 1, why: "Avoid a race." },
+  { q: "In the code, total ends as", options: ["60", "20", "0", "40"], answer: 3, why: "Two distinct keys." },
+]} />

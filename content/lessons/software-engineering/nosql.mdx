@@ -1,0 +1,98 @@
+## In one minute
+A filing cabinet with identical forms is great until you need to keep photos, scribbled notes and a phone list. Then you want other kinds of storage.
+
+<em>NoSQL</em> is a name for databases that do not use the usual tables. Each kind is shaped for a certain way of asking.
+
+<Table title="Four common kinds" columns={["kind", "stores"]} rows={[["key-value", "a value under a key"], ["document", "nested records"], ["wide-column", "rows with flexible columns"], ["graph", "things and links"]]} />
+
+## Why you should care
+Picking the shape that matches your questions can make a system simpler, and the wrong one much harder.
+
+## How it works
+(General background, not from our sources.)
+
+**Key-value is a giant dictionary.** Give the key, get the value. Very fast, and you cannot easily ask about what is inside.
+
+<Flow title="Lookup" nodes={[{ label: "key: cart:42" }, { label: "store" }, { label: "value: 2 items" }]} hot={1} />
+
+**A document database keeps a whole record together.**
+
+<Compare left={{ title: "Relational", points: ["order table", "items table", "join them"] }} right={{ title: "Document", points: ["one order document", "items inside it"] }} />
+
+<Stepper title="Reading an order" frames={[
+  { say: "Tables: find the order.", cells: { values: ["order 7"], hot: [0] } },
+  { say: "Then fetch its items.", cells: { values: ["order 7", "item A", "item B"], hot: [1, 2] } },
+  { say: "Document: one read returns everything.", cells: { values: ["order 7 + A + B"], hot: [0] } },
+]} />
+
+**The price is copying.** If a product name sits inside thousands of orders, changing it means many updates.
+
+<Race title="Places to update a renamed product (invented)" runners={[{ label: "stored once", value: 1 }, { label: "copied into orders", value: 5000 }]} hot={[1]} />
+
+**Graph databases make links first-class,** which suits "friends of friends" questions.
+
+<Graph title="Who might Ann know?" directed nodes={[{ id: "Ann", x: 70, y: 110 }, { id: "Ben", x: 230, y: 110 }, { id: "Cat", x: 420, y: 50 }, { id: "Dan", x: 420, y: 180 }]} edges={[{ from: "Ann", to: "Ben" }, { from: "Ben", to: "Cat" }, { from: "Ben", to: "Dan" }]} walk={["Ann", "Ben", "Cat"]} />
+
+**Spreading over many machines** is a common strength. The data is split by key.
+
+<Flow title="Which machine?" nodes={[{ label: "key" }, { label: "hash it" }, { label: "machine 2 of 3" }]} hot={1} />
+
+**Copies can briefly disagree.** Some systems let a read see old data for a moment. This is <em>eventual consistency</em>.
+
+<Gantt title="An update reaching copies (illustration)" rows={[{ label: "copy 1", runs: [[0, 1]] }, { label: "copy 2", runs: [[1, 3]] }, { label: "copy 3", runs: [[2, 5]] }]} until={5} waits={false} play />
+
+**Flexible does not mean no rules.** Your code still expects certain fields, so check them.
+
+<Compare left={{ title: "Old document", points: ["name: 'Ann Lee'"] }} right={{ title: "New document", points: ["first: 'Ann'", "last: 'Lee'"] }} />
+
+<Venn a="relational" b="NoSQL" aOnly={["joins"]} both={["storage"]} bOnly={["shape"]} />
+
+**Many relational databases also store JSON,** so you may not need a second system.
+
+<Layers title="Start simple" layers={[{ label: "add a specialised store", sub: "when a real need appears" }, { label: "one relational database", sub: "often enough at first" }]} />
+
+## Common misconceptions
+**"NoSQL is faster."** Faster for the questions it was shaped for.
+
+**"No schema means no design."** You design around your queries.
+
+**"SQL is old-fashioned."** It remains a strong default.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `docs.py`:
+
+```python
+orders = {
+    "o1": {"customer": "Ann", "items": [{"name": "Lamp", "qty": 1}]},
+    "o2": {"customer": "Ben", "items": [{"name": "Lamp", "qty": 2}]},
+}
+
+print(orders["o1"]["items"][0]["name"])
+
+changed = 0
+for order in orders.values():
+    for item in order["items"]:
+        if item["name"] == "Lamp":
+            item["name"] = "Desk lamp"
+            changed += 1
+print(changed)
+```
+
+2. Run `python docs.py`. You should see `Lamp`, then `2`.
+3. Redesign so the name is stored once. What does a read cost now?
+4. Which question is easy by key, and which needs a search through everything?
+
+## Going further
+(General background, not from our sources.) To go further, look up "document database", "key-value store" and "eventual consistency".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A key-value store is best at", options: ["Complex joins", "Fetching a value by its key", "Drawing graphs", "Full reports"], answer: 1, why: "Like a dictionary." },
+  { q: "A document keeps", options: ["Only numbers", "One column", "No keys", "Related data together"], answer: 3, why: "Nested records." },
+  { q: "A cost of copying data into documents", options: ["Many places to update", "No keys", "Slower single reads", "No storage"], answer: 0, why: "Copies must agree." },
+  { q: "Eventual consistency means", options: ["Reads may briefly be old", "Data is never right", "Writes are lost", "No copies"], answer: 0, why: "Copies catch up." },
+  { q: "Friends-of-friends questions suit", options: ["A spreadsheet", "A graph database", "A log file", "A cache only"], answer: 1, why: "Links are first-class." },
+  { q: "A sensible default when starting out", options: ["Five specialised stores", "No database", "Only a cache", "One relational database"], answer: 3, why: "Add more when needed." },
+]} />

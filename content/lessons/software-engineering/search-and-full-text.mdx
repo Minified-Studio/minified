@@ -1,0 +1,97 @@
+## In one minute
+The index at the back of a book lists each word and the pages it is on. You do not read the whole book to find "penguin".
+
+Search engines do the same with an <em>inverted index</em>: for each word, the list of documents that contain it.
+
+<Table title="An inverted index" columns={["word", "documents"]} rows={[["red", "1, 3"], ["shoe", "1, 2"], ["boot", "3"]]} />
+
+## Why you should care
+Users expect a search box that finds things quickly and forgives small mistakes.
+
+## How it works
+(General background, not from our sources.)
+
+**Checking every document is slow.** An index is built once and then looked up.
+
+<LineChart title="Documents read per search (illustration)" xLabel="thousands of documents" yLabel="read, thousands" series={[{ name: "read all", points: [[1, 1], [50, 50], [100, 100]] }, { name: "index", points: [[1, 0.1], [100, 0.1]] }]} />
+
+**Prepare text the same way** when indexing and when searching.
+
+<Stepper title="Preparing 'Running Shoes!'" frames={[
+  { say: "Lowercase.", cells: { values: ["running shoes!"] } },
+  { say: "Split into words.", cells: { values: ["running", "shoes"] } },
+  { say: "Trim to roots.", cells: { values: ["run", "shoe"], hot: [0, 1] } },
+  { say: "Now 'run shoe' matches.", cells: { values: ["run", "shoe"] } },
+]} />
+
+**Combine lists** for several words.
+
+<Venn a="red" b="shoe" aOnly={["3"]} both={["1"]} bOnly={["2"]} />
+
+"red AND shoe" keeps the overlap. "red OR shoe" keeps everything.
+
+<Flow title="Answering 'red shoe'" nodes={[{ label: "red: 1, 3" }, { label: "shoe: 1, 2" }, { label: "both: 1" }]} hot={2} />
+
+**Ranking puts the best first.** Rare words count for more, and a match in a title may count more than one deep in the text.
+
+<Race title="Scores for 'red shoe' (invented)" runners={[{ label: "doc 1: both words", value: 9 }, { label: "doc 3: red only", value: 3 }, { label: "doc 2: shoe only", value: 2 }]} hot={[0]} />
+
+**Typos** can be caught by allowing words that differ by a letter or so.
+
+<Compare left={{ title: "Typed", points: ["'shoo'"] }} right={{ title: "Offered", points: ["'shoe'", "one letter differs"] }} />
+
+**The index is a copy,** so it must be updated when data changes.
+
+<Graph title="Keeping it in step" directed nodes={[{ id: "database", x: 70, y: 110 }, { id: "change event", x: 250, y: 110 }, { id: "search index", x: 430, y: 110 }]} edges={[{ from: "database", to: "change event" }, { from: "change event", to: "search index" }]} walk={["database", "change event", "search index"]} />
+
+A short delay is normal.
+
+**Start with what you have.** Many databases include full-text search.
+
+<Layers title="A ladder" layers={[{ label: "dedicated search engine", sub: "large or demanding" }, { label: "database full-text search", sub: "often enough" }, { label: "LIKE '%word%'", sub: "small tables only" }]} />
+
+**Filter by permission** so results never reveal private items.
+
+<Flow title="Every search" nodes={[{ label: "match words" }, { label: "keep what this user may see" }, { label: "rank" }]} hot={1} />
+
+## Common misconceptions
+**"LIKE is a search engine."** It has no ranking and can be slow.
+
+**"The index is always current."** It lags a little.
+
+**"More results are better."** The first few matter.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `search.py`:
+
+```python
+docs = {1: "red shoe", 2: "blue shoe", 3: "red boot"}
+
+index = {}
+for doc_id, text in docs.items():
+    for word in text.split():
+        index.setdefault(word, set()).add(doc_id)
+
+print(sorted(index["red"]))
+print(sorted(index["red"] & index["shoe"]))
+print(sorted(index["red"] | index["shoe"]))
+```
+
+2. Run `python search.py`. You should see `[1, 3]`, `[1]` and `[1, 2, 3]`.
+3. Search for a word that is not there. Fix the error.
+4. Make "Shoes" match "shoe".
+
+## Going further
+(General background, not from our sources.) To go further, look up "inverted index", "BM25" and "full-text search".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An inverted index maps", options: ["Documents to sizes", "Words to documents", "Users to passwords", "Files to colours"], answer: 1, why: "Like a book index." },
+  { q: "Text should be prepared", options: ["Only when indexing", "Never", "Only by users", "The same way for index and query"], answer: 3, why: "Or words will not match." },
+  { q: "'red AND shoe' returns", options: ["Documents with both", "Only titles", "Either word", "Neither"], answer: 0, why: "The overlap." },
+  { q: "Ranking decides", options: ["Which results come first", "What is stored", "Who may log in", "The index size"], answer: 0, why: "Best matches on top." },
+  { q: "A search index is", options: ["The source of truth", "A copy that must be kept up to date", "A password store", "Never stale"], answer: 1, why: "It follows the data." },
+  { q: "Results should be filtered by", options: ["Alphabet only", "File size", "Nothing", "What the user may see"], answer: 3, why: "No leaks." },
+]} />

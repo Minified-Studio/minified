@@ -1,0 +1,99 @@
+## In one minute
+You keep the milk in the fridge, not at the shop. It is close, and sometimes it has gone off.
+
+A <em>cache</em> keeps a copy of something expensive near where it is needed. The hard part is knowing when the copy is stale.
+
+<Flow title="Check the cache first" nodes={[{ label: "request" }, { label: "in cache?" }, { label: "if not, ask the database" }, { label: "keep a copy" }]} hot={1} />
+
+## Why you should care
+Caching can make a slow service fast, and it causes some confusing bugs.
+
+## How it works
+(General background, not from our sources.)
+
+**A hit finds the copy. A miss does the work.**
+
+<Stepper title="Two requests for the same page" frames={[
+  { say: "First: not in cache, a miss.", cells: { values: ["cache: empty"], hot: [0] } },
+  { say: "Ask the database, keep the answer.", cells: { values: ["cache: page"], hot: [0] } },
+  { say: "Second: a hit. The database is not asked.", cells: { values: ["cache: page", "served"], hot: [1] } },
+]} />
+
+This pattern is called <em>cache-aside</em>.
+
+**The average depends on the hit rate.** Say a hit takes 1 ms and a miss 100 ms.
+
+<LineChart title="Average time by hit rate" xLabel="hit rate %" yLabel="ms" series={[{ name: "average", points: [[0, 100], [50, 50.5], [90, 10.9], [99, 1.99]] }]} />
+
+**Where caches live.**
+
+<Layers title="From user to data" layers={[{ label: "browser" }, { label: "content delivery network" }, { label: "application cache" }, { label: "database" }]} />
+
+**Stale copies.** Two common cures: expire after a time, called a <em>TTL</em>, or delete the copy when the data changes.
+
+<Compare left={{ title: "Expire by time", points: ["simple", "stale until it ends"] }} right={{ title: "Delete on change", points: ["fresh sooner", "easy to miss a case"] }} />
+
+<Gantt title="A 5-minute copy of a price that changes at minute 2" rows={[{ label: "old price shown", runs: [[0, 5]] }, { label: "new price shown", runs: [[5, 8]] }]} until={8} waits={false} play />
+
+**Full caches must drop something.** A common rule drops the least recently used, <em>LRU</em>.
+
+<Stepper title="Room for two" frames={[
+  { say: "Store A, then B.", cells: { values: ["A", "B"] } },
+  { say: "Read A: it is now the fresher one.", cells: { values: ["B", "A"], hot: [1] } },
+  { say: "Add C. B was used longest ago, so B goes.", cells: { values: ["A", "C"], hot: [1] } },
+]} />
+
+**A stampede:** a popular copy expires and many requests hit the database at once.
+
+<Race title="Database calls at the moment of expiry" runners={[{ label: "everyone fetches", value: 500 }, { label: "one fetches, others wait", value: 1 }]} hot={[0]} />
+
+**Include everything that changes the answer in the key.**
+
+<Graph title="A shared key leaks data" directed nodes={[{ id: "Ann", x: 70, y: 50 }, { id: "key: /account", x: 260, y: 115 }, { id: "Ben", x: 70, y: 180 }, { id: "Ann's page", x: 430, y: 115 }]} edges={[{ from: "Ann", to: "key: /account" }, { from: "Ben", to: "key: /account" }, { from: "key: /account", to: "Ann's page" }]} walk={["Ben", "key: /account", "Ann's page"]} />
+
+## Common misconceptions
+**"Cache everything."** Only what is read often and may be slightly old.
+
+**"A cache is a database."** It may drop data at any time.
+
+**"It fixes slow code."** It can hide it until a miss.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `lru.py`:
+
+```python
+from functools import lru_cache
+
+calls = 0
+
+@lru_cache(maxsize=2)
+def slow_square(n):
+    global calls
+    calls += 1
+    return n * n
+
+for n in [1, 2, 1, 3, 2]:
+    slow_square(n)
+
+print(calls)
+print(slow_square.cache_info().hits)
+```
+
+2. Run `python lru.py`. You should see `4`, then `1`.
+3. Why was the second `2` a miss?
+4. Set `maxsize=3`. What are the two numbers now?
+
+## Going further
+(General background, not from our sources.) To go further, look up "cache invalidation", "LRU" and "cache stampede".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A cache hit means", options: ["The copy was missing", "The copy was found", "The database crashed", "The page changed"], answer: 1, why: "No expensive work." },
+  { q: "A TTL is", options: ["A type of server", "A query", "A password", "How long a copy is kept"], answer: 3, why: "Time to live." },
+  { q: "LRU removes", options: ["What was used longest ago", "Everything", "The newest", "The largest"], answer: 0, why: "Least recently used." },
+  { q: "A stampede is", options: ["Many requests missing at once", "A network cable", "A fast disk", "A naming rule"], answer: 0, why: "Often after expiry." },
+  { q: "For private pages the cache key should include", options: ["Only the path", "Which user it is for", "The colour", "Nothing"], answer: 1, why: "Or data leaks." },
+  { q: "With 1 ms hits and 100 ms misses, 90% hits average about", options: ["90 ms", "50 ms", "1 ms", "11 ms"], answer: 3, why: "0.9 + 10." },
+]} />

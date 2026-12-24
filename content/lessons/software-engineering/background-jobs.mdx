@@ -1,0 +1,101 @@
+## In one minute
+The bins are emptied on Tuesdays whether or not you are awake.
+
+A <em>background job</em> is work your system does outside a user's request. A <em>scheduler</em> starts jobs at set times.
+
+<Compare left={{ title: "In a request", points: ["someone is waiting", "must be quick"] }} right={{ title: "In the background", points: ["nobody is waiting", "can take longer"] }} />
+
+## Why you should care
+Reports, cleanups, reminders and imports all live here, and failures can go unnoticed for weeks.
+
+## How it works
+(General background, not from our sources.)
+
+**Two ways to start a job:** something happened, or it is time.
+
+<Graph title="Two triggers" directed nodes={[{ id: "user uploads", x: 80, y: 50 }, { id: "clock: 02:00", x: 80, y: 180 }, { id: "job runner", x: 300, y: 115 }, { id: "work", x: 440, y: 115 }]} edges={[{ from: "user uploads", to: "job runner" }, { from: "clock: 02:00", to: "job runner" }, { from: "job runner", to: "work" }]} walk={["clock: 02:00", "job runner", "work"]} />
+
+**Cron lines describe times** with five fields: minute, hour, day of month, month and weekday.
+
+<Table title="Examples" columns={["line", "means"]} rows={[["0 2 * * *", "every day at 02:00"], ["*/15 * * * *", "every 15 minutes"], ["0 9 * * 1", "Mondays at 09:00"]]} />
+
+**Know which time zone.** Clocks changing for summer can skip or repeat an hour.
+
+<Timeline title="A spring change (example)" events={[{ when: "00:59", what: "normal" }, { when: "02:00", what: "clock jumps: 01:00 to 01:59 never happens" }]} />
+
+Many teams schedule in UTC.
+
+**Runs can overlap** if one takes longer than the gap.
+
+<Gantt title="Every 5 minutes, but a run takes 7" rows={[{ label: "run 1", runs: [[0, 7]] }, { label: "run 2", runs: [[5, 12]] }, { label: "run 3", runs: [[10, 17]] }]} until={17} waits={false} play />
+
+<Flow title="A lock" nodes={[{ label: "start" }, { label: "lock taken? then skip" }, { label: "do work" }, { label: "release" }]} hot={1} />
+
+**Run on one machine only.** Three copies of your app must not send three reminders.
+
+<Race title="Emails each user gets" runners={[{ label: "each copy runs the schedule", value: 3 }, { label: "one scheduler", value: 1 }]} hot={[0]} />
+
+**Work in small batches and remember progress,** so a restart continues.
+
+<Stepper title="Processing 300 records" frames={[
+  { say: "Do 1 to 100, save the position.", cells: { values: ["1-100", "101-200", "201-300"], hot: [0] } },
+  { say: "Do 101 to 200. A crash happens.", cells: { values: ["1-100", "101-200", "201-300"], hot: [1] } },
+  { say: "Restart from the saved position.", cells: { values: ["done", "101-200", "201-300"], hot: [1, 2] } },
+]} />
+
+**Make jobs safe to repeat.** The batch above runs again.
+
+<Venn a="runs twice" b="harm" aOnly={["safe"]} both={["avoid"]} bOnly={[]} />
+
+**Watch for silence.** Alert when a job has not succeeded recently, not only when it errors.
+
+<Layers title="Record for each job" layers={[{ label: "last success" }, { label: "how long it took" }, { label: "errors" }]} />
+
+## Common misconceptions
+**"If it did not error, it ran."** It may never have started.
+
+**"A cron job runs exactly once."** Plan for misses and repeats.
+
+**"Local time is fine."** Clock changes bite.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `batch.py`:
+
+```python
+records = list(range(1, 301))
+progress = 0
+
+def run(fail_after=None):
+    global progress
+    batches = 0
+    while progress < len(records):
+        batch = records[progress:progress + 100]
+        if batches == fail_after:
+            print("crash at", batch[0])
+            return
+        progress += len(batch)
+        batches += 1
+        print("done up to", progress)
+
+run(fail_after=1)
+run()
+```
+
+2. Run `python batch.py`. You should see `done up to 100`, `crash at 101`, `done up to 200`, `done up to 300`.
+3. Where would you store `progress` so it survives a real restart?
+4. Write a cron line for the first of each month at 06:00.
+
+## Going further
+(General background, not from our sources.) To go further, look up "cron", "distributed lock" and "dead man's switch monitoring".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A background job", options: ["Runs while the user waits", "Runs outside a user request", "Is a CSS rule", "Cannot fail"], answer: 1, why: "Nobody is waiting." },
+  { q: "0 2 * * * means", options: ["Every 2 minutes", "Twice a month", "Mondays at 2", "Every day at 02:00"], answer: 3, why: "Minute 0, hour 2." },
+  { q: "To stop runs overlapping", options: ["Use a lock", "Use local time", "Run more often", "Remove logs"], answer: 0, why: "Skip if one is running." },
+  { q: "Saving progress lets a job", options: ["Continue after a restart", "Run faster always", "Skip testing", "Avoid a database"], answer: 0, why: "No starting over." },
+  { q: "You should alert when", options: ["It succeeds", "A job has not succeeded lately", "The clock ticks", "A user logs in"], answer: 1, why: "Silence hides failure." },
+  { q: "Scheduling in UTC helps avoid", options: ["All bugs", "Disk use", "Rate limits", "Summer clock change surprises"], answer: 3, why: "No jumps." },
+]} />

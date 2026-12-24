@@ -1,0 +1,102 @@
+## In one minute
+If a friend does not pick up, you try again later. You do not ring a hundred times, and after a while you send a message instead.
+
+Calls between services need the same manners: a <em>timeout</em>, sensible <em>retries</em> and a way to stop.
+
+<Flow title="One careful call" nodes={[{ label: "call" }, { label: "wait, with a limit" }, { label: "retry if worth it" }, { label: "give a fallback" }]} hot={1} />
+
+## Why you should care
+One slow service can tie up everything waiting on it.
+
+## How it works
+(General background, not from our sources.)
+
+**Always set a timeout.** Without one, a call can wait a very long time.
+
+<Gantt title="Waiting on a dead service (illustration)" rows={[{ label: "no timeout", runs: [[0, 60]] }, { label: "2 s timeout", runs: [[0, 2]] }]} until={60} waits={false} play />
+
+**Retry only what might succeed next time.**
+
+<Table title="Retry or not?" columns={["problem", "retry?"]} rows={[["timeout", "yes, if safe to repeat"], ["503 busy", "yes, later"], ["429 too many", "yes, after waiting"], ["400 bad input", "no"], ["401 not signed in", "no, sign in"]]} />
+
+**Wait longer each time.** This is <em>exponential backoff</em>.
+
+<Race title="Wait before each retry" runners={[{ label: "retry 1", value: 1 }, { label: "retry 2", value: 2 }, { label: "retry 3", value: 4 }, { label: "retry 4", value: 8 }]} unit="s" />
+
+**Add randomness,** called <em>jitter</em>, so clients do not all return together.
+
+<Compare left={{ title: "Without jitter", points: ["1,000 clients retry at exactly 2 s"] }} right={{ title: "With jitter", points: ["spread between 1 and 3 s"] }} />
+
+**Retries multiply through layers.** Three tries at each of three layers can mean 27 calls.
+
+<Stepper title="Counting the pile-up" frames={[
+  { say: "The front tries 3 times.", cells: { values: ["3"], hot: [0] } },
+  { say: "Each makes the middle try 3 times: 9.", cells: { values: ["3", "9"], hot: [1] } },
+  { say: "Each of those tries the database 3 times: 27.", cells: { values: ["3", "9", "27"], hot: [2] } },
+]} />
+
+Retry in one layer, and set a limit.
+
+**A circuit breaker stops calling a failing service** for a while.
+
+<Graph title="Breaker states" directed nodes={[{ id: "closed", x: 80, y: 50 }, { id: "open", x: 380, y: 50 }, { id: "half-open", x: 230, y: 190 }]} edges={[{ from: "closed", to: "open", label: "failures" }, { from: "open", to: "half-open", label: "wait" }, { from: "half-open", to: "closed", label: "success" }]} walk={["closed", "open", "half-open", "closed"]} />
+
+Closed means calls flow. Open means they are refused at once. Half-open tries one.
+
+**Degrade gracefully.** Show what you can.
+
+<Layers title="A product page when reviews are down" layers={[{ label: "product and price", sub: "shown" }, { label: "buy button", sub: "shown" }, { label: "reviews", sub: "'unavailable for now'" }]} />
+
+**Handle errors where you can act,** and keep the details for the log.
+
+<Compare left={{ title: "Hides it", points: ["except: pass"] }} right={{ title: "Helps", points: ["log with context", "tell the user plainly"] }} />
+
+## Common misconceptions
+**"More retries are safer."** They can deepen an outage.
+
+**"Catch everything and carry on."** Silent failures are hard to find.
+
+**"A timeout means it did not happen."** It may have.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `retry.py`:
+
+```python
+def flaky(state={"calls": 0}):
+    state["calls"] += 1
+    if state["calls"] < 3:
+        raise TimeoutError
+    return "ok"
+
+def with_retries(action, attempts=4):
+    delay = 1
+    for attempt in range(1, attempts + 1):
+        try:
+            return action()
+        except TimeoutError:
+            if attempt == attempts:
+                raise
+            print("attempt", attempt, "failed, wait", delay)
+            delay *= 2
+
+print(with_retries(flaky))
+```
+
+2. Run `python retry.py`. You should see `attempt 1 failed, wait 1`, `attempt 2 failed, wait 2`, then `ok`. The code only reports the waits.
+3. Add `time.sleep(delay)` and random jitter.
+4. What should happen with a `ValueError`?
+
+## Going further
+(General background, not from our sources.) Michael Nygard's book Release It! describes the circuit breaker. To go further, look up "exponential backoff and jitter".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Without a timeout a call", options: ["Is faster", "May wait a very long time", "Is encrypted", "Cannot fail"], answer: 1, why: "Resources stay tied up." },
+  { q: "Do not retry", options: ["Timeouts", "A busy service", "A rate limit after waiting", "Bad input errors"], answer: 3, why: "It will fail again." },
+  { q: "Exponential backoff", options: ["Waits longer each time", "Waits less each time", "Retries at once", "Never retries"], answer: 0, why: "Gives room to recover." },
+  { q: "Jitter adds", options: ["Randomness to the wait", "More servers", "Encryption", "Extra retries"], answer: 0, why: "Spreads clients out." },
+  { q: "An open circuit breaker", options: ["Sends every call", "Refuses calls for a while", "Deletes the service", "Doubles retries"], answer: 1, why: "Fail fast." },
+  { q: "Three tries at each of three layers can make", options: ["9 calls", "6 calls", "3 calls", "27 calls"], answer: 3, why: "3 × 3 × 3." },
+]} />

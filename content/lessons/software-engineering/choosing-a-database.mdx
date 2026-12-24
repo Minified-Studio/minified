@@ -1,0 +1,90 @@
+## In one minute
+You would not store soup in a paper bag. You pick a container for what is in it and how you will get it out.
+
+<em>Choosing a database</em> starts with the data and the questions you will ask, not with a product name.
+
+<Flow title="Ask in this order" nodes={[{ label: "what data?" }, { label: "what questions?" }, { label: "how much?" }, { label: "who will run it?" }]} hot={1} />
+
+## Why you should care
+Data outlives code. Moving it later is slow and risky.
+
+## How it works
+(General background, not from our sources.)
+
+**Write down the real questions,** such as "show Ann's last ten orders" or "which shoes mention waterproof?".
+
+<Table title="Question to shape" columns={["you ask", "consider"]} rows={[["totals across tables", "relational"], ["get by id, very fast", "key-value"], ["whole nested record", "document"], ["paths between things", "graph"], ["words inside text", "search index"]]} />
+
+**What must never be wrong?** Money and stock usually need transactions.
+
+<Compare left={{ title: "Must be exact", points: ["payments", "stock"] }} right={{ title: "Can lag a little", points: ["like counts", "page views"] }} />
+
+**Estimate the size,** roughly. A rough sum often shows that one machine is plenty.
+
+<Stepper title="How big in a year?" frames={[
+  { say: "1,000 orders a day.", memory: { slots: [{ name: "per day", value: "1,000" }] } },
+  { say: "About 2 KB each: 2 MB a day.", memory: { slots: [{ name: "per day", value: "2 MB" }] } },
+  { say: "Over 365 days: about 730 MB.", memory: { slots: [{ name: "per year", value: "730 MB" }], hot: [0] } },
+  { say: "That fits comfortably on one machine.", memory: { slots: [{ name: "verdict", value: "one server" }], hot: [0] } },
+]} />
+
+<LineChart title="Storage over time at that rate" xLabel="years" yLabel="GB" series={[{ name: "data", points: [[0, 0], [1, 0.73], [2, 1.46], [5, 3.65]] }]} />
+
+**Count the cost of running it:** backups, upgrades, monitoring and people who know it.
+
+<Layers title="What you own" layers={[{ label: "tested restores" }, { label: "backups" }, { label: "upgrades" }, { label: "monitoring" }]} />
+
+A <em>managed</em> service does much of this for a fee.
+
+<Seesaw title="Trade" left="run it yourself" right="pay a provider" tilt={0} />
+
+**Using several stores is normal in larger systems,** with one as the source of truth.
+
+<Graph title="One truth, helpers around it" directed nodes={[{ id: "app", x: 60, y: 110 }, { id: "main database", x: 260, y: 110 }, { id: "cache", x: 260, y: 30 }, { id: "search index", x: 440, y: 110 }]} edges={[{ from: "app", to: "main database" }, { from: "app", to: "cache" }, { from: "main database", to: "search index" }]} walk={["app", "main database", "search index"]} />
+
+Each extra copy can fall out of step.
+
+**Test with realistic data** before deciding.
+
+<Flow title="A small trial" nodes={[{ label: "load fake data" }, { label: "run real queries" }, { label: "time them" }, { label: "decide" }]} hot={2} />
+
+**Record why.** A short note helps the next person know when to revisit.
+
+<Table title="A decision note" columns={["part", "text"]} rows={[["chose", "relational"], ["because", "orders need transactions"], ["revisit if", "search becomes central"]]} />
+
+## Common misconceptions
+**"Big companies use it, so should we."** Their size is not yours.
+
+**"We will need massive scale soon."** Estimate first.
+
+**"A backup is enough."** Only a tested restore counts.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `size.py`:
+
+```python
+def yearly_gb(per_day, kilobytes):
+    return per_day * kilobytes * 365 / 1_000_000
+
+for per_day in (1_000, 100_000, 10_000_000):
+    print(per_day, yearly_gb(per_day, 2))
+```
+
+2. Run `python size.py`. You should see `1000 0.73`, `100000 73.0` and `10000000 7300.0`.
+3. Add space for indexes and copies. What multiple would you use, and why?
+4. Write three questions for an app you like, and choose a store for each.
+
+## Going further
+(General background, not from our sources.) To go further, look up "system of record", "managed database" and "capacity estimation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Start choosing from", options: ["The newest product", "Your data and questions", "A logo", "Price of laptops"], answer: 1, why: "Shape follows use." },
+  { q: "Payments usually need", options: ["Eventual guesses", "No backups", "A search index only", "Transactions"], answer: 3, why: "They must be exact." },
+  { q: "1,000 rows a day of 2 KB is about", options: ["730 MB a year", "2 KB a year", "730 GB a year", "7 TB a year"], answer: 0, why: "2 MB × 365." },
+  { q: "The source of truth is", options: ["The store others copy from", "The cache", "The search index", "A log viewer"], answer: 0, why: "It settles disagreements." },
+  { q: "A backup is proven by", options: ["Its file name", "Restoring from it", "Its size", "A calendar entry"], answer: 1, why: "Test restores." },
+  { q: "A managed service", options: ["Removes all design", "Is free always", "Cannot fail", "Does much operational work for a fee"], answer: 3, why: "You still design it." },
+]} />

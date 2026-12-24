@@ -1149,70 +1149,70 @@
               "title": "NoSQL and when to use it",
               "summary": "Documents, key-value stores and the trade-offs.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "choosing-a-database",
               "title": "Choosing a database",
               "summary": "Relational, document, key-value, graph or search.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "caching",
               "title": "Caching",
               "summary": "Keeping answers close so you do not recompute them.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "queues-and-async",
               "title": "Queues and async work",
               "summary": "Doing slow things later, without making the user wait.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "idempotence",
               "title": "Idempotence and retries",
               "summary": "Making it safe to try the same thing twice.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "rate-limiting",
               "title": "Rate limiting",
               "summary": "Protecting a service from too many requests.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "error-handling-and-retries",
               "title": "Error handling and retries",
               "summary": "Timeouts, backoff and circuit breakers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "background-jobs",
               "title": "Background jobs and schedulers",
               "summary": "Work that does not belong in a request.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "file-uploads-and-storage",
               "title": "File uploads and object storage",
               "summary": "Storing and serving large files.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "search-and-full-text",
               "title": "Search and full-text indexing",
               "summary": "How search boxes work.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

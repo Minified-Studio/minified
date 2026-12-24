@@ -1,0 +1,99 @@
+## In one minute
+At a coffee bar you order, get a number and step aside. The till is free for the next person while yours is made.
+
+A <em>queue</em> holds tasks until a <em>worker</em> takes them. Doing work later like this is called <em>asynchronous</em>.
+
+<Flow title="Order now, make later" nodes={[{ label: "request" }, { label: "put a job in the queue" }, { label: "reply at once" }, { label: "worker does it" }]} hot={1} />
+
+## Why you should care
+Users should not wait while you send email or resize a video.
+
+## How it works
+(General background, not from our sources.)
+
+**Without a queue the user waits for everything.**
+
+<Gantt title="Signing up (illustration)" rows={[{ label: "all in the request", runs: [[0, 1], [1, 5], [5, 6]] }, { label: "with a queue", runs: [[0, 1]] }]} until={6} waits={false} play />
+
+**Producer, queue, consumer.** One side adds, the other takes.
+
+<Graph title="Several workers" directed nodes={[{ id: "web app", x: 60, y: 115 }, { id: "queue", x: 230, y: 115 }, { id: "worker 1", x: 420, y: 50 }, { id: "worker 2", x: 420, y: 180 }]} edges={[{ from: "web app", to: "queue" }, { from: "queue", to: "worker 1" }, { from: "queue", to: "worker 2" }]} walk={["web app", "queue", "worker 2"]} />
+
+<Stepper title="A queue at work" frames={[
+  { say: "Three emails are waiting.", cells: { values: ["mail 1", "mail 2", "mail 3"] } },
+  { say: "A worker takes the oldest.", cells: { values: ["mail 2", "mail 3"], hot: [0] } },
+  { say: "Another arrives at the back.", cells: { values: ["mail 2", "mail 3", "mail 4"], hot: [2] } },
+]} />
+
+**It smooths bursts.** A rush waits in the queue instead of overloading the service.
+
+<LineChart title="Jobs waiting during a rush (invented)" xLabel="minute" yLabel="jobs" series={[{ name: "waiting", points: [[0, 0], [1, 60], [2, 90], [3, 60], [4, 30], [5, 0]] }]} />
+
+**Watch the backlog.** If jobs arrive faster than they are done for long, add workers or slow the arrivals.
+
+<Race title="Per second" runners={[{ label: "arriving", value: 100 }, { label: "2 workers handle", value: 60 }, { label: "4 workers handle", value: 120 }]} hot={[2]} />
+
+**Workers can fail.** A job is removed only after the worker confirms, called an <em>acknowledgement</em>.
+
+<Stepper title="A worker crashes" frames={[
+  { say: "Worker takes job 7. It is hidden, not deleted.", cells: { values: ["job 7: taken"], hot: [0] } },
+  { say: "The worker dies before confirming.", cells: { values: ["job 7: no reply"], hot: [0] } },
+  { say: "After a timeout the job returns to the queue.", cells: { values: ["job 7: waiting"], hot: [0] } },
+]} />
+
+So a job may run twice. Make it safe to repeat.
+
+**A dead-letter queue** holds jobs that keep failing, so they do not block others.
+
+<Flow title="Give up gracefully" nodes={[{ label: "try 1" }, { label: "try 2" }, { label: "try 3" }, { label: "dead-letter queue" }]} hot={3} />
+
+**The cost:** the user does not get the result at once, so show a status.
+
+<Table title="Job status" columns={["state", "user sees"]} rows={[["queued", "waiting"], ["running", "processing"], ["done", "download ready"], ["failed", "try again"]]} />
+
+## Common misconceptions
+**"A queue makes work faster."** It moves the waiting.
+
+**"Each job runs exactly once."** Plan for repeats.
+
+**"Order is always kept."** With several workers, it may not be.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `jobs.py`:
+
+```python
+from collections import deque
+
+queue = deque(["ok", "bad", "ok"])
+attempts, dead = {}, []
+
+while queue:
+    job = queue.popleft()
+    if job == "bad":
+        attempts[job] = attempts.get(job, 0) + 1
+        print("failed", job, attempts[job])
+        (queue if attempts[job] < 3 else dead).append(job)
+    else:
+        print("done", job)
+
+print(dead)
+```
+
+2. Run `python jobs.py`. You should see `done ok`, `failed bad 1`, `done ok`, `failed bad 2`, `failed bad 3`, then `['bad']`.
+3. Why did the second good job not wait for the bad one to give up?
+4. Add a delay that grows between attempts.
+
+## Going further
+(General background, not from our sources.) To go further, look up "message queue", "at-least-once delivery" and "dead-letter queue".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A queue lets a request", options: ["Do all work first", "Reply before the slow work is done", "Skip the work", "Delete users"], answer: 1, why: "A worker finishes it." },
+  { q: "A worker", options: ["Is the database", "Sends requests to users only", "Is a cable", "Takes jobs from the queue"], answer: 3, why: "The consumer." },
+  { q: "An acknowledgement", options: ["Says the job is finished", "Encrypts data", "Creates jobs", "Sorts the queue"], answer: 0, why: "Then it is removed." },
+  { q: "If a worker dies mid-job", options: ["The job can be delivered again", "The job is lost for ever", "The queue closes", "Users are deleted"], answer: 0, why: "So it may run twice." },
+  { q: "A dead-letter queue holds", options: ["Finished jobs", "Jobs that keep failing", "New jobs only", "Passwords"], answer: 1, why: "For inspection." },
+  { q: "If 100 jobs arrive and 60 finish each second", options: ["The backlog shrinks", "Nothing changes", "Jobs finish instantly", "The backlog grows"], answer: 3, why: "Arrivals outpace work." },
+]} />

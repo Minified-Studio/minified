@@ -1,0 +1,90 @@
+## In one minute
+Borrowing money gets you something today, and you pay interest until you repay it.
+
+<em>Technical debt</em> is a shortcut in code that saves time now and costs extra on later changes. The extra cost is the <em>interest</em>.
+
+<Flow title="The deal" nodes={[{ label: "take a shortcut" }, { label: "ship sooner" }, { label: "every change costs more" }, { label: "pay it back, or keep paying" }]} hot={2} />
+
+## Why you should care
+Some debt is a sensible choice. Unnoticed debt can slow a team badly.
+
+## How it works
+(General background, not from our sources.)
+
+**A shortcut can be right.** For a demo next week, a quick version may be the best use of time.
+
+<Compare left={{ title: "Sensible", points: ["you chose it", "you wrote it down", "you know when to fix it"] }} right={{ title: "Harmful", points: ["you did not notice", "nobody knows why", "it keeps spreading"] }} />
+
+**Count the interest.** A shortcut saves 4 days. It then adds half a day to each later change.
+
+<Stepper title="When does it stop paying off?" frames={[
+  { say: "At the start you are 4 days ahead.", memory: { slots: [{ name: "ahead by", value: "4 days" }] } },
+  { say: "After 4 changes, 2 days of interest.", memory: { slots: [{ name: "ahead by", value: "2 days" }] } },
+  { say: "After 8 changes you have paid it all.", memory: { slots: [{ name: "ahead by", value: "0 days" }], hot: [0] } },
+  { say: "Every change after that is a loss.", memory: { slots: [{ name: "behind by", value: "growing" }], hot: [0] } },
+]} />
+
+<LineChart title="Total days spent" xLabel="changes" yLabel="days" series={[{ name: "shortcut", points: [[0, 6], [4, 14], [8, 22], [12, 30]] }, { name: "done properly", points: [[0, 10], [4, 16], [8, 22], [12, 28]] }]} />
+
+The lines cross at 8 changes. Below that, the shortcut won.
+
+**So where the code lives matters.** Debt in a file nobody changes costs little.
+
+<Venn a="messy" b="often changed" aOnly={["cheap"]} both={["costly"]} bOnly={["fine"]} />
+
+**It comes in several kinds.**
+
+<Table title="Sources of debt" columns={["kind", "example"]} rows={[["deliberate", "hard-code one currency for launch"], ["accidental", "a design that no longer fits"], ["neglect", "old, unpatched libraries"], ["missing safety", "no tests, so changes are scary"]]} />
+
+**Make it visible.** A note with the cost and the trigger beats a vague worry.
+
+<Layers title="A debt ticket" layers={[{ label: "what", sub: "one currency is hard-coded" }, { label: "cost", sub: "blocks selling abroad" }, { label: "when", sub: "before the second country" }]} />
+
+**Pay a little, often.** Improve the part you are working on, and keep some time for larger repairs.
+
+<Graph title="Steady repayment" directed nodes={[{ id: "touch code", x: 90, y: 60 }, { id: "tidy it", x: 370, y: 60 }, { id: "easier next time", x: 230, y: 190 }]} edges={[{ from: "touch code", to: "tidy it" }, { from: "tidy it", to: "easier next time" }, { from: "easier next time", to: "touch code" }]} walk={["touch code", "tidy it", "easier next time", "touch code"]} />
+
+**Explain it in costs.** "The code is ugly" persuades few people.
+
+<Compare left={{ title: "Weak", points: ["'We need to clean up.'"] }} right={{ title: "Clear", points: ["'Each price change takes two days. A week of work makes it an hour.'"] }} />
+
+<Seesaw title="Balance" left="ship now" right="easy later" tilt={0} />
+
+## Common misconceptions
+**"All debt is bad."** A chosen, short loan can be wise.
+
+**"Messy code is all there is to it."** Missing tests and old libraries count too.
+
+**"A rewrite clears it."** A rewrite can create new debt.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `debt.py`:
+
+```python
+def total(build, per_change, changes):
+    return build + per_change * changes
+
+for changes in (4, 8, 12):
+    quick = total(6, 2.0, changes)
+    proper = total(10, 1.5, changes)
+    print(changes, quick, proper)
+```
+
+2. Run `python debt.py`. You should see `4 14.0 16.0`, `8 22.0 22.0` and `12 30.0 28.0`.
+3. If the shortcut adds a full day per change, when do the lines cross?
+4. Name one shortcut in a project of yours and its interest.
+
+## Going further
+(General background, not from our sources.) Ward Cunningham introduced the debt comparison. To go further, look up "technical debt quadrant".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The interest on technical debt is", options: ["Bank fees", "The extra cost on later changes", "Server rent", "Licence price"], answer: 1, why: "Paid again and again." },
+  { q: "A shortcut is more reasonable when", options: ["Hidden", "Never to be read", "In the busiest code for ever", "Chosen knowingly and noted"], answer: 3, why: "Deliberate and tracked." },
+  { q: "In the example the lines cross at", options: ["8 changes", "20 changes", "2 changes", "4 changes"], answer: 0, why: "Both reach 22 days." },
+  { q: "Debt costs most in code that", options: ["Changes often", "Never changes", "Was deleted", "Is very short"], answer: 0, why: "Interest repeats." },
+  { q: "To argue for repayment, describe", options: ["Your taste", "The cost in time or risk", "The indentation", "The editor"], answer: 1, why: "Others can weigh it." },
+  { q: "Old unpatched libraries are", options: ["A feature", "Free of risk", "A test", "A kind of debt"], answer: 3, why: "Cost grows with neglect." },
+]} />

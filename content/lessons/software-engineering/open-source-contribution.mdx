@@ -1,0 +1,92 @@
+## In one minute
+A community garden has a gate, a few rules and always some weeding. You do not redesign it on your first visit.
+
+<em>Open source</em> software is published with a licence that lets others use, change and share it. <em>Contributing</em> means helping to improve it.
+
+<Flow title="Your first patch" nodes={[{ label: "find a project" }, { label: "read its rules" }, { label: "pick a small task" }, { label: "send a pull request" }]} hot={2} />
+
+## Why you should care
+You practise real teamwork in public, and give back to tools you rely on.
+
+## How it works
+(General background, not from our sources.)
+
+**Choose something you use.** You already know how it should behave.
+
+<Table title="Signs of a welcoming project" columns={["look for", "why"]} rows={[["recent replies", "someone is there"], ["contributing guide", "rules are written"], ["beginner labels", "tasks chosen for newcomers"], ["a licence", "terms are clear"]]} />
+
+**Read before you write:** the README, the contributing guide, the code of conduct and open issues.
+
+<Layers title="Read in this order" layers={[{ label: "README", sub: "what it is" }, { label: "CONTRIBUTING", sub: "how to help" }, { label: "the issue", sub: "what is needed" }]} />
+
+**Start small.** A clearer error message or a fixed example is a real contribution.
+
+<Race title="Time to review (illustration)" runners={[{ label: "fix a typo", value: 1 }, { label: "fix a small bug", value: 3 }, { label: "new big feature", value: 20 }]} hot={[2]} />
+
+**Say you are working on it,** so two people do not do the same job. Ask before large changes.
+
+<Flow title="Talk first" nodes={[{ label: "comment on the issue" }, { label: "maintainer agrees" }, { label: "start coding" }]} hot={1} />
+
+**Fork, branch, request.** A <em>fork</em> is your own copy of the project.
+
+<Stepper title="Getting a change in" frames={[
+  { say: "Fork the project.", cells: { values: ["their repo", "your fork"], hot: [1] } },
+  { say: "Clone your fork and make a branch.", cells: { values: ["your fork", "branch"], hot: [1] } },
+  { say: "Commit, run the tests, push.", cells: { values: ["branch", "commit", "push"], hot: [2] } },
+  { say: "Open a pull request to their project.", cells: { values: ["your branch", "pull request"], hot: [1] } },
+]} />
+
+<Graph title="Where the code travels" directed nodes={[{ id: "their repo", x: 90, y: 60 }, { id: "your fork", x: 370, y: 60 }, { id: "your laptop", x: 370, y: 190 }, { id: "pull request", x: 90, y: 190 }]} edges={[{ from: "their repo", to: "your fork" }, { from: "your fork", to: "your laptop" }, { from: "your laptop", to: "pull request" }, { from: "pull request", to: "their repo" }]} walk={["their repo", "your fork", "your laptop", "pull request", "their repo"]} />
+
+**Write a good request.** Link the issue, explain the change and show how you tested it.
+
+<Compare left={{ title: "Thin", points: ["'fixed stuff'"] }} right={{ title: "Helpful", points: ["'Fixes the crash on empty input. Added a test.'"] }} />
+
+**Be patient and kind.** Maintainers are often volunteers. A "no" is about the change, not you.
+
+<Timeline title="A typical wait (example)" events={[{ when: "day 0", what: "you open the request" }, { when: "day 5", what: "comments arrive" }, { when: "day 6", what: "you update" }, { when: "day 12", what: "merged" }]} />
+
+**Check the terms.** Some projects ask you to sign an agreement. If your employer may own your work, ask first.
+
+<Venn a="you may write it" b="you may share it" aOnly={["work code"]} both={["yours"]} bOnly={[]} />
+
+## Common misconceptions
+**"Only experts can contribute."** Documentation and bug reports help.
+
+**"Code is the only contribution."** Triage, testing and translation count.
+
+**"No reply means I was rejected."** Often people are busy.
+
+## Try it yourself
+About 20 minutes with Git. Practise the branch step locally.
+
+1. Run these commands in an empty folder:
+
+```bash
+git init -q demo && cd demo
+git config user.name "Learner"
+git config user.email "learner@example.com"
+echo "Helo" > hello.txt
+git add hello.txt && git commit -qm "Add greeting"
+git switch -qc fix-typo
+echo "Hello" > hello.txt
+git commit -qam "Fix typo in greeting"
+git log --format=%s
+```
+
+2. The last command prints `Fix typo in greeting`, then `Add greeting`.
+3. Run `git diff HEAD~1`. Read it as a reviewer would.
+4. Find a project you use and read its contributing guide.
+
+## Going further
+(General background, not from our sources.) To go further, look up "good first issue", "fork and pull request workflow" and "developer certificate of origin".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A good first contribution is", options: ["A full rewrite", "Something small and clear", "Renaming everything", "A new language"], answer: 1, why: "Easy to review." },
+  { q: "A fork is", options: ["A bug", "A licence", "A test", "Your own copy of the project"], answer: 3, why: "You change it freely." },
+  { q: "Before a large change", options: ["Discuss it in an issue", "Delete tests", "Just send it", "Email strangers"], answer: 0, why: "Avoid wasted work." },
+  { q: "Maintainers are often", options: ["Volunteers with limited time", "Paid to reply at once", "Robots", "Unreachable"], answer: 0, why: "Be patient." },
+  { q: "A helpful pull request", options: ["Says 'fixed'", "Explains the change and how it was tested", "Is very large", "Has no description"], answer: 1, why: "Saves the reviewer time." },
+  { q: "If your employer may own your code", options: ["Ignore it", "Use a fake name", "Remove the licence", "Ask before contributing"], answer: 3, why: "Rights matter." },
+]} />

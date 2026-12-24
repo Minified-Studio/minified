@@ -1031,42 +1031,42 @@
               "title": "Agile, Scrum and Kanban",
               "summary": "Common ways teams plan and ship.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "estimation-and-planning",
               "title": "Estimation and planning",
               "summary": "Saying how long something takes, honestly.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "technical-debt",
               "title": "Technical debt",
               "summary": "When shortcuts are fine and when they cost you.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "documentation",
               "title": "Documentation that gets read",
               "summary": "READMEs, ADRs and comments.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "working-with-legacy-code",
               "title": "Working with legacy code",
               "summary": "Changing code you did not write.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "open-source-contribution",
               "title": "Contributing to open source",
               "summary": "Finding a project and sending your first patch.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

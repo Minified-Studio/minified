@@ -1,0 +1,95 @@
+## In one minute
+Moving into an old house, you do not knock down walls on day one. First you find out which ones hold up the roof.
+
+<em>Legacy code</em> is code you must change but do not fully understand, often with few tests.
+
+<Flow title="The careful order" nodes={[{ label: "understand a little" }, { label: "pin down behaviour" }, { label: "change" }, { label: "tidy" }]} hot={1} />
+
+## Why you should care
+Most professional work changes existing code, not blank files.
+
+## How it works
+(General background, not from our sources.)
+
+**Assume it has reasons.** Odd code is often a fix for a real problem.
+
+<Compare left={{ title: "First reaction", points: ["'Who wrote this? Delete it.'"] }} right={{ title: "Better", points: ["'What problem did this solve?'"] }} />
+
+**Ask the history.** Version control shows when a line changed and often why.
+
+<Stepper title="A strange line: wait 2 seconds" frames={[
+  { say: "Find who changed it and when.", cells: { values: ["git blame"], hot: [0] } },
+  { say: "Read that commit message.", cells: { values: ["git blame", "git show"], hot: [1] } },
+  { say: "It says the bank rejects instant retries.", cells: { values: ["git blame", "git show", "keep the wait"], hot: [2] } },
+]} />
+
+**Explore from the edges.** Start at something a user does and follow it inwards.
+
+<Graph title="Follow one request" directed nodes={[{ id: "button", x: 60, y: 110 }, { id: "handler", x: 180, y: 110 }, { id: "price rules", x: 310, y: 60 }, { id: "database", x: 440, y: 110 }]} edges={[{ from: "button", to: "handler" }, { from: "handler", to: "price rules" }, { from: "price rules", to: "database" }]} walk={["button", "handler", "price rules", "database"]} />
+
+**Characterisation tests** record what the code does now, right or wrong. They warn you if a change alters it.
+
+<Table title="Recording behaviour" columns={["input", "output today"]} rows={[["price 100", "120"], ["price 0", "0"], ["price -5", "-6 (surprising)"]]} hot={[2]} />
+
+Do not fix the surprise yet. Write it down and ask. Something may rely on it.
+
+<Stepper title="Changing safely" frames={[
+  { say: "Record current outputs as tests.", cells: { values: ["tests", "old code"], hot: [0] } },
+  { say: "Make one small change.", cells: { values: ["tests", "new code"], hot: [1] } },
+  { say: "A test fails: was that intended?", cells: { values: ["1 failed", "new code"], hot: [0] } },
+  { say: "Yes: update that test. No: undo.", cells: { values: ["decide", "new code"], hot: [0] } },
+]} />
+
+**Find a seam.** A <em>seam</em> is a place where you can swap a part, such as passing in the clock or the mail sender.
+
+<Compare left={{ title: "No seam", points: ["function reads the real clock"] }} right={{ title: "With a seam", points: ["function is given the time", "tests can choose it"] }} />
+
+**Replace gradually.** New code takes over one route at a time while the old keeps running. This is called the <em>strangler fig</em> approach.
+
+<Graph title="Old and new side by side" directed nodes={[{ id: "request", x: 70, y: 110 }, { id: "router", x: 230, y: 110 }, { id: "new code", x: 420, y: 50 }, { id: "old code", x: 420, y: 180 }]} edges={[{ from: "request", to: "router" }, { from: "router", to: "new code" }, { from: "router", to: "old code" }]} walk={["request", "router", "new code"]} />
+
+<LineChart title="Share handled by new code (example plan)" xLabel="month" yLabel="%" series={[{ name: "new", points: [[0, 0], [2, 20], [4, 55], [6, 90], [8, 100]] }]} />
+
+**Leave a map.** Note what you learnt for the next person.
+
+<Layers title="Notes worth keeping" layers={[{ label: "where to start reading" }, { label: "how to run it" }, { label: "traps you found" }]} />
+
+## Common misconceptions
+**"Old code is bad code."** It may work well.
+
+**"A rewrite is quicker."** Hidden rules get lost.
+
+**"I must understand everything first."** Understand the part you change.
+
+## Try it yourself
+About 20 minutes with Python 3. Pin down behaviour before touching it.
+
+1. Save this as `legacy.py`:
+
+```python
+def price(p):
+    x = p * 12
+    return x // 10
+
+recorded = {100: 120, 0: 0, -5: -6, 7: 8}
+
+for given, expected in recorded.items():
+    print(given, price(given), price(given) == expected)
+```
+
+2. Run `python legacy.py`. Every line ends in `True`, including `7 8 True`.
+3. Change the body to `return p * 12 / 10`. Only the line for 7 now ends in `False`. Why?
+4. Is the old result for 7 a bug or a rule? Who would you ask?
+
+## Going further
+(General background, not from our sources.) Michael Feathers wrote a well-known book on legacy code. To go further, look up "characterization test" and "strangler fig pattern".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A characterisation test records", options: ["What the code should ideally do", "What it does now", "Who wrote it", "Its speed only"], answer: 1, why: "To detect change." },
+  { q: "Odd-looking code may", options: ["Always be deleted", "Never run", "Be a comment", "Fix a real problem"], answer: 3, why: "Find out first." },
+  { q: "To learn why a line exists", options: ["Read the history", "Rename the file", "Guess", "Delete it"], answer: 0, why: "Commits often explain." },
+  { q: "A seam is", options: ["A place where a part can be swapped", "A bug", "A server", "A licence"], answer: 0, why: "Helps testing." },
+  { q: "The strangler fig approach", options: ["Rewrites all at once", "Replaces piece by piece", "Freezes the code", "Removes tests"], answer: 1, why: "Old and new run together." },
+  { q: "On finding a surprising output", options: ["Fix it silently", "Hide it", "Delete the test", "Note it and ask before changing"], answer: 3, why: "Others may rely on it." },
+]} />

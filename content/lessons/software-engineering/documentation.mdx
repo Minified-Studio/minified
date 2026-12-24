@@ -1,0 +1,96 @@
+## In one minute
+A good sign on a door says "Push". It does not explain the history of doors.
+
+<em>Documentation</em> is writing that helps someone use or change your software. Good documentation answers the reader's question and stops.
+
+<Flow title="Start with the reader" nodes={[{ label: "who reads it?" }, { label: "what do they need to do?" }, { label: "write that" }]} hot={0} />
+
+## Why you should care
+It saves you answering the same question, and it helps you in six months.
+
+## How it works
+(General background, not from our sources.)
+
+**The README is the front door.** It is the file people see first.
+
+<Layers title="A README, in order" layers={[{ label: "what it is", sub: "one or two sentences" }, { label: "how to run it", sub: "exact commands" }, { label: "how to test it" }, { label: "where to get help" }]} />
+
+**Show commands that work.** Copying should succeed on a fresh machine.
+
+<Stepper title="Testing your own instructions" frames={[
+  { say: "Start with a fresh copy of the project.", cells: { values: ["clone"], hot: [0] } },
+  { say: "Follow your steps exactly.", cells: { values: ["clone", "install"], hot: [1] } },
+  { say: "It fails: a setting was never mentioned.", cells: { values: ["clone", "install", "run: error"], hot: [2] } },
+  { say: "Add the missing step and try again.", cells: { values: ["clone", "install", "set key", "run: ok"], hot: [2, 3] } },
+]} />
+
+**Four needs, four styles.**
+
+<Table title="Kinds of page" columns={["kind", "reader wants"]} rows={[["tutorial", "to learn by doing"], ["how-to", "to finish one task"], ["reference", "to look up a fact"], ["explanation", "to understand why"]]} />
+
+Mixing all four on one page serves none well.
+
+**Decisions get an ADR.** An <em>architecture decision record</em> is a short note of what you chose and why.
+
+<Flow title="One record" nodes={[{ label: "situation" }, { label: "decision" }, { label: "consequences" }]} hot={1} />
+
+<Table title="An example record" columns={["part", "text"]} rows={[["situation", "reports are slow"], ["decision", "build them overnight"], ["consequence", "figures are a day old"]]} />
+
+**Comments explain what code cannot.**
+
+<Compare left={{ title: "Noise", points: ["# loop over users"] }} right={{ title: "Useful", points: ["# oldest first: refunds expire"] }} />
+
+**A docstring** is a comment attached to a function that tools can show.
+
+<Graph title="Where docstrings go" directed nodes={[{ id: "docstring", x: 80, y: 115 }, { id: "editor hints", x: 350, y: 45 }, { id: "help()", x: 350, y: 115 }, { id: "doc site", x: 350, y: 185 }]} edges={[{ from: "docstring", to: "editor hints" }, { from: "docstring", to: "help()" }, { from: "docstring", to: "doc site" }]} walk={["docstring", "help()"]} />
+
+**Stale pages mislead.** Keep documentation near the code and change both together.
+
+<LineChart title="Trust in a page never updated (shape only)" xLabel="months" yLabel="accuracy" series={[{ name: "accurate", points: [[0, 10], [3, 8], [6, 6], [12, 3]] }]} />
+
+<Flow title="Same change, same request" nodes={[{ label: "change code" }, { label: "change its docs" }, { label: "review both" }]} hot={1} />
+
+**Write simply.** Short sentences, real examples, and headings people can skim.
+
+<Venn a="what you know" b="what they know" aOnly={["explain"]} both={["skip"]} bOnly={["ask"]} />
+
+## Common misconceptions
+**"Good code needs no docs."** It cannot say why, or how to set up.
+
+**"Longer is more complete."** Readers give up.
+
+**"I will write it at the end."** Details are forgotten by then.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `docs.py`:
+
+```python
+def area(width, height):
+    """Return the area of a rectangle, in square metres.
+
+    Both sides are in metres.
+    """
+    return width * height
+
+print(area(3, 4))
+print(area.__doc__.splitlines()[0])
+```
+
+2. Run `python docs.py`. You should see `12`, then `Return the area of a rectangle, in square metres.`
+3. In Python, type `from docs import area` and then `help(area)`.
+4. Write a four-line README for something you made. Give it to someone to follow.
+
+## Going further
+(General background, not from our sources.) To go further, look up "Diátaxis" (the four kinds of page) and "architecture decision records".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A README should early on say", options: ["The author's life story", "What it is and how to run it", "Every function", "Nothing"], answer: 1, why: "The front door." },
+  { q: "To check setup steps", options: ["Read them once", "Count the lines", "Trust memory", "Follow them on a fresh copy"], answer: 3, why: "Gaps appear." },
+  { q: "An ADR records", options: ["A decision and why", "Bug counts", "Daily hours", "Passwords"], answer: 0, why: "Future readers ask why." },
+  { q: "A tutorial is for", options: ["Learning by doing", "Looking up one value", "Listing licences", "Debating design"], answer: 0, why: "Guided practice." },
+  { q: "Docs go stale less if", options: ["Written once", "Changed in the same request as the code", "Kept on one laptop", "Never reviewed"], answer: 1, why: "They move together." },
+  { q: "A useful comment explains", options: ["That a loop loops", "The alphabet", "Nothing", "Why"], answer: 3, why: "The code shows what." },
+]} />

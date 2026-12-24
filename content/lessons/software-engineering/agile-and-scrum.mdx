@@ -1,0 +1,100 @@
+## In one minute
+Cooking for friends, you taste as you go. You do not wait until it is served to find the salt missing.
+
+<em>Agile</em> is building software the same way: in small pieces, asking for feedback, and changing the plan as you learn. <em>Scrum</em> and <em>Kanban</em> are two common ways to organise that.
+
+<Compare left={{ title: "One big delivery", points: ["plan everything", "build for a year", "find out at the end"] }} right={{ title: "Small deliveries", points: ["plan a little", "show it soon", "adjust"] }} />
+
+## Why you should care
+Most teams use some version of these, so you will meet their words in your first week.
+
+## How it works
+(General background, not from our sources.)
+
+**The loop is short.** Plan a small piece, build it, show it, learn, repeat.
+
+<Graph title="The loop" directed nodes={[{ id: "plan", x: 90, y: 60 }, { id: "build", x: 370, y: 60 }, { id: "show", x: 370, y: 190 }, { id: "learn", x: 90, y: 190 }]} edges={[{ from: "plan", to: "build" }, { from: "build", to: "show" }, { from: "show", to: "learn" }, { from: "learn", to: "plan" }]} walk={["plan", "build", "show", "learn", "plan"]} />
+
+**Late surprises cost more.** Feedback after two weeks changes two weeks of work.
+
+<Race title="Work built on a wrong guess (illustration)" runners={[{ label: "shown every 2 weeks", value: 2 }, { label: "shown after a year", value: 52 }]} unit="weeks" hot={[1]} />
+
+**Scrum works in sprints.** A <em>sprint</em> is a fixed stretch, often two weeks, with a goal.
+
+<Stepper title="One sprint" frames={[
+  { say: "Planning: choose what fits from the backlog.", flow: { nodes: [{ label: "planning" }, { label: "daily check" }, { label: "review" }, { label: "retrospective" }], hot: 0 } },
+  { say: "Daily check: a short talk about progress and blockers.", flow: { nodes: [{ label: "planning" }, { label: "daily check" }, { label: "review" }, { label: "retrospective" }], hot: 1 } },
+  { say: "Review: show the work and hear reactions.", flow: { nodes: [{ label: "planning" }, { label: "daily check" }, { label: "review" }, { label: "retrospective" }], hot: 2 } },
+  { say: "Retrospective: improve how the team works.", flow: { nodes: [{ label: "planning" }, { label: "daily check" }, { label: "review" }, { label: "retrospective" }], hot: 3 } },
+]} />
+
+**The backlog** is the ordered list of things to do. The top is detailed, the bottom is rough.
+
+<Layers title="A backlog" layers={[{ label: "next: login by email", sub: "clear and ready" }, { label: "soon: password reset", sub: "roughly known" }, { label: "later: reports", sub: "an idea" }]} />
+
+A common shape for an item: "As a shopper, I want to save my basket, so that I can finish later."
+
+**Scrum names three roles.**
+
+<Table title="Roles" columns={["role", "looks after"]} rows={[["product owner", "what is most valuable next"], ["scrum master", "the process and blockers"], ["developers", "building it well"]]} />
+
+**Kanban shows the flow** on a board, and limits how much is in progress.
+
+<Grid title="A board" colHeads={["to do", "doing", "done"]} rowHeads={["card 1", "card 2", "card 3"]} rows={[["", "", "yes"], ["", "yes", ""], ["yes", "", ""]]} hot={[[0, 2], [1, 1], [2, 0]]} />
+
+**Why limit work in progress?** Three jobs juggled at once all finish late.
+
+<Gantt title="Three 3-day jobs" rows={[{ label: "job A first", runs: [[0, 3]] }, { label: "then job B", runs: [[3, 6]] }, { label: "then job C", runs: [[6, 9]] }]} until={9} waits={false} play />
+
+<Gantt title="The same, switching each day" rows={[{ label: "job A", runs: [[0, 1], [3, 4], [6, 7]] }, { label: "job B", runs: [[1, 2], [4, 5], [7, 8]] }, { label: "job C", runs: [[2, 3], [5, 6], [8, 9]] }]} until={9} waits={false} play />
+
+Job A is done on day 3 in the first plan and day 7 in the second.
+
+<Compare left={{ title: "Scrum", points: ["fixed sprints", "set meetings and roles"] }} right={{ title: "Kanban", points: ["continuous flow", "limits on work in progress"] }} />
+
+## Common misconceptions
+**"Agile means no planning."** It plans often, in small pieces.
+
+**"A daily meeting makes a team agile."** Feedback and adjustment do.
+
+**"Story points are hours."** They are a relative size.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `flow.py`:
+
+```python
+jobs = {"A": 3, "B": 3, "C": 3}
+
+day = 0
+for name, length in jobs.items():
+    day += length
+    print(name, day)
+
+left, day = dict(jobs), 0
+while any(left.values()):
+    for name in left:
+        if left[name]:
+            left[name] -= 1
+            day += 1
+            if not left[name]:
+                print(name, day)
+```
+
+2. Run `python flow.py`. You should see `A 3`, `B 6`, `C 9`, then `A 7`, `B 8`, `C 9`.
+3. Average the finish day of each plan. Which is better?
+4. Draw your own three-column board and set a limit for "doing".
+
+## Going further
+(General background, not from our sources.) The Agile Manifesto (2001) and the Scrum Guide are short and free. To go further, look up "work in progress limit".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The heart of agile is", options: ["Long plans", "Small steps with feedback", "No meetings", "More managers"], answer: 1, why: "Learn and adjust." },
+  { q: "A sprint is", options: ["A fast server", "A bug", "A meeting room", "A fixed stretch of work with a goal"], answer: 3, why: "Often two weeks." },
+  { q: "A backlog is", options: ["An ordered list of work", "A backup", "A log file", "Old code"], answer: 0, why: "Most valuable first." },
+  { q: "Kanban mainly limits", options: ["Work in progress", "Team size", "Salaries", "Languages"], answer: 0, why: "Finish before starting." },
+  { q: "A retrospective is for", options: ["Selling the product", "Improving how the team works", "Writing tests", "Hiring"], answer: 1, why: "Reflect and change." },
+  { q: "Switching between three 3-day jobs, job A finishes on day", options: ["3", "9", "1", "7"], answer: 3, why: "Days 1, 4 and 7." },
+]} />

@@ -1,0 +1,96 @@
+## In one minute
+"Fifteen minutes by car, maybe thirty if the bridge is busy." That is a good estimate. It says what is likely and what could stretch it.
+
+<em>Estimation</em> is saying how big a piece of work is before doing it. <em>Planning</em> uses that to decide what happens when.
+
+<Compare left={{ title: "False certainty", points: ["'It will take 3 days.'"] }} right={{ title: "Honest", points: ["'3 to 6 days. The payment part is new to me.'"] }} />
+
+## Why you should care
+People make promises based on your number.
+
+## How it works
+(General background, not from our sources.)
+
+**Break it down.** Big jobs hide surprises. Small pieces are easier to judge.
+
+<Graph title="Add a login" directed nodes={[{ id: "login", x: 70, y: 115 }, { id: "form", x: 300, y: 40 }, { id: "check password", x: 300, y: 115 }, { id: "sessions", x: 300, y: 190 }]} edges={[{ from: "login", to: "form" }, { from: "login", to: "check password" }, { from: "login", to: "sessions" }]} walk={["login", "sessions"]} />
+
+<Stepper title="Adding up the pieces" frames={[
+  { say: "Form: 1 day.", memory: { slots: [{ name: "form", value: "1" }] } },
+  { say: "Password check: 2 days.", memory: { slots: [{ name: "form", value: "1" }, { name: "check", value: "2" }] } },
+  { say: "Sessions: 2 days.", memory: { slots: [{ name: "form", value: "1" }, { name: "check", value: "2" }, { name: "sessions", value: "2" }] } },
+  { say: "5 days, before testing and review.", memory: { slots: [{ name: "coding", value: "5" }], hot: [0] } },
+]} />
+
+**Count the invisible work:** tests, review, fixes, release and meetings.
+
+<Race title="An invented feature" runners={[{ label: "writing code", value: 5 }, { label: "tests", value: 2 }, { label: "review and fixes", value: 2 }, { label: "release", value: 1 }]} unit="days" hot={[0]} />
+
+Coding was half of the ten days.
+
+**Give a range.** It shows how unsure you are. One way uses three guesses: best, likely and worst. Add best, four times likely and worst, then divide by six.
+
+<Table title="One task" columns={["guess", "days"]} rows={[["best", 2], ["likely", 3], ["worst", 10]]} />
+
+That gives (2 + 12 + 10) / 6 = 4 days. The long worst case pulls it above the likely 3.
+
+<LineChart title="Uncertainty narrows as you learn (shape only)" xLabel="progress %" yLabel="days left, range" series={[{ name: "high", points: [[0, 30], [25, 20], [50, 13], [75, 6]] }, { name: "low", points: [[0, 8], [25, 9], [50, 8], [75, 4]] }]} />
+
+**Use the past.** If similar jobs took twice your guess, say so.
+
+<Compare left={{ title: "Gut", points: ["'two days'"] }} right={{ title: "History", points: ["'the last three like this took four'"] }} />
+
+**Spike the unknown.** A <em>spike</em> is a short, fixed-time experiment to learn enough to estimate.
+
+<Flow title="When you cannot guess" nodes={[{ label: "unknown" }, { label: "1 day spike" }, { label: "estimate with facts" }]} hot={1} />
+
+**Plan with slack.** A plan that uses every hour breaks at the first surprise.
+
+<Gantt title="A two-week plan (illustration)" rows={[{ label: "planned work", runs: [[0, 7]] }, { label: "buffer", runs: [[7, 10]] }]} until={10} waits={false} play />
+
+**Speak up early.** A slip reported on day two can be handled. On the last day it cannot.
+
+<Timeline title="Keeping people informed" events={[{ when: "day 1", what: "'3 to 6 days'" }, { when: "day 2", what: "'the library lacks a feature, likely 6'" }, { when: "day 4", what: "'agreed to cut the export'" }]} />
+
+<Seesaw title="Something must give" left="fixed date" right="fixed scope" tilt={0} />
+
+## Common misconceptions
+**"An estimate is a promise."** It is a forecast.
+
+**"More people make it faster."** New people take time to learn and need coordination.
+
+**"Padding secretly is safest."** State the risk openly.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `estimate.py`:
+
+```python
+def expected(best, likely, worst):
+    return (best + 4 * likely + worst) / 6
+
+tasks = [(1, 1, 2), (2, 3, 10), (1, 2, 3)]
+
+for task in tasks:
+    print(task, round(expected(*task), 1))
+
+print(round(sum(expected(*t) for t in tasks), 1))
+```
+
+2. Run `python estimate.py`. You should see `1.2`, `4.0` and `2.0` beside the tasks, then `7.2`.
+3. Change the worst case of the second task to 30. What happens to the total?
+4. Estimate a task you will really do. Write the number down and compare later.
+
+## Going further
+(General background, not from our sources.) To go further, look up "three-point estimation", "planning poker" and "Hofstadter's law".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A good estimate usually", options: ["Is one exact number", "Gives a range and the risks", "Is always low", "Is secret"], answer: 1, why: "Honest about doubt." },
+  { q: "Breaking work down helps because", options: ["It removes testing", "It doubles speed", "It hides risk", "Small pieces are easier to judge"], answer: 3, why: "Surprises show." },
+  { q: "A spike is", options: ["A short experiment to learn", "A test failure", "A server overload", "A deadline"], answer: 0, why: "Then estimate." },
+  { q: "Best 2, likely 3, worst 10 gives", options: ["4", "3", "5", "10"], answer: 0, why: "24 divided by 6." },
+  { q: "If you will be late, say so", options: ["On the last day", "As soon as you know", "Never", "After release"], answer: 1, why: "Time to react." },
+  { q: "Work often left out of estimates", options: ["Typing", "Saving files", "Reading your name", "Testing and review"], answer: 3, why: "It takes real time." },
+]} />

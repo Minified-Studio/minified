@@ -1,0 +1,92 @@
+## In one minute
+A doorman has a list: who may enter, and which rooms.
+
+A <em>firewall</em> allows or blocks network traffic according to rules.
+
+<Flow title="At the door" nodes={[{ label: "packet arrives" }, { label: "match a rule" }, { label: "allow or drop" }]} hot={1} />
+
+## Why you should care
+A forgotten open port is a common way in.
+
+## How it works
+(General background, not from our sources.)
+
+**A rule names what to match and what to do.**
+
+<Table title="A small rule set, checked from the top" columns={["#", "from", "port", "action"]} rows={[["1", "any", "443", "allow"], ["2", "10.0.0.0/8", "22", "allow"], ["3", "any", "any", "drop"]]} hot={[2]} />
+
+**The first match wins** in many firewalls.
+
+<Stepper title="A connection to port 22 from outside" frames={[
+  { say: "Rule 1: port 443? No.", cells: { values: ["1: 443", "2: 22 inside", "3: drop"], hot: [0] } },
+  { say: "Rule 2: from inside? No.", cells: { values: ["1: 443", "2: 22 inside", "3: drop"], hot: [1] } },
+  { say: "Rule 3 matches: dropped.", cells: { values: ["1: 443", "2: 22 inside", "3: drop"], hot: [2] } },
+]} />
+
+**Default deny:** block everything, then allow what you need.
+
+<Compare left={{ title: "Allow by default", points: ["must foresee every threat"] }} right={{ title: "Deny by default", points: ["only listed things work"] }} />
+
+**A <em>stateful</em> firewall remembers connections,** so replies to your own requests get back in.
+
+<Graph title="Reply allowed, stranger not" directed nodes={[{ id: "laptop", x: 60, y: 110 }, { id: "firewall", x: 240, y: 110 }, { id: "website", x: 430, y: 45 }, { id: "stranger", x: 430, y: 180 }]} edges={[{ from: "laptop", to: "firewall" }, { from: "firewall", to: "website", label: "ask" }, { from: "stranger", to: "firewall", label: "drop" }]} walk={["laptop", "firewall", "website", "firewall", "laptop"]} />
+
+**Firewalls sit in several places.**
+
+<Layers title="Layers of defence" layers={[{ label: "network edge" }, { label: "between segments" }, { label: "on each machine" }, { label: "web application firewall", sub: "reads HTTP" }]} />
+
+**Drop or reject?**
+
+<Table title="Two ways to say no" columns={["", "the sender sees"]} rows={[["drop", "silence, then a timeout"], ["reject", "an immediate error"]]} />
+
+<Gantt title="Waiting for an answer (illustration)" rows={[{ label: "reject", runs: [[0, 1]] }, { label: "drop", runs: [[0, 10]] }]} until={10} waits={false} play />
+
+**Outbound rules matter too,** limiting what a broken-into machine can reach.
+
+<Flow title="Egress" nodes={[{ label: "server is compromised" }, { label: "tries to call out" }, { label: "blocked by egress rule" }]} hot={2} />
+
+## Common misconceptions
+**"A firewall stops all attacks."** It cannot judge everything sent to an open port.
+
+**"Inside the network is safe."** Threats can start inside.
+
+**"Set once, done."** Rules need review.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `firewall.py`:
+
+```python
+import ipaddress
+
+rules = [("0.0.0.0/0", 443, "allow"), ("10.0.0.0/8", 22, "allow")]
+
+def decide(source, port):
+    for network, rule_port, action in rules:
+        inside = ipaddress.ip_address(source) in ipaddress.ip_network(network)
+        if inside and port == rule_port:
+            return action
+    return "drop"
+
+print(decide("203.0.113.9", 443))
+print(decide("203.0.113.9", 22))
+print(decide("10.1.2.3", 22))
+```
+
+2. Run `python firewall.py`. You should see `allow`, `drop`, `allow`.
+3. What rule would open a database port only to one app server?
+4. Find your computer's firewall setting and see whether it is on.
+
+## Going further
+(General background, not from our sources.) To go further, look up "stateful firewall", "default deny" and "egress filtering".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A firewall", options: ["Allows or blocks traffic by rules", "Compresses files", "Names domains", "Adds memory"], answer: 0, why: "A filter." },
+  { q: "Default deny means", options: ["Block anything not allowed", "No rules", "Only outbound", "Allow all"], answer: 0, why: "Safer start." },
+  { q: "A stateful firewall", options: ["Lets replies to your connections back", "Blocks DNS always", "Has no memory", "Is a cable"], answer: 0, why: "It tracks connections." },
+  { q: "With first-match rules, order", options: ["Matters", "Does not matter", "Is random", "Is by port only"], answer: 0, why: "Earlier wins." },
+  { q: "Dropping a packet means the sender", options: ["Gets an error at once", "Waits until timeout", "Is logged out", "Gets a copy"], answer: 1, why: "Silence." },
+  { q: "Egress rules limit", options: ["Screen brightness", "Disk use", "Incoming mail only", "Outgoing traffic"], answer: 3, why: "Contain damage." },
+]} />

@@ -1,0 +1,92 @@
+## In one minute
+A mail room sorts letters within a building. The post office sends them between towns.
+
+A <em>switch</em> moves frames inside one network using MAC addresses. A <em>router</em> moves packets between networks using IP addresses.
+
+<Compare left={{ title: "Switch", points: ["layer 2", "MAC table"] }} right={{ title: "Router", points: ["layer 3", "routing table"] }} />
+
+## Why you should care
+Knowing which box does what tells you where to look when something cannot be reached.
+
+## How it works
+(General background, not from our sources.)
+
+**The path goes through both.**
+
+<Graph title="Laptop to server" directed nodes={[{ id: "laptop", x: 40, y: 110 }, { id: "switch", x: 150, y: 110 }, { id: "router", x: 270, y: 110 }, { id: "switch 2", x: 380, y: 110 }, { id: "server", x: 430, y: 200 }]} edges={[{ from: "laptop", to: "switch" }, { from: "switch", to: "router" }, { from: "router", to: "switch 2" }, { from: "switch 2", to: "server" }]} walk={["laptop", "switch", "router", "switch 2", "server"]} />
+
+**At each router the frame is rebuilt,** while the IP addresses normally stay the same (NAT aside).
+
+<Stepper title="One hop at a time" frames={[
+  { say: "Leaving the laptop: MAC to the router.", memory: { slots: [{ name: "MAC to", value: "router" }, { name: "IP to", value: "server" }], hot: [0] } },
+  { say: "The router strips the frame and reads the IP.", memory: { slots: [{ name: "MAC to", value: "-" }, { name: "IP to", value: "server" }], hot: [1] } },
+  { say: "It builds a new frame to the next hop.", memory: { slots: [{ name: "MAC to", value: "server" }, { name: "IP to", value: "server" }], hot: [0] } },
+]} />
+
+**A routing table lists destinations,** and the most specific match wins.
+
+<Table title="A small table" columns={["destination", "send via"]} rows={[["10.0.1.0/24", "port A"], ["10.0.0.0/16", "port B"], ["0.0.0.0/0 (default)", "provider"]]} />
+
+<Flow title="Packet for 10.0.1.7" nodes={[{ label: "matches /16 and /24" }, { label: "longer prefix wins" }, { label: "port A" }]} hot={1} />
+
+**Broadcasts stop at routers.**
+
+<Compare left={{ title: "Within a switch network", points: ["a broadcast reaches everyone"] }} right={{ title: "Across a router", points: ["it is not passed on"] }} />
+
+**Loops in switched networks can multiply frames,** so switches use a spanning tree to block spare links.
+
+<Graph title="Three switches, one link held in reserve" directed nodes={[{ id: "S1", x: 240, y: 45 }, { id: "S2", x: 100, y: 180 }, { id: "S3", x: 390, y: 180 }]} edges={[{ from: "S1", to: "S2" }, { from: "S1", to: "S3" }, { from: "S2", to: "S3", label: "blocked" }]} walk={["S2", "S1", "S3"]} />
+
+**Each router lowers a hop counter** (TTL), so a lost packet cannot circle for ever.
+
+<Flow title="A packet caught in a loop" nodes={[{ label: "TTL 64" }, { label: "each router subtracts 1" }, { label: "TTL 0: discarded" }]} hot={2} />
+
+**A home "router" is several devices in one box.**
+
+<Layers title="Inside it" layers={[{ label: "router" }, { label: "switch" }, { label: "Wi-Fi access point" }, { label: "DHCP and NAT" }]} />
+
+## Common misconceptions
+**"A switch connects you to the internet."** A router does.
+
+**"Routers know the whole path."** Each picks the next hop.
+
+**"A hub and a switch are the same."** A hub repeats everything to everyone.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `route.py`:
+
+```python
+import ipaddress
+
+routes = {"10.0.1.0/24": "port A", "10.0.0.0/16": "port B",
+          "0.0.0.0/0": "provider"}
+
+def next_hop(address):
+    ip = ipaddress.ip_address(address)
+    matches = [ipaddress.ip_network(n) for n in routes
+               if ip in ipaddress.ip_network(n)]
+    best = max(matches, key=lambda n: n.prefixlen)
+    return routes[str(best)]
+
+for address in ["10.0.1.7", "10.0.9.7", "8.8.8.8"]:
+    print(address, next_hop(address))
+```
+
+2. Run `python route.py`. You should see `port A`, `port B` and `provider` beside the three addresses.
+3. Remove the default route. What happens to `8.8.8.8`?
+4. Run `traceroute example.com` (`tracert` on Windows).
+
+## Going further
+(General background, not from our sources.) To go further, look up "longest prefix match" and "spanning tree protocol".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A switch forwards using", options: ["MAC addresses", "Domain names", "Passwords", "URLs"], answer: 0, why: "Layer 2." },
+  { q: "A router forwards using", options: ["IP addresses", "File names", "MAC only", "Cable colour"], answer: 0, why: "Layer 3." },
+  { q: "With several matching routes, the winner is", options: ["The longest prefix", "A random one", "The first typed", "The shortest prefix"], answer: 0, why: "Most specific." },
+  { q: "Broadcasts", options: ["Are not passed by routers", "Cross the whole internet", "Are encrypted", "Need DNS"], answer: 0, why: "Local only." },
+  { q: "TTL stops", options: ["Downloads", "Packets circling for ever", "Wi-Fi", "Switches learning"], answer: 1, why: "Each hop counts down." },
+  { q: "A home router often includes", options: ["A web search engine", "A certificate authority", "A database", "A switch and Wi-Fi access point"], answer: 3, why: "Several jobs." },
+]} />

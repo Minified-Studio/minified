@@ -1,0 +1,92 @@
+## In one minute
+A sealed private pipe runs from your house to the office. Passers-by see the pipe, not what flows in it.
+
+A <em>VPN</em>, virtual private network, sends your traffic through an encrypted <em>tunnel</em> to another network.
+
+<Flow title="The tunnel" nodes={[{ label: "your device" }, { label: "encrypted tunnel" }, { label: "VPN server" }, { label: "destination" }]} hot={1} />
+
+## Why you should care
+It is used for remote work and on untrusted Wi-Fi, and is often oversold.
+
+## How it works
+(General background, not from our sources.)
+
+**Your packet is wrapped inside another.**
+
+<Layers title="On the wire" layers={[{ label: "outer IP", sub: "to the VPN server" }, { label: "encryption" }, { label: "inner IP", sub: "to the real destination" }, { label: "your data" }]} />
+
+**Step by step.**
+
+<Stepper title="A request through a VPN" frames={[
+  { say: "Your app makes a normal packet.", flow: { nodes: [{ label: "packet" }, { label: "wrap" }, { label: "cross" }, { label: "unwrap" }], hot: 0 } },
+  { say: "The VPN software encrypts and wraps it.", flow: { nodes: [{ label: "packet" }, { label: "wrap" }, { label: "cross" }, { label: "unwrap" }], hot: 1 } },
+  { say: "It crosses the internet as one opaque packet.", flow: { nodes: [{ label: "packet" }, { label: "wrap" }, { label: "cross" }, { label: "unwrap" }], hot: 2 } },
+  { say: "The server unwraps it and sends it onward.", flow: { nodes: [{ label: "packet" }, { label: "wrap" }, { label: "cross" }, { label: "unwrap" }], hot: 3 } },
+]} />
+
+**Who sees what.**
+
+<Table title="With a VPN" columns={["watcher", "can see"]} rows={[["local Wi-Fi", "that you talk to the VPN server"], ["VPN operator", "where you go"], ["website", "the VPN's address, and your logins"]]} hot={[1]} />
+
+**Two common uses.**
+
+<Compare left={{ title: "Remote access", points: ["one person into a company network"] }} right={{ title: "Site to site", points: ["two offices joined"] }} />
+
+**Full or split tunnel.**
+
+<Graph title="Split tunnel" directed nodes={[{ id: "laptop", x: 60, y: 110 }, { id: "VPN server", x: 250, y: 45 }, { id: "office app", x: 430, y: 45 }, { id: "public site", x: 430, y: 180 }]} edges={[{ from: "laptop", to: "VPN server" }, { from: "VPN server", to: "office app" }, { from: "laptop", to: "public site" }]} walk={["laptop", "VPN server", "office app"]} />
+
+<Compare left={{ title: "Full", points: ["everything goes through", "slower, more covered"] }} right={{ title: "Split", points: ["only some goes through", "faster, less covered"] }} />
+
+**The detour costs time.**
+
+<Gantt title="Round trip (illustration)" rows={[{ label: "direct", runs: [[0, 2]] }, { label: "via VPN", runs: [[0, 5]] }]} until={5} waits={false} play />
+
+**Common technologies** include WireGuard, IPsec and OpenVPN.
+
+<Flow title="Set up" nodes={[{ label: "prove who you are" }, { label: "agree keys" }, { label: "tunnel traffic" }]} hot={1} />
+
+## Common misconceptions
+**"A VPN makes me anonymous."** It moves trust to the operator.
+
+**"It protects me from malware."** It protects the path.
+
+**"Without it, HTTPS is useless."** HTTPS already protects page contents.
+
+## Try it yourself
+About 15 minutes with Python 3. A picture of wrapping, not real encryption.
+
+1. Save this as `tunnel.py`:
+
+```python
+inner = {"to": "intranet.example", "data": "report"}
+
+def wrap(packet, server):
+    hidden = repr(packet).encode()
+    scrambled = bytes(b ^ 0x5A for b in hidden)
+    return {"to": server, "data": scrambled}
+
+def unwrap(outer):
+    return bytes(b ^ 0x5A for b in outer["data"]).decode()
+
+outer = wrap(inner, "vpn.example")
+print(outer["to"], b"report" in outer["data"])
+print(unwrap(outer))
+```
+
+2. Run `python tunnel.py`. You should see `vpn.example False`, then `{'to': 'intranet.example', 'data': 'report'}`.
+3. This XOR is trivial to break. What would a real VPN use instead?
+4. List two things your VPN provider (if any) can see.
+
+## Going further
+(General background, not from our sources.) To go further, look up "WireGuard", "IPsec" and "split tunneling".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A VPN tunnel", options: ["Encrypts traffic to the VPN server", "Makes you invisible everywhere", "Replaces your router", "Speeds up the CPU"], answer: 0, why: "Protects that stretch." },
+  { q: "The website sees", options: ["The VPN server's address", "Your Wi-Fi password", "Nothing at all", "Your MAC address"], answer: 0, why: "Traffic comes from the server." },
+  { q: "The VPN operator can", options: ["See where you connect", "Only see the time", "Never see anything", "Read all HTTPS page text"], answer: 0, why: "They carry it onward." },
+  { q: "A split tunnel sends", options: ["Only some traffic through", "Nothing through the VPN", "Two copies", "All traffic through"], answer: 0, why: "Chosen routes." },
+  { q: "Joining two offices is called", options: ["Remote access", "Site to site", "Port forwarding", "Broadcast"], answer: 1, why: "Network to network." },
+  { q: "Using a VPN usually", options: ["Removes all delay", "Needs no encryption", "Removes logins", "Adds some delay"], answer: 3, why: "A detour." },
+]} />

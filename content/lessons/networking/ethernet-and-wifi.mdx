@@ -1,0 +1,92 @@
+## In one minute
+In a room you can pass a note along a string, or call across the air where everyone hears.
+
+<em>Ethernet</em> connects devices with cables. <em>Wi-Fi</em> connects them by radio. Both move <em>frames</em>, small labelled packages, between devices on one local network.
+
+<Compare left={{ title: "Ethernet", points: ["a cable to a switch", "steady"] }} right={{ title: "Wi-Fi", points: ["radio to an access point", "free to move"] }} />
+
+## Why you should care
+Knowing the difference explains most "why is it slow in this room?" moments.
+
+## How it works
+(General background, not from our sources.)
+
+**Each network adapter has a <em>MAC address</em>,** used to deliver frames locally.
+
+<Layers title="A frame" layers={[{ label: "destination MAC" }, { label: "source MAC" }, { label: "type" }, { label: "data", sub: "often an IP packet" }, { label: "check value" }]} />
+
+**A switch learns who is on which port.**
+
+<Stepper title="A switch learning" frames={[
+  { say: "A (port 1) sends to B. The switch notes A is on 1.", memory: { slots: [{ name: "A", value: "port 1" }], hot: [0] } },
+  { say: "B is unknown, so it sends the frame to all other ports.", memory: { slots: [{ name: "A", value: "port 1" }, { name: "B", value: "?" }], hot: [1] } },
+  { say: "B replies from port 3. Now it is known.", memory: { slots: [{ name: "A", value: "port 1" }, { name: "B", value: "port 3" }], hot: [1] } },
+  { say: "Next time the frame goes only to port 3.", memory: { slots: [{ name: "A", value: "port 1" }, { name: "B", value: "port 3" }], hot: [1] } },
+]} />
+
+**Wi-Fi devices share the air,** so they take turns. They listen first and wait a random moment if it is busy.
+
+<Gantt title="Two devices, one channel (illustration)" rows={[{ label: "laptop", runs: [[0, 3], [6, 8]] }, { label: "phone", runs: [[3, 6]] }]} until={8} waits={false} play />
+
+**A radio frame is acknowledged,** and sent again if no reply comes.
+
+<Flow title="On the air" nodes={[{ label: "send frame" }, { label: "no ack?" }, { label: "send again" }]} hot={1} />
+
+**Signal fades** with distance and walls, and the link slows down to stay reliable.
+
+<Race title="Link speed by position (illustration)" runners={[{ label: "same room", value: 600 }, { label: "one wall", value: 300 }, { label: "far end", value: 50 }]} unit="Mb/s" />
+
+**Frequency bands trade reach for room.**
+
+<Table title="Bands" columns={["band", "reach", "room for speed"]} rows={[["2.4 GHz", "farther", "less, often crowded"], ["5 GHz", "shorter", "more"], ["6 GHz", "shorter still", "more"]]} />
+
+**Cable limits.** Common twisted pair runs reach about 100 m.
+
+<Graph title="A small home" directed nodes={[{ id: "router", x: 60, y: 110 }, { id: "switch", x: 220, y: 45 }, { id: "laptop", x: 220, y: 180 }, { id: "desktop", x: 430, y: 45 }]} edges={[{ from: "router", to: "switch", label: "cable" }, { from: "switch", to: "desktop", label: "cable" }, { from: "router", to: "laptop", label: "radio" }]} walk={["router", "switch", "desktop"]} />
+
+**Protect the air** with WPA2 or WPA3, since anyone nearby can receive the radio.
+
+<Compare left={{ title: "Open network", points: ["neighbours can read unprotected traffic"] }} right={{ title: "WPA2 or WPA3", points: ["frames are encrypted over the air", "joining needs the passphrase or an account"] }} />
+
+## Common misconceptions
+**"Wi-Fi is the internet."** It is only the local hop.
+
+**"More signal bars means faster internet."** Your provider may be the limit.
+
+**"A MAC address travels across the internet."** It is used on the local link.
+
+## Try it yourself
+About 20 minutes with Python 3. A tiny learning switch.
+
+1. Save this as `switch.py`:
+
+```python
+table = {}
+
+def receive(port, source, destination):
+    table[source] = port
+    if destination in table:
+        return f"send to port {table[destination]}"
+    return "flood"
+
+print(receive(1, "A", "B"))
+print(receive(3, "B", "A"))
+print(receive(1, "A", "B"))
+```
+
+2. Run `python switch.py`. You should see `flood`, `send to port 1`, then `send to port 3`.
+3. What should happen if A moves to port 2?
+4. Stand near your router, then far from it, and compare a speed test.
+
+## Going further
+(General background, not from our sources.) To go further, look up "Ethernet frame", "MAC learning" and "CSMA/CA".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A MAC address is used to", options: ["Deliver frames on the local link", "Name websites", "Encrypt mail", "Route across continents"], answer: 0, why: "Local delivery." },
+  { q: "A switch with an unknown destination", options: ["Floods the frame to other ports", "Sends it to DNS", "Changes the MAC", "Shuts down"], answer: 0, why: "Then learns." },
+  { q: "Wi-Fi devices on a channel", options: ["Take turns", "Use cables", "All talk at once", "Never talk"], answer: 0, why: "Shared air." },
+  { q: "Compared with 2.4 GHz, 5 GHz usually", options: ["Reaches less far but has more room", "Reaches farther", "Needs a cable", "Has no channels"], answer: 0, why: "A trade-off." },
+  { q: "A switch learns from a frame's", options: ["Source address", "Colour", "Length only", "Password"], answer: 0, why: "Who sent it, and where from." },
+  { q: "Radio frames are usually", options: ["Acknowledged and resent if needed", "Printed", "Sent by DNS", "Sent once and forgotten"], answer: 0, why: "Radio is lossy." },
+]} />

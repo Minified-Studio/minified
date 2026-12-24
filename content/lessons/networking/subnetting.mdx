@@ -1,0 +1,85 @@
+## In one minute
+A street address has a street part and a house part. Houses on your street you can walk to; others go by road.
+
+A <em>subnet</em> is a block of IP addresses that share their first bits. The <em>prefix length</em>, such as /24, says how many bits are the "street".
+
+<Flow title="192.168.1.20/24" nodes={[{ label: "network: 192.168.1" }, { label: "host: 20" }]} hot={0} />
+
+## Why you should care
+It decides who you can talk to directly, and it appears in every cloud network setting.
+
+## How it works
+(General background, not from our sources.)
+
+**IPv4 has 32 bits,** written as four numbers from 0 to 255.
+
+<Cells title="/24: the first 24 bits are the network" values={["192", "168", "1", "20"]} hot={[0, 1, 2]} />
+
+**The host bits set the size.** With 8 host bits you get 2 to the power 8, which is 256 addresses.
+
+<Race title="Addresses in a block" runners={[{ label: "/26", value: 64 }, { label: "/25", value: 128 }, { label: "/24", value: 256 }, { label: "/23", value: 512 }]} />
+
+**Two are usually reserved:** the first names the network, the last is the broadcast.
+
+<Table title="192.168.1.0/24" columns={["address", "role"]} rows={[["192.168.1.0", "network"], ["192.168.1.1 to .254", "254 hosts"], ["192.168.1.255", "broadcast"]]} />
+
+**Borrowing a bit splits a block in two.**
+
+<Stepper title="Splitting a /24" frames={[
+  { say: "One block of 256.", cells: { values: ["0-255"] } },
+  { say: "/25: two blocks of 128.", cells: { values: ["0-127", "128-255"], hot: [0, 1] } },
+  { say: "/26: split the first again.", cells: { values: ["0-63", "64-127", "128-255"], hot: [0, 1] } },
+]} />
+
+**A mask is the prefix written as numbers.**
+
+<Table title="Prefix and mask" columns={["prefix", "mask"]} rows={[["/8", "255.0.0.0"], ["/16", "255.255.0.0"], ["/24", "255.255.255.0"], ["/26", "255.255.255.192"]]} />
+
+**To decide where to send,** compare network parts.
+
+<Table title="You are 192.168.1.20/24" columns={["destination", "first 24 bits", "so send"]} rows={[["192.168.1.9", "192.168.1: same", "directly"], ["8.8.8.8", "8.8.8: different", "to the gateway"]]} hot={[1]} />
+
+<Graph title="From 192.168.1.20/24" directed nodes={[{ id: "you .1.20", x: 60, y: 110 }, { id: "printer .1.9", x: 320, y: 45 }, { id: "gateway", x: 250, y: 180 }, { id: "8.8.8.8", x: 430, y: 180 }]} edges={[{ from: "you .1.20", to: "printer .1.9" }, { from: "you .1.20", to: "gateway" }, { from: "gateway", to: "8.8.8.8" }]} walk={["you .1.20", "gateway", "8.8.8.8"]} />
+
+**Plan with room to grow, and avoid overlaps,** or two networks cannot be joined cleanly.
+
+<Compare left={{ title: "Overlapping", points: ["both use 192.168.1.0/24", "routing is ambiguous"] }} right={{ title: "Distinct", points: ["10.1.0.0/24 and 10.2.0.0/24", "easy to route"] }} />
+
+## Common misconceptions
+**"A /24 is bigger than a /16."** A longer prefix means a smaller block.
+
+**"All 256 addresses are usable."** Usually 254.
+
+**"Same cable means same subnet."** Settings decide.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `subnet.py`:
+
+```python
+import ipaddress
+
+net = ipaddress.ip_network("192.168.1.0/24")
+print(net.num_addresses, net.netmask, net.broadcast_address)
+print([str(n) for n in net.subnets(prefixlen_diff=2)])
+print(ipaddress.ip_address("192.168.1.9") in net)
+print(ipaddress.ip_address("192.168.2.9") in net)
+```
+
+2. Run `python subnet.py`. You should see `256 255.255.255.0 192.168.1.255`, then four /26 blocks starting at 0, 64, 128 and 192, then `True`, `False`.
+3. How many hosts does each /26 hold?
+4. By hand, which /26 holds `.100`?
+
+## Going further
+(General background, not from our sources.) To go further, look up "CIDR notation" and "variable length subnet mask".
+
+## Check yourself
+<Quiz questions={[
+  { q: "/24 means", options: ["24 bits are the network part", "24 hosts", "24 bytes", "24 routers"], answer: 0, why: "Prefix length." },
+  { q: "How many addresses in a /26?", options: ["64", "128", "256", "26"], answer: 0, why: "6 host bits." },
+  { q: "The last address of a subnet is normally", options: ["The broadcast", "Unused by rule of DNS", "The gateway always", "The DNS server"], answer: 0, why: "Reaches all hosts." },
+  { q: "Which block is smaller?", options: ["/28", "/16", "/8", "/12"], answer: 0, why: "Longest prefix." },
+  { q: "To reach another subnet you usually send to", options: ["The printer", "The gateway", "Yourself", "The broadcast only"], answer: 1, why: "A router." },
+  { q: "A /24 has this many usable hosts", options: ["256", "24", "128", "254"], answer: 3, why: "256 minus 2." },
+]} />

@@ -1,0 +1,94 @@
+## In one minute
+Moving into a flat, you fit the lock, then arrange the furniture.
+
+A home network is a provider's line, a box that routes, and your devices. A few settings make it safe and reliable.
+
+<Graph title="The usual shape" directed nodes={[{ id: "provider", x: 40, y: 110 }, { id: "modem", x: 150, y: 110 }, { id: "router", x: 270, y: 110 }, { id: "Wi-Fi devices", x: 430, y: 45 }, { id: "wired", x: 430, y: 180 }]} edges={[{ from: "provider", to: "modem" }, { from: "modem", to: "router" }, { from: "router", to: "Wi-Fi devices" }, { from: "router", to: "wired" }]} walk={["provider", "modem", "router", "Wi-Fi devices"]} />
+
+## Why you should care
+Defaults are often weak, and everything you own sits behind this box.
+
+## How it works
+(General background, not from our sources.)
+
+**Secure the router first.**
+
+<Stepper title="First ten minutes" frames={[
+  { say: "Change the admin password.", cells: { values: ["admin", "update", "Wi-Fi", "guests"], hot: [0] } },
+  { say: "Install firmware updates.", cells: { values: ["admin", "update", "Wi-Fi", "guests"], hot: [1] } },
+  { say: "Use WPA3, or WPA2, with a long passphrase.", cells: { values: ["admin", "update", "Wi-Fi", "guests"], hot: [2] } },
+  { say: "Turn on a guest network for visitors.", cells: { values: ["admin", "update", "Wi-Fi", "guests"], hot: [3] } },
+]} />
+
+**Turn off what you do not use.**
+
+<Table title="Worth checking" columns={["setting", "suggestion"]} rows={[["WPS", "off"], ["remote administration", "off"], ["UPnP", "off unless needed"], ["port forwarding", "only what you mean"]]} hot={[1]} />
+
+**Length matters in a passphrase.**
+
+<Table title="Choices to guess from" columns={["passphrase", "possibilities"]} rows={[["8 lowercase letters", "about 2 x 10 to the power 11"], ["16 lowercase letters", "about 4 x 10 to the power 22"]]} hot={[1]} />
+
+**Place the box centrally,** high and clear of thick walls.
+
+<Compare left={{ title: "Corner, in a cupboard", points: ["weak far side"] }} right={{ title: "Central and open", points: ["even coverage"] }} />
+
+**Cover dead spots** with a wired access point or a mesh system.
+
+<Flow title="Extending coverage" nodes={[{ label: "wired access point (best)" }, { label: "mesh" }, { label: "simple repeater" }]} hot={0} />
+
+**Cable what does not move.**
+
+<Table title="Wire or wireless?" columns={["device", "choose"]} rows={[["desktop, TV", "cable if easy"], ["phone, laptop", "Wi-Fi"]]} />
+
+**Keep gadgets apart** if your router can.
+
+<Layers title="Three groups" layers={[{ label: "your computers and phones" }, { label: "smart gadgets" }, { label: "guests" }]} />
+
+**When something breaks, work outward.**
+
+<Flow title="Order of checks" nodes={[{ label: "device" }, { label: "Wi-Fi or cable" }, { label: "router" }, { label: "provider" }]} hot={2} />
+
+## Common misconceptions
+**"Hiding the network name secures it."** It can still be found.
+
+**"The provider's box is already safe."** Check it.
+
+**"A faster plan fixes weak Wi-Fi."** The weak link may be the radio.
+
+## Try it yourself
+About 25 minutes with Python 3.
+
+1. Save this as `audit.py`:
+
+```python
+router = {"admin password changed": False, "firmware updated": True,
+          "encryption": "WPA2", "WPS on": True, "remote admin on": False}
+
+problems = []
+if not router["admin password changed"]:
+    problems.append("change admin password")
+if router["WPS on"]:
+    problems.append("turn off WPS")
+if router["remote admin on"]:
+    problems.append("turn off remote admin")
+
+print(problems)
+print(26 ** 16 // 26 ** 8 == 26 ** 8)
+```
+
+2. Run `python audit.py`. You should see `['change admin password', 'turn off WPS']`, then `True`.
+3. Change the values to match your own router.
+4. Open your router's settings page and check each item.
+
+## Going further
+(General background, not from our sources.) To go further, look up "WPA3", "mesh Wi-Fi" and your router maker's security notes.
+
+## Check yourself
+<Quiz questions={[
+  { q: "First change on a new router is often", options: ["The admin password", "The case colour", "The DNS root", "The cable length"], answer: 0, why: "Defaults are known." },
+  { q: "For Wi-Fi security prefer", options: ["WPA3 or WPA2", "WEP", "No passphrase", "Open"], answer: 0, why: "Older ones are weak." },
+  { q: "A guest network", options: ["Keeps visitors apart from your devices", "Removes encryption", "Speeds the CPU", "Needs no router"], answer: 0, why: "Separation." },
+  { q: "The best way to extend coverage is usually", options: ["A wired access point", "Hide the name", "Turn off updates", "More passwords"], answer: 0, why: "No radio backhaul." },
+  { q: "UPnP", options: ["Encrypts traffic", "Lets devices open ports, so turn off if unneeded", "Is a cable", "Is a DNS record"], answer: 1, why: "Less exposure." },
+  { q: "A longer passphrase", options: ["Is easier to guess", "Slows Wi-Fi a lot", "Is not allowed", "Has far more possibilities"], answer: 3, why: "Grows fast." },
+]} />

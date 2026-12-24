@@ -1,0 +1,101 @@
+## In one minute
+A hotel gives you a room number when you arrive. Letters to the hotel reach its front desk, which knows which room asked.
+
+<em>DHCP</em> hands a device its network settings. <em>NAT</em>, network address translation, lets many private addresses share one public address.
+
+<Compare left={{ title: "DHCP", points: ["gives you an address inside"] }} right={{ title: "NAT", points: ["rewrites it on the way out"] }} />
+
+## Why you should care
+They make "join the Wi-Fi and it works" happen.
+
+## How it works
+(General background, not from our sources.)
+
+**A new device has no address,** so it shouts to the local network.
+
+<Graph title="A broadcast reaches everyone; the DHCP server answers" directed nodes={[{ id: "new phone", x: 60, y: 110 }, { id: "laptop", x: 320, y: 40 }, { id: "printer", x: 320, y: 110 }, { id: "router (DHCP)", x: 320, y: 180 }]} edges={[{ from: "new phone", to: "laptop" }, { from: "new phone", to: "printer" }, { from: "new phone", to: "router (DHCP)" }]} walk={["new phone", "router (DHCP)"]} />
+
+<Stepper title="Getting an address" frames={[
+  { say: "Discover: is there a DHCP server?", flow: { nodes: [{ label: "discover" }, { label: "offer" }, { label: "request" }, { label: "acknowledge" }], hot: 0 } },
+  { say: "Offer: you could have 192.168.1.20.", flow: { nodes: [{ label: "discover" }, { label: "offer" }, { label: "request" }, { label: "acknowledge" }], hot: 1 } },
+  { say: "Request: yes, that one please.", flow: { nodes: [{ label: "discover" }, { label: "offer" }, { label: "request" }, { label: "acknowledge" }], hot: 2 } },
+  { say: "Acknowledge: it is yours for a while.", flow: { nodes: [{ label: "discover" }, { label: "offer" }, { label: "request" }, { label: "acknowledge" }], hot: 3 } },
+]} />
+
+**It gives more than an address.**
+
+<Table title="What you receive" columns={["setting", "example"]} rows={[["address", "192.168.1.20"], ["mask", "255.255.255.0"], ["gateway", "192.168.1.1"], ["DNS server", "192.168.1.1"]]} />
+
+**The address is <em>leased</em>,** and renewed before it runs out.
+
+<Gantt title="A 24-hour lease (illustration)" rows={[{ label: "lease", runs: [[0, 24]] }, { label: "renew", runs: [[12, 13]] }]} until={24} waits={false} play />
+
+**Private ranges** are reused in homes everywhere.
+
+<Table title="Private IPv4 ranges" columns={["range"]} rows={[["10.0.0.0/8"], ["172.16.0.0/12"], ["192.168.0.0/16"]]} />
+
+**NAT keeps a table** so replies find their way back.
+
+<Stepper title="Going out and back" frames={[
+  { say: "The laptop sends from 192.168.1.20:5000.", memory: { slots: [{ name: "inside", value: ".20:5000" }] } },
+  { say: "The router sends it as 203.0.113.5:40000.", memory: { slots: [{ name: "inside", value: ".20:5000" }, { name: "outside", value: ":40000" }], hot: [1] } },
+  { say: "A reply to port 40000 is sent back to the laptop.", memory: { slots: [{ name: "inside", value: ".20:5000" }, { name: "outside", value: ":40000" }], hot: [0] } },
+]} />
+
+**Unasked connections have no entry,** so they cannot get in unless you forward a port.
+
+<Flow title="From outside" nodes={[{ label: "new connection arrives" }, { label: "no table entry" }, { label: "dropped" }]} hot={1} />
+
+**NAT is not a full firewall,** and IPv6 often needs no NAT.
+
+<Layers title="At a home router" layers={[{ label: "DHCP server" }, { label: "NAT" }, { label: "firewall" }]} />
+
+## Common misconceptions
+**"My 192.168 address is visible on the internet."** Sites see the public one.
+
+**"DHCP and DNS are the same."** One gives settings, one looks up names.
+
+**"NAT secures everything."** It does not inspect what you invite in.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `nat.py`:
+
+```python
+table, next_port = {}, 40000
+
+def outbound(inside):
+    global next_port
+    if inside not in table:
+        table[inside] = next_port
+        next_port += 1
+    return table[inside]
+
+def inbound(port):
+    for inside, outside in table.items():
+        if outside == port:
+            return inside
+    return "dropped"
+
+print(outbound(("192.168.1.20", 5000)), outbound(("192.168.1.21", 5000)))
+print(inbound(40001))
+print(inbound(41234))
+```
+
+2. Run `python nat.py`. You should see `40000 40001`, then `('192.168.1.21', 5000)`, then `dropped`.
+3. Why can both laptops use port 5000?
+4. Look at your device's network settings and find the four values above.
+
+## Going further
+(General background, not from our sources.) To go further, look up "DHCP lease", "port forwarding" and "RFC 1918".
+
+## Check yourself
+<Quiz questions={[
+  { q: "DHCP gives a device", options: ["Network settings", "A new disk", "A website", "A certificate"], answer: 0, why: "Address and more." },
+  { q: "The first DHCP message is", options: ["Discover", "Offer", "Request", "Acknowledge"], answer: 0, why: "Looking for a server." },
+  { q: "NAT lets", options: ["Many private addresses share a public one", "Mail be encrypted", "Names become addresses", "Cables become radio"], answer: 0, why: "Translation." },
+  { q: "Which is a private address?", options: ["192.168.1.20", "8.8.8.8", "203.0.113.5", "1.1.1.1"], answer: 0, why: "In 192.168.0.0/16." },
+  { q: "An unasked incoming connection is usually", options: ["Given to a random device", "Dropped unless forwarded", "Always accepted", "Sent to DNS"], answer: 1, why: "No table entry." },
+  { q: "A lease", options: ["Lasts for ever always", "Is a cable", "Is a password", "Expires and can be renewed"], answer: 3, why: "Borrowed address." },
+]} />

@@ -1,0 +1,89 @@
+## In one minute
+One office floor can hold two teams with locked doors between them, without building a second floor.
+
+A <em>VLAN</em>, virtual local area network, splits one physical switched network into separate ones.
+
+<Compare left={{ title: "Without", points: ["everyone in one network"] }} right={{ title: "With", points: ["staff", "guests", "cameras, each apart"] }} />
+
+## Why you should care
+It keeps guests and gadgets away from sensitive machines.
+
+## How it works
+(General background, not from our sources.)
+
+**Each switch port is put in a VLAN.**
+
+<Table title="An 8-port switch" columns={["ports", "VLAN", "for"]} rows={[["1 to 4", "10", "staff"], ["5 to 6", "20", "guests"], ["7", "30", "camera"], ["8", "trunk", "to the router"]]} />
+
+**Frames stay inside their VLAN.**
+
+<Stepper title="A broadcast from port 1" frames={[
+  { say: "Port 1 (VLAN 10) sends a broadcast.", cells: { values: ["p1", "p2", "p5", "p7"], hot: [0] } },
+  { say: "Only VLAN 10 ports receive it.", cells: { values: ["p1", "p2", "p5", "p7"], hot: [1] } },
+  { say: "Guests and camera see nothing.", cells: { values: ["p1", "p2", "p5", "p7"], hot: [0, 1] } },
+]} />
+
+**A <em>trunk</em> link carries many VLANs** by adding a tag, called 802.1Q.
+
+<Layers title="A tagged frame" layers={[{ label: "destination and source MAC" }, { label: "tag: VLAN 20" }, { label: "type and data" }]} />
+
+<Graph title="Tags between switches" directed nodes={[{ id: "guest PC", x: 40, y: 110 }, { id: "switch A", x: 170, y: 110 }, { id: "switch B", x: 340, y: 110 }, { id: "guest AP", x: 440, y: 110 }]} edges={[{ from: "guest PC", to: "switch A" }, { from: "switch A", to: "switch B", label: "tag 20" }, { from: "switch B", to: "guest AP" }]} walk={["guest PC", "switch A", "switch B", "guest AP"]} />
+
+**Crossing between VLANs needs a router,** where you can apply rules.
+
+<Flow title="Staff to printer VLAN" nodes={[{ label: "VLAN 10" }, { label: "router checks rules" }, { label: "VLAN 40" }]} hot={1} />
+
+**Each VLAN usually gets its own subnet.**
+
+<Table title="One plan" columns={["VLAN", "subnet"]} rows={[["10 staff", "10.0.10.0/24"], ["20 guests", "10.0.20.0/24"], ["30 cameras", "10.0.30.0/24"]]} />
+
+**Separation is only as good as the rules.**
+
+<Compare left={{ title: "Router allows everything", points: ["split in name only"] }} right={{ title: "Default deny between them", points: ["only listed traffic crosses"] }} />
+
+**A sketch of a rule set.**
+
+<Table title="Who may start a connection" columns={["from", "to", "allow?"]} rows={[["staff", "cameras", "yes"], ["cameras", "staff", "no"], ["guests", "staff", "no"], ["guests", "internet", "yes"]]} hot={[1, 2]} />
+
+## Common misconceptions
+**"A VLAN encrypts traffic."** It separates it.
+
+**"Different Wi-Fi names mean separate networks."** Only if they map to separate VLANs or rules.
+
+**"VLANs replace a firewall."** Rules still matter.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `vlan.py`:
+
+```python
+ports = {1: 10, 2: 10, 5: 20, 7: 30}
+allowed = {(10, 30)}
+
+def broadcast(source):
+    return [p for p, v in ports.items() if v == ports[source] and p != source]
+
+def may_connect(a, b):
+    return ports[a] == ports[b] or (ports[a], ports[b]) in allowed
+
+print(broadcast(1))
+print(may_connect(1, 7), may_connect(7, 1), may_connect(5, 1))
+```
+
+2. Run `python vlan.py`. You should see `[2]`, then `True False False`.
+3. Why is the rule one way? Think about replies on an allowed connection.
+4. List the devices in your home. Which would you keep apart?
+
+## Going further
+(General background, not from our sources.) To go further, look up "802.1Q" and "network segmentation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A VLAN", options: ["Splits one switched network into several", "Adds more cables", "Encrypts disks", "Names websites"], answer: 0, why: "Virtual separation." },
+  { q: "A trunk link", options: ["Carries several VLANs with tags", "Is wireless only", "Blocks everything", "Carries one VLAN only"], answer: 0, why: "802.1Q." },
+  { q: "To go from one VLAN to another you need", options: ["Routing", "DNS only", "A hub", "A longer cable"], answer: 0, why: "They are separate networks." },
+  { q: "Broadcasts from VLAN 10 reach", options: ["Only VLAN 10", "All VLANs", "The internet", "Only guests"], answer: 0, why: "Contained." },
+  { q: "For cameras, a sensible choice is", options: ["The same network as servers", "Their own VLAN with limited access", "No password", "A public address"], answer: 1, why: "Limit damage." },
+  { q: "A VLAN by itself", options: ["Encrypts everything", "Stops all attacks", "Speeds every link", "Separates but does not encrypt"], answer: 3, why: "Add rules and encryption as needed." },
+]} />

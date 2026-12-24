@@ -1784,56 +1784,56 @@
               "title": "Ethernet and Wi-Fi",
               "summary": "How devices join a local network.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "dhcp-and-nat",
               "title": "DHCP and NAT",
               "summary": "How devices get addresses and share one public one.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "subnetting",
               "title": "Subnets",
               "summary": "Dividing a network into smaller ones.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "routers-and-switches",
               "title": "Routers and switches",
               "summary": "What each device does.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "vlans",
               "title": "VLANs",
               "summary": "Splitting one physical network into several.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "home-network-setup",
               "title": "Setting up a home network",
               "summary": "Router, Wi-Fi and common problems.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "firewalls",
               "title": "Firewalls",
               "summary": "Deciding which traffic gets through.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "vpn",
               "title": "VPNs",
               "summary": "A private tunnel across a public network.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

@@ -1,0 +1,89 @@
+## In one minute
+At a bank, one queue feeds whichever teller is free.
+
+A <em>load balancer</em> receives requests and shares them among several servers, so that no single one is overwhelmed and a broken one can be skipped.
+
+<Graph title="One front door" directed nodes={[{ id: "clients", x: 50, y: 110 }, { id: "balancer", x: 200, y: 110 }, { id: "server 1", x: 400, y: 40 }, { id: "server 2", x: 400, y: 110 }, { id: "server 3", x: 400, y: 180 }]} edges={[{ from: "clients", to: "balancer" }, { from: "balancer", to: "server 1" }, { from: "balancer", to: "server 2" }, { from: "balancer", to: "server 3" }]} walk={["clients", "balancer", "server 2"]} />
+
+## Why you should care
+It is how services grow past one machine and survive failures.
+
+## How it works
+(General background, not from our sources.)
+
+**Round robin takes turns.**
+
+<Stepper title="Five requests, three servers" frames={[
+  { say: "1, 2, 3 go to A, B, C.", cells: { values: ["A: 1", "B: 2", "C: 3"] } },
+  { say: "4 goes back to A.", cells: { values: ["A: 1,4", "B: 2", "C: 3"], hot: [0] } },
+  { say: "5 goes to B.", cells: { values: ["A: 1,4", "B: 2,5", "C: 3"], hot: [1] } },
+]} />
+
+**Other rules.**
+
+<Table title="Choosing a server" columns={["rule", "good for"]} rows={[["round robin", "similar requests"], ["least connections", "uneven request lengths"], ["hash of the client", "keeping a client on one server"], ["weighted", "unequal machines"]]} />
+
+<Race title="Open connections when one new request arrives" runners={[{ label: "A", value: 12 }, { label: "B", value: 3 }, { label: "C", value: 9 }]} hot={[1]} />
+
+**Health checks remove broken servers.**
+
+<Gantt title="Server B fails (illustration)" rows={[{ label: "A serves", runs: [[0, 10]] }, { label: "B serves", runs: [[0, 4], [8, 10]] }, { label: "checks fail", runs: [[3, 7]] }]} until={10} waits={false} play />
+
+**Layer 4 or layer 7.**
+
+<Compare left={{ title: "Layer 4", points: ["sees addresses and ports", "forwards connections"] }} right={{ title: "Layer 7", points: ["reads HTTP", "can route by path or host"] }} />
+
+<Flow title="Routing by path" nodes={[{ label: "/api goes to API servers" }, { label: "/img goes to image servers" }, { label: "else web servers" }]} hot={0} />
+
+**Sticky sessions tie a user to a server.** Shared session storage avoids the need.
+
+<Compare left={{ title: "Sticky", points: ["lost if that server dies"] }} right={{ title: "Shared store", points: ["any server can help"] }} />
+
+**The balancer must not be a single point of failure.**
+
+<Layers title="Redundancy" layers={[{ label: "two or more balancers" }, { label: "several app servers" }, { label: "replicated data" }]} />
+
+## Common misconceptions
+**"It makes one request faster."** It helps with many at once.
+
+**"Equal turns mean equal load."** Some requests are heavier.
+
+**"Healthy means working."** A shallow check can miss failures.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `balance.py`:
+
+```python
+from itertools import cycle
+
+servers = ["A", "B", "C"]
+turn = cycle(servers)
+print([next(turn) for _ in range(5)])
+
+open_connections = {"A": 12, "B": 3, "C": 9}
+
+def least_busy(healthy):
+    return min(healthy, key=lambda s: open_connections[s])
+
+print(least_busy(servers))
+print(least_busy(["A", "C"]))
+```
+
+2. Run `python balance.py`. You should see `['A', 'B', 'C', 'A', 'B']`, then `B`, then `C`.
+3. The last line imitates B failing its health check.
+4. Add weights so A gets twice as many turns.
+
+## Going further
+(General background, not from our sources.) To go further, look up "load balancing algorithms", "health check" and "layer 4 vs layer 7".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A load balancer", options: ["Spreads requests across servers", "Stores all data", "Writes HTML", "Names domains"], answer: 0, why: "Sharing work." },
+  { q: "Round robin", options: ["Takes servers in turn", "Uses only one", "Is random noise", "Picks the largest"], answer: 0, why: "Simple rotation." },
+  { q: "Least connections suits", options: ["Requests of very different length", "DNS records", "Identical tiny requests only", "No servers"], answer: 0, why: "Send to the free one." },
+  { q: "A failed health check should", options: ["Take that server out of rotation", "Send it more traffic", "Stop the whole site", "Delete data"], answer: 0, why: "Until it recovers." },
+  { q: "Routing by URL path needs", options: ["Layer 1", "Layer 7", "A MAC table", "No HTTP"], answer: 1, why: "It reads the request." },
+  { q: "To avoid a single point of failure", options: ["Use one huge server", "Remove checks", "Cache DNS for ever", "Run more than one balancer"], answer: 3, why: "Redundancy." },
+]} />

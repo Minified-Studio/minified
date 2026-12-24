@@ -1,0 +1,84 @@
+## In one minute
+Two friends swap phone numbers through a mutual friend, then call each other directly.
+
+<em>WebRTC</em> lets browsers and apps send audio, video and data to each other, often directly, called <em>peer to peer</em>.
+
+<Flow title="The shape" nodes={[{ label: "introduce" }, { label: "find a path" }, { label: "talk" }]} hot={1} />
+
+## Why you should care
+It powers many browser video calls.
+
+## How it works
+(General background, not from our sources.)
+
+**First they need a go-between,** called <em>signalling</em>. WebRTC leaves it to you.
+
+<Graph title="Setting up, then direct" directed nodes={[{ id: "Ann", x: 60, y: 180 }, { id: "signal server", x: 240, y: 45 }, { id: "Ben", x: 430, y: 180 }]} edges={[{ from: "Ann", to: "signal server" }, { from: "signal server", to: "Ben" }, { from: "Ann", to: "Ben", label: "media" }]} walk={["Ann", "signal server", "Ben"]} />
+
+**They swap descriptions** of what each can send and receive.
+
+<Stepper title="Offer and answer" frames={[
+  { say: "Ann makes an offer: codecs and settings.", flow: { nodes: [{ label: "offer" }, { label: "answer" }, { label: "candidates" }, { label: "connected" }], hot: 0 } },
+  { say: "Ben replies with an answer.", flow: { nodes: [{ label: "offer" }, { label: "answer" }, { label: "candidates" }, { label: "connected" }], hot: 1 } },
+  { say: "Both list possible addresses.", flow: { nodes: [{ label: "offer" }, { label: "answer" }, { label: "candidates" }, { label: "connected" }], hot: 2 } },
+  { say: "They test pairs until one works.", flow: { nodes: [{ label: "offer" }, { label: "answer" }, { label: "candidates" }, { label: "connected" }], hot: 3 } },
+]} />
+
+**NAT gets in the way,** since devices have private addresses.
+
+<Table title="Helpers, gathered by a process called ICE" columns={["helper", "does"]} rows={[["STUN", "tells you your public address"], ["TURN", "relays the traffic if direct fails"]]} hot={[1]} />
+
+<Compare left={{ title: "Direct", points: ["shorter path", "no relay cost"] }} right={{ title: "Relayed by TURN", points: ["works through strict networks", "someone pays for the traffic"] }} />
+
+**Media is encrypted,** and favours speed over completeness.
+
+<Layers title="Carriage" layers={[{ label: "audio and video (SRTP)" }, { label: "data channels" }, { label: "encryption" }, { label: "usually UDP" }]} />
+
+<Gantt title="A lost video piece (illustration)" rows={[{ label: "skip and carry on", runs: [[0, 1], [1, 3]] }, { label: "wait for it", runs: [[0, 1], [4, 6]] }]} until={6} waits={false} play />
+
+**Group calls get expensive** if everyone sends to everyone.
+
+<Race title="Video streams each person uploads" runners={[{ label: "mesh of 2", value: 1 }, { label: "mesh of 6", value: 5 }, { label: "via a forwarding server", value: 1 }]} />
+
+A server that forwards streams is called an <em>SFU</em>.
+
+<Flow title="Ask first" nodes={[{ label: "camera or microphone" }, { label: "browser asks you" }, { label: "allow or block" }]} hot={1} />
+
+## Common misconceptions
+**"Peer to peer means no servers."** You need signalling, and often STUN or TURN.
+
+**"A peer cannot learn my address."** In direct connections addresses are shared.
+
+**"Mesh works for big meetings."** Upload grows with each person.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `mesh.py`:
+
+```python
+def mesh(people):
+    connections = people * (people - 1) // 2
+    uploads_each = people - 1
+    return connections, uploads_each
+
+for n in [2, 4, 10]:
+    print(n, mesh(n))
+```
+
+2. Run `python mesh.py`. You should see `2 (1, 1)`, `4 (6, 3)`, then `10 (45, 9)`.
+3. At 1 Mb/s a stream, what upload does each person need in a mesh of 10?
+4. With a forwarding server, what changes?
+
+## Going further
+(General background, not from our sources.) To go further, look up "WebRTC signaling", "STUN and TURN" and "selective forwarding unit".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Signalling is used to", options: ["Exchange setup information", "Carry all video", "Replace IP", "Store passwords"], answer: 0, why: "The introduction." },
+  { q: "STUN helps a device", options: ["Learn its public address", "Compress video", "Send email", "Encrypt disks"], answer: 0, why: "Through NAT." },
+  { q: "TURN", options: ["Relays traffic when direct paths fail", "Blocks calls", "Is a codec", "Names servers"], answer: 0, why: "A fallback." },
+  { q: "A mesh of 6 needs each person to upload", options: ["5 streams", "1 stream", "6 streams", "36 streams"], answer: 0, why: "One per other person." },
+  { q: "For live media, a late packet is", options: ["Essential", "Often useless", "Free", "Stored for years"], answer: 1, why: "Timing matters." },
+  { q: "WebRTC media is", options: ["Plain text", "Sent by email", "Only local", "Encrypted"], answer: 3, why: "Required by design." },
+]} />

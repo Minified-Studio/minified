@@ -1,0 +1,90 @@
+## In one minute
+You drop a letter in a box, the post carries it, and the other person collects it when they like.
+
+<em>SMTP</em> sends email between servers. <em>IMAP</em> and <em>POP3</em> are how a mail program collects it.
+
+<Graph title="Ann writes to Ben" directed nodes={[{ id: "Ann", x: 40, y: 110 }, { id: "Ann's server", x: 160, y: 110 }, { id: "Ben's server", x: 320, y: 110 }, { id: "Ben", x: 440, y: 110 }]} edges={[{ from: "Ann", to: "Ann's server" }, { from: "Ann's server", to: "Ben's server" }, { from: "Ben's server", to: "Ben" }]} walk={["Ann", "Ann's server", "Ben's server", "Ben"]} />
+
+## Why you should care
+Apps send email, and much of it lands in spam when set up wrongly.
+
+## How it works
+(General background, not from our sources.)
+
+**Finding the other server uses DNS.**
+
+<Flow title="Where to deliver" nodes={[{ label: "ben@example.org" }, { label: "look up MX for example.org" }, { label: "connect to that server" }]} hot={1} />
+
+**SMTP is a short conversation.**
+
+<Stepper title="Handing over a message" frames={[
+  { say: "HELLO, this is my server.", flow: { nodes: [{ label: "EHLO" }, { label: "MAIL FROM" }, { label: "RCPT TO" }, { label: "DATA" }], hot: 0 } },
+  { say: "It is from ann@example.com.", flow: { nodes: [{ label: "EHLO" }, { label: "MAIL FROM" }, { label: "RCPT TO" }, { label: "DATA" }], hot: 1 } },
+  { say: "It is for ben@example.org.", flow: { nodes: [{ label: "EHLO" }, { label: "MAIL FROM" }, { label: "RCPT TO" }, { label: "DATA" }], hot: 2 } },
+  { say: "Here is the message.", flow: { nodes: [{ label: "EHLO" }, { label: "MAIL FROM" }, { label: "RCPT TO" }, { label: "DATA" }], hot: 3 } },
+]} />
+
+**Ports you will meet.**
+
+<Table title="Common ports" columns={["port", "use"]} rows={[[25, "server to server"], [587, "your app or mail program sending"], [993, "IMAP with TLS"], [995, "POP3 with TLS"]]} />
+
+**IMAP or POP3?**
+
+<Compare left={{ title: "IMAP", points: ["mail stays on the server", "same view on every device"] }} right={{ title: "POP3", points: ["downloads mail", "suited to one device"] }} />
+
+**Delivery can wait and retry.**
+
+<Gantt title="The other server is down (illustration)" rows={[{ label: "attempts", runs: [[0, 1], [2, 3], [6, 7]] }, { label: "their outage", runs: [[0, 5]] }]} until={7} waits={false} play />
+
+**The sender's address is easy to fake,** so three DNS records help check it.
+
+<Table title="Proof of sender" columns={["record", "says"]} rows={[["SPF", "which servers may send for the domain"], ["DKIM", "a signature on the message"], ["DMARC", "what to do when checks fail"]]} />
+
+<Layers title="How a receiver judges" layers={[{ label: "DMARC policy" }, { label: "SPF and DKIM results" }, { label: "reputation and content" }]} />
+
+**Email is not private by default.** Links between servers are often encrypted, but the servers can read it.
+
+<Flow title="Who can read it" nodes={[{ label: "sender's server" }, { label: "receiver's server" }, { label: "unless end to end encrypted" }]} hot={2} />
+
+## Common misconceptions
+**"SMTP fetches my mail."** It sends; IMAP or POP3 fetch.
+
+**"The From line proves who sent it."** It can be forged.
+
+**"Accepted means read."** It only means the server took it.
+
+## Try it yourself
+About 20 minutes with Python 3. This builds a message without sending it.
+
+1. Save this as `message.py`:
+
+```python
+from email.message import EmailMessage
+
+msg = EmailMessage()
+msg["From"] = "ann@example.com"
+msg["To"] = "ben@example.org"
+msg["Subject"] = "Lunch?"
+msg.set_content("Noon?")
+
+print(msg["To"].split("@")[1])
+print(msg.get_content_type())
+print("Subject: Lunch?" in msg.as_string())
+```
+
+2. Run `python message.py`. You should see `example.org`, `text/plain`, then `True`.
+3. Which DNS record would you look up for that first line?
+4. In your mail program, view a message's original headers and look for `spf=` and `dkim=`.
+
+## Going further
+(General background, not from our sources.) To go further, look up "SMTP", "IMAP" and "SPF, DKIM and DMARC".
+
+## Check yourself
+<Quiz questions={[
+  { q: "SMTP is for", options: ["Sending and relaying mail", "Browsing pages", "Naming devices", "Video calls"], answer: 0, why: "Simple Mail Transfer Protocol." },
+  { q: "The record that names a domain's mail server is", options: ["MX", "CNAME only", "PTR", "A"], answer: 0, why: "Mail exchanger." },
+  { q: "IMAP keeps mail", options: ["On the server", "In DNS", "Only on one phone", "Nowhere"], answer: 0, why: "Devices stay in step." },
+  { q: "DKIM adds", options: ["A signature that can be checked", "A port", "A cable", "A password prompt"], answer: 0, why: "Via a public key in DNS." },
+  { q: "If the receiving server is down, mail is", options: ["Lost at once", "Usually queued and retried", "Sent by post", "Deleted"], answer: 1, why: "Store and forward." },
+  { q: "A From address", options: ["Is proof", "Is encrypted", "Is an IP", "Can be faked"], answer: 3, why: "Hence SPF, DKIM and DMARC." },
+]} />

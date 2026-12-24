@@ -1,0 +1,91 @@
+## In one minute
+One waiter taking a single order at a time is slow. One who carries many orders at once is not.
+
+<em>HTTP/2</em> and <em>HTTP/3</em> keep the meaning of HTTP and change how messages travel, so that many requests can share one connection.
+
+<Flow title="What changed" nodes={[{ label: "same methods and codes" }, { label: "new packaging" }, { label: "less waiting" }]} hot={1} />
+
+## Why you should care
+A page with many files loads differently under each version.
+
+## How it works
+(General background, not from our sources.)
+
+**HTTP/1.1 does one thing at a time on a connection,** so browsers open several.
+
+<Gantt title="Six files, one connection, 1 unit each (illustration)" rows={[{ label: "file 1", runs: [[0, 1]] }, { label: "file 2", runs: [[1, 2]] }, { label: "file 3", runs: [[2, 3]] }]} until={3} waits={false} play />
+
+**HTTP/2 multiplexes:** it cuts messages into <em>frames</em> and interleaves them.
+
+<Stepper title="Three responses on one connection" frames={[
+  { say: "Each response is cut into frames.", cells: { values: ["A1", "A2", "B1", "B2", "C1", "C2"] } },
+  { say: "Frames are mixed on the wire.", cells: { values: ["A1", "B1", "C1", "A2", "B2", "C2"], hot: [0, 1, 2] } },
+  { say: "The other side sorts them by stream number.", cells: { values: ["A1", "A2", "B1", "B2", "C1", "C2"], hot: [0, 1] } },
+]} />
+
+**Headers are compressed,** because they repeat on every request.
+
+<Compare left={{ title: "HTTP/1.1", points: ["the same long headers as text each time"] }} right={{ title: "HTTP/2", points: ["binary", "refers back to headers already sent"] }} />
+
+**One weakness remains: TCP.** A lost packet holds up every stream.
+
+<Graph title="HTTP/3 moves to QUIC" directed nodes={[{ id: "HTTP/2", x: 60, y: 45 }, { id: "TCP", x: 300, y: 45 }, { id: "HTTP/3", x: 60, y: 180 }, { id: "QUIC", x: 250, y: 180 }, { id: "UDP", x: 430, y: 180 }]} edges={[{ from: "HTTP/2", to: "TCP" }, { from: "HTTP/3", to: "QUIC" }, { from: "QUIC", to: "UDP" }]} walk={["HTTP/3", "QUIC", "UDP"]} />
+
+<Gantt title="One lost packet for stream A (illustration)" rows={[{ label: "h2: stream B", runs: [[0, 5]] }, { label: "h3: stream B", runs: [[0, 2]] }]} until={5} waits={false} play />
+
+**Side by side.**
+
+<Table title="The three versions" columns={["", "1.1", "2", "3"]} rows={[["format", "text", "binary", "binary"], ["many at once", "no", "yes", "yes"], ["carried by", "TCP", "TCP", "QUIC"]]} />
+
+**The browser and server agree which to use.**
+
+<Flow title="Choosing" nodes={[{ label: "connect" }, { label: "both support 2?" }, { label: "server advertises 3 for next time" }]} hot={1} />
+
+**Some old tricks now hurt.**
+
+<Compare left={{ title: "For HTTP/1.1", points: ["bundle everything", "spread files over several hostnames"] }} right={{ title: "With HTTP/2", points: ["extra hostnames mean extra connections", "some bundling still helps"] }} />
+
+<Layers title="What stays the same" layers={[{ label: "URLs, methods, status codes, headers", sub: "your code" }, { label: "framing and transport", sub: "what changed" }]} />
+
+## Common misconceptions
+**"You must rewrite your app."** Servers and browsers handle it.
+
+**"HTTP/3 is always faster."** It depends on loss and distance.
+
+**"HTTP/2 removed all blocking."** TCP can still stall.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `frames.py`:
+
+```python
+responses = {"A": ["A1", "A2", "A3"], "B": ["B1"], "C": ["C1", "C2"]}
+
+queues = {name: list(parts) for name, parts in responses.items()}
+wire = []
+while any(queues.values()):
+    for parts in queues.values():
+        if parts:
+            wire.append(parts.pop(0))
+
+print(wire)
+print(wire.index("B1") + 1)
+```
+
+2. Run `python frames.py`. You should see `['A1', 'B1', 'C1', 'A2', 'C2', 'A3']`, then `2`.
+3. Without interleaving, in what position would `B1` arrive?
+4. In your browser's network tools, add the Protocol column: look for `h2` or `h3`.
+
+## Going further
+(General background, not from our sources.) To go further, look up "HTTP/2 multiplexing", "HPACK" and "HTTP/3".
+
+## Check yourself
+<Quiz questions={[
+  { q: "HTTP/2 mainly changes", options: ["How messages are carried", "The status codes", "What a URL is", "HTML"], answer: 0, why: "Meaning stays." },
+  { q: "Multiplexing means", options: ["Many exchanges share a connection", "Many servers", "Encrypting twice", "One request per day"], answer: 0, why: "Frames interleave." },
+  { q: "HTTP/3 runs on", options: ["QUIC over UDP", "SMTP", "TCP", "ARP"], answer: 0, why: "Independent streams." },
+  { q: "Over TCP, one lost packet", options: ["Can stall every stream", "Is ignored", "Affects only DNS", "Ends the session always"], answer: 0, why: "TCP keeps order." },
+  { q: "Header compression helps because", options: ["Images are large", "Headers repeat", "DNS is slow", "Disks are small"], answer: 1, why: "Send less." },
+  { q: "To use HTTP/2 your app code usually", options: ["Must be rewritten", "Must drop URLs", "Must use UDP", "Needs little or no change"], answer: 3, why: "Same semantics." },
+]} />

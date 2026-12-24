@@ -1,0 +1,88 @@
+## In one minute
+Passing notes means waiting for each reply. A phone line lets either side speak at any moment.
+
+A <em>WebSocket</em> is a connection that stays open so the browser and server can both send messages at any time.
+
+<Compare left={{ title: "Plain HTTP", points: ["client asks, server answers"] }} right={{ title: "WebSocket", points: ["either side sends, any time"] }} />
+
+## Why you should care
+Chat, live dashboards and multiplayer games need it.
+
+## How it works
+(General background, not from our sources.)
+
+**It starts as an HTTP request** that asks to switch.
+
+<Stepper title="The upgrade" frames={[
+  { say: "Client: GET /chat with Upgrade: websocket and a key.", flow: { nodes: [{ label: "ask to upgrade" }, { label: "101 Switching" }, { label: "messages" }], hot: 0 } },
+  { say: "Server: 101 Switching Protocols, with a value made from the key.", flow: { nodes: [{ label: "ask to upgrade" }, { label: "101 Switching" }, { label: "messages" }], hot: 1 } },
+  { say: "From now on it is WebSocket messages, both ways.", flow: { nodes: [{ label: "ask to upgrade" }, { label: "101 Switching" }, { label: "messages" }], hot: 2 } },
+]} />
+
+**Messages travel in small frames.**
+
+<Table title="Kinds of frame" columns={["kind", "for"]} rows={[["text", "strings, often JSON"], ["binary", "raw bytes"], ["ping and pong", "is anyone there?"], ["close", "goodbye"]]} />
+
+<Gantt title="Updates arriving (illustration)" rows={[{ label: "server pushes", runs: [[1, 2], [4, 5], [7, 8]] }, { label: "client sends", runs: [[3, 4]] }]} until={8} waits={false} play />
+
+**Silent connections may be cut,** so send heartbeats.
+
+<Flow title="Heartbeat" nodes={[{ label: "ping" }, { label: "pong" }, { label: "no pong? reconnect" }]} hot={2} />
+
+**Reconnect with growing waits,** so a restart is not followed by a stampede.
+
+<Race title="Wait before each retry" runners={[{ label: "1st", value: 1 }, { label: "2nd", value: 2 }, { label: "3rd", value: 4 }, { label: "4th", value: 8 }]} unit="s" />
+
+**Each open connection costs memory,** and many servers need a way to pass messages between them.
+
+<Graph title="Two servers, one chat room" directed nodes={[{ id: "Ann", x: 40, y: 110 }, { id: "server 1", x: 150, y: 110 }, { id: "broker", x: 270, y: 110 }, { id: "server 2", x: 390, y: 110 }, { id: "Ben", x: 430, y: 200 }]} edges={[{ from: "Ann", to: "server 1" }, { from: "server 1", to: "broker" }, { from: "broker", to: "server 2" }, { from: "server 2", to: "Ben" }]} walk={["Ann", "server 1", "broker", "server 2", "Ben"]} />
+
+**Check who is connecting.** Cross-origin rules do not block WebSockets as they do fetches.
+
+<Layers title="On the server" layers={[{ label: "check the Origin header" }, { label: "authenticate" }, { label: "limit message size and rate" }]} />
+
+**Use `wss://`,** the encrypted form.
+
+<Table title="Do you need one?" columns={["need", "consider"]} rows={[["two-way, frequent", "WebSocket"], ["server to browser only", "server-sent events"], ["rare updates", "polling"]]} />
+
+## Common misconceptions
+**"WebSockets replace HTTP."** Most requests are still ordinary HTTP.
+
+**"An open connection is always alive."** Check with pings.
+
+**"CORS protects my socket."** Check the origin yourself.
+
+## Try it yourself
+About 20 minutes with Python 3. Compute the server's handshake value.
+
+1. Save this as `accept.py`:
+
+```python
+import base64
+import hashlib
+
+GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+
+def accept(key):
+    digest = hashlib.sha1((key + GUID).encode()).digest()
+    return base64.b64encode(digest).decode()
+
+print(accept("dGhlIHNhbXBsZSBub25jZQ=="))
+```
+
+2. Run `python accept.py`. You should see `s3pPLMBiTxaQ9kYGzzhZRbK+xOo=`, the example from the WebSocket specification.
+3. This proves the server understands WebSockets. Does it prove who the server is?
+4. In your browser's network tools, filter by WS on a chat site.
+
+## Going further
+(General background, not from our sources.) The protocol is RFC 6455. To go further, look up "WebSocket handshake" and "heartbeat".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A WebSocket starts as", options: ["An HTTP upgrade request", "A DNS record", "An email", "A ping packet only"], answer: 0, why: "Then switches." },
+  { q: "The success status is", options: ["101", "301", "404", "200"], answer: 0, why: "Switching Protocols." },
+  { q: "Once open, messages can be sent", options: ["By either side", "Once", "Only by the client", "Only by the server"], answer: 0, why: "Full duplex." },
+  { q: "Pings help", options: ["Detect dead connections", "Encrypt", "Compress", "Assign ports"], answer: 0, why: "Heartbeats." },
+  { q: "wss means", options: ["A slow socket", "WebSocket over TLS", "Without a server", "Window size"], answer: 1, why: "Encrypted." },
+  { q: "For one-way server updates, also consider", options: ["ARP", "SMTP", "VLANs", "Server-sent events"], answer: 3, why: "Simpler." },
+]} />

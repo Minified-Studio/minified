@@ -1,0 +1,94 @@
+## In one minute
+You can keep asking "is it ready?", wait at the counter until it is, or listen for your number to be called.
+
+These are <em>polling</em>, <em>long polling</em> and <em>server-sent events</em> (SSE): three ways for a browser to hear news from a server.
+
+<Table title="Three ways" columns={["way", "who waits"]} rows={[["polling", "asks on a timer"], ["long polling", "one request stays open"], ["SSE", "one response keeps sending"]]} />
+
+## Why you should care
+You often need live updates without the work of a two-way socket.
+
+## How it works
+(General background, not from our sources.)
+
+**Polling: ask again and again.**
+
+<Gantt title="Polling every 2 units, news at 5" rows={[{ label: "asks", runs: [[0, 0.5], [2, 2.5], [4, 4.5], [6, 6.5]] }, { label: "news waits", runs: [[5, 6]] }]} until={7} waits={false} play />
+
+<Race title="Requests in an hour, one update" runners={[{ label: "poll every 5 s", value: 720 }, { label: "poll every 60 s", value: 60 }]} />
+
+**Long polling: the server holds the request** until it has something.
+
+<Stepper title="Long polling" frames={[
+  { say: "The browser asks.", flow: { nodes: [{ label: "ask" }, { label: "server holds" }, { label: "news: reply" }, { label: "ask again" }], hot: 0 } },
+  { say: "Nothing yet, so the server waits.", flow: { nodes: [{ label: "ask" }, { label: "server holds" }, { label: "news: reply" }, { label: "ask again" }], hot: 1 } },
+  { say: "Something happens, and it answers.", flow: { nodes: [{ label: "ask" }, { label: "server holds" }, { label: "news: reply" }, { label: "ask again" }], hot: 2 } },
+  { say: "The browser immediately asks again.", flow: { nodes: [{ label: "ask" }, { label: "server holds" }, { label: "news: reply" }, { label: "ask again" }], hot: 3 } },
+]} />
+
+**SSE: one long response, with events as text.**
+
+<Layers title="The stream" layers={[{ label: "Content-Type: text/event-stream" }, { label: "id: 7" }, { label: "data: price 12" }, { label: "(blank line ends the event)" }]} />
+
+**The browser reconnects by itself** and can say what it saw last.
+
+<Flow title="After a drop" nodes={[{ label: "connection lost" }, { label: "reconnect with Last-Event-ID: 7" }, { label: "server sends from 8" }]} hot={1} />
+
+**One direction only.** To send, the browser makes an ordinary request.
+
+<Graph title="Down the stream, up by POST" directed nodes={[{ id: "server", x: 60, y: 110 }, { id: "browser", x: 250, y: 110 }, { id: "API", x: 430, y: 110 }]} edges={[{ from: "server", to: "browser", label: "events" }, { from: "browser", to: "API", label: "POST" }]} walk={["server", "browser", "API"]} />
+
+**Watch for buffering.** A proxy that waits for the whole response will delay events.
+
+<Compare left={{ title: "Buffered", points: ["events arrive in a lump"] }} right={{ title: "Flushed", points: ["each arrives as sent"] }} />
+
+**Choose the simplest that works.**
+
+<Table title="Which?" columns={["situation", "choose"]} rows={[["updates every few minutes", "polling"], ["live feed to the browser", "SSE"], ["chat or games, both ways", "WebSocket"]]} />
+
+## Common misconceptions
+**"Polling is always wrong."** For rare, non-urgent updates it is fine.
+
+**"SSE can send from the browser."** It is one way.
+
+**"A held request costs nothing."** It uses a connection.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `sse.py`:
+
+```python
+stream = "id: 1\ndata: hello\n\nid: 2\ndata: price 12\n\n"
+
+def parse(text):
+    events = []
+    for block in text.split("\n\n"):
+        if not block:
+            continue
+        fields = dict(line.split(": ", 1) for line in block.split("\n"))
+        events.append((int(fields["id"]), fields["data"]))
+    return events
+
+events = parse(stream)
+print(events)
+last_seen = 1
+print([data for number, data in events if number > last_seen])
+```
+
+2. Run `python sse.py`. You should see `[(1, 'hello'), (2, 'price 12')]`, then `['price 12']`.
+3. This parser is simplified. What if an event had two `data` lines?
+4. Count how many requests polling every 10 seconds makes in a day.
+
+## Going further
+(General background, not from our sources.) MDN documents `EventSource`. To go further, look up "server-sent events" and "long polling".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Polling means", options: ["Asking repeatedly", "Voting", "A two-way socket", "Caching"], answer: 0, why: "On a timer." },
+  { q: "In long polling the server", options: ["Holds the request until there is news", "Sends constantly", "Closes at once", "Refuses"], answer: 0, why: "Then you ask again." },
+  { q: "SSE sends data", options: ["Server to browser", "Between browsers", "Both ways", "Browser to server"], answer: 0, why: "One direction." },
+  { q: "An SSE event ends with", options: ["A blank line", "A comma", "A closing tag", "A port"], answer: 0, why: "Text format." },
+  { q: "After a disconnect, EventSource", options: ["Gives up", "Reconnects on its own", "Deletes the page", "Switches to email"], answer: 1, why: "Built in." },
+  { q: "Polling every 5 seconds for an hour makes", options: ["60 requests", "5 requests", "3600 requests", "720 requests"], answer: 3, why: "3600 divided by 5." },
+]} />

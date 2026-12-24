@@ -1,0 +1,94 @@
+## In one minute
+A chain keeps stock in local shops so you need not visit the factory.
+
+A <em>CDN</em>, content delivery network, keeps copies of content on servers in many places, called <em>edges</em>, and serves you from a nearby one.
+
+<Graph title="Near you" directed nodes={[{ id: "you", x: 60, y: 110 }, { id: "nearby edge", x: 240, y: 110 }, { id: "origin", x: 430, y: 110 }]} edges={[{ from: "you", to: "nearby edge" }, { from: "nearby edge", to: "origin" }]} walk={["you", "nearby edge", "origin"]} />
+
+## Why you should care
+It makes sites faster and takes load off your own servers.
+
+## How it works
+(General background, not from our sources.)
+
+**Distance costs time.**
+
+<Race title="Round trip (rough)" runners={[{ label: "to a nearby edge", value: 20 }, { label: "to a far origin", value: 250 }]} unit="ms" />
+
+**The first visitor fills the cache.**
+
+<Stepper title="A miss, then hits" frames={[
+  { say: "Ann asks. The edge has no copy.", memory: { slots: [{ name: "edge cache", value: "empty" }] } },
+  { say: "It fetches from the origin and keeps it.", memory: { slots: [{ name: "edge cache", value: "logo" }], hot: [0] } },
+  { say: "Ben asks nearby: served at once.", memory: { slots: [{ name: "edge cache", value: "logo" }], hot: [0] } },
+]} />
+
+**Fewer requests reach your server.**
+
+<Race title="Origin requests, out of 10,000" runners={[{ label: "no CDN", value: 10000 }, { label: "95% hit rate", value: 500 }]} hot={[1]} />
+
+**Users are steered to an edge** by DNS or by routing.
+
+<Flow title="Finding one" nodes={[{ label: "ask for cdn.example.com" }, { label: "get a nearby edge" }, { label: "connect to it" }]} hot={1} />
+
+**Your cache headers decide what is kept.**
+
+<Table title="What to cache" columns={["content", "cache it?"]} rows={[["images, scripts with hashed names", "yes, long"], ["public pages", "briefly"], ["your account page", "no"]]} hot={[2]} />
+
+**Old copies can be removed,** called <em>purging</em>, or avoided by new file names.
+
+<Gantt title="After you publish a change (illustration)" rows={[{ label: "old copy served", runs: [[0, 6]] }, { label: "with a purge", runs: [[0, 1]] }]} until={6} waits={false} play />
+
+**It can also absorb floods** of traffic, spread over many sites.
+
+<Layers title="Extras many CDNs offer" layers={[{ label: "caching" }, { label: "TLS near the user" }, { label: "protection from floods" }, { label: "small code at the edge" }]} />
+
+**The risk: caching something personal.**
+
+<Compare left={{ title: "Mistake", points: ["cache key ignores the user", "one sees another's page"] }} right={{ title: "Safe", points: ["private or no-store"] }} />
+
+## Common misconceptions
+**"A CDN is only for huge sites."** Small sites benefit too.
+
+**"It caches everything."** It follows rules.
+
+**"Updates appear instantly."** Cached copies may linger.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `edge.py`:
+
+```python
+cache, origin_calls = {}, 0
+
+def get(path):
+    global origin_calls
+    if path not in cache:
+        origin_calls += 1
+        cache[path] = "content of " + path
+    return cache[path]
+
+for path in ["/logo", "/logo", "/app.js", "/logo"]:
+    get(path)
+
+print(origin_calls)
+print(round(1 - origin_calls / 4, 2))
+```
+
+2. Run `python edge.py`. You should see `2`, then `0.5`.
+3. Add expiry so a copy lasts only two requests.
+4. In your browser's network tools, look for headers such as `age` or `x-cache`.
+
+## Going further
+(General background, not from our sources.) To go further, look up "CDN", "cache hit ratio" and "anycast".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A CDN mainly", options: ["Serves copies from near the user", "Writes your code", "Replaces DNS", "Stores passwords"], answer: 0, why: "Less distance." },
+  { q: "The origin is", options: ["Your own source server", "The browser", "The cable", "The edge"], answer: 0, why: "Where content comes from." },
+  { q: "A cache miss means the edge", options: ["Fetches from the origin", "Turns off", "Refuses", "Deletes the file"], answer: 0, why: "Then keeps it." },
+  { q: "With a 95% hit rate, of 10,000 requests the origin sees about", options: ["500", "9,500", "95", "10,000"], answer: 0, why: "The misses." },
+  { q: "Caching a personal page publicly risks", options: ["Faster CPUs", "Showing it to others", "No DNS", "Longer cables"], answer: 1, why: "Mark it private." },
+  { q: "To force a fresh copy you can", options: ["Restart your laptop", "Change your MAC", "Remove TLS", "Purge or change the file name"], answer: 3, why: "Old copies are bypassed." },
+]} />

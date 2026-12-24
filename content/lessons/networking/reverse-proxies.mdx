@@ -1,0 +1,94 @@
+## In one minute
+A receptionist takes every visitor first, then sends each to the right office.
+
+A <em>reverse proxy</em> sits in front of your servers and receives requests for them. An <em>API gateway</em> is one built for APIs, with extras such as keys and limits.
+
+<Compare left={{ title: "Forward proxy", points: ["acts for clients"] }} right={{ title: "Reverse proxy", points: ["acts for servers"] }} />
+
+## Why you should care
+Most web apps run behind one, so it shapes what your app sees.
+
+## How it works
+(General background, not from our sources.)
+
+**Clients see only the proxy.**
+
+<Graph title="In front of the services" directed nodes={[{ id: "client", x: 50, y: 110 }, { id: "proxy", x: 200, y: 110 }, { id: "web app", x: 400, y: 40 }, { id: "API", x: 400, y: 110 }, { id: "files", x: 400, y: 180 }]} edges={[{ from: "client", to: "proxy" }, { from: "proxy", to: "web app" }, { from: "proxy", to: "API" }, { from: "proxy", to: "files" }]} walk={["client", "proxy", "API"]} />
+
+**It routes by host or path.**
+
+<Table title="Routing rules" columns={["request", "goes to"]} rows={[["/api/...", "API service"], ["/static/...", "file server"], ["everything else", "web app"]]} />
+
+**It can end TLS,** so services behind it need not.
+
+<Flow title="TLS termination" nodes={[{ label: "HTTPS from the client" }, { label: "proxy decrypts" }, { label: "forward inside" }]} hot={1} />
+
+**Other jobs, handled once.**
+
+<Layers title="Common work at the door" layers={[{ label: "authentication" }, { label: "rate limiting" }, { label: "compression and caching" }, { label: "logging" }]} />
+
+**A request passes through in steps.**
+
+<Stepper title="A gateway checks a call" frames={[
+  { say: "Is the key valid?", flow: { nodes: [{ label: "key" }, { label: "limit" }, { label: "route" }, { label: "reply" }], hot: 0 } },
+  { say: "Within the rate limit?", flow: { nodes: [{ label: "key" }, { label: "limit" }, { label: "route" }, { label: "reply" }], hot: 1 } },
+  { say: "Forward to the right service.", flow: { nodes: [{ label: "key" }, { label: "limit" }, { label: "route" }, { label: "reply" }], hot: 2 } },
+  { say: "Pass the response back.", flow: { nodes: [{ label: "key" }, { label: "limit" }, { label: "route" }, { label: "reply" }], hot: 3 } },
+]} />
+
+**Your app sees the proxy's address.** The real one arrives in a header.
+
+<Table title="What the app receives" columns={["value", "is"]} rows={[["connection address", "the proxy"], ["X-Forwarded-For", "the claimed client chain"]]} hot={[1]} />
+
+Trust that header only from your own proxy, since anyone can send it.
+
+<Compare left={{ title: "Dangerous", points: ["trust the first value from anyone"] }} right={{ title: "Safer", points: ["use what your proxy added"] }} />
+
+**It adds a hop, and can fail.**
+
+<Gantt title="One request (illustration)" rows={[{ label: "proxy work", runs: [[0, 1]] }, { label: "app work", runs: [[1, 8]] }]} until={8} waits={false} play />
+
+## Common misconceptions
+**"It is the same as a VPN."** It serves a different end.
+
+**"Behind a proxy, services need no security."** Protect them too.
+
+**"A gateway should hold business logic."** Keep it thin.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `proxy.py`:
+
+```python
+routes = {"/api": "api-service", "/static": "file-server"}
+
+def route(path):
+    for prefix, service in routes.items():
+        if path == prefix or path.startswith(prefix + "/"):
+            return service
+    return "web-app"
+
+for path in ["/api/books", "/static/a.css", "/apiary"]:
+    print(path, route(path))
+
+forwarded = "1.2.3.4, 203.0.113.9"
+print(forwarded.split(", ")[-1])
+```
+
+2. Run `python proxy.py`. You should see `api-service`, `file-server` and `web-app` beside the paths, then `203.0.113.9`.
+3. Why does `/apiary` not go to the API?
+4. A client sent `1.2.3.4` itself. Why take the last value, with one trusted proxy?
+
+## Going further
+(General background, not from our sources.) To go further, look up "reverse proxy", "API gateway" and "X-Forwarded-For".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A reverse proxy acts for", options: ["The servers", "The client only", "The cable", "DNS"], answer: 0, why: "It fronts them." },
+  { q: "TLS termination means", options: ["The proxy decrypts the incoming connection", "Certificates are deleted", "No HTTPS to clients", "TLS is banned"], answer: 0, why: "One place for certificates." },
+  { q: "An API gateway often adds", options: ["Keys and rate limits", "Compilers", "Screens", "Cables"], answer: 0, why: "Shared policy." },
+  { q: "X-Forwarded-For", options: ["Can be forged by clients", "Is always true", "Is a port", "Encrypts data"], answer: 0, why: "Trust only your proxy's part." },
+  { q: "Behind a proxy, the connection address your app sees is", options: ["The user's", "The proxy's", "The DNS root's", "Empty"], answer: 1, why: "It connects on their behalf." },
+  { q: "A forward proxy acts for", options: ["Servers", "Databases", "Printers", "Clients"], answer: 3, why: "On their way out." },
+]} />

@@ -1722,56 +1722,56 @@
               "title": "HTTP/2, HTTP/3 and QUIC",
               "summary": "Why the web protocol keeps changing.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "websockets",
               "title": "WebSockets",
               "summary": "Two-way, live connections.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "server-sent-events-and-polling",
               "title": "Server-sent events and polling",
               "summary": "Other ways to push data to a browser.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "webrtc",
               "title": "WebRTC",
               "summary": "Peer-to-peer audio, video and data.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "cdn",
               "title": "CDNs",
               "summary": "Serving content from somewhere near you.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "load-balancers",
               "title": "Load balancers and reverse proxies",
               "summary": "Spreading traffic across many servers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "reverse-proxies",
               "title": "Reverse proxies and gateways",
               "summary": "What sits in front of your servers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "email-protocols",
               "title": "Email: SMTP, IMAP and friends",
               "summary": "How a message travels between servers.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

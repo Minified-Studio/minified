@@ -1,0 +1,90 @@
+## In one minute
+You can buy a car, or take a taxi when you need one.
+
+The <em>cloud</em> is computers in someone else's buildings, rented over the internet, often by the hour or second. Large providers include AWS, Microsoft Azure and Google Cloud.
+
+<Flow title="Renting" nodes={[{ label: "ask for a server" }, { label: "it starts" }, { label: "pay while it runs" }]} hot={2} />
+
+## Why you should care
+Most new services run there, and the bill is part of the design.
+
+## How it works
+(General background, not from our sources.)
+
+**Three basic things to rent.**
+
+<Table title="Building blocks" columns={["kind", "gives you"]} rows={[["compute", "machines that run code"], ["storage", "places to keep files and disks"], ["network", "ways to connect them"]]} />
+
+**Choose how much to manage.** The higher you go, the less you run yourself.
+
+<Layers title="From most managed to least" layers={[{ label: "ready-made software", sub: "SaaS" }, { label: "platform", sub: "you bring code" }, { label: "virtual machines", sub: "you manage the system" }]} />
+
+<Compare left={{ title: "Your own virtual machine", points: ["full control", "you patch it"] }} right={{ title: "Managed service", points: ["provider patches it", "less control"] }} />
+
+**Regions and zones.** A <em>region</em> is a geographic area. It holds several <em>zones</em>, separate sites that should not fail together.
+
+<Graph title="One region, two zones" directed nodes={[{ id: "users", x: 50, y: 110 }, { id: "balancer", x: 200, y: 110 }, { id: "zone A", x: 400, y: 45 }, { id: "zone B", x: 400, y: 180 }]} edges={[{ from: "users", to: "balancer" }, { from: "balancer", to: "zone A" }, { from: "balancer", to: "zone B" }]} walk={["users", "balancer", "zone B"]} />
+
+**Scale with demand.**
+
+<Stepper title="Autoscaling through a day" frames={[
+  { say: "Night: one server.", cells: { values: ["on"] } },
+  { say: "Morning: load rises, add two.", cells: { values: ["on", "on", "on"], hot: [1, 2] } },
+  { say: "Evening: load falls, remove them.", cells: { values: ["on"], hot: [0] } },
+]} />
+
+**You pay for what you reserve,** used or not.
+
+<Race title="Monthly cost at 10 cents an hour (example price)" runners={[{ label: "always on, 720 h", value: 72 }, { label: "office hours, 176 h", value: 17.6 }]} unit="$" hot={[1]} />
+
+<LineChart title="Cost grows with hours" xLabel="hours" yLabel="dollars" series={[{ name: "one server", points: [[0, 0], [360, 36], [720, 72]] }]} />
+
+**Set budget alerts** on the first day.
+
+<Timeline title="A forgotten server" events={[{ when: "day 1", what: "test server started" }, { when: "day 30", what: "bill arrives" }, { when: "day 31", what: "budget alert added" }]} />
+
+**Security is shared.** The provider secures the buildings and hardware. You secure your accounts, settings and data.
+
+<Table title="Who secures what, on a virtual machine" columns={["thing", "who"]} rows={[["building and hardware", "provider"], ["system updates", "you"], ["who can log in", "you"], ["your data", "you"]]} />
+
+<Flow title="Access rule" nodes={[{ label: "who" }, { label: "may do what" }, { label: "to which thing" }]} hot={1} />
+
+## Common misconceptions
+**"The cloud is always cheaper."** Not for every steady load.
+
+**"The provider handles all security."** Your settings are yours.
+
+**"One zone is enough."** It can fail.
+
+## Try it yourself
+About 20 minutes with Python 3. No account needed.
+
+1. Save this as `bill.py`:
+
+```python
+PRICE = 0.10  # dollars per server hour, an example
+
+def cost(hours_per_day, days, servers):
+    return round(hours_per_day * days * servers * PRICE, 2)
+
+print(cost(24, 30, 1))
+print(cost(8, 22, 1))
+print(cost(24, 30, 3))
+```
+
+2. Run `python bill.py`. You should see `72.0`, `17.6`, then `216.0`.
+3. What does autoscaling save if 3 servers are needed only 8 hours a day, and 1 otherwise?
+4. Read a provider's price page and find what else is charged.
+
+## Going further
+(General background, not from our sources.) To go further, look up "shared responsibility model", "availability zones" and "autoscaling".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The cloud mainly means", options: ["Renting computers and services over the internet", "Weather data", "A type of cable", "Offline storage only"], answer: 0, why: "Someone else's machines." },
+  { q: "A zone is", options: ["A separate site within a region", "A password", "A price", "A file"], answer: 0, why: "Spread across them." },
+  { q: "A managed service means", options: ["The provider runs more of it for you", "No network", "You patch everything", "No cost"], answer: 0, why: "Less control, less work." },
+  { q: "An idle server you rented", options: ["Usually still costs money", "Is free", "Deletes itself", "Earns money"], answer: 0, why: "Turn it off." },
+  { q: "In shared responsibility you secure", options: ["The building's doors", "Your data and settings", "The provider's chips", "Nothing"], answer: 1, why: "Configuration is yours." },
+  { q: "Autoscaling", options: ["Makes code correct", "Removes bills", "Backs up your laptop", "Changes capacity with demand"], answer: 3, why: "Add and remove servers." },
+]} />

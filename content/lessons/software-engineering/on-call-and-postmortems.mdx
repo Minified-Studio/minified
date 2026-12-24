@@ -1,0 +1,97 @@
+## In one minute
+A lifeguard is on duty while others swim, and after a rescue the team asks what made it necessary.
+
+<em>On-call</em> means being the person who responds when something breaks. A <em>postmortem</em> is the written review afterwards. <em>Blameless</em> means it asks how the system allowed the problem, not who to punish.
+
+<Flow title="The cycle" nodes={[{ label: "alert" }, { label: "restore service" }, { label: "review" }, { label: "improve" }]} hot={2} />
+
+## Why you should care
+Every system breaks. How a team responds decides how much it hurts.
+
+## How it works
+(General background, not from our sources.)
+
+**Share the duty fairly.**
+
+<Grid title="A rota" colHeads={["wk 1", "wk 2", "wk 3"]} rowHeads={["first", "backup"]} rows={[["Ann", "Ben", "Cy"], ["Ben", "Cy", "Ann"]]} />
+
+**Escalate if nobody answers.**
+
+<Graph title="Escalation" directed nodes={[{ id: "alert", x: 50, y: 110 }, { id: "first", x: 170, y: 110 }, { id: "backup", x: 300, y: 110 }, { id: "lead", x: 420, y: 110 }]} edges={[{ from: "alert", to: "first" }, { from: "first", to: "backup" }, { from: "backup", to: "lead" }]} walk={["alert", "first", "backup"]} />
+
+**First stop the harm, then find the cause.**
+
+<Stepper title="During an incident" frames={[
+  { say: "Acknowledge the alert, so others know.", flow: { nodes: [{ label: "acknowledge" }, { label: "mitigate" }, { label: "diagnose" }], hot: 0 } },
+  { say: "Mitigate: roll back or switch a flag off.", flow: { nodes: [{ label: "acknowledge" }, { label: "mitigate" }, { label: "diagnose" }], hot: 1 } },
+  { say: "Now look for the cause calmly.", flow: { nodes: [{ label: "acknowledge" }, { label: "mitigate" }, { label: "diagnose" }], hot: 2 } },
+]} />
+
+**Give roles in a big incident.**
+
+<Table title="Roles" columns={["role", "does"]} rows={[["incident lead", "coordinates and decides"], ["fixer", "works on the system"], ["communicator", "updates people"]]} />
+
+**Keep a timeline as you go.**
+
+<Timeline title="An example" events={[{ when: "14:00", what: "release goes out" }, { when: "14:05", what: "errors rise, alert fires" }, { when: "14:12", what: "rolled back" }, { when: "14:15", what: "service normal" }]} />
+
+<Gantt title="Where the minutes went" rows={[{ label: "noticing", runs: [[0, 5]] }, { label: "deciding", runs: [[5, 12]] }, { label: "recovering", runs: [[12, 15]] }]} until={15} waits={false} play />
+
+**Ask how, several times.**
+
+<Layers title="Digging below 'someone made a mistake'" layers={[{ label: "users saw errors" }, { label: "a bad setting was released" }, { label: "nothing checked settings" }, { label: "so: add a check" }]} />
+
+**Blame makes people hide things.**
+
+<Compare left={{ title: "Blaming", points: ["who did this?", "people stay quiet"] }} right={{ title: "Blameless", points: ["why was it easy to do?", "people share details"] }} />
+
+**Actions need owners and dates,** or nothing changes.
+
+<Race title="Follow-ups completed, of 10 (example)" runners={[{ label: "no owner", value: 2 }, { label: "owner and date", value: 8 }]} hot={[1]} />
+
+**Look after the responder.**
+
+<Table title="Should it wake someone?" columns={["situation", "action"]} rows={[["urgent", "page"], ["not urgent", "ticket for daytime"], ["keeps waking people", "fix the cause or the rule"]]} hot={[2]} />
+
+## Common misconceptions
+**"Find the root cause first."** Restore service first.
+
+**"Blameless means nobody is responsible."** Follow-ups have owners.
+
+**"Human error explains it."** Ask why the system allowed it.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `timeline.py`:
+
+```python
+events = [("14:00", "release"), ("14:05", "alert"),
+          ("14:12", "rollback"), ("14:15", "recovered")]
+
+def minutes(clock):
+    hours, mins = clock.split(":")
+    return int(hours) * 60 + int(mins)
+
+times = {name: minutes(t) for t, name in events}
+print("to detect", times["alert"] - times["release"])
+print("to mitigate", times["rollback"] - times["alert"])
+print("total", times["recovered"] - times["release"])
+```
+
+2. Run `python timeline.py`. You should see `to detect 5`, `to mitigate 7`, `total 15`.
+3. Which part would you shorten first?
+4. Write a half-page blameless review of a mistake of your own.
+
+## Going further
+(General background, not from our sources.) To go further, look up "incident response", "blameless postmortem" and "on-call rotation".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The first goal in an incident", options: ["Reduce the harm to users", "Find who did it", "Write the report", "Redesign everything"], answer: 0, why: "Restore service." },
+  { q: "A blameless review asks", options: ["How the system allowed it", "Nothing", "Only the cost", "Who to fire"], answer: 0, why: "Fix the conditions." },
+  { q: "Escalation means", options: ["Passing on when unanswered or too big", "Adding servers", "Ignoring", "Deleting the alert"], answer: 0, why: "Someone must respond." },
+  { q: "Follow-up actions need", options: ["An owner and a date", "No record", "A slogan", "A meeting only"], answer: 0, why: "Otherwise they slip." },
+  { q: "Blame tends to make people", options: ["Share more", "Hide details", "Type faster", "Sleep better"], answer: 1, why: "You lose information." },
+  { q: "A timeline helps to", options: ["Punish", "Encrypt logs", "Replace tests", "See where time was lost"], answer: 3, why: "Then shorten it." },
+]} />

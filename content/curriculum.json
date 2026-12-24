@@ -1290,84 +1290,84 @@
               "title": "Docker and containers",
               "summary": "Packaging an app with everything it needs.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "infrastructure-as-code",
               "title": "Infrastructure as code",
               "summary": "Describing servers in files.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "ci-cd",
               "title": "CI/CD",
               "summary": "Testing and releasing automatically.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "deployment-strategies",
               "title": "Deployment strategies",
               "summary": "Blue-green, canary and rollbacks.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "feature-flags",
               "title": "Feature flags",
               "summary": "Shipping code without releasing features.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "environments-and-config",
               "title": "Environments and configuration",
               "summary": "Dev, staging, production and secrets in config.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "cloud-basics",
               "title": "Cloud basics",
               "summary": "Renting servers, storage and services by the hour.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "kubernetes",
               "title": "Kubernetes",
               "summary": "Running many containers across many machines.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "observability",
               "title": "Logs, metrics and traces",
               "summary": "Seeing what a running system is doing.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "monitoring-and-alerting",
               "title": "Monitoring and alerting",
               "summary": "Knowing something broke before users tell you.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "sre-and-slos",
               "title": "SRE, SLOs and error budgets",
               "summary": "Reliability as a number.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "on-call-and-postmortems",
               "title": "On-call and blameless postmortems",
               "summary": "Responding and learning.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },

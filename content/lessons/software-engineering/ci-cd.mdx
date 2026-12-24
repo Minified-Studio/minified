@@ -1,0 +1,100 @@
+## In one minute
+A factory line checks each part as it passes, not after the whole car is built.
+
+<em>Continuous integration</em> (CI) means merging small changes often and testing each one automatically. <em>Continuous delivery</em> (CD) keeps the result ready to release. With <em>continuous deployment</em>, it releases by itself.
+
+<Flow title="The pipeline" nodes={[{ label: "push" }, { label: "build" }, { label: "test" }, { label: "release" }]} hot={2} />
+
+## Why you should care
+Small, checked changes are far easier to fix than a month of work merged at once.
+
+## How it works
+(General background, not from our sources.)
+
+**Integrate often.** The longer branches live apart, the worse the merge.
+
+<LineChart title="Merge pain by days apart (illustration)" xLabel="days" yLabel="conflicts" series={[{ name: "conflicts", points: [[1, 1], [5, 6], [10, 20], [20, 60]] }]} />
+
+**A pipeline is a list of stages.** A failure stops the line.
+
+<Stepper title="A change with a failing test" frames={[
+  { say: "Build passes.", cells: { values: ["build", "test", "deploy"], hot: [0] } },
+  { say: "A test fails.", cells: { values: ["build", "FAIL", "deploy"], hot: [1] } },
+  { say: "Deploy never runs. The author is told.", cells: { values: ["build", "FAIL", "skipped"], hot: [2] } },
+]} />
+
+**Put quick checks first,** so bad changes fail soon.
+
+<Gantt title="Time to learn of a typo (illustration)" rows={[{ label: "slow first", runs: [[0, 8], [8, 9]] }, { label: "fast first", runs: [[0, 1]] }]} until={9} waits={false} play />
+
+**Test in layers.**
+
+<Layers title="More of the bottom, fewer at the top" layers={[{ label: "end to end", sub: "slow" }, { label: "integration" }, { label: "unit", sub: "fast, many" }]} />
+
+**Run independent checks at once.**
+
+<Race title="Waiting time for three 4-minute checks" runners={[{ label: "one by one", value: 12 }, { label: "in parallel", value: 4 }]} unit="min" hot={[1]} />
+
+**Build once, promote the same package.**
+
+<Graph title="One artifact" directed nodes={[{ id: "build", x: 50, y: 110 }, { id: "package", x: 170, y: 110 }, { id: "staging", x: 310, y: 110 }, { id: "live", x: 430, y: 110 }]} edges={[{ from: "build", to: "package" }, { from: "package", to: "staging" }, { from: "staging", to: "live" }]} walk={["build", "package", "staging", "live"]} />
+
+**Delivery or deployment?**
+
+<Compare left={{ title: "Delivery", points: ["always releasable", "a person presses go"] }} right={{ title: "Deployment", points: ["released automatically", "if all checks pass"] }} />
+
+**A red main branch is urgent.** Fix or revert first.
+
+<Timeline title="A broken build" events={[{ when: "10:00", what: "merge breaks a test" }, { when: "10:05", what: "team sees red" }, { when: "10:15", what: "change reverted, green again" }]} />
+
+**The pipeline holds powerful secrets.** Limit who can change it.
+
+<Compare left={{ title: "A test job needs", points: ["read the code"] }} right={{ title: "A deploy job needs", points: ["keys to the live system", "so fewer people may edit it"] }} />
+
+## Common misconceptions
+**"CI is a server you install."** It is a habit of merging often, helped by tools.
+
+**"Green means bug free."** Only what is tested.
+
+**"Retry until it passes."** Fix flaky tests instead.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `pipeline.py`:
+
+```python
+def add(a, b):
+    return a + b
+
+def test_add():
+    assert add(5, 3) == 8
+
+def run(stages):
+    for name, step in stages:
+        try:
+            step()
+        except AssertionError:
+            print(name, "FAILED, stopping")
+            return
+        print(name, "ok")
+
+run([("build", lambda: None), ("test", test_add), ("deploy", lambda: None)])
+```
+
+2. Run `python pipeline.py`. You should see `build ok`, `test ok`, `deploy ok`.
+3. Change `a + b` to `a - b` and run again. You should see `build ok`, then `test FAILED, stopping`.
+4. Add a lint stage. Where should it go?
+
+## Going further
+(General background, not from our sources.) To go further, look up "trunk-based development", "test pyramid" and your code host's pipeline tool.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Continuous integration means", options: ["Merging often with automatic checks", "Merging yearly", "No tests", "Manual copying"], answer: 0, why: "Small steps." },
+  { q: "If a test stage fails", options: ["Later stages stop", "Tests are deleted", "Nothing happens", "Deploy anyway"], answer: 0, why: "The line stops." },
+  { q: "Fast checks should run", options: ["First", "Monthly", "Last", "Never"], answer: 0, why: "Fail early." },
+  { q: "Continuous delivery differs from deployment in that", options: ["A person chooses when to release", "It has no tests", "It is slower hardware", "It uses no code"], answer: 0, why: "Ready, not automatic." },
+  { q: "Build the package", options: ["Once, then promote it", "Again for every environment", "By hand", "On the user's machine"], answer: 0, why: "You release what you tested." },
+  { q: "A flaky test should be", options: ["Fixed", "Retried forever", "Praised", "Ignored"], answer: 0, why: "It hides real failures." },
+]} />

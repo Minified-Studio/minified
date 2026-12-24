@@ -1,0 +1,89 @@
+## In one minute
+A play is rehearsed before opening night, on the same script with a different audience.
+
+An <em>environment</em> is a separate place where your app runs: on your laptop (development), in a rehearsal copy (staging) and for real users (production). <em>Configuration</em> is the settings that differ between them.
+
+<Flow title="The journey" nodes={[{ label: "development" }, { label: "staging" }, { label: "production" }]} hot={1} />
+
+## Why you should care
+Test emails sent to real customers are a configuration mistake.
+
+## How it works
+(General background, not from our sources.)
+
+**Same code, different settings.**
+
+<Grid title="One app, three setups" colHeads={["dev", "stage", "prod"]} rowHeads={["database", "emails"]} rows={[["local", "copy", "real"], ["printed", "test", "sent"]]} />
+
+**Keep settings out of the code.** Read them when the app starts, often from <em>environment variables</em>.
+
+<Compare left={{ title: "Hard coded", points: ["edit code to change", "secrets in history"] }} right={{ title: "From the environment", points: ["same build everywhere", "change without editing"] }} />
+
+<Graph title="One build, many places" directed nodes={[{ id: "build", x: 60, y: 110 }, { id: "dev", x: 380, y: 40 }, { id: "staging", x: 380, y: 110 }, { id: "production", x: 380, y: 180 }]} edges={[{ from: "build", to: "dev" }, { from: "build", to: "staging" }, { from: "build", to: "production" }]} walk={["build", "production"]} />
+
+**Secrets need more care** than other settings.
+
+<Table title="Setting or secret?" columns={["value", "kind"]} rows={[["page size 20", "setting"], ["log level", "setting"], ["database password", "secret"], ["API key", "secret"]]} hot={[2, 3]} />
+
+**A secret committed to Git stays in its history.** Replace it with a new one.
+
+<Stepper title="A leaked key" frames={[
+  { say: "A key is committed.", cells: { values: ["commit A: key"], hot: [0] } },
+  { say: "A later commit deletes it.", cells: { values: ["commit A: key", "commit B: removed"], hot: [1] } },
+  { say: "Commit A still holds it. Revoke the key.", cells: { values: ["commit A: key", "commit B: removed"], hot: [0] } },
+]} />
+
+**Check settings at startup** and fail loudly.
+
+<Flow title="Fail fast" nodes={[{ label: "start" }, { label: "all settings present?" }, { label: "no: stop with a clear message" }]} hot={1} />
+
+<Gantt title="When a missing setting shows up (illustration)" rows={[{ label: "checked at start", runs: [[0, 1]] }, { label: "found by a user", runs: [[0, 1], [5, 6]] }]} until={6} waits={false} play />
+
+**Make staging resemble production.**
+
+<Venn a="staging" b="production" aOnly={["fake"]} both={["code"]} bOnly={["real"]} />
+
+**Order of precedence** should be simple and written down.
+
+<Layers title="Later wins" layers={[{ label: "environment variable", sub: "strongest" }, { label: "config file" }, { label: "default in code" }]} />
+
+## Common misconceptions
+**"Deleting the file removes the secret."** History keeps it.
+
+**"Staging is the same as production."** Data and load differ.
+
+**"Anything in the frontend can be secret."** Users can read it.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `config.py`:
+
+```python
+def load(env):
+    missing = [k for k in ["DATABASE_URL"] if k not in env]
+    if missing:
+        return "missing: " + ", ".join(missing)
+    return {"db": env["DATABASE_URL"], "page_size": int(env.get("PAGE_SIZE", "20"))}
+
+print(load({}))
+print(load({"DATABASE_URL": "local"}))
+print(load({"DATABASE_URL": "local", "PAGE_SIZE": "50"}))
+```
+
+2. Run `python config.py`. You should see `missing: DATABASE_URL`, then `{'db': 'local', 'page_size': 20}`, then the same with `50`.
+3. Why is `PAGE_SIZE` converted with `int`?
+4. Replace the dictionaries with `os.environ`.
+
+## Going further
+(General background, not from our sources.) To go further, look up "the twelve-factor app config", "secret manager" and "staging environment".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Configuration is", options: ["Settings that differ between environments", "The source code", "A cable", "The logo"], answer: 0, why: "Code stays the same." },
+  { q: "A secret committed to Git", options: ["Should be revoked and replaced", "Encrypts itself", "Expires at once", "Is safe once deleted"], answer: 0, why: "History keeps it." },
+  { q: "A missing required setting should", options: ["Stop the app at start with a message", "Delete data", "Be guessed", "Be ignored"], answer: 0, why: "Fail fast." },
+  { q: "Staging is for", options: ["Rehearsing before production", "Real customers", "Billing", "Archiving"], answer: 0, why: "Find problems first." },
+  { q: "Values from environment variables arrive as", options: ["Numbers", "Text", "Lists", "Images"], answer: 1, why: "Convert them." },
+  { q: "A key inside browser code is", options: ["Secret", "Encrypted", "Removed", "Visible to users"], answer: 3, why: "They download it." },
+]} />

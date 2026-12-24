@@ -1,0 +1,100 @@
+## In one minute
+A lunch box holds the meal and the cutlery, so it can be eaten anywhere.
+
+A <em>container</em> packages an app with everything it needs to run. <em>Docker</em> is a well-known tool for building and running containers.
+
+<Flow title="Build, then run" nodes={[{ label: "Dockerfile", sub: "the recipe" }, { label: "image", sub: "the package" }, { label: "container", sub: "a running copy" }]} hot={1} />
+
+## Why you should care
+It ends "but it works on my machine".
+
+## How it works
+(General background, not from our sources.)
+
+**The problem is differences between machines.**
+
+<Compare left={{ title: "Without containers", points: ["install each version by hand", "machines drift apart"] }} right={{ title: "With an image", points: ["same files everywhere", "one command to start"] }} />
+
+**A container is an isolated process, not a whole computer.** It shares the host's <em>kernel</em>, the core of the operating system.
+
+<Compare left={{ title: "Virtual machine", points: ["its own operating system", "heavier, slower to start"] }} right={{ title: "Container", points: ["shares the host kernel", "light, quick to start"] }} />
+
+<Layers title="What sits where" layers={[{ label: "your app and its libraries", sub: "in the container" }, { label: "container runtime" }, { label: "host kernel", sub: "shared" }, { label: "hardware" }]} />
+
+**A Dockerfile is a list of steps.**
+
+<Table title="Common lines" columns={["line", "means"]} rows={[["FROM python:3.12-slim", "start from this base image"], ["COPY app.py .", "add your file"], ["RUN pip install ...", "run while building"], ["CMD ['python','app.py']", "run when started"]]} />
+
+**Images are built in layers,** and unchanged layers are reused.
+
+<Stepper title="Rebuilding after editing the code" frames={[
+  { say: "Base image: unchanged, reused.", cells: { values: ["base", "libs", "code"], hot: [0] } },
+  { say: "Library list unchanged, reused.", cells: { values: ["base", "libs", "code"], hot: [1] } },
+  { say: "Code changed, so this layer is rebuilt.", cells: { values: ["base", "libs", "code"], hot: [2] } },
+]} />
+
+So copy what changes rarely first.
+
+<Gantt title="Rebuild time (illustration)" rows={[{ label: "code first", runs: [[0, 1], [1, 7]] }, { label: "code last", runs: [[0, 1]] }]} until={7} waits={false} play />
+
+**One image, many containers.**
+
+<Graph title="Copies of one image" directed nodes={[{ id: "image", x: 70, y: 110 }, { id: "web 1", x: 380, y: 40 }, { id: "web 2", x: 380, y: 110 }, { id: "web 3", x: 380, y: 180 }]} edges={[{ from: "image", to: "web 1" }, { from: "image", to: "web 2" }, { from: "image", to: "web 3" }]} walk={["image", "web 2"]} />
+
+**Containers are disposable.** Files written inside vanish when the container is removed. Keep data in a <em>volume</em> or a database.
+
+<Flow title="Data that survives" nodes={[{ label: "container" }, { label: "volume", sub: "outside it" }, { label: "new container", sub: "reads the same data" }]} hot={1} />
+
+**Keep secrets out of images.** Anyone with the image can read them. Pass them in when the container starts.
+
+<Table title="What goes where" columns={["item", "in the image?"]} rows={[["your code", "yes"], ["libraries", "yes"], ["database password", "no, pass it at start"]]} hot={[2]} />
+
+## Common misconceptions
+**"A container is a small virtual machine."** It shares the kernel.
+
+**"Data inside is safe."** It goes when the container is removed.
+
+**"It works in Docker, so it is secure."** Still update images and limit permissions.
+
+## Try it yourself
+About 20 minutes with Python 3. This imitates the layer cache.
+
+1. Save this as `layers.py`:
+
+```python
+import hashlib
+
+def build(steps, cache):
+    parent, rebuilt = "", []
+    for name, content in steps:
+        key = hashlib.sha256((parent + name + content).encode()).hexdigest()
+        if key not in cache:
+            cache.add(key)
+            rebuilt.append(name)
+        parent = key
+    return rebuilt
+
+cache = set()
+steps = [("base", "py3.12"), ("libs", "flask"), ("code", "v1")]
+print(build(steps, cache))
+print(build(steps, cache))
+steps[2] = ("code", "v2")
+print(build(steps, cache))
+```
+
+2. Run `python layers.py`. You should see `['base', 'libs', 'code']`, `[]`, then `['code']`.
+3. Change `flask` instead. Which layers rebuild, and why?
+4. If you have Docker, write a Dockerfile for the script.
+
+## Going further
+(General background, not from our sources.) To go further, look up "Dockerfile best practices", "multi-stage builds" and "volumes".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A container shares with the host", options: ["The kernel", "Nothing at all", "Your files by default", "A screen"], answer: 0, why: "Unlike a virtual machine." },
+  { q: "An image is", options: ["A packaged app and its files", "A running process", "A network", "A photo"], answer: 0, why: "Containers are its running copies." },
+  { q: "If a lower layer changes", options: ["It and the layers after it rebuild", "The host restarts", "Only it rebuilds", "Nothing rebuilds"], answer: 0, why: "Later layers depend on it." },
+  { q: "Lasting data should go in", options: ["A volume or database", "The container's own files", "The Dockerfile", "A log line"], answer: 0, why: "Containers are disposable." },
+  { q: "Secrets should be", options: ["Baked into the image", "Supplied at run time", "Printed", "In the file name"], answer: 1, why: "Images get shared." },
+  { q: "For faster rebuilds, copy first", options: ["Your newest code", "Logs", "Secrets", "What rarely changes"], answer: 3, why: "Cache stays valid." },
+]} />

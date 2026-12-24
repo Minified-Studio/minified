@@ -1,0 +1,98 @@
+## In one minute
+A new dish is offered to a few tables before it goes on every menu.
+
+A <em>deployment strategy</em> is how you swap the running version for a new one while limiting harm if it is bad.
+
+<Flow title="The aim" nodes={[{ label: "release" }, { label: "watch" }, { label: "widen or undo" }]} hot={1} />
+
+## Why you should care
+Many outages start with a change.
+
+## How it works
+(General background, not from our sources.)
+
+**Stop and replace** is the simplest, and has a gap.
+
+<Gantt title="Downtime (illustration)" rows={[{ label: "old", runs: [[0, 3]] }, { label: "new", runs: [[5, 8]] }]} until={8} waits={false} play />
+
+**Rolling:** replace servers a few at a time.
+
+<Stepper title="Rolling update of four servers" frames={[
+  { say: "All on version 1.", cells: { values: ["v1", "v1", "v1", "v1"] } },
+  { say: "Update one, check it.", cells: { values: ["v2", "v1", "v1", "v1"], hot: [0] } },
+  { say: "Carry on.", cells: { values: ["v2", "v2", "v2", "v1"], hot: [2] } },
+  { say: "Done.", cells: { values: ["v2", "v2", "v2", "v2"], hot: [3] } },
+]} />
+
+During this, both versions run at once.
+
+**Blue-green:** run two full copies and switch traffic.
+
+<Graph title="The switch" directed nodes={[{ id: "users", x: 50, y: 110 }, { id: "router", x: 200, y: 110 }, { id: "blue (old)", x: 400, y: 45 }, { id: "green (new)", x: 400, y: 180 }]} edges={[{ from: "users", to: "router" }, { from: "router", to: "blue (old)" }, { from: "router", to: "green (new)" }]} walk={["users", "router", "green (new)"]} />
+
+**Canary:** send a small share first.
+
+<Stepper title="Widening a canary" frames={[
+  { say: "1 percent. Watch errors and speed.", memory: { slots: [{ name: "new", value: "1%" }, { name: "old", value: "99%" }], hot: [0] } },
+  { say: "10 percent.", memory: { slots: [{ name: "new", value: "10%" }, { name: "old", value: "90%" }], hot: [0] } },
+  { say: "Everyone.", memory: { slots: [{ name: "new", value: "100%" }, { name: "old", value: "0%" }], hot: [0] } },
+]} />
+
+<Race title="Users hit by a bad release, of 100,000" runners={[{ label: "all at once", value: 100000 }, { label: "1% canary", value: 1000 }]} hot={[1]} />
+
+**Compare them.**
+
+<Table title="Trade-offs" columns={["strategy", "extra cost", "undo"]} rows={[["replace", "none", "redeploy"], ["rolling", "little", "roll back gradually"], ["blue-green", "a second copy", "switch back"], ["canary", "routing and metrics", "drop the share"]]} />
+
+**Decide in advance what counts as bad.**
+
+<Flow title="Automatic check" nodes={[{ label: "error rate up?" }, { label: "roll back" }, { label: "investigate" }]} hot={0} />
+
+**The database is the hard part.** Old and new code must both work with it. Add first, remove later.
+
+<Layers title="Expand then contract" layers={[{ label: "3. remove old column" }, { label: "2. move code to new column" }, { label: "1. add new column" }]} />
+
+**Rollback must be practised.**
+
+<Compare left={{ title: "Bad code", points: ["put the old version back"] }} right={{ title: "Bad data change", points: ["old code does not restore it", "needs a backup or a repair"] }} />
+
+## Common misconceptions
+**"Rollback fixes everything."** It does not restore deleted data.
+
+**"A canary proves it is safe."** Rare bugs can slip through.
+
+**"Zero downtime is automatic."** Versions must be compatible.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `canary.py`:
+
+```python
+def rollout(error_rate, limit=0.02):
+    for share in [1, 10, 50, 100]:
+        if error_rate > limit:
+            return f"rolled back at {share}%"
+        print(f"{share}% ok")
+    return "fully released"
+
+print(rollout(0.001))
+print(rollout(0.08))
+```
+
+2. Run `python canary.py`. You should see `1% ok`, `10% ok`, `50% ok`, `100% ok`, `fully released`, then `rolled back at 1%`.
+3. Why is 1% a good place to find an 8% error rate, but a poor one for a one-in-a-million bug?
+4. Add a second check for slow responses.
+
+## Going further
+(General background, not from our sources.) To go further, look up "blue-green deployment", "canary release" and "expand and contract migration".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A canary release", options: ["Sends a small share of traffic first", "Deletes old code", "Stops all servers", "Is a test file"], answer: 0, why: "Limits harm." },
+  { q: "Blue-green keeps", options: ["Two environments and switches traffic", "No backup", "Only logs", "One server"], answer: 0, why: "Quick undo." },
+  { q: "During a rolling update", options: ["Old and new run together", "The database is deleted", "Nothing runs", "Only the new version runs"], answer: 0, why: "Keep them compatible." },
+  { q: "A safe way to rename a column", options: ["Add new, move over, remove old later", "Rename it at once", "Delete it first", "Ignore code"], answer: 0, why: "Both versions keep working." },
+  { q: "Rollback cannot by itself", options: ["Return the old code", "Restore destroyed data", "Shift traffic", "Stop a rollout"], answer: 1, why: "Data needs backups." },
+  { q: "Before releasing, decide", options: ["The office colour", "Nothing", "Who to blame", "What signals mean failure"], answer: 3, why: "Then act quickly." },
+]} />

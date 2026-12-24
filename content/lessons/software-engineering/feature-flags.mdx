@@ -1,0 +1,98 @@
+## In one minute
+Wiring a lamp and switching it on are two separate acts.
+
+A <em>feature flag</em> is a switch in your code that turns a feature on or off without releasing again. <em>Deploying</em> puts code on servers. <em>Releasing</em> lets users see it.
+
+<Flow title="The check" nodes={[{ label: "request" }, { label: "flag on?" }, { label: "new or old path" }]} hot={1} />
+
+## Why you should care
+You can ship unfinished work safely, and switch off a broken feature in seconds.
+
+## How it works
+(General background, not from our sources.)
+
+**It is an `if` whose answer lives outside the code.**
+
+<Compare left={{ title: "Without a flag", points: ["to undo, redeploy"] }} right={{ title: "With a flag", points: ["to undo, flip a setting"] }} />
+
+**Deploy now, release later.**
+
+<Timeline title="One feature" events={[{ when: "Monday", what: "code deployed, flag off" }, { when: "Wednesday", what: "on for the team" }, { when: "Friday", what: "on for everyone" }]} />
+
+**Widen gradually.**
+
+<Stepper title="Percentage rollout with 10 users" frames={[
+  { say: "0 percent: nobody.", cells: { values: ["u1", "u2", "u3", "u4", "u5"] } },
+  { say: "40 percent: some users.", cells: { values: ["u1", "u2", "u3", "u4", "u5"], hot: [1, 3] } },
+  { say: "100 percent: all.", cells: { values: ["u1", "u2", "u3", "u4", "u5"], hot: [0, 1, 2, 3, 4] } },
+]} />
+
+**Keep each user's answer the same.** Turn their id into a number from 0 to 99.
+
+<Flow title="Stable choice" nodes={[{ label: "user id" }, { label: "hash", sub: "a number 0 to 99" }, { label: "below 20?" }]} hot={2} />
+
+**Flags have different jobs.**
+
+<Table title="Kinds" columns={["kind", "lives", "example"]} rows={[["release", "weeks", "new checkout"], ["experiment", "weeks", "test two layouts"], ["kill switch", "long", "disable search"], ["permission", "long", "paid feature"]]} />
+
+**A kill switch saves you.**
+
+<Gantt title="Time to stop harm (illustration)" rows={[{ label: "redeploy", runs: [[0, 6]] }, { label: "flip flag", runs: [[0, 1]] }]} until={6} waits={false} play />
+
+**Flags multiply what you must test.**
+
+<Race title="Combinations of on and off" runners={[{ label: "1 flag", value: 2 }, { label: "3 flags", value: 8 }, { label: "10 flags", value: 1024 }]} hot={[2]} />
+
+**Remove old flags.** Dead switches confuse people.
+
+<Graph title="The life of a release flag" directed nodes={[{ id: "add", x: 50, y: 110 }, { id: "roll out", x: 170, y: 110 }, { id: "100%", x: 300, y: 110 }, { id: "delete", x: 420, y: 110 }]} edges={[{ from: "add", to: "roll out" }, { from: "roll out", to: "100%" }, { from: "100%", to: "delete" }]} walk={["add", "roll out", "100%", "delete"]} />
+
+**Choose a safe default** for when the flag service cannot be reached.
+
+<Table title="Checkout flag, safe default off" columns={["flag service", "users get"]} rows={[["answers on", "new checkout"], ["answers off", "old checkout"], ["unreachable", "old checkout (the default)"]]} hot={[2]} />
+
+## Common misconceptions
+**"A flag hides secrets."** Code sent to a browser can be read.
+
+**"More flags, more safety."** Each adds paths to test.
+
+**"Random per request is fine."** Users would see it flicker.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `flags.py`:
+
+```python
+import hashlib
+
+def bucket(flag, user):
+    digest = hashlib.sha256(f"{flag}:{user}".encode()).hexdigest()
+    return int(digest, 16) % 100
+
+def is_on(flag, user, percent):
+    return bucket(flag, user) < percent
+
+users = range(1000)
+at20 = {u for u in users if is_on("checkout", u, 20)}
+at50 = {u for u in users if is_on("checkout", u, 50)}
+print(160 < len(at20) < 240, at20 <= at50)
+print(is_on("checkout", 7, 0), is_on("checkout", 7, 100))
+```
+
+2. Run `python flags.py`. You should see `True True`, then `False True`.
+3. What does `at20 <= at50` tell you about users when you widen?
+4. Why is the flag name part of the hash?
+
+## Going further
+(General background, not from our sources.) To go further, look up "feature toggles", "dark launch" and "A/B testing".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A feature flag separates", options: ["Deploying from releasing", "Frontend from fonts", "Cables from ports", "Tests from code"], answer: 0, why: "Ship code, turn on later." },
+  { q: "A kill switch", options: ["Turns off a feature quickly", "Stops the company", "Removes users", "Deletes data"], answer: 0, why: "No redeploy." },
+  { q: "Hashing the user id gives", options: ["A stable choice for each user", "Faster disks", "Random flicker", "Encryption of the app"], answer: 0, why: "Same input, same number." },
+  { q: "Ten on/off flags allow", options: ["1024 combinations", "10 combinations", "20 combinations", "100 combinations"], answer: 0, why: "2 to the power 10." },
+  { q: "A finished release flag should be", options: ["Kept forever", "Removed", "Renamed daily", "Copied"], answer: 1, why: "Less to confuse." },
+  { q: "If the flag service is down", options: ["Crash", "Guess each time", "Turn everything on", "Use a chosen safe default"], answer: 3, why: "Plan for it." },
+]} />

@@ -1,0 +1,92 @@
+## In one minute
+A smoke alarm is useful because it sounds for smoke, not for toast.
+
+<em>Monitoring</em> watches a system's numbers. <em>Alerting</em> tells a person when they need to act.
+
+<Flow title="From number to person" nodes={[{ label: "measure" }, { label: "rule" }, { label: "notify someone" }]} hot={1} />
+
+## Why you should care
+Hearing from users first means you are already late.
+
+## How it works
+(General background, not from our sources.)
+
+**Alert on what users feel,** such as errors and slowness.
+
+<Compare left={{ title: "Symptom", points: ["checkout is failing"] }} right={{ title: "Possible cause", points: ["one server's CPU is high"] }} />
+
+**Every page should need action.** Otherwise it is a dashboard item.
+
+<Table title="Where it goes" columns={["situation", "send"]} rows={[["users cannot pay", "page now"], ["disk full in a week", "ticket"], ["CPU briefly high", "dashboard only"]]} />
+
+**Require the problem to last.** Short spikes are often harmless.
+
+<Stepper title="Alert if errors exceed 5 for 3 minutes" frames={[
+  { say: "Minute 1: 9. Start counting.", cells: { values: [9], hot: [0] } },
+  { say: "Minute 2: 2. A blip. Reset.", cells: { values: [9, 2], hot: [1] } },
+  { say: "Minutes 3 and 4: high.", cells: { values: [9, 2, 8, 7], hot: [2, 3] } },
+  { say: "Minute 5: still high. Page.", cells: { values: [9, 2, 8, 7, 9], hot: [2, 3, 4] } },
+]} />
+
+<LineChart title="The same numbers" xLabel="minute" yLabel="errors" series={[{ name: "errors", points: [[1, 9], [2, 2], [3, 8], [4, 7], [5, 9]] }, { name: "limit", points: [[1, 5], [5, 5]] }]} />
+
+**Too many alerts and people stop looking.** This is <em>alert fatigue</em>.
+
+<Race title="Pages per night (example)" runners={[{ label: "noisy rules", value: 30 }, { label: "tuned rules", value: 2 }]} hot={[1]} />
+
+**Say what to do.** Link a <em>runbook</em>, a short guide.
+
+<Layers title="A good alert" layers={[{ label: "what is broken" }, { label: "how bad, since when" }, { label: "link to the runbook" }]} />
+
+**Also check from outside.** A <em>synthetic check</em> behaves like a user.
+
+<Graph title="Probing from outside" directed nodes={[{ id: "probe", x: 60, y: 110 }, { id: "your site", x: 240, y: 110 }, { id: "on-call", x: 420, y: 110 }]} edges={[{ from: "probe", to: "your site", label: "every minute" }, { from: "your site", to: "on-call", label: "if it fails" }]} walk={["probe", "your site", "on-call"]} />
+
+**Watch for silence too.** No data can mean the monitor itself is down.
+
+<Table title="Errors reported per minute" columns={["reading", "means"]} rows={[["0", "quiet and healthy"], ["40", "failing: alert"], ["nothing at all", "monitor or app is down: alert"]]} hot={[2]} />
+
+<Timeline title="Catching it early" events={[{ when: "02:00", what: "errors start" }, { when: "02:03", what: "alert fires" }, { when: "02:20", what: "fixed, before most users wake" }]} />
+
+## Common misconceptions
+**"More alerts mean safer."** Noise hides the real one.
+
+**"A green dashboard means happy users."** Check what they do.
+
+**"Set rules once."** Review them after incidents.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `alert.py`:
+
+```python
+def first_alert(values, limit=5, need=3):
+    run = 0
+    for minute, value in enumerate(values, start=1):
+        run = run + 1 if value > limit else 0
+        if run == need:
+            return minute
+    return None
+
+print(first_alert([9, 2, 8, 7, 9]))
+print(first_alert([9, 2, 8, 2, 9]))
+print(first_alert([9, 2, 8, 7, 9], need=1))
+```
+
+2. Run `python alert.py`. You should see `5`, `None`, then `1`.
+3. What do you gain and lose with `need=1`?
+4. Add an alert for a missing value.
+
+## Going further
+(General background, not from our sources.) To go further, look up "alert fatigue", "symptom-based alerting" and "runbooks".
+
+## Check yourself
+<Quiz questions={[
+  { q: "The best things to page on are", options: ["Problems users feel", "Every log line", "Any CPU change", "Successful logins"], answer: 0, why: "Symptoms." },
+  { q: "A page should always", options: ["Need a person to act", "Be sent to all staff", "Repeat forever", "Be ignored"], answer: 0, why: "Else it is noise." },
+  { q: "Requiring a condition to last", options: ["Filters short blips", "Removes metrics", "Hides all failures", "Speeds servers"], answer: 0, why: "At the cost of some delay." },
+  { q: "A runbook is", options: ["A short guide for handling an alert", "A log file", "A password list", "A test"], answer: 0, why: "Helps at 3 a.m." },
+  { q: "If metrics stop arriving", options: ["All is well", "That deserves an alert", "Delete the rule", "Wait a month"], answer: 1, why: "Silence can be failure." },
+  { q: "Alert fatigue means", options: ["Tired servers", "Too few metrics", "Slow disks", "People start ignoring alerts"], answer: 3, why: "Too much noise." },
+]} />

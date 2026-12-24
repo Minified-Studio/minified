@@ -1,0 +1,89 @@
+## In one minute
+A train company cannot promise every train on time. It can promise 95 in 100, and measure it.
+
+<em>Site reliability engineering</em> (SRE) applies engineering to running services. An <em>SLO</em>, or service level objective, is a target such as "99.9% of requests succeed".
+
+<Table title="Three short names" columns={["name", "means"]} rows={[["SLI", "the thing you measure"], ["SLO", "your target for it"], ["SLA", "a promise to customers, with consequences"]]} />
+
+## Why you should care
+"Be reliable" is not a goal you can check. A number is.
+
+## How it works
+(General background, not from our sources.)
+
+**Measure what users experience.**
+
+<Flow title="An SLI" nodes={[{ label: "good requests" }, { label: "divided by all requests" }, { label: "99.95%" }]} hot={1} />
+
+**100% is the wrong target.** Each extra nine costs far more.
+
+<Table title="Allowed downtime in 30 days" columns={["target", "about"]} rows={[["99%", "7.2 hours"], ["99.9%", "43 minutes"], ["99.99%", "4.3 minutes"]]} hot={[1]} />
+
+<Race title="Minutes allowed per 30 days" runners={[{ label: "99%", value: 432 }, { label: "99.9%", value: 43.2 }, { label: "99.99%", value: 4.3 }]} unit="min" />
+
+**The rest is your error budget.** With 99.9% and a million requests, 1,000 may fail.
+
+<Stepper title="Spending a budget of 1,000 failures" frames={[
+  { say: "Start of the month.", memory: { slots: [{ name: "left", value: "1000" }] } },
+  { say: "A bad release fails 600.", memory: { slots: [{ name: "left", value: "400" }], hot: [0] } },
+  { say: "A database blip fails 500. The budget is overspent.", memory: { slots: [{ name: "left", value: "-100" }], hot: [0] } },
+]} />
+
+**The budget settles arguments.**
+
+<Compare left={{ title: "Budget left", points: ["ship features", "take some risk"] }} right={{ title: "Budget spent", points: ["slow releases", "fix reliability"] }} />
+
+**Watch how fast it burns.**
+
+<LineChart title="Budget used by day (example)" xLabel="day" yLabel="percent" series={[{ name: "steady", points: [[0, 0], [30, 100]] }, { name: "trouble", points: [[0, 0], [10, 70], [15, 100]] }]} />
+
+<Gantt title="Days until the budget is gone (at a steady pace)" rows={[{ label: "normal", runs: [[0, 30]] }, { label: "2x burn", runs: [[0, 15]] }, { label: "10x burn", runs: [[0, 3]] }]} until={30} waits={false} play />
+
+**Your service cannot easily beat what it depends on.**
+
+<Graph title="A chain" directed nodes={[{ id: "user", x: 50, y: 110 }, { id: "api 99.9%", x: 220, y: 110 }, { id: "db 99.9%", x: 410, y: 110 }]} edges={[{ from: "user", to: "api 99.9%" }, { from: "api 99.9%", to: "db 99.9%" }]} walk={["user", "api 99.9%", "db 99.9%"]} />
+
+If both must work and fail independently, the chain gives about 99.8%.
+
+**Cut toil:** repeated manual work that could be automated.
+
+<Venn a="manual" b="repeated" aOnly={["rare"]} both={["toil"]} bOnly={["cron"]} />
+
+## Common misconceptions
+**"Aim for 100%."** It is out of reach and freezes change.
+
+**"An SLO is a contract."** That is an SLA.
+
+**"SRE is a new name for operations."** It emphasises engineering and measured targets.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `budget.py`:
+
+```python
+def downtime_minutes(target, days=30):
+    return round(days * 24 * 60 * (1 - target / 100), 1)
+
+for target in [99, 99.9, 99.99]:
+    print(target, downtime_minutes(target))
+
+print(round(0.999 * 0.999 * 100, 2))
+```
+
+2. Run `python budget.py`. You should see `99 432.0`, `99.9 43.2`, `99.99 4.3`, then `99.8`.
+3. Why is the chain weaker than each part?
+4. Work out the budget for a week instead of 30 days.
+
+## Going further
+(General background, not from our sources.) Google's books on site reliability engineering are a well-known source. To go further, look up "error budget" and "burn rate".
+
+## Check yourself
+<Quiz questions={[
+  { q: "An SLO is", options: ["A target for a measured level of service", "A programming language", "A server", "A logo"], answer: 0, why: "Objective." },
+  { q: "99.9% over 30 days allows about", options: ["43 minutes down", "4 minutes", "No downtime", "7 hours"], answer: 0, why: "0.1% of 43,200 minutes." },
+  { q: "An error budget is", options: ["The failure the target still permits", "A log size", "Money for bugs", "A list of errors"], answer: 0, why: "100 minus the target." },
+  { q: "When the budget is spent, a team often", options: ["Puts reliability first", "Ships faster", "Deletes the SLO", "Ignores it"], answer: 0, why: "Slow down risk." },
+  { q: "A promise with consequences to customers is an", options: ["SLI", "SLA", "API", "IDE"], answer: 1, why: "Agreement." },
+  { q: "Two 99.9% parts both required give about", options: ["100%", "99.99%", "50%", "99.8%"], answer: 3, why: "Multiply them." },
+]} />

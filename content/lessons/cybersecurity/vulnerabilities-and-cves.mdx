@@ -1,0 +1,97 @@
+## In one minute
+A car maker finds a faulty part, gives the recall a number and tells owners to get it replaced.
+
+A <em>vulnerability</em> is a weakness that can be abused. A <em>CVE</em> is its public ID number. A <em>zero-day</em> is one being exploited or disclosed before a fix is available.
+
+<Flow title="A flaw's journey" nodes={[{ label: "found" }, { label: "reported" }, { label: "numbered" }, { label: "fixed" }, { label: "installed" }]} hot={4} />
+
+## Why you should care
+The fix protects you only once you install it.
+
+## How it works
+(General background, not from our sources.)
+
+**An ID lets everyone talk about the same thing.**
+
+<Table title="Reading CVE-2021-44228" columns={["part", "meaning"]} rows={[["CVE", "the system"], ["2021", "year the ID was assigned or reserved"], ["44228", "a sequence number"]]} />
+
+That one is the well known "Log4Shell" flaw in a Java logging library.
+
+**CVSS scores severity** from 0 to 10.
+
+<Table title="CVSS bands" columns={["score", "rating"]} rows={[["0.1 to 3.9", "low"], ["4.0 to 6.9", "medium"], ["7.0 to 8.9", "high"], ["9.0 to 10", "critical"]]} hot={[3]} />
+
+**Severity is not your risk.** Ask whether it affects you.
+
+<Stepper title="Triage" frames={[
+  { say: "Do we use the component?", flow: { nodes: [{ label: "present?" }, { label: "reachable?" }, { label: "exploited?" }, { label: "act" }], hot: 0 } },
+  { say: "Can an attacker reach it?", flow: { nodes: [{ label: "present?" }, { label: "reachable?" }, { label: "exploited?" }, { label: "act" }], hot: 1 } },
+  { say: "Is it being exploited in the wild?", flow: { nodes: [{ label: "present?" }, { label: "reachable?" }, { label: "exploited?" }, { label: "act" }], hot: 2 } },
+  { say: "Patch or mitigate, soonest first.", flow: { nodes: [{ label: "present?" }, { label: "reachable?" }, { label: "exploited?" }, { label: "act" }], hot: 3 } },
+]} />
+
+**Other signals help.** CISA, a US agency, lists known exploited flaws, and EPSS estimates the chance of exploitation.
+
+<Compare left={{ title: "CVSS", points: ["how bad if used"] }} right={{ title: "EPSS", points: ["how likely to be used"] }} />
+
+**The window matters.**
+
+<Gantt title="Exposure (illustration, days)" rows={[{ label: "public", runs: [[0, 1]] }, { label: "attacks", runs: [[2, 12]] }, { label: "you patch", runs: [[10, 11]] }]} until={12} waits={false} play />
+
+**When there is no patch yet,** reduce exposure.
+
+<Layers title="Mitigations" layers={[{ label: "turn off the feature" }, { label: "block with a filtering rule" }, { label: "restrict who can reach it" }, { label: "watch closely" }]} />
+
+**Know what you run,** or you cannot answer.
+
+<Graph title="From announcement to answer" directed nodes={[{ id: "new CVE", x: 60, y: 110 }, { id: "inventory", x: 250, y: 110 }, { id: "affected list", x: 430, y: 110 }]} edges={[{ from: "new CVE", to: "inventory" }, { from: "inventory", to: "affected list" }]} walk={["new CVE", "inventory", "affected list"]} />
+
+**Disclosure gives vendors time.**
+
+<Flow title="Coordinated disclosure" nodes={[{ label: "private report" }, { label: "agreed time" }, { label: "fix and advisory" }]} hot={1} />
+
+## Common misconceptions
+**"No CVE means no flaw."** Many are unlisted or unknown.
+
+**"Critical means patch, medium means ignore."** Context matters, and small flaws chain.
+
+**"Zero-days are how most breaches happen."** Old unpatched flaws and stolen passwords are very common routes.
+
+## Try it yourself
+About 20 minutes with Python 3, with invented entries.
+
+1. Save this as `triage.py`:
+
+```python
+flaws = [
+    ("A", 9.8, False, True),
+    ("B", 7.5, True, True),
+    ("C", 5.0, True, True),
+    ("D", 9.0, True, False),
+]
+
+def priority(flaw):
+    name, score, exploited, reachable = flaw
+    return (reachable, exploited, score)
+
+for flaw in sorted(flaws, key=priority, reverse=True):
+    print(flaw[0], end=" ")
+print()
+```
+
+2. Run `python triage.py`. You should see `B C A D`.
+3. Why is `A`, with the highest score, third?
+4. Look up one CVE for software you use and read what versions it affects.
+
+## Going further
+(General background, not from our sources.) Look up the CVE Program, the CISA Known Exploited Vulnerabilities catalog, CVSS and EPSS.
+
+## Check yourself
+<Quiz questions={[
+  { q: "A CVE is", options: ["An ID for a publicly known vulnerability", "A patch", "A firewall", "A password rule"], answer: 0, why: "A shared name." },
+  { q: "CVSS describes", options: ["Severity", "Speed of the network", "Number of users", "Price"], answer: 0, why: "0 to 10." },
+  { q: "A zero-day is", options: ["A flaw exploited or known before a fix is available", "A score of zero", "A new computer", "A day without logs"], answer: 0, why: "No time to patch." },
+  { q: "For priority, also ask", options: ["Whether it is reachable and being exploited", "The logo colour", "The file name", "The author's age"], answer: 0, why: "Your context." },
+  { q: "With no patch yet, you can", options: ["Do nothing ever", "Reduce exposure", "Publish your passwords", "Disable logs"], answer: 1, why: "Mitigate." },
+  { q: "EPSS estimates", options: ["Disk space", "Key length", "Latency", "Likelihood of exploitation"], answer: 3, why: "A probability." },
+]} />

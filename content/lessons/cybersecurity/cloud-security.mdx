@@ -1,0 +1,95 @@
+## In one minute
+Renting a flat, the landlord looks after the building. You still lock your own door.
+
+In the cloud, the provider secures some things and you secure others. This is the <em>shared responsibility model</em>.
+
+<Compare left={{ title: "Provider", points: ["buildings, hardware, core services"] }} right={{ title: "You", points: ["your data, access, settings"] }} />
+
+## Why you should care
+Many cloud leaks come from customer settings.
+
+## How it works
+(General background, not from our sources.)
+
+**The split moves with the service.**
+
+<Table title="Who handles what (rough)" columns={["layer", "virtual machine", "managed app service"]} rows={[["hardware", "provider", "provider"], ["operating system", "you", "provider"], ["your code", "you", "you"], ["access and data", "you", "you"]]} hot={[3]} />
+
+**Identity is the new perimeter.** <em>IAM</em> says who may do what.
+
+<Graph title="A permission" directed nodes={[{ id: "identity", x: 60, y: 110 }, { id: "policy", x: 250, y: 110 }, { id: "resource", x: 430, y: 110 }]} edges={[{ from: "identity", to: "policy" }, { from: "policy", to: "resource" }]} walk={["identity", "policy", "resource"]} />
+
+<Compare left={{ title: "Too broad", points: ["action: *", "resource: *"] }} right={{ title: "Narrow", points: ["read objects", "in one bucket"] }} />
+
+**Prefer temporary credentials to long-lived keys.**
+
+<Flow title="A workload signs in" nodes={[{ label: "app gets a role" }, { label: "short-lived token" }, { label: "no key in code" }]} hot={1} />
+
+**The classic mistake: public storage.**
+
+<Stepper title="A bucket opened by accident" frames={[
+  { say: "Made public to share one file.", memory: { slots: [{ name: "access", value: "public" }, { name: "files", value: "1" }] } },
+  { say: "Later, backups are stored there.", memory: { slots: [{ name: "access", value: "public" }, { name: "files", value: "backups" }], hot: [1] } },
+  { say: "Automated scanners find it.", memory: { slots: [{ name: "access", value: "public" }, { name: "files", value: "exposed" }], hot: [0] } },
+  { say: "Block public access by default.", memory: { slots: [{ name: "access", value: "private" }, { name: "files", value: "safe" }], hot: [0] } },
+]} />
+
+**Network settings still matter.**
+
+<Table title="Common exposures" columns={["exposure", "fix"]} rows={[["database reachable from anywhere", "private network only"], ["SSH open to the world", "restrict or use a managed session"]]} />
+
+**Log who did what, and alert.**
+
+<Layers title="Guardrails" layers={[{ label: "organisation-wide limits" }, { label: "audit logs, kept safe" }, { label: "automated configuration checks" }, { label: "spending alerts" }]} />
+
+**Describe infrastructure as code** so mistakes can be reviewed.
+
+<Flow title="Change pipeline" nodes={[{ label: "code" }, { label: "review and scan" }, { label: "apply" }, { label: "watch for drift" }]} hot={1} />
+
+<Gantt title="Stolen keys are used fast (illustration, hours)" rows={[{ label: "key leaked", runs: [[0, 1]] }, { label: "abused", runs: [[1, 6]] }, { label: "revoked", runs: [[2, 3]] }]} until={6} waits={false} play />
+
+## Common misconceptions
+**"The cloud provider secures my app."** Not your settings or code.
+
+**"Private by obscure URL."** Addresses get found.
+
+**"One admin account for the team is fine."** You lose accountability.
+
+## Try it yourself
+About 20 minutes with Python 3. Check made-up policies.
+
+1. Save this as `policy_check.py`:
+
+```python
+policies = [
+    {"name": "reporter", "actions": ["storage:read"], "resource": "reports"},
+    {"name": "helper", "actions": ["*"], "resource": "*"},
+    {"name": "uploader", "actions": ["storage:write"], "resource": "*"},
+]
+
+for p in policies:
+    problems = []
+    if "*" in p["actions"]:
+        problems.append("any action")
+    if p["resource"] == "*":
+        problems.append("any resource")
+    if problems:
+        print(p["name"], problems)
+```
+
+2. Run `python policy_check.py`. You should see `helper ['any action', 'any resource']`, then `uploader ['any resource']`.
+3. What resource should the uploader be limited to?
+4. In a cloud account of your own, check whether MFA is on for the main user.
+
+## Going further
+(General background, not from our sources.) Read your provider's shared responsibility page and look up "cloud security posture management".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Under shared responsibility, you secure", options: ["Your data and access settings", "The data centre walls", "The provider's chips", "The power grid"], answer: 0, why: "Your side." },
+  { q: "IAM controls", options: ["Who may do what", "Cable speed", "Disk colour", "Screen size"], answer: 0, why: "Identity and access." },
+  { q: "A safer alternative to long-lived keys is", options: ["Temporary role credentials", "No authentication", "A key in the code", "A shared admin"], answer: 0, why: "They expire." },
+  { q: "A policy of action * on resource * is", options: ["Far too broad", "Ideal", "Private", "Encrypted"], answer: 0, why: "Grants everything." },
+  { q: "Storage meant for internal use should be", options: ["Public", "Blocked from public access", "Unlisted only", "On a blog"], answer: 1, why: "Default private." },
+  { q: "Audit logs help you", options: ["Speed up code", "Replace MFA", "Remove access", "See who did what"], answer: 3, why: "Accountability." },
+]} />

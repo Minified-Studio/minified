@@ -1,0 +1,99 @@
+## In one minute
+A crowd blocks a shop door without buying anything, and real customers cannot get in.
+
+A <em>denial of service</em> (DoS) attack makes something unavailable. When many machines join, it is <em>distributed</em> (DDoS).
+
+<Graph title="Many against one" directed nodes={[{ id: "bot 1", x: 60, y: 40 }, { id: "bot 2", x: 60, y: 110 }, { id: "bot 3", x: 60, y: 180 }, { id: "service", x: 320, y: 110 }, { id: "real user", x: 450, y: 200 }]} edges={[{ from: "bot 1", to: "service" }, { from: "bot 2", to: "service" }, { from: "bot 3", to: "service" }, { from: "real user", to: "service" }]} walk={["bot 1", "service"]} />
+
+## Why you should care
+Being offline costs money and trust.
+
+## How it works
+(General background, not from our sources. This lesson is about defence.)
+
+**Every service has a limit.**
+
+<Race title="Requests per second (illustration)" runners={[{ label: "capacity", value: 1000 }, { label: "normal load", value: 200 }, { label: "attack", value: 50000 }]} hot={[2]} />
+
+**Three broad kinds.**
+
+<Table title="What gets exhausted" columns={["kind", "runs out of", "example"]} rows={[["volumetric", "bandwidth", "huge floods"], ["protocol", "connection state", "half-open connections"], ["application", "server work", "costly requests"]]} />
+
+**A small request can cost a lot.**
+
+<Gantt title="One cheap request, expensive work (illustration)" rows={[{ label: "sending it", runs: [[0, 1]] }, { label: "serving it", runs: [[1, 10]] }]} until={10} waits={false} play />
+
+**Defend in layers.**
+
+<Stepper title="A flood arrives" frames={[
+  { say: "A large network absorbs the volume.", flow: { nodes: [{ label: "CDN or scrubbing" }, { label: "rate limits" }, { label: "cache" }, { label: "app" }], hot: 0 } },
+  { say: "Rate limits slow noisy sources.", flow: { nodes: [{ label: "CDN or scrubbing" }, { label: "rate limits" }, { label: "cache" }, { label: "app" }], hot: 1 } },
+  { say: "Cached pages need no server work.", flow: { nodes: [{ label: "CDN or scrubbing" }, { label: "rate limits" }, { label: "cache" }, { label: "app" }], hot: 2 } },
+  { say: "Only the rest reaches the app.", flow: { nodes: [{ label: "CDN or scrubbing" }, { label: "rate limits" }, { label: "cache" }, { label: "app" }], hot: 3 } },
+]} />
+
+**Do not rely on your own link.** A flood bigger than it cannot be filtered at your end.
+
+<Compare left={{ title: "Filter at your server", points: ["the pipe is already full"] }} right={{ title: "Filter upstream", points: ["junk never arrives"] }} />
+
+**Fail gracefully.**
+
+<Table title="Shed load" columns={["keep", "pause"]} rows={[["sign-in, checkout", "recommendations"], ["cached pages", "heavy search"]]} />
+
+**Set limits and timeouts everywhere.**
+
+<Layers title="Caps" layers={[{ label: "connections per source" }, { label: "request size" }, { label: "time per request" }, { label: "queue length" }]} />
+
+**Plan before it happens.**
+
+<Flow title="Runbook" nodes={[{ label: "how we notice" }, { label: "whom we call" }, { label: "what we switch off" }]} hot={1} />
+
+**Launching or hiring an attack is a crime** in many places, and so is "testing" a site you do not own.
+
+<Compare left={{ title: "Fine", points: ["load testing your own system, agreed with your host"] }} right={{ title: "Not fine", points: ["sending floods at others"] }} />
+
+## Common misconceptions
+**"A firewall stops any flood."** Not if the link is full.
+
+**"Only big sites are attacked."** Small ones are too.
+
+**"Blocking one address ends it."** There may be thousands.
+
+## Try it yourself
+About 20 minutes with Python 3, a simulation only.
+
+1. Save this as `queue_sim.py`:
+
+```python
+def run(arrivals, capacity, limit):
+    queue = dropped = served = 0
+    for n in arrivals:
+        queue += n
+        if queue > limit:
+            dropped += queue - limit
+            queue = limit
+        done = min(queue, capacity)
+        queue -= done
+        served += done
+    return served, dropped, queue
+
+print(run([5, 5, 5], 10, 20))
+print(run([50, 50, 50], 10, 20))
+```
+
+2. Run `python queue_sim.py`. You should see `(15, 0, 0)`, then `(30, 110, 10)`.
+3. The queue limit dropped work instead of letting it pile up. Why is that kinder to users?
+4. Which page of your project is most expensive to serve?
+
+## Going further
+(General background, not from our sources.) Look up "DDoS mitigation", "SYN cookies" and "load shedding".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A DoS attack aims to", options: ["Make a service unavailable", "Steal keys only", "Improve speed", "Write logs"], answer: 0, why: "Availability." },
+  { q: "Distributed means", options: ["Coming from many machines", "Encrypted", "Only DNS", "On one laptop"], answer: 0, why: "Many sources." },
+  { q: "A volumetric attack exhausts", options: ["Bandwidth", "Screen space", "Passwords", "Disk labels"], answer: 0, why: "Fills the pipe." },
+  { q: "For floods bigger than your link, filter", options: ["Upstream", "On the app only", "In the database", "By restarting"], answer: 0, why: "Before your pipe." },
+  { q: "Shedding load means", options: ["Buying a new server mid-attack", "Dropping less vital work to keep key functions", "Deleting data", "Turning off logs"], answer: 1, why: "Degrade gracefully." },
+  { q: "Testing a flood against a site you do not own is", options: ["Good practice", "Required", "Harmless", "Usually illegal"], answer: 3, why: "No permission." },
+]} />

@@ -1,0 +1,92 @@
+## In one minute
+Flats in one building share the foundations. Good walls and locks matter because neighbours are close.
+
+A <em>container</em> packages an app and runs it isolated, sharing the host's kernel. <em>Kubernetes</em> runs many containers across machines.
+
+<Layers title="What is shared" layers={[{ label: "container A, container B", sub: "isolated processes" }, { label: "one host kernel", sub: "shared" }, { label: "hardware" }]} />
+
+## Why you should care
+A weak setting can turn one broken app into a broken cluster.
+
+## How it works
+(General background, not from our sources.)
+
+**Secure the life cycle.**
+
+<Flow title="From code to running" nodes={[{ label: "build" }, { label: "scan" }, { label: "store" }, { label: "deploy" }, { label: "watch" }]} hot={1} />
+
+**Use small, current base images.**
+
+<Compare left={{ title: "Large image", points: ["many packages", "more to patch"] }} right={{ title: "Minimal image", points: ["only what the app needs"] }} />
+
+**Do not run as root,** and drop extra powers.
+
+<Table title="Settings" columns={["setting", "why"]} rows={[["run as non-root", "less if it is broken into"], ["no privileged mode", "keeps the host separate"], ["read-only filesystem", "harder to plant tools"], ["drop capabilities", "fewer kernel powers"]]} hot={[1]} />
+
+**Never bake secrets into images.** Anyone with the image can read its layers.
+
+<Stepper title="A secret in a layer" frames={[
+  { say: "Layer 1 copies a key in.", cells: { values: ["L1: key", "L2", "L3"], hot: [0] } },
+  { say: "Layer 2 deletes it.", cells: { values: ["L1: key", "L2: delete", "L3"], hot: [1] } },
+  { say: "Layer 1 still contains it.", cells: { values: ["L1: key", "L2: delete", "L3"], hot: [0] } },
+  { say: "Supply secrets when it runs instead.", cells: { values: ["L1: clean", "L2", "L3"], hot: [0] } },
+]} />
+
+**By default, pods can usually talk to each other,** so add network policies.
+
+<Graph title="Allow only what is needed" directed nodes={[{ id: "web", x: 60, y: 110 }, { id: "api", x: 250, y: 110 }, { id: "database", x: 430, y: 110 }]} edges={[{ from: "web", to: "api" }, { from: "api", to: "database" }]} walk={["web", "api", "database"]} />
+
+**Limit who can change the cluster,** using roles (RBAC).
+
+<Table title="A deployer" columns={["may", "may not"]} rows={[["update its own app", "read other teams' secrets"], ["view its logs", "create cluster-wide roles"]]} />
+
+**Set resource limits** so one container cannot starve others.
+
+<Race title="CPU use on one node (illustration)" runners={[{ label: "with a limit", value: 1 }, { label: "without", value: 8 }]} unit="cores" />
+
+**Update and monitor.**
+
+<Gantt title="Rebuild often (illustration, weeks)" rows={[{ label: "rebuild", runs: [[0, 1], [2, 3], [4, 5], [6, 7]] }]} until={8} waits={false} play />
+
+## Common misconceptions
+**"Containers are virtual machines."** They share a kernel, so isolation is weaker.
+
+**"Kubernetes is secure by default."** Settings need tightening.
+
+**"A scanned image stays safe."** New flaws are found later.
+
+## Try it yourself
+About 20 minutes with Python 3. Check made-up settings.
+
+1. Save this as `pod_check.py`:
+
+```python
+pod = {"user": 0, "privileged": True, "limits": None, "readOnly": False}
+
+checks = [
+    (pod["user"] == 0, "runs as root"),
+    (pod["privileged"], "privileged"),
+    (pod["limits"] is None, "no resource limits"),
+    (not pod["readOnly"], "writable filesystem"),
+]
+print([message for failed, message in checks if failed])
+pod.update(user=1000, privileged=False, limits="1 cpu", readOnly=True)
+print(pod["user"] != 0 and not pod["privileged"])
+```
+
+2. Run `python pod_check.py`. You should see all four problems listed, then `True`.
+3. Which of the four would matter most if the app were broken into?
+4. In a container you build, run `id` inside it. Which user is it?
+
+## Going further
+(General background, not from our sources.) Read the Kubernetes "Pod Security Standards" and the OWASP Docker Security Cheat Sheet.
+
+## Check yourself
+<Quiz questions={[
+  { q: "Containers on one host", options: ["Share the kernel", "Have separate hardware", "Cannot run apps", "Are always encrypted"], answer: 0, why: "Lighter isolation." },
+  { q: "Running as root inside a container", options: ["Raises the risk if it is compromised", "Speeds it", "Has no effect", "Is required"], answer: 0, why: "More power to abuse." },
+  { q: "A secret deleted in a later layer", options: ["Is still in the earlier layer", "Moves to DNS", "Is gone", "Is encrypted"], answer: 0, why: "Layers persist." },
+  { q: "To restrict pod-to-pod traffic use", options: ["Network policies", "A longer name", "A bigger node", "More replicas"], answer: 0, why: "Allow only needed flows." },
+  { q: "Resource limits", options: ["Encrypt data", "Stop one container starving others", "Scan images", "Set passwords"], answer: 1, why: "Fair use." },
+  { q: "RBAC in a cluster controls", options: ["Image size", "Network speed", "Log colour", "Who can do what"], answer: 3, why: "Permissions." },
+]} />

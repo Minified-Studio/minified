@@ -1,0 +1,95 @@
+## In one minute
+Someone gets in through the mail room, finds a manager's pass on a desk, and walks into the vault.
+
+<em>Privilege escalation</em> is gaining more rights than you started with. <em>Lateral movement</em> is spreading from one machine or account to others.
+
+<Flow title="After getting in" nodes={[{ label: "low access" }, { label: "more rights" }, { label: "more machines" }, { label: "the goal" }]} hot={1} />
+
+## Why you should care
+The first break-in is often small. What follows does the damage.
+
+## How it works
+(General background, not from our sources. This lesson is about spotting and stopping it.)
+
+**Two directions.**
+
+<Table title="Escalation" columns={["kind", "example"]} rows={[["vertical", "ordinary user becomes administrator"], ["horizontal", "one user acts as another"]]} />
+
+**Weak setups are common openings.**
+
+<Table title="Openings and fixes" columns={["opening", "fix"]} rows={[["unpatched software", "update"], ["passwords left in files", "secrets store"], ["service running as root", "give it its own limited user"], ["broad sudo rules", "allow specific commands"]]} />
+
+**Credentials are what move an attacker.**
+
+<Graph title="A path through a network" directed nodes={[{ id: "laptop", x: 50, y: 110 }, { id: "file server", x: 190, y: 45 }, { id: "admin's session", x: 320, y: 180 }, { id: "database", x: 440, y: 110 }]} edges={[{ from: "laptop", to: "file server" }, { from: "file server", to: "admin's session" }, { from: "admin's session", to: "database" }]} walk={["laptop", "file server", "admin's session", "database"]} />
+
+**Break the path anywhere and it fails.**
+
+<Stepper title="Closing steps" frames={[
+  { say: "The laptop cannot reach the file server's admin port.", cells: { values: ["segment", "tiering", "MFA", "alerts"], hot: [0] } },
+  { say: "Admins never sign in on ordinary servers.", cells: { values: ["segment", "tiering", "MFA", "alerts"], hot: [1] } },
+  { say: "The database demands a second factor.", cells: { values: ["segment", "tiering", "MFA", "alerts"], hot: [2] } },
+  { say: "Odd logins raise an alert.", cells: { values: ["segment", "tiering", "MFA", "alerts"], hot: [3] } },
+]} />
+
+**Separate admin accounts from daily ones.**
+
+<Compare left={{ title: "One account for both", points: ["a phish gets admin rights"] }} right={{ title: "Two accounts", points: ["email account has no admin power"] }} />
+
+**Unique local passwords** stop one machine's secret opening all.
+
+<Cells title="Same local admin password everywhere" values={["PC1: x", "PC2: x", "PC3: x"]} hot={[0, 1, 2]} />
+
+**Watch for unusual movement.**
+
+<Table title="Signals" columns={["signal", "why odd"]} rows={[["a user logs into many machines", "not their habit"], ["admin use at 3 am", "unusual time"], ["new account with high rights", "may be persistence"]]} />
+
+**Speed matters.**
+
+<Gantt title="Detect early (illustration, hours)" rows={[{ label: "entry", runs: [[0, 1]] }, { label: "spreading", runs: [[2, 10]] }, { label: "stopped", runs: [[4, 5]] }]} until={10} waits={false} play />
+
+## Common misconceptions
+**"An ordinary account is harmless."** It is a starting point.
+
+**"The internal network is trusted."** Assume it may not be.
+
+**"Antivirus will notice."** Attackers often use normal tools.
+
+## Try it yourself
+About 20 minutes with Python 3. Find paths in a made-up network, then cut them.
+
+1. Save this as `paths.py`:
+
+```python
+links = {"laptop": ["files"], "files": ["admin"], "admin": ["db"], "db": []}
+
+def reachable(start, graph):
+    seen, todo = set(), [start]
+    while todo:
+        node = todo.pop()
+        if node not in seen:
+            seen.add(node)
+            todo.extend(graph[node])
+    return sorted(seen)
+
+print(reachable("laptop", links))
+links["files"] = []
+print(reachable("laptop", links))
+```
+
+2. Run `python paths.py`. You should see `['admin', 'db', 'files', 'laptop']`, then `['files', 'laptop']`.
+3. Removing one link protected the database. Which control could that stand for?
+4. Do you use an administrator account for daily work?
+
+## Going further
+(General background, not from our sources.) Look up "MITRE ATT&CK", "tiered administration" and "local administrator password solution".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Vertical escalation means", options: ["Gaining higher rights", "Moving to another desk", "Faster network", "Deleting logs only"], answer: 0, why: "More power." },
+  { q: "Lateral movement means", options: ["Spreading to other systems", "Encrypting a disk", "Updating", "Changing passwords"], answer: 0, why: "Sideways." },
+  { q: "Separate admin accounts help because", options: ["A phished daily account lacks admin power", "They hide logs", "They are faster", "They need no password"], answer: 0, why: "Limits damage." },
+  { q: "Reusing one local admin password", options: ["Lets one compromise open many machines", "Is safest", "Has no effect", "Stops attackers"], answer: 0, why: "Same key everywhere." },
+  { q: "A useful warning sign is", options: ["A quiet disk", "A user suddenly logging into many machines", "A new wallpaper", "A software update"], answer: 1, why: "Unusual behaviour." },
+  { q: "Services should run", options: ["As root always", "As the CEO", "With no account at all", "With only the rights they need"], answer: 3, why: "Least privilege." },
+]} />

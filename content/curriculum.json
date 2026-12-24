@@ -2709,14 +2709,14 @@
               "title": "Vulnerabilities, CVEs and zero-days",
               "summary": "How flaws are found, named and patched.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "privilege-escalation",
               "title": "Privilege escalation and lateral movement",
               "summary": "What an attacker does after getting in.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "network-security",
@@ -2725,42 +2725,42 @@
               "needs": [
                 "networking/firewalls"
               ],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "social-engineering",
               "title": "Social engineering",
               "summary": "Attacking people, not systems.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "denial-of-service",
               "title": "Denial of service",
               "summary": "Overwhelming a service and defending.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "web-application-pentesting",
               "title": "Web application pentesting",
               "summary": "A legal, structured way to test apps.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "cloud-security",
               "title": "Cloud security",
               "summary": "Shared responsibility, IAM and misconfiguration.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "container-and-kubernetes-security",
               "title": "Container and Kubernetes security",
               "summary": "Locking down workloads.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "endpoint-security-and-edr",

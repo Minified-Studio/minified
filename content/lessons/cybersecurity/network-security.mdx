@@ -1,0 +1,93 @@
+## In one minute
+A museum locks the front door, locks each gallery, and also has cameras.
+
+<em>Network security</em> controls who can talk to whom, and watches what happens.
+
+<Flow title="Three jobs" nodes={[{ label: "divide" }, { label: "control" }, { label: "watch" }]} hot={2} />
+
+## Why you should care
+A flat network lets one break-in reach everything.
+
+## How it works
+(General background, not from our sources.)
+
+**Segment the network** into zones.
+
+<Graph title="Zones" directed nodes={[{ id: "internet", x: 40, y: 110 }, { id: "public web", x: 170, y: 110 }, { id: "app", x: 300, y: 110 }, { id: "database", x: 430, y: 110 }]} edges={[{ from: "internet", to: "public web" }, { from: "public web", to: "app" }, { from: "app", to: "database" }]} walk={["internet", "public web", "app", "database"]} />
+
+The area that faces the internet is often called a <em>DMZ</em>.
+
+**Allow only needed flows.**
+
+<Table title="Allowed traffic" columns={["from", "to", "port"]} rows={[["internet", "public web", "443"], ["public web", "app", "8080"], ["app", "database", "5432"], ["anything else", "any", "denied"]]} hot={[3]} />
+
+**Compare flat and segmented after a breach.**
+
+<Compare left={{ title: "Flat", points: ["web server reaches everything"] }} right={{ title: "Segmented", points: ["web server reaches the app only"] }} />
+
+**Detection: an IDS watches and alerts; an IPS can also block.**
+
+<Stepper title="An intrusion system sees a port scan" frames={[
+  { say: "One source tries port 22.", flow: { nodes: [{ label: "see" }, { label: "count" }, { label: "match rule" }, { label: "alert" }], hot: 0 } },
+  { say: "Then 23, 80, 443 and more.", flow: { nodes: [{ label: "see" }, { label: "count" }, { label: "match rule" }, { label: "alert" }], hot: 1 } },
+  { say: "Many ports, short time: that matches.", flow: { nodes: [{ label: "see" }, { label: "count" }, { label: "match rule" }, { label: "alert" }], hot: 2 } },
+  { say: "Alert, and perhaps block.", flow: { nodes: [{ label: "see" }, { label: "count" }, { label: "match rule" }, { label: "alert" }], hot: 3 } },
+]} />
+
+**Two ways to spot trouble.**
+
+<Table title="Detection" columns={["kind", "strength", "weakness"]} rows={[["signature", "known attacks", "misses new ones"], ["anomaly", "unusual behaviour", "false alarms"]]} />
+
+**Encrypt inside too,** and check identity, not just location.
+
+<Layers title="A request inside" layers={[{ label: "allowed by the network" }, { label: "encrypted" }, { label: "authenticated" }]} />
+
+**Watch outgoing traffic,** where stolen data leaves.
+
+<Race title="Data sent out per hour (illustration)" runners={[{ label: "usual", value: 2 }, { label: "tonight", value: 40 }]} unit="GB" hot={[1]} />
+
+**Review the rules,** which pile up.
+
+<Gantt title="Temporary rules need an end (illustration)" rows={[{ label: "needed", runs: [[0, 2]] }, { label: "still open", runs: [[2, 10]] }]} until={10} waits={false} play />
+
+## Common misconceptions
+**"A firewall at the edge is enough."** Threats get inside.
+
+**"An IDS stops attacks."** It reports them; someone must respond.
+
+**"VLANs alone secure."** Rules between them matter.
+
+## Try it yourself
+About 20 minutes with Python 3, on sample records.
+
+1. Save this as `ids.py`:
+
+```python
+events = [("203.0.113.9", p) for p in [22, 23, 80, 443, 3306, 5432]]
+events += [("10.0.0.5", 443)] * 6
+
+ports = {}
+for source, port in events:
+    ports.setdefault(source, set()).add(port)
+
+for source, seen in ports.items():
+    if len(seen) >= 5:
+        print("possible scan:", source, len(seen))
+```
+
+2. Run `python ids.py`. You should see `possible scan: 203.0.113.9 6`.
+3. The second address also made six connections. Why is it not flagged?
+4. Where would a slow scan, one port a day, slip past this rule?
+
+## Going further
+(General background, not from our sources.) Look up "network segmentation", "IDS vs IPS" and "Zeek" or "Suricata".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Segmentation mainly", options: ["Limits how far a break-in can spread", "Speeds downloads", "Removes passwords", "Stores logs"], answer: 0, why: "Containment." },
+  { q: "A DMZ is", options: ["A zone for internet-facing systems", "A password", "A cable", "A VPN"], answer: 0, why: "Separated from inside." },
+  { q: "An IDS", options: ["Detects and alerts", "Assigns addresses", "Only blocks", "Encrypts"], answer: 0, why: "Detection." },
+  { q: "Signature detection is weak against", options: ["Brand-new attacks", "Known attacks", "All web traffic", "Logs"], answer: 0, why: "No pattern yet." },
+  { q: "Unusual large outbound traffic may mean", options: ["A faster disk", "Data leaving", "A new monitor", "Normal DNS"], answer: 1, why: "Investigate." },
+  { q: "Inside the network you should still", options: ["Trust everything", "Turn off logs", "Open all ports", "Authenticate and encrypt"], answer: 3, why: "Location is not identity." },
+]} />

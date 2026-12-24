@@ -1,0 +1,115 @@
+## In one minute
+A lamp will not light. You check the bulb, then the plug, then the fuse, one thing at a time.
+
+Three commands do the same for a network. `ping` asks "are you there?". `traceroute` asks "which way do we go?". `curl` asks "does the service answer?".
+
+<Flow title="Three questions" nodes={[{ label: "ping: reachable?" }, { label: "traceroute: which way?" }, { label: "curl: does it answer?" }]} hot={0} />
+
+## Why you should care
+A method beats restarting things and hoping.
+
+## How it works
+(General background, not from our sources.)
+
+**Describe the problem first.**
+
+<Table title="Questions that narrow it" columns={["ask", "why"]} rows={[["one device or all?", "device or network"], ["one site or all?", "service or connection"], ["what changed?", "the likely cause"], ["always or sometimes?", "how to test"]]} />
+
+**Then walk the steps.**
+
+<Stepper title="A page will not load" frames={[
+  { say: "Do I have an address? If it starts 169.254, DHCP failed.", flow: { nodes: [{ label: "address" }, { label: "gateway" }, { label: "IP out" }, { label: "DNS" }, { label: "port" }], hot: 0 } },
+  { say: "Can I reach the router?", flow: { nodes: [{ label: "address" }, { label: "gateway" }, { label: "IP out" }, { label: "DNS" }, { label: "port" }], hot: 1 } },
+  { say: "Can I reach an address outside?", flow: { nodes: [{ label: "address" }, { label: "gateway" }, { label: "IP out" }, { label: "DNS" }, { label: "port" }], hot: 2 } },
+  { say: "Does the name resolve?", flow: { nodes: [{ label: "address" }, { label: "gateway" }, { label: "IP out" }, { label: "DNS" }, { label: "port" }], hot: 3 } },
+  { say: "Is the service answering on its port?", flow: { nodes: [{ label: "address" }, { label: "gateway" }, { label: "IP out" }, { label: "DNS" }, { label: "port" }], hot: 4 } },
+]} />
+
+**`ping` sends a small message and times the reply.**
+
+<Table title="Reading ping (example)" columns={["line", "tells you"]} rows={[["time=14 ms", "round trip delay"], ["0% packet loss", "nothing went missing"], ["Request timeout", "no reply to that one"]]} />
+
+**`traceroute` lists the routers on the way** (`tracert` on Windows).
+
+<Cells title="Where the replies stop" values={["router", "provider", "transit", "*", "*"]} hot={[2]} />
+
+**`curl` speaks to the service itself,** and `-v` shows each step.
+
+<Stepper title="Reading curl -v https://example.com" frames={[
+  { say: "It resolves the name.", flow: { nodes: [{ label: "name" }, { label: "connect" }, { label: "TLS" }, { label: "status" }], hot: 0 } },
+  { say: "It connects to the port.", flow: { nodes: [{ label: "name" }, { label: "connect" }, { label: "TLS" }, { label: "status" }], hot: 1 } },
+  { say: "It sets up TLS and checks the certificate.", flow: { nodes: [{ label: "name" }, { label: "connect" }, { label: "TLS" }, { label: "status" }], hot: 2 } },
+  { say: "It prints the reply's status and headers.", flow: { nodes: [{ label: "name" }, { label: "connect" }, { label: "TLS" }, { label: "status" }], hot: 3 } },
+]} />
+
+**Around them sit a few helpers.**
+
+<Table title="Tools" columns={["question", "tool"]} rows={[["my settings", "ipconfig / ip addr"], ["can I reach it", "ping"], ["which way", "traceroute"], ["name", "nslookup"], ["service", "curl"]]} />
+
+**The kind of failure is a clue.**
+
+<Table title="What an error suggests" columns={["you see", "suggests"]} rows={[["connection refused", "reached the machine, nothing listening"], ["timeout", "blocked or lost on the way"], ["name not found", "DNS or a typo"], ["certificate error", "TLS, date or name"]]} hot={[0, 1]} />
+
+<Compare left={{ title: "Refused", points: ["an answer came back: no"] }} right={{ title: "Timeout", points: ["no answer at all"] }} />
+
+**Halve the problem** when the path is long.
+
+<Cells title="8 hops: test the middle first" values={["1", "2", "3", "4", "5", "6", "7", "8"]} hot={[3]} />
+
+**Change one thing at a time,** and note it.
+
+<Flow title="A loop" nodes={[{ label: "guess" }, { label: "test" }, { label: "record" }, { label: "next guess" }]} hot={1} />
+
+**Ping can mislead,** since some machines ignore it.
+
+<Layers title="Before concluding it is down" layers={[{ label: "try the real service" }, { label: "try from another network" }, { label: "check the provider's status page" }]} />
+
+## Common misconceptions
+**"No ping reply means the server is down."** It may block ping.
+
+**"It is always DNS."** Test before deciding.
+
+**"Restarting fixed it, so done."** The cause may return.
+
+## Try it yourself
+About 20 minutes with Python 3, on your own machine.
+
+1. Save this as `check.py`:
+
+```python
+import socket
+
+def probe(port):
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=2):
+            return "open"
+    except ConnectionRefusedError:
+        return "refused"
+    except TimeoutError:
+        return "timeout"
+
+server = socket.socket()
+server.bind(("127.0.0.1", 0))
+server.listen()
+port = server.getsockname()[1]
+print(probe(port))
+server.close()
+print(probe(port))
+```
+
+2. Run `python check.py`. You should see `open`, then `refused`.
+3. What did closing the server change?
+4. While your connection works, run `ping example.com`, `traceroute example.com` and `curl -v https://example.com`, so you know what normal looks like. Stop `ping` with Ctrl+C.
+
+## Going further
+(General background, not from our sources.) To go further, look up "troubleshooting methodology" and your system's network commands.
+
+## Check yourself
+<Quiz questions={[
+  { q: "A good first move is to", options: ["Find the scope of the problem", "Buy new hardware", "Reinstall everything", "Change all settings"], answer: 0, why: "Narrow it." },
+  { q: "Connection refused usually means", options: ["The machine answered but nothing listens there", "DNS failed", "The cable is cut", "No power"], answer: 0, why: "A reply came." },
+  { q: "An address starting 169.254 suggests", options: ["DHCP did not answer", "A firewall log", "A fast link", "A VPN"], answer: 0, why: "Self-assigned." },
+  { q: "If an IP works but the name does not", options: ["Look at DNS", "Check the screen", "Replace the router", "Ignore it"], answer: 0, why: "Resolution." },
+  { q: "Changing several things at once", options: ["Is fastest to learn from", "Hides which one mattered", "Is required", "Fixes DNS"], answer: 1, why: "One at a time." },
+  { q: "No ping reply", options: ["Proves it is down", "Means DNS is broken", "Means success", "Does not prove the host is down"], answer: 3, why: "Ping may be blocked." },
+]} />

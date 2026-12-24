@@ -1,0 +1,92 @@
+## In one minute
+Driving along a road, your car radio switches from one station's mast to the next.
+
+A <em>cellular network</em> covers land with <em>cells</em>, each served by a mast, and passes your connection from one to the next as you move.
+
+<Graph title="Moving between cells" directed nodes={[{ id: "you", x: 40, y: 180 }, { id: "mast A", x: 130, y: 45 }, { id: "mast B", x: 320, y: 45 }, { id: "core network", x: 225, y: 180 }]} edges={[{ from: "you", to: "mast A" }, { from: "mast A", to: "core network" }, { from: "mast B", to: "core network" }]} walk={["you", "mast A", "core network", "mast B"]} />
+
+## Why you should care
+Much web traffic comes from phones, on links that change from moment to moment.
+
+## How it works
+(General background, not from our sources.)
+
+**The same frequencies are reused** in cells that are far enough apart.
+
+<Grid title="Three frequency groups, repeated" colHeads={["west", "middle", "east"]} rowHeads={["north", "south"]} rows={[["A", "B", "C"], ["C", "A", "B"]]} />
+
+**Small cells serve more people in one area.**
+
+<Compare left={{ title: "Large cell", points: ["covers countryside", "many share it"] }} right={{ title: "Small cell", points: ["covers a street or hall", "more capacity per person"] }} />
+
+**Moving to a new mast is a <em>handover</em>.**
+
+<Stepper title="Handover" frames={[
+  { say: "Your phone measures nearby masts.", memory: { slots: [{ name: "serving", value: "A" }, { name: "signal B", value: "weak" }] } },
+  { say: "B becomes stronger than A.", memory: { slots: [{ name: "serving", value: "A" }, { name: "signal B", value: "strong" }], hot: [1] } },
+  { say: "The network moves you to B. The call carries on.", memory: { slots: [{ name: "serving", value: "B" }, { name: "signal B", value: "strong" }], hot: [0] } },
+]} />
+
+**Generations changed what phones could do.**
+
+<Timeline title="Approximate start of each generation" events={[{ when: "1980s", what: "1G: analogue voice" }, { when: "1990s", what: "2G: digital voice and texts" }, { when: "2000s", what: "3G: mobile data" }, { when: "2010s", what: "4G: fast data" }, { when: "2020s", what: "5G: faster, lower delay, more devices" }]} />
+
+**4G and 5G differ mostly in what they make possible.**
+
+<Table title="4G and 5G (design aims, not what you will always get)" columns={["", "4G", "5G"]} rows={[["speed", "fast", "faster"], ["delay", "low", "lower"], ["devices per area", "many", "many more"]]} />
+
+**The SIM identifies the subscriber** to the network.
+
+<Flow title="Attaching" nodes={[{ label: "phone with SIM" }, { label: "network checks it" }, { label: "data allowed" }]} hot={1} />
+
+**Higher frequencies carry more but reach less.**
+
+<Table title="Bands (rough)" columns={["band", "reach", "capacity"]} rows={[["low", "far, through walls", "modest"], ["mid", "medium", "good"], ["millimetre wave", "very short", "very high"]]} />
+
+**The link varies,** so apps should cope with gaps.
+
+<Gantt title="A journey (illustration)" rows={[{ label: "good signal", runs: [[0, 4], [6, 10]] }, { label: "tunnel", runs: [[4, 6]] }]} until={10} waits={false} play />
+
+<Layers title="Design for phones" layers={[{ label: "small downloads" }, { label: "retry safely" }, { label: "keep a local copy" }]} />
+
+## Common misconceptions
+**"5G is always faster than Wi-Fi."** It depends on place and load.
+
+**"Signal bars equal speed."** Crowding matters too.
+
+**"Phones connect straight to each other."** Traffic goes through the network.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `handover.py`:
+
+```python
+serving = "A"
+readings = [(-70, -90), (-80, -82), (-90, -75), (-84, -83)]
+
+for a, b in readings:
+    signal = {"A": a, "B": b}
+    other = "B" if serving == "A" else "A"
+    if signal[other] > signal[serving] + 3:
+        serving = other
+    print(serving, end=" ")
+print()
+```
+
+2. Run `python handover.py`. You should see `A A B B`.
+3. Signals are in dBm: nearer zero is stronger. Why require 3 more before switching?
+4. Set the margin to 0 and watch what changes on the last reading.
+
+## Going further
+(General background, not from our sources.) To go further, look up "cellular frequency reuse", "handover" and "5G bands".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A cell is", options: ["The area served by a mast", "A battery", "A SIM number", "A website"], answer: 0, why: "Coverage area." },
+  { q: "Handover means", options: ["Moving a connection to another mast", "Buying a phone", "Turning off data", "Changing your number"], answer: 0, why: "As you move." },
+  { q: "Frequency reuse works because", options: ["Distant cells interfere little", "Cables are used", "Radio stops at borders", "Each phone owns a frequency"], answer: 0, why: "Distance weakens signals." },
+  { q: "Higher frequency bands usually", options: ["Reach less far", "Reach farther", "Carry less", "Need no masts"], answer: 0, why: "But can carry more." },
+  { q: "The SIM mainly", options: ["Stores photos", "Identifies the subscriber", "Encrypts websites", "Is the antenna"], answer: 1, why: "Network access." },
+  { q: "A margin before switching masts avoids", options: ["All handovers", "Using data", "Signal", "Flipping back and forth"], answer: 3, why: "Stability." },
+]} />

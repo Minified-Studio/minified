@@ -1,0 +1,92 @@
+## In one minute
+To learn a parcel's route, send ones that are only allowed to travel one stop, then two, then three, and see who sends each back.
+
+<em>Traceroute</em> lists the routers on the way to a destination. <em>mtr</em> repeats it and keeps score.
+
+<Flow title="Hop by hop" nodes={[{ label: "you" }, { label: "hop 1" }, { label: "hop 2" }, { label: "hop 3" }, { label: "target" }]} hot={1} />
+
+## Why you should care
+It shows roughly where delay or loss begins.
+
+## How it works
+(General background, not from our sources.)
+
+**Start with `ping`,** which times a round trip to one target and counts what goes missing.
+
+<Table title="Three tools" columns={["tool", "answers"]} rows={[["ping", "is it reachable, and how slow?"], ["traceroute", "which routers are on the way?"], ["mtr", "which hop is losing or delaying, over time?"]]} />
+
+**The trick is TTL,** the hop counter in each packet. A router that lowers it to zero discards the packet and reports back.
+
+<Stepper title="Discovering the path" frames={[
+  { say: "TTL 1: the first router replies.", cells: { values: ["router 1", "?", "?"], hot: [0] } },
+  { say: "TTL 2: the second replies.", cells: { values: ["router 1", "router 2", "?"], hot: [1] } },
+  { say: "TTL 3: the target answers. Done.", cells: { values: ["router 1", "router 2", "target"], hot: [2] } },
+]} />
+
+<Gantt title="How far each probe gets" rows={[{ label: "TTL 1", runs: [[0, 1]] }, { label: "TTL 2", runs: [[0, 2]] }, { label: "TTL 3", runs: [[0, 3]] }]} until={3} waits={false} play />
+
+**Each hop is probed a few times,** showing times or a star.
+
+<Table title="Sample output" columns={["hop", "address", "times (ms)"]} rows={[["1", "192.168.1.1", "1, 1, 2"], ["2", "10.20.0.1", "9, 10, 9"], ["3", "* * *", "no reply"], ["4", "192.0.2.10", "24, 23, 25"]]} />
+
+**A star is not always a fault.** Some routers do not answer, yet forward fine.
+
+<Compare left={{ title: "Harmless", points: ["one silent hop", "later hops reply normally"] }} right={{ title: "Worrying", points: ["silence from here to the end"] }} />
+
+**Look for a jump that persists.**
+
+<LineChart title="Round trip by hop (example)" xLabel="hop" yLabel="ms" series={[{ name: "spike at one hop only", points: [[1, 2], [2, 10], [3, 80], [4, 22], [5, 24]] }, { name: "jump that stays", points: [[1, 2], [2, 10], [3, 90], [4, 95], [5, 96]] }]} />
+
+**Loss works the same way.**
+
+<Table title="Loss by hop" columns={["hop", "loss", "meaning"]} rows={[["3", "60%", "router limits its replies"], ["4", "0%", "traffic passes fine"]]} hot={[1]} />
+
+**Routes can differ each way,** and change over time.
+
+<Graph title="There and back" directed nodes={[{ id: "you", x: 50, y: 110 }, { id: "path out", x: 240, y: 45 }, { id: "server", x: 430, y: 110 }, { id: "path back", x: 240, y: 180 }]} edges={[{ from: "you", to: "path out" }, { from: "path out", to: "server" }, { from: "server", to: "path back" }, { from: "path back", to: "you" }]} walk={["you", "path out", "server", "path back", "you"]} />
+
+**Probe types matter,** since firewalls treat them differently.
+
+<Layers title="Options" layers={[{ label: "UDP probes", sub: "common default on Unix" }, { label: "ICMP probes", sub: "used by Windows tracert" }, { label: "TCP probes", sub: "to an open port" }]} />
+
+## Common misconceptions
+**"High time at one middle hop means a slow link."** If later hops are fine, it is not.
+
+**"Stars mean the route is broken."** Often not.
+
+**"It shows the return path."** It shows the way out.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `trace.py`:
+
+```python
+path = ["home router", "provider", "silent", "target"]
+
+for ttl in range(1, len(path) + 1):
+    hop = path[ttl - 1]
+    print(ttl, "*" if hop == "silent" else hop)
+
+times = [2, 10, 80, 22, 24]
+persistent = [i + 1 for i in range(1, len(times))
+              if min(times[i:]) - times[i - 1] > 50]
+print(persistent)
+```
+
+2. Run `python trace.py`. You should see the four hops, with `*` for the third, then `[]`.
+3. Change `times` to `[2, 10, 90, 95, 96]` and run again. You should now see `[3]`.
+4. Run `traceroute example.com` (`tracert` on Windows).
+
+## Going further
+(General background, not from our sources.) To go further, look up "traceroute", "mtr" and "ICMP rate limiting".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Traceroute uses", options: ["TTL to reveal each hop", "DNS zones", "Cookies", "MAC learning"], answer: 0, why: "Expired packets get reported." },
+  { q: "A single silent hop with later replies", options: ["Is often harmless", "Is a virus", "Stops all traffic", "Means total failure"], answer: 0, why: "It just does not answer." },
+  { q: "Real trouble looks like", options: ["A delay or loss that stays to the end", "Three probes", "One high number in the middle", "A short name"], answer: 0, why: "It affects what follows." },
+  { q: "mtr", options: ["Repeats the trace and keeps statistics", "Encrypts traffic", "Is a cable", "Gives addresses"], answer: 0, why: "A running view." },
+  { q: "The return path", options: ["Is always identical", "May differ", "Is shown first", "Does not exist"], answer: 1, why: "Routing is per direction." },
+  { q: "The first probe has TTL", options: ["0", "64", "255", "1"], answer: 3, why: "Stops at the first router." },
+]} />

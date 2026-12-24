@@ -1,0 +1,92 @@
+## In one minute
+A whisper is enough across a table, and costs less breath than a shout.
+
+<em>Bluetooth</em> and similar radios link small devices over short distances using little power. <em>IoT</em>, the Internet of Things, means everyday objects with network connections.
+
+<Flow title="A sensor to your phone" nodes={[{ label: "sensor" }, { label: "short radio" }, { label: "phone or hub" }, { label: "internet" }]} hot={1} />
+
+## Why you should care
+Homes and factories are full of these devices, often poorly protected.
+
+## How it works
+(General background, not from our sources.)
+
+**Power is the main limit,** so devices sleep most of the time.
+
+<Gantt title="A battery sensor wakes briefly (illustration)" rows={[{ label: "asleep", runs: [[0, 4], [5, 9]] }, { label: "send", runs: [[4, 5], [9, 10]] }]} until={10} waits={false} play />
+
+<Table title="Why sleeping matters (example figures)" columns={["behaviour", "average current", "on 200 mAh"]} rows={[["always on, 10 mA", "10 mA", "about 20 hours"], ["awake 0.1% of the time", "about 0.02 mA", "about 1 year"]]} hot={[1]} />
+
+**Bluetooth Low Energy devices advertise,** and others connect.
+
+<Stepper title="Finding and reading a heart monitor" frames={[
+  { say: "The monitor broadcasts small adverts.", flow: { nodes: [{ label: "advertise" }, { label: "scan" }, { label: "connect" }, { label: "read" }], hot: 0 } },
+  { say: "The phone is scanning and sees one.", flow: { nodes: [{ label: "advertise" }, { label: "scan" }, { label: "connect" }, { label: "read" }], hot: 1 } },
+  { say: "They connect, and may pair.", flow: { nodes: [{ label: "advertise" }, { label: "scan" }, { label: "connect" }, { label: "read" }], hot: 2 } },
+  { say: "The phone reads or subscribes to values.", flow: { nodes: [{ label: "advertise" }, { label: "scan" }, { label: "connect" }, { label: "read" }], hot: 3 } },
+]} />
+
+**Data is arranged as services and characteristics.**
+
+<Graph title="A device's data" directed nodes={[{ id: "device", x: 50, y: 110 }, { id: "heart rate", x: 220, y: 45 }, { id: "battery", x: 220, y: 180 }, { id: "beats/min", x: 420, y: 45 }, { id: "level %", x: 420, y: 180 }]} edges={[{ from: "device", to: "heart rate" }, { from: "device", to: "battery" }, { from: "heart rate", to: "beats/min" }, { from: "battery", to: "level %" }]} walk={["device", "heart rate", "beats/min"]} />
+
+**Different radios suit different jobs.**
+
+<Table title="Rough comparison" columns={["radio", "range", "good for"]} rows={[["Bluetooth LE", "tens of metres", "wearables"], ["Zigbee or Thread", "mesh in a home", "lights, sensors"], ["Wi-Fi", "a house", "cameras"], ["LoRaWAN", "kilometres", "tiny, rare readings"]]} />
+
+**A mesh passes messages along.**
+
+<Graph title="Reaching a far lamp" directed nodes={[{ id: "hub", x: 40, y: 110 }, { id: "lamp 1", x: 170, y: 45 }, { id: "lamp 2", x: 300, y: 180 }, { id: "far lamp", x: 430, y: 110 }]} edges={[{ from: "hub", to: "lamp 1" }, { from: "lamp 1", to: "lamp 2" }, { from: "lamp 2", to: "far lamp" }]} walk={["hub", "lamp 1", "lamp 2", "far lamp"]} />
+
+**Devices often report through a <em>broker</em>** using MQTT, a light publish and subscribe protocol.
+
+<Flow title="Publish and subscribe" nodes={[{ label: "sensor publishes home/temp" }, { label: "broker" }, { label: "subscribers receive it" }]} hot={1} />
+
+**Security needs care.**
+
+<Layers title="Sensible habits" layers={[{ label: "change default passwords" }, { label: "update firmware" }, { label: "keep gadgets on their own network" }]} />
+
+## Common misconceptions
+**"Short range means safe."** An attacker can be nearby, with a good antenna.
+
+**"Pairing always means encrypted and verified."** Some methods are weak.
+
+**"Every gadget needs the internet."** Many work locally.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `broker.py`:
+
+```python
+subscribers = {}
+
+def subscribe(topic, name):
+    subscribers.setdefault(topic, []).append(name)
+
+def publish(topic, value):
+    return [f"{n} got {value}" for n in subscribers.get(topic, [])]
+
+subscribe("home/temp", "phone")
+subscribe("home/temp", "logger")
+print(publish("home/temp", 21))
+print(publish("home/door", "open"))
+print(round(200 / 0.02 / 24))
+```
+
+2. Run `python broker.py`. You should see `['phone got 21', 'logger got 21']`, then `[]`, then `417`.
+3. The last number is days of battery at 0.02 mA. What if the current doubles?
+4. List the connected gadgets at home and when each was last updated.
+
+## Going further
+(General background, not from our sources.) To go further, look up "Bluetooth Low Energy GATT", "MQTT" and "Matter and Thread".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Battery sensors save power mainly by", options: ["Sleeping most of the time", "Shouting louder", "Using cables", "Skipping radios"], answer: 0, why: "Low duty cycle." },
+  { q: "A BLE device that wants to be found", options: ["Advertises", "Runs DNS", "Waits silently for ever", "Sends email"], answer: 0, why: "Small broadcasts." },
+  { q: "MQTT uses", options: ["Publish and subscribe through a broker", "Only HTTP pages", "A phone call", "Paper"], answer: 0, why: "Light messaging." },
+  { q: "For rare readings over kilometres, consider", options: ["LoRaWAN", "Bluetooth LE", "USB", "Ethernet"], answer: 0, why: "Long range, low rate." },
+  { q: "A mesh network", options: ["Needs one long cable", "Relays messages through devices", "Has no radios", "Is a password"], answer: 1, why: "Extends reach." },
+  { q: "A good habit for gadgets is", options: ["Never updating", "Sharing the admin login", "Opening all ports", "Changing default passwords"], answer: 3, why: "Defaults are known." },
+]} />

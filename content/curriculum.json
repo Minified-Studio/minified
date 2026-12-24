@@ -1846,21 +1846,21 @@
               "title": "Wi-Fi standards and security",
               "summary": "WPA, channels and range.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "bluetooth-and-iot-networking",
               "title": "Bluetooth and IoT networking",
               "summary": "Small devices, small protocols.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "cellular-networks",
               "title": "Cellular networks: 4G and 5G",
               "summary": "How phones connect.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         },
@@ -1873,35 +1873,35 @@
               "title": "ping, traceroute and curl",
               "summary": "The three commands that answer most questions.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "packet-capture",
               "title": "Packet capture with Wireshark",
               "summary": "Reading real traffic.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "traceroute-and-mtr",
               "title": "Ping, traceroute and mtr",
               "summary": "Finding where a path breaks.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "network-performance-testing",
               "title": "Network performance testing",
               "summary": "Measuring throughput and loss.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             },
             {
               "slug": "network-automation",
               "title": "Network automation",
               "summary": "Managing devices with code.",
               "needs": [],
-              "status": "planned"
+              "status": "drafting"
             }
           ]
         }

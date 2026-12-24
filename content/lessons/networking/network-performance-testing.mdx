@@ -1,0 +1,90 @@
+## In one minute
+A road can be judged by how long a trip takes and by how many cars pass each hour. They are different things.
+
+<em>Performance testing</em> measures a network's <em>latency</em> (delay), <em>throughput</em> (data per second), <em>jitter</em> (variation) and loss.
+
+<Table title="Four measures" columns={["measure", "asks"]} rows={[["latency", "how long?"], ["throughput", "how much per second?"], ["jitter", "how steady?"], ["loss", "how much goes missing?"]]} />
+
+## Why you should care
+"Slow" means different things, with different fixes.
+
+## How it works
+(General background, not from our sources.)
+
+**Latency and throughput are separate.**
+
+<Compare left={{ title: "Wide but far", points: ["big downloads fine", "each click waits"] }} right={{ title: "Narrow but near", points: ["clicks snappy", "big files crawl"] }} />
+
+**Watch the units:** b is bits, B is bytes, 8 bits to a byte.
+
+<Race title="Time for 100 MB (ideal)" runners={[{ label: "10 Mb/s", value: 80 }, { label: "100 Mb/s", value: 8 }, { label: "1000 Mb/s", value: 0.8 }]} unit="s" />
+
+**Look at the spread, not just the average.** The 95th percentile is the value 95% of samples stay under.
+
+<LineChart title="Ten pings (example)" xLabel="ping" yLabel="ms" series={[{ name: "delay", points: [[1, 20], [2, 21], [3, 19], [4, 22], [5, 20], [6, 21], [7, 150], [8, 20], [9, 22], [10, 21]] }]} />
+
+**Test properly.**
+
+<Stepper title="A careful test" frames={[
+  { say: "Write down the question.", flow: { nodes: [{ label: "question" }, { label: "quiet baseline" }, { label: "load" }, { label: "repeat" }], hot: 0 } },
+  { say: "Measure with the network quiet.", flow: { nodes: [{ label: "question" }, { label: "quiet baseline" }, { label: "load" }, { label: "repeat" }], hot: 1 } },
+  { say: "Measure while busy.", flow: { nodes: [{ label: "question" }, { label: "quiet baseline" }, { label: "load" }, { label: "repeat" }], hot: 2 } },
+  { say: "Repeat at different times.", flow: { nodes: [{ label: "question" }, { label: "quiet baseline" }, { label: "load" }, { label: "repeat" }], hot: 3 } },
+]} />
+
+**Delay can grow under load,** as queues fill. This is <em>bufferbloat</em>.
+
+<Gantt title="One ping during a big upload (illustration)" rows={[{ label: "idle", runs: [[0, 1]] }, { label: "uploading", runs: [[0, 9]] }]} until={9} waits={false} play />
+
+**Choose the tool for the measure.**
+
+<Table title="Tools" columns={["tool", "measures"]} rows={[["ping", "latency, loss"], ["iperf3", "throughput between two of your machines"], ["speed test site", "to their server"]]} />
+
+**Test one link at a time** to find the narrow one.
+
+<Graph title="Each segment alone" directed nodes={[{ id: "laptop", x: 50, y: 110 }, { id: "router", x: 190, y: 110 }, { id: "provider", x: 320, y: 110 }, { id: "server", x: 440, y: 110 }]} edges={[{ from: "laptop", to: "router" }, { from: "router", to: "provider" }, { from: "provider", to: "server" }]} walk={["laptop", "router", "provider", "server"]} />
+
+**Only load test systems you own or may test.**
+
+<Flow title="Before a load test" nodes={[{ label: "permission" }, { label: "a limit and a stop plan" }, { label: "run" }]} hot={0} />
+
+## Common misconceptions
+**"A speed test shows what every site will do."** It measures one path.
+
+**"The average is enough."** Spikes hide in it.
+
+**"More bandwidth cures lag."** Often latency is the problem.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `stats.py`:
+
+```python
+import statistics
+
+pings = [20, 21, 19, 22, 20, 21, 150, 20, 22, 21]
+print(statistics.mean(pings), statistics.median(pings))
+print(max(pings))
+
+changes = [abs(b - a) for a, b in zip(pings, pings[1:])]
+print(round(statistics.mean(changes), 1))
+print(100 * 8 / 100)
+```
+
+2. Run `python stats.py`. You should see `33.6 21.0`, `150`, `30.1`, then `8.0`.
+3. One spike moved the mean. Why did the median barely care?
+4. Ping your router, then a far site, and compare.
+
+## Going further
+(General background, not from our sources.) To go further, look up "iperf3", "latency percentiles" and "bufferbloat".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Latency is", options: ["Delay", "Data per second", "Cable colour", "Disk size"], answer: 0, why: "Time taken." },
+  { q: "100 MB at 100 Mb/s ideally takes", options: ["8 s", "100 s", "0.1 s", "1 s"], answer: 0, why: "800 megabits." },
+  { q: "Jitter is", options: ["Variation in delay", "A protocol", "Lost cables", "Total data"], answer: 0, why: "Unsteadiness." },
+  { q: "One big spike affects most", options: ["The mean", "The median", "The sample count", "The units"], answer: 0, why: "Medians resist outliers." },
+  { q: "Delay rising while uploading suggests", options: ["A DNS fault", "Full queues", "A bad screen", "Wrong MAC"], answer: 1, why: "Bufferbloat." },
+  { q: "Load test only", options: ["Popular sites", "A rival's server", "Anything public", "Systems you may test"], answer: 3, why: "Permission first." },
+]} />

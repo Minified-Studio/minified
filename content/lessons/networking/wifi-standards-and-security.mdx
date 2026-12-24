@@ -1,0 +1,92 @@
+## In one minute
+Old and new phones can talk on one network, like people who share a basic language and some know more.
+
+<em>Wi-Fi standards</em> (named 802.11 plus letters) set how radios talk. <em>Security modes</em> set who may join and whether others can read the traffic.
+
+<Table title="Friendly names" columns={["name", "standard"]} rows={[["Wi-Fi 4", "802.11n"], ["Wi-Fi 5", "802.11ac"], ["Wi-Fi 6 and 6E", "802.11ax"], ["Wi-Fi 7", "802.11be"]]} />
+
+## Why you should care
+The security mode decides whether a neighbour can get in.
+
+## How it works
+(General background, not from our sources.)
+
+**Newer standards add speed and share the air better.**
+
+<Race title="Rough headline rates, far above real use" runners={[{ label: "Wi-Fi 4", value: 600 }, { label: "Wi-Fi 5", value: 6900 }, { label: "Wi-Fi 6", value: 9600 }]} unit="Mb/s" />
+
+**Both ends must support a feature** to use it.
+
+<Flow title="Connecting" nodes={[{ label: "router offers Wi-Fi 6" }, { label: "old laptop knows Wi-Fi 4" }, { label: "they use Wi-Fi 4" }]} hot={2} />
+
+**Channels overlap on 2.4 GHz,** so 1, 6 and 11 are the usual non-overlapping choices in many countries.
+
+<Gantt title="Spectrum used by channels (channel numbers along the bottom)" rows={[{ label: "ch 1", runs: [[0, 3]] }, { label: "ch 3", runs: [[1, 5]] }, { label: "ch 6", runs: [[4, 8]] }]} until={8} waits={false} play />
+
+**Range depends on band and obstacles.** Higher bands carry more and fade sooner, and walls, floors, metal and water all weaken the signal.
+
+<Table title="Range by band (general tendency)" columns={["band", "through walls", "room for speed"]} rows={[["2.4 GHz", "best", "least"], ["5 GHz", "weaker", "more"], ["6 GHz", "weakest", "more"]]} />
+
+**Security has had several generations.**
+
+<Table title="Modes" columns={["mode", "verdict"]} rows={[["open", "anyone joins"], ["WEP", "broken, do not use"], ["WPA", "outdated"], ["WPA2", "good with a long passphrase"], ["WPA3", "best when available"]]} hot={[4]} />
+
+**Joining includes a handshake** that proves both sides know the secret without sending it.
+
+<Stepper title="Joining with WPA2 (outline)" frames={[
+  { say: "The access point sends a random number.", flow: { nodes: [{ label: "AP number" }, { label: "device number" }, { label: "proofs" }, { label: "keys ready" }], hot: 0 } },
+  { say: "The device sends its own.", flow: { nodes: [{ label: "AP number" }, { label: "device number" }, { label: "proofs" }, { label: "keys ready" }], hot: 1 } },
+  { say: "Each proves it derived the same key.", flow: { nodes: [{ label: "AP number" }, { label: "device number" }, { label: "proofs" }, { label: "keys ready" }], hot: 2 } },
+  { say: "Fresh keys protect this session.", flow: { nodes: [{ label: "AP number" }, { label: "device number" }, { label: "proofs" }, { label: "keys ready" }], hot: 3 } },
+]} />
+
+**A weak passphrase can be guessed offline** from a recorded WPA2 handshake. WPA3 is designed to resist that.
+
+<Compare left={{ title: "WPA2", points: ["recorded handshake can be tested against guesses"] }} right={{ title: "WPA3", points: ["each guess needs a live exchange"] }} />
+
+**Workplaces often give each person their own login,** called Enterprise mode.
+
+<Graph title="Enterprise sign-in" directed nodes={[{ id: "laptop", x: 60, y: 110 }, { id: "access point", x: 240, y: 110 }, { id: "auth server", x: 430, y: 110 }]} edges={[{ from: "laptop", to: "access point" }, { from: "access point", to: "auth server" }]} walk={["laptop", "access point", "auth server"]} />
+
+**Public Wi-Fi is shared ground.**
+
+<Layers title="What still protects you" layers={[{ label: "HTTPS to each site" }, { label: "a VPN, if you trust it" }, { label: "not ignoring certificate warnings" }]} />
+
+## Common misconceptions
+**"Hiding the name is security."** It can still be discovered.
+
+**"MAC filtering keeps people out."** Addresses can be copied.
+
+**"A newer standard fixes a weak passphrase."** It does not.
+
+## Try it yourself
+About 15 minutes with Python 3.
+
+1. Save this as `guesses.py`:
+
+```python
+def seconds(length, alphabet, per_second):
+    return alphabet ** length // per_second
+
+rate = 1_000_000
+for length, alphabet in [(8, 10), (8, 26), (16, 26)]:
+    days = seconds(length, alphabet, rate) // 86400
+    print(length, alphabet, days)
+```
+
+2. Run `python guesses.py`. You should see `8 10 0`, `8 26 2`, then `16 26 504730820595`.
+3. The rate is an assumption. What happens if it is 100 times faster?
+4. Check which security mode your own network uses.
+
+## Going further
+(General background, not from our sources.) To go further, look up "WPA3 SAE", "802.1X" and "Wi-Fi channel planning".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Which should not be used?", options: ["WEP", "WPA2", "WPA3", "WPA2 Enterprise"], answer: 0, why: "It is broken." },
+  { q: "Common non-overlapping 2.4 GHz channels are", options: ["1, 6, 11", "4, 5, 6", "All of them", "1, 2, 3"], answer: 0, why: "Spaced apart." },
+  { q: "Wi-Fi 6 is also called", options: ["802.11ax", "802.3", "802.11n", "802.11ac"], answer: 0, why: "The newer name." },
+  { q: "WPA3 helps against", options: ["Offline passphrase guessing", "Slow disks", "DNS errors", "Cable faults"], answer: 0, why: "Guesses need a live exchange." },
+  { q: "Enterprise mode gives", options: ["One shared word", "Each person their own login", "No password", "A cable"], answer: 1, why: "Checked by a server." },
+  { q: "An old device on a new router", options: ["Breaks the router", "Gets the newest speed", "Cannot ever join", "Uses what both support"], answer: 3, why: "The common features." },
+]} />

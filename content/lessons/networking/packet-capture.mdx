@@ -1,0 +1,90 @@
+## In one minute
+A security camera at the door records who passed and when, so you can check instead of guessing.
+
+A <em>packet capture</em> records network traffic so you can inspect it. <em>Wireshark</em> and <em>tcpdump</em> are common tools.
+
+<Flow title="From wire to screen" nodes={[{ label: "traffic" }, { label: "capture" }, { label: "filter" }, { label: "read" }]} hot={2} />
+
+## Why you should care
+It shows what really happened, when logs disagree.
+
+## How it works
+(General background, not from our sources.)
+
+**Capture only traffic you are allowed to see.** It can contain private data and passwords.
+
+<Compare left={{ title: "Fine", points: ["your own machine", "a network you are authorised to test"] }} right={{ title: "Not fine", points: ["other people's traffic without permission"] }} />
+
+**Each packet is layers you can open.**
+
+<Layers title="One captured packet" layers={[{ label: "Ethernet", sub: "MAC addresses" }, { label: "IP", sub: "addresses, TTL" }, { label: "TCP", sub: "ports, flags" }, { label: "data" }]} />
+
+**Filters cut the noise.**
+
+<Table title="tcpdump filters" columns={["filter", "keeps"]} rows={[["host 192.0.2.10", "that machine"], ["port 443", "that port"], ["udp", "UDP only"], ["host 192.0.2.10 and port 53", "both"]]} />
+
+<Race title="Lines to read (illustration)" runners={[{ label: "no filter", value: 5000 }, { label: "one host", value: 300 }, { label: "host and port", value: 12 }]} />
+
+**Flags tell the story of a connection.**
+
+<Stepper title="Reading a TCP opening and closing" frames={[
+  { say: "SYN: the client asks to connect.", cells: { values: ["SYN", "SYN-ACK", "ACK", "data", "FIN"], hot: [0] } },
+  { say: "SYN-ACK: the server agrees.", cells: { values: ["SYN", "SYN-ACK", "ACK", "data", "FIN"], hot: [1] } },
+  { say: "ACK: connected.", cells: { values: ["SYN", "SYN-ACK", "ACK", "data", "FIN"], hot: [2] } },
+  { say: "Data flows, then FIN closes.", cells: { values: ["SYN", "SYN-ACK", "ACK", "data", "FIN"], hot: [3, 4] } },
+]} />
+
+**Patterns point to causes.**
+
+<Table title="What you might see" columns={["pattern", "suggests"]} rows={[["SYN repeated, no reply", "filtered or lost"], ["SYN then RST", "nothing listening"], ["many retransmissions", "loss"], ["long gap before reply", "a slow server"]]} />
+
+<Gantt title="Where the time went (illustration)" rows={[{ label: "connect", runs: [[0, 1]] }, { label: "server thinks", runs: [[1, 8]] }, { label: "transfer", runs: [[8, 9]] }]} until={9} waits={false} play />
+
+**Encrypted content stays hidden,** though addresses, sizes and timing show.
+
+<Compare left={{ title: "Plain HTTP", points: ["you can read the request"] }} right={{ title: "HTTPS", points: ["you see the connection, not the text"] }} />
+
+**Where you capture changes what you see.**
+
+<Graph title="Two vantage points" directed nodes={[{ id: "client", x: 60, y: 110 }, { id: "middle box", x: 240, y: 110 }, { id: "server", x: 430, y: 110 }]} edges={[{ from: "client", to: "middle box" }, { from: "middle box", to: "server" }]} walk={["client", "middle box", "server"]} />
+
+## Common misconceptions
+**"A capture shows everything on the network."** A switch sends you mostly your own traffic.
+
+**"I can read HTTPS with Wireshark alone."** Not without the keys.
+
+**"Capture files are harmless."** Treat them as sensitive.
+
+## Try it yourself
+About 20 minutes with Python 3. Decode a sample header, with no capture rights needed.
+
+1. Save this as `decode.py`:
+
+```python
+import struct
+
+header = bytes.fromhex("d431005000000001000000005002faf000000000")
+source, dest, seq, ack, offset_flags = struct.unpack("!HHIIH", header[:14])
+flags = offset_flags & 0x3F
+
+print(source, dest, seq)
+names = ["FIN", "SYN", "RST", "PSH", "ACK", "URG"]
+print([n for i, n in enumerate(names) if flags & (1 << i)])
+```
+
+2. Run `python decode.py`. You should see `54321 80 1`, then `['SYN']`.
+3. Which port tells you this is web traffic?
+4. On your own computer, open Wireshark, filter `dns`, and visit a site.
+
+## Going further
+(General background, not from our sources.) To go further, look up "Wireshark display filters" and "tcpdump".
+
+## Check yourself
+<Quiz questions={[
+  { q: "A packet capture", options: ["Records traffic for inspection", "Blocks traffic", "Assigns addresses", "Speeds links"], answer: 0, why: "Observation." },
+  { q: "You should capture", options: ["Only where you have permission", "Only neighbours' Wi-Fi", "Never your own", "Any traffic you can"], answer: 0, why: "It can hold private data." },
+  { q: "SYN followed by RST suggests", options: ["Nothing is listening there", "A DNS record", "Success", "Encryption"], answer: 0, why: "The port refused." },
+  { q: "Over HTTPS a capture shows", options: ["Connection details but not the content", "Every password in clear", "Nothing at all", "Only images"], answer: 0, why: "Content is encrypted." },
+  { q: "Many retransmissions point to", options: ["A full disk", "Packet loss", "A good link", "Short names"], answer: 1, why: "Data sent again." },
+  { q: "A filter like port 53 keeps", options: ["Web pages only", "Mail only", "Everything", "DNS traffic"], answer: 3, why: "DNS uses port 53." },
+]} />

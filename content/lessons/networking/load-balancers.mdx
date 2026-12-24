@@ -39,6 +39,10 @@ It is how services grow past one machine and survive failures.
 
 <Compare left={{ title: "Sticky", points: ["lost if that server dies"] }} right={{ title: "Shared store", points: ["any server can help"] }} />
 
+**A layer 7 balancer is a kind of <em>reverse proxy</em>:** something that receives requests on behalf of your servers. Not every reverse proxy balances load.
+
+<Compare left={{ title: "Reverse proxy", points: ["stands in front of servers", "may have just one behind it", "can handle TLS and caching"] }} right={{ title: "Load balancing", points: ["spreads work over several", "skips broken ones"] }} />
+
 **The balancer must not be a single point of failure.**
 
 <Layers title="Redundancy" layers={[{ label: "two or more balancers" }, { label: "several app servers" }, { label: "replicated data" }]} />

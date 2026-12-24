@@ -1,0 +1,95 @@
+## In one minute
+A recipe lets any cook make the same dish. Cooking from memory gives a different one each time.
+
+<em>Network automation</em> uses programs to configure and check network devices, instead of typing on each one.
+
+<Flow title="From plan to devices" nodes={[{ label: "written description" }, { label: "tool" }, { label: "many devices" }]} hot={1} />
+
+## Why you should care
+Typing the same change on fifty switches invites mistakes.
+
+## How it works
+(General background, not from our sources.)
+
+**Keep the intent as data, and generate the settings.**
+
+<Table title="Data" columns={["switch", "guest VLAN"]} rows={[["sw1", "20"], ["sw2", "20"], ["sw3", "20"]]} />
+
+<Flow title="Data plus template" nodes={[{ label: "sw1, VLAN 20" }, { label: "template" }, { label: "vlan 20 / name guests" }]} hot={2} />
+
+**Describe the desired state.** A tool that is <em>idempotent</em> changes nothing if it already matches.
+
+<Stepper title="Running twice" frames={[
+  { say: "Want VLAN 20. The switch lacks it.", memory: { slots: [{ name: "wanted", value: "20" }, { name: "actual", value: "-" }], hot: [1] } },
+  { say: "Run 1: it adds it.", memory: { slots: [{ name: "wanted", value: "20" }, { name: "actual", value: "20" }], hot: [1] } },
+  { say: "Run 2: already right, so nothing changes.", memory: { slots: [{ name: "wanted", value: "20" }, { name: "actual", value: "20" }] } },
+]} />
+
+**Preview before applying.**
+
+<Compare left={{ title: "Blind apply", points: ["you learn after it breaks"] }} right={{ title: "Diff first", points: ["see exactly what will change"] }} />
+
+**Roll out in stages.**
+
+<Gantt title="One switch, then more (illustration)" rows={[{ label: "1 device", runs: [[0, 2]] }, { label: "check", runs: [[2, 3]] }, { label: "10 devices", runs: [[3, 5]] }, { label: "the rest", runs: [[6, 9]] }]} until={9} waits={false} play />
+
+**Version control is your history.**
+
+<Graph title="A change pipeline" directed nodes={[{ id: "edit", x: 50, y: 110 }, { id: "review", x: 180, y: 110 }, { id: "test", x: 300, y: 110 }, { id: "apply", x: 420, y: 110 }]} edges={[{ from: "edit", to: "review" }, { from: "review", to: "test" }, { from: "test", to: "apply" }]} walk={["edit", "review", "test", "apply"]} />
+
+**Common ways to talk to devices.**
+
+<Table title="Interfaces" columns={["way", "note"]} rows={[["SSH and commands", "works almost everywhere"], ["APIs", "structured answers"], ["NETCONF and YANG", "standard models"]]} />
+
+**Watch for drift,** when someone changes a device by hand.
+
+<Flow title="Nightly check" nodes={[{ label: "read actual settings" }, { label: "compare with intent" }, { label: "report differences" }]} hot={2} />
+
+**Automation spreads mistakes fast,** so protect it.
+
+<Layers title="Safeguards" layers={[{ label: "protect the credentials" }, { label: "keep a way back" }, { label: "keep another way in if you cut yourself off" }]} />
+
+## Common misconceptions
+**"Automate everything at once."** Start with reading and reporting.
+
+**"A script that ran once is safe to run again."** Only if written to be.
+
+**"Automation removes the need to understand networks."** It makes understanding matter more.
+
+## Try it yourself
+About 20 minutes with Python 3.
+
+1. Save this as `apply.py`:
+
+```python
+wanted = {"sw1": {10, 20}, "sw2": {10, 20}}
+actual = {"sw1": {10}, "sw2": {10, 20, 99}}
+
+def plan(switch):
+    return sorted(wanted[switch] - actual[switch]), \
+           sorted(actual[switch] - wanted[switch])
+
+for switch in wanted:
+    print(switch, plan(switch))
+
+for switch in wanted:
+    actual[switch] = set(wanted[switch])
+print([plan(s) for s in wanted])
+```
+
+2. Run `python apply.py`. You should see `sw1 ([20], [])`, `sw2 ([], [99])`, then `[([], []), ([], [])]`.
+3. VLAN 99 would be removed. Why check that before applying?
+4. Add a dry run flag that only prints the plan.
+
+## Going further
+(General background, not from our sources.) To go further, look up "Ansible network automation", "NETCONF" and "configuration drift".
+
+## Check yourself
+<Quiz questions={[
+  { q: "Network automation", options: ["Uses programs to configure and check devices", "Removes all cables", "Replaces IP", "Is a firewall"], answer: 0, why: "Code instead of typing." },
+  { q: "Idempotent means", options: ["Running again changes nothing more", "Always fails", "Is secret", "Runs once only"], answer: 0, why: "Safe to repeat." },
+  { q: "A diff before applying", options: ["Shows what will change", "Deletes history", "Speeds cables", "Encrypts"], answer: 0, why: "Review first." },
+  { q: "Staged rollout means", options: ["A few devices first", "All at once", "Never applying", "At random"], answer: 0, why: "Limit damage." },
+  { q: "Configuration drift is", options: ["A slow link", "Real settings moving away from the plan", "A routing protocol", "A cable type"], answer: 1, why: "Often hand edits." },
+  { q: "A good first automation task is", options: ["Erasing all configs", "Changing every router", "Removing logins", "Reading and reporting"], answer: 3, why: "Low risk." },
+]} />
